@@ -3,6 +3,7 @@ import { BookA, BookOpen, Briefcase, CloudOff, Gamepad2, History, Compass, type 
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { MascotHead } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Choice';
 import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
@@ -25,8 +26,11 @@ function Empty({ icon: Icon, title, body, action }: { icon: LucideIcon; title: s
   const { c } = useTheme();
   return (
     <View style={[styles.empty, { backgroundColor: c.surfaceMuted }]}>
-      <View style={[styles.emptyIcon, { backgroundColor: c.surface }]}>
-        <Icon size={24} color={c.textMuted} />
+      <View style={styles.emptyArt}>
+        <MascotHead size={68} face="curious" />
+        <View style={[styles.emptyBadge, { backgroundColor: c.surface, borderColor: c.surfaceMuted }]}>
+          <Icon size={14} color={c.textMuted} />
+        </View>
       </View>
       <Text variant="subheading" align="center">
         {title}
@@ -247,7 +251,18 @@ export default function LibraryScreen() {
 const styles = StyleSheet.create({
   head: { gap: space.xs },
   empty: { borderRadius: radius.lg, padding: space['2xl'], gap: space.sm, alignItems: 'center' },
-  emptyIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
+  emptyArt: { marginBottom: space.xs },
+  emptyBadge: {
+    position: 'absolute',
+    right: -6,
+    bottom: 0,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   downloads: { gap: space.lg },
   plan: { borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.xs },
 });

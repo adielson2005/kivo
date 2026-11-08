@@ -63,6 +63,14 @@ Aprendizagem (`src/components/learning`): `CodeBlock` (realce e linhas tocáveis
 
 Arte (`src/components/art`): `GameArt` (10 jogos), `Scene` (onboarding e aulas), `Badge` (medalhas geométricas), `DotBuddy` (personagem infantil).
 
+## Mascote oficial
+
+Fonte única: `src/components/mascot/mascotSvg.ts` (SVG em código; o app e `brand/build.mjs` usam o mesmo arquivo).
+
+- **Componentes:** `Mascot` (corpo inteiro: `thumbsUp`, `celebrate`, `think`, `point`, `laptop`), `MascotHead` (avatar: `happy`, `joy`, `curious`, `think`, `wink`, `focus`) e `MascotTip` (mascote + balão de fala).
+- **Onde aparece:** boas-vindas do onboarding, plano recomendado, aviso para crianças, bloco "continuar" da Início, feedback de aulas e jogos, tela de resultado, instruções dos jogos, introdução das missões, avisos de missão e nível, estados vazios e buscas sem resultado, avatar infantil e área dos responsáveis.
+- **Regras:** orienta, reage ou comemora — nunca é só enfeite. Cabeça a partir de 28 pt, corpo a partir de 96 pt. Só as cores da marca. No feedback, a expressão vem sempre com selo de ícone e texto (estado nunca só pela cor ou pela cara).
+
 ## Movimento
 
 140/220/360 ms. Animações curtas e com função (feedback, progresso, transição de etapa). Tudo respeita "reduzir movimento" do sistema e o ajuste do app (Perfil → Reduzir movimento).

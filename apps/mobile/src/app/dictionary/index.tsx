@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { translationFor } from '@/components/learning/RichText';
+import { MascotHead } from '@/components/mascot/Mascot';
 import { Chip } from '@/components/ui/Choice';
 import { ListGroup, ListRow } from '@/components/ui/List';
 import { Screen } from '@/components/ui/Screen';
@@ -67,6 +68,7 @@ export default function DictionaryScreen() {
       <Section eyebrow={browsing ? `Todos os termos · ${results.length}` : `${results.length} resultado${results.length === 1 ? '' : 's'}`}>
         {results.length === 0 ? (
           <View style={[styles.empty, { backgroundColor: c.surfaceMuted }]}>
+            <MascotHead size={56} face="think" />
             <Text variant="bodyStrong">Nenhum termo encontrado</Text>
             <Text variant="callout" color="textMuted">
               O dicionário cresce toda semana. Confira a grafia ou tente o termo em inglês.

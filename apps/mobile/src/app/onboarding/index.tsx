@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Scene, type SceneId } from '@/components/art/Scenes';
 import { KivoLogo } from '@/components/brand/Logo';
+import { Mascot } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { StepDots } from '@/components/ui/Progress';
 import { TextLink } from '@/components/ui/Section';
@@ -21,9 +22,9 @@ import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme/ThemeProvider';
 import { gutter, size, space } from '@/theme/tokens';
 
-const panels: { art: SceneId; eyebrow: string; title: string; body: string }[] = [
+const panels: { art: SceneId | 'mascot'; eyebrow: string; title: string; body: string }[] = [
   {
-    art: 'path',
+    art: 'mascot',
     eyebrow: 'Bem-vindo ao Kivo Lab',
     title: 'Tecnologia se aprende fazendo.',
     body: 'Aulas curtas, jogos e desafios para sair do zero e chegar aonde você quiser.',
@@ -87,7 +88,11 @@ export default function OnboardingIntro() {
             accessibilityElementsHidden={i !== index}
             importantForAccessibility={i === index ? 'auto' : 'no-hide-descendants'}>
             <View style={styles.art}>
-              <Scene id={p.art} width={Math.min(width - gutter * 2, 340)} />
+              {p.art === 'mascot' ? (
+                <Mascot pose="thumbsUp" size={Math.min(220, width * 0.55)} label="Mascote da Kivo Lab dando boas-vindas com sinal de positivo" />
+              ) : (
+                <Scene id={p.art} width={Math.min(width - gutter * 2, 340)} />
+              )}
             </View>
             <View style={styles.copy}>
               <Text variant="eyebrow" color="textMuted">

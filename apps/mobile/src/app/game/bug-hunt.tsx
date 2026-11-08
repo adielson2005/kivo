@@ -7,6 +7,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { GameArt } from '@/components/art/GameArt';
 import { CodeBlock, type LineState } from '@/components/learning/CodeBlock';
 import { FeedbackPanel } from '@/components/learning/Feedback';
+import { MascotTip } from '@/components/mascot/Mascot';
 import { LevelPicker } from '@/components/learning/LevelPicker';
 import { ResultView } from '@/components/learning/ResultView';
 import { Button } from '@/components/ui/Button';
@@ -207,9 +208,10 @@ export default function BugHuntGame() {
         </View>
 
         {phase === 'intro' ? (
-          <Text variant="callout" color="textMuted">
-            Leia o código, toque na linha com problema e depois escolha a melhor correção. Se errar, você recebe dicas — uma de cada vez.
-          </Text>
+          <MascotTip
+            face="curious"
+            text="Leia o código, toque na linha com problema e depois escolha a melhor correção. Se errar, eu dou dicas — uma de cada vez."
+          />
         ) : (
           <CodeBlock
             lang={level.lang}

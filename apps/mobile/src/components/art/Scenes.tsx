@@ -245,24 +245,3 @@ export function Scene({ id, width = 300 }: { id: SceneId; width?: number }) {
     </View>
   );
 }
-
-type Mood = 'happy' | 'thinking' | 'oops';
-
-/** "Pontinho": o ponto laranja da marca como personagem — usado na experiência infantil. */
-export function DotBuddy({ size = 56, mood = 'happy' }: { size?: number; mood?: Mood }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityLabel="Pontinho, o guia do Kivo Lab">
-      <Circle cx={50} cy={54} r={40} fill={palette.orange500} />
-      <Circle cx={36} cy={48} r={6} fill={palette.navy900} />
-      <Circle cx={64} cy={48} r={6} fill={palette.navy900} />
-      {mood === 'happy' ? (
-        <Path d="M36 64 Q50 76 64 64" stroke={palette.navy900} strokeWidth={5} fill="none" strokeLinecap="round" />
-      ) : mood === 'thinking' ? (
-        <Path d="M40 68 H60" stroke={palette.navy900} strokeWidth={5} strokeLinecap="round" />
-      ) : (
-        <Circle cx={50} cy={68} r={6} fill="none" stroke={palette.navy900} strokeWidth={5} />
-      )}
-      <Path d="M50 14 V6" stroke={palette.navy900} strokeWidth={5} strokeLinecap="round" />
-    </Svg>
-  );
-}

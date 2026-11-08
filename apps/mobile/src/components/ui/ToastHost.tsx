@@ -1,10 +1,11 @@
-import { Sparkles, Target, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Badge } from '@/components/art/Badge';
+import { MascotHead } from '@/components/mascot/Mascot';
 import { haptic } from '@/lib/haptics';
 import { useToasts } from '@/store/toasts';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -42,13 +43,7 @@ export function ToastHost() {
         {toast.kind === 'achievement' ? (
           <Badge shape={toast.shape} glyph={toast.glyph} category={toast.category} size={44} />
         ) : (
-          <View style={[styles.icon, { backgroundColor: c.accent }]}>
-            {toast.kind === 'mission' ? (
-              <Target size={20} color={c.onAccent} strokeWidth={2.6} />
-            ) : (
-              <Sparkles size={20} color={c.onAccent} strokeWidth={2.6} />
-            )}
-          </View>
+          <MascotHead size={44} face={toast.kind === 'info' ? 'happy' : 'joy'} />
         )}
         <View style={styles.text}>
           <Text variant="eyebrow" color={c.onHeroMuted}>
@@ -87,7 +82,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
   },
-  icon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: 2 },
   close: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
 });

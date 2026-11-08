@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { ShieldCheck } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { DotBuddy } from '@/components/art/Scenes';
+import { MascotHead } from '@/components/mascot/Mascot';
 import { OnboardingFrame } from '@/components/onboarding/OnboardingFrame';
 import { OptionCard } from '@/components/ui/Choice';
 import { Text } from '@/components/ui/Text';
@@ -44,7 +44,7 @@ export default function AgeStep() {
       ))}
       {ageGroup === 'kids' ? (
         <View style={[styles.note, { backgroundColor: c.warningSoft }]}>
-          <DotBuddy size={44} />
+          <MascotHead size={48} face="wink" />
           <View style={styles.noteText}>
             <View style={styles.row}>
               <ShieldCheck size={16} color={c.warning} />

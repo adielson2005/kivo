@@ -3,6 +3,7 @@ import { BookA, ChevronRight, Cpu, Database, Palette, Shield, Sparkles } from 'l
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { MascotHead } from '@/components/mascot/Mascot';
 import { Chip } from '@/components/ui/Choice';
 import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
 import { Screen } from '@/components/ui/Screen';
@@ -78,6 +79,7 @@ export default function ExploreScreen() {
 
       {filtered.length === 0 ? (
         <View style={[styles.empty, { backgroundColor: c.surfaceMuted }]}>
+          <MascotHead size={56} face="think" />
           <Text variant="bodyStrong">Nenhuma profissão encontrada</Text>
           <Text variant="callout" color="textMuted">
             Tente outra palavra ou limpe os filtros. Ex.: “dados”, “segurança”, “design”.

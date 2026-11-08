@@ -3,7 +3,7 @@ import { ArrowRight, Flame, Target } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Badge } from '@/components/art/Badge';
-import { DotBuddy } from '@/components/art/Scenes';
+import { MascotHead } from '@/components/mascot/Mascot';
 import { GameTile } from '@/components/learning/GameTile';
 import { QuickChallengeCard } from '@/components/learning/QuickChallenge';
 import { Button } from '@/components/ui/Button';
@@ -29,7 +29,6 @@ export default function HomeScreen() {
   const { c } = useTheme();
   const { compact } = useLayout();
   const nickname = useProfile((s) => s.nickname);
-  const kids = useProfile((s) => s.ageGroup === 'kids');
   const stats = useStats();
   const track = useTrack();
   const gameLevels = useProgress((s) => s.gameLevels);
@@ -72,7 +71,7 @@ export default function HomeScreen() {
           <Text variant="eyebrow" color={c.onHeroMuted}>
             {fresh ? '01 · Comece por aqui' : '01 · Continue de onde parou'}
           </Text>
-          {kids ? <DotBuddy size={34} /> : null}
+          <MascotHead size={40} face={fresh ? 'wink' : 'happy'} />
         </View>
         {track.next ? (
           <>

@@ -6,6 +6,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { GameArt } from '@/components/art/GameArt';
 import { FeedbackPanel } from '@/components/learning/Feedback';
+import { MascotTip } from '@/components/mascot/Mascot';
 import { LevelPicker } from '@/components/learning/LevelPicker';
 import { OrderBoard } from '@/components/learning/OrderBoard';
 import { ResultView } from '@/components/learning/ResultView';
@@ -29,7 +30,7 @@ const EMPTY: Record<string, unknown> = {};
 export default function AlgorithmGame() {
   const { level: levelParam } = useLocalSearchParams<{ level?: string }>();
   const router = useRouter();
-  const { c, tone } = useTheme();
+  const { tone } = useTheme();
   const t = tone('logic');
   const completed = useProgress((s) => s.gameLevels.algorithm ?? EMPTY);
   const initial = Math.max(0, algorithmLevels.findIndex((l) => l.id === levelParam));
@@ -179,15 +180,10 @@ export default function AlgorithmGame() {
             {level.title}
           </Text>
           <Text variant="body">{level.story}</Text>
-          <View style={[styles.how, { borderColor: c.border }]}>
-            <Text variant="eyebrow" color="textMuted">
-              Como jogar
-            </Text>
-            <Text variant="callout">
-              Toque nos blocos na ordem em que devem acontecer. Toque num passo já colocado para devolvê-lo.
-              {level.blocks.some((b) => b.distractor) ? ' Atenção: um dos blocos não pertence ao algoritmo.' : ''}
-            </Text>
-          </View>
+          <MascotTip
+            face="wink"
+            text={`Toque nos blocos na ordem em que devem acontecer. Toque num passo já colocado para devolvê-lo.${level.blocks.some((b) => b.distractor) ? ' Atenção: um dos blocos não pertence ao algoritmo.' : ''}`}
+          />
         </Animated.View>
       ) : (
         <Animated.View key={`play-${level.id}`} entering={FadeInDown.duration(220)} style={styles.play}>

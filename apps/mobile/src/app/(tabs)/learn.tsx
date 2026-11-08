@@ -1,10 +1,11 @@
 import { type Href, useRouter } from 'expo-router';
-import { ArrowRight, Code2, RotateCcw, Sprout } from 'lucide-react-native';
+import { ArrowRight, Code2, RotateCcw } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { GameArt } from '@/components/art/GameArt';
 import { GameTile } from '@/components/learning/GameTile';
+import { MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
 import { ProgressBar } from '@/components/ui/Progress';
@@ -89,12 +90,7 @@ export default function LearnScreen() {
 
       <Section eyebrow="Revisão inteligente" title="O que vale praticar de novo">
         {review.length === 0 ? (
-          <View style={[styles.empty, { backgroundColor: c.surfaceMuted }]}>
-            <Sprout size={22} color={c.success} />
-            <Text variant="callout" color="textMuted" style={styles.flex}>
-              Nada para revisar agora. Quando você errar algo, a revisão aparece aqui — com o motivo e sem pressa.
-            </Text>
-          </View>
+          <MascotTip text="Nada para revisar agora. Quando você errar algo, a revisão aparece aqui — com o motivo e sem pressa." />
         ) : (
           <ListGroup>
             {review.map((r) => {

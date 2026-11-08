@@ -2,11 +2,10 @@ import { ArrowRight, Check, Lightbulb, RotateCcw } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { DotBuddy } from '@/components/art/Scenes';
 import { RichText } from '@/components/learning/RichText';
+import { MascotHead } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
-import { useProfile } from '@/store/profile';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
@@ -28,7 +27,6 @@ type Props = {
  */
 export function FeedbackPanel({ status, title, body, actionLabel, onAction, secondary, testID }: Props) {
   const { c } = useTheme();
-  const kids = useProfile((s) => s.ageGroup === 'kids');
   const tone = {
     correct: { bg: c.successSoft, fg: c.success, Icon: Check },
     incorrect: { bg: c.dangerSoft, fg: c.danger, Icon: RotateCcw },
@@ -42,13 +40,13 @@ export function FeedbackPanel({ status, title, body, actionLabel, onAction, seco
       accessibilityLiveRegion="polite"
       style={[styles.panel, { backgroundColor: tone.bg }]}>
       <View style={styles.head}>
-        {kids ? (
-          <DotBuddy size={40} mood={status === 'correct' ? 'happy' : status === 'hint' ? 'thinking' : 'oops'} />
-        ) : (
-          <View style={[styles.icon, { backgroundColor: tone.fg }]}>
-            <tone.Icon size={18} color={c.surface} strokeWidth={3} />
+        {/* O mascote reage; o selo garante que o estado não dependa só da expressão ou da cor. */}
+        <View>
+          <MascotHead size={46} face={status === 'correct' ? 'joy' : status === 'hint' ? 'think' : 'curious'} />
+          <View style={[styles.icon, { backgroundColor: tone.fg, borderColor: tone.bg }]}>
+            <tone.Icon size={12} color={c.surface} strokeWidth={3.2} />
           </View>
-        )}
+        </View>
         <Text variant="heading" color={tone.fg} style={styles.title} accessibilityRole="header">
           {title}
         </Text>
@@ -65,7 +63,17 @@ export function FeedbackPanel({ status, title, body, actionLabel, onAction, seco
 const styles = StyleSheet.create({
   panel: { borderRadius: radius.lg, padding: space.lg, gap: space.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  icon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  icon: {
+    position: 'absolute',
+    right: -4,
+    bottom: -2,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   title: { flex: 1 },
   actions: { gap: space.xs, marginTop: space.xs },
 });

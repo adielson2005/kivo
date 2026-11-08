@@ -1,7 +1,7 @@
 import { EyeOff, Lock, ShieldCheck, Trophy } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { DotBuddy } from '@/components/art/Scenes';
+import { Mascot } from '@/components/mascot/Mascot';
 import { IconTile, ListGroup, ListRow, SwitchRow } from '@/components/ui/List';
 import { Screen } from '@/components/ui/Screen';
 import { Section } from '@/components/ui/Section';
@@ -26,7 +26,7 @@ export default function ParentsScreen() {
   return (
     <Screen topBar={<TopBar title="Área dos responsáveis" fallbackHref="/profile" />} gap={space['2xl']}>
       <View style={[styles.hero, { backgroundColor: c.surfaceMuted }]}>
-        <DotBuddy size={56} />
+        <Mascot pose="point" size={96} />
         <View style={styles.flex}>
           <Text variant="heading">Aprendizado com segurança</Text>
           <Text variant="callout" color="textMuted">

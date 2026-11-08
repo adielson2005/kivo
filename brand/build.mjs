@@ -204,3 +204,77 @@ write('kivo-lab-brand-sheet.svg', sheet);
 png(sheet, join(here, 'kivo-lab-brand-sheet.png'), 1600);
 
 console.log('Marca Kivo Lab gerada em', out);
+
+// ── 7. Mascote oficial ───────────────────────────────────────────
+// Mesmo desenho usado no app (fonte única em TypeScript, lida pelo Node).
+const { mascotSvg, MASCOT_VIEWBOX } = await import(
+  new URL('../apps/mobile/src/components/mascot/mascotSvg.ts', import.meta.url).href
+);
+const mascotDir = join(here, 'mascot');
+mkdirSync(mascotDir, { recursive: true });
+const poses = [
+  ['thumbsUp', 'Boas-vindas'],
+  ['celebrate', 'Comemoração'],
+  ['think', 'Pensando'],
+  ['point', 'Dica'],
+  ['laptop', 'Estudando'],
+];
+const faces = [
+  ['happy', 'Feliz'],
+  ['joy', 'Animado'],
+  ['curious', 'Curioso'],
+  ['think', 'Pensativo'],
+  ['wink', 'Piscadinha'],
+  ['focus', 'Focado'],
+];
+for (const [pose] of poses) writeFileSync(join(mascotDir, `kivo-lab-mascote-${pose}.svg`), mascotSvg({ pose }));
+for (const [face] of faces) writeFileSync(join(mascotDir, `kivo-lab-mascote-cabeca-${face}.svg`), mascotSvg({ headOnly: true, face }));
+
+const innerSvg = (s) => s.replace(/<svg[^>]*>/, '').replace('</svg>', '');
+const caption = (x, y, t, color = '#4A5266', anchor = 'middle') =>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Manrope" font-weight="700" font-size="15" fill="${color}">${t}</text>`;
+const bullet = (y, t) =>
+  `<circle cx="1072" cy="${y - 5}" r="4" fill="${ORANGE}"/><text x="1086" y="${y}" font-family="Manrope" font-weight="600" font-size="16" fill="${GRAPHITE}">${t}</text>`;
+
+const mascotSheet = svg(1600, 1080, `
+  <rect width="1600" height="1080" fill="${IVORY}"/>
+  ${label(64, 72, 'KIVO LAB · MASCOTE OFICIAL · v1')}
+  <text x="64" y="120" font-family="Manrope" font-weight="800" font-size="40" fill="${GRAPHITE}" letter-spacing="-1">Curioso, prático e sempre do seu lado.</text>
+  <text x="64" y="154" font-family="Manrope" font-weight="600" font-size="17" fill="#4A5266">Ele orienta, reage aos acertos e erros e comemora o progresso. O moletom leva o símbolo K-caminho com o ponto laranja.</text>
+
+  <rect x="64" y="196" width="460" height="520" rx="28" fill="${NAVY}"/>
+  <g transform="translate(114 236) scale(1.8)">${innerSvg(mascotSvg({ pose: 'thumbsUp' }))}</g>
+  ${caption(294, 690, 'Pose principal', '#C9CEDC')}
+
+  ${label(564, 214, '01 — POSES')}
+  ${poses
+    .map(([pose, name], i) => {
+      const x = 564 + (i % 3) * 160;
+      const y = 236 + Math.floor(i / 3) * 250;
+      return `<rect x="${x}" y="${y}" width="148" height="232" rx="20" fill="#FFFFFF" stroke="#E3DDD0"/>
+        <g transform="translate(${x + 6} ${y + 10}) scale(0.68)">${innerSvg(mascotSvg({ pose }))}</g>
+        ${caption(x + 74, y + 214, name)}`;
+    })
+    .join('')}
+
+  ${label(1064, 214, '02 — COMO USAR')}
+  ${bullet(252, 'Para orientar, reagir e comemorar — nunca como enfeite.')}
+  ${bullet(284, 'Cabeça a partir de 28 px; corpo a partir de 96 px.')}
+  ${bullet(316, 'Só as cores da marca. Não distorcer nem recolorir.')}
+  ${bullet(348, 'O "K" do moletom é sempre o símbolo oficial.')}
+  ${bullet(380, 'Erro nunca é bronca: no erro, ele pensa junto.')}
+  ${bullet(412, 'Expressão + texto + ícone: nunca só a cor.')}
+
+  ${label(64, 772, '03 — EXPRESSÕES (AVATAR)')}
+  ${faces
+    .map(([face, name], i) => {
+      const x = 64 + i * 250;
+      return `<rect x="${x}" y="790" width="226" height="230" rx="20" fill="#FFFFFF" stroke="#E3DDD0"/>
+        <g transform="translate(${x + 113 - 74 * 1.1} 812) scale(1.1) translate(-26 0)">${innerSvg(mascotSvg({ headOnly: true, face }))}</g>
+        ${caption(x + 113, 1000, name)}`;
+    })
+    .join('')}
+`);
+writeFileSync(join(mascotDir, 'kivo-lab-mascote-folha.svg'), mascotSheet);
+png(mascotSheet, join(here, 'kivo-lab-mascote.png'), 1600);
+console.log('Mascote gerado em', mascotDir);

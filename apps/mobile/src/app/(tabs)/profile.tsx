@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Badge } from '@/components/art/Badge';
-import { DotBuddy } from '@/components/art/Scenes';
+import { MascotHead } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Choice';
 import { IconTile, ListGroup, ListRow, SwitchRow } from '@/components/ui/List';
@@ -48,7 +48,7 @@ export default function ProfileScreen() {
       {/* Identidade */}
       <View style={styles.identity}>
         {kids ? (
-          <DotBuddy size={72} />
+          <MascotHead size={72} face="happy" label="Seu avatar: o mascote da Kivo Lab" />
         ) : (
           <View style={[styles.avatar, { backgroundColor: c.hero }]}>
             <Text variant="title" color={c.onHero}>

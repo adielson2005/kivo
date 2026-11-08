@@ -1,7 +1,7 @@
 import { Check, Clock, Route } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { DotBuddy } from '@/components/art/Scenes';
+import { MascotTip } from '@/components/mascot/Mascot';
 import { OnboardingFrame } from '@/components/onboarding/OnboardingFrame';
 import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
 import { Section } from '@/components/ui/Section';
@@ -19,7 +19,6 @@ export default function PlanStep() {
   const profile = useProfile();
   const rec = recommend(profile);
   const profession = professionById(rec.professionId);
-  const kids = profile.ageGroup === 'kids';
 
   return (
     <OnboardingFrame
@@ -28,9 +27,13 @@ export default function PlanStep() {
       title={profile.nickname ? `Pronto, ${profile.nickname}. Seu caminho começa aqui.` : 'Pronto. Seu caminho começa aqui.'}
       cta="Começar minha trilha"
       onNext={profile.completeOnboarding}>
+      <MascotTip
+        face="joy"
+        text="Montei este plano com as suas respostas. Nada fica bloqueado: dá para mudar de caminho quando quiser."
+      />
       <View style={[styles.track, { backgroundColor: c.hero }]}>
         <View style={styles.trackHead}>
-          {kids ? <DotBuddy size={40} /> : <Route size={22} color={c.accent} />}
+          <Route size={22} color={c.accent} />
           <Text variant="eyebrow" color={c.onHeroMuted}>
             Primeira trilha
           </Text>
