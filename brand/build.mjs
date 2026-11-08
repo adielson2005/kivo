@@ -1,4 +1,4 @@
-// Gera todas as versões do logotipo KIVO (SVG) e os ícones/splash do app (PNG).
+// Gera todas as versões do logotipo Kivo Lab (SVG) e os ícones/splash do app (PNG).
 // Fonte única da geometria da marca. Rode com: pnpm brand:build
 //
 // A geometria é replicada em apps/mobile/src/components/brand/geometry.ts —
@@ -43,9 +43,10 @@ const symbol = (ink, dot) => `
   </g>
   <circle cx="65" cy="26" r="9" fill="${dot}"/>`;
 
-// ── Wordmark "kivo" (caixa 177×72) ───────────────────────────────
-// Monolinear, cantos redondos. O pingo do "i" é o ponto KIVO.
-const WORD = { w: 177, h: 72 };
+// ── Wordmark "kivo lab" (caixa 333×72) ───────────────────────────
+// Monolinear, cantos redondos, mesma grade (altura-x 24–72, ascendente 0).
+// O pingo do "i" é o ponto laranja da marca. "lab" começa em x=203.
+const WORD = { w: 333, h: 72 };
 const wordmark = (ink, dot) => `
   <g fill="none" stroke="${ink}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
     <path d="M7 7V65"/>
@@ -53,6 +54,13 @@ const wordmark = (ink, dot) => `
     <path d="M57 31V65"/>
     <path d="M79 31L96 65L113 31"/>
     <circle cx="153" cy="48" r="17"/>
+    <g transform="translate(203 0)">
+      <path d="M7 7V65"/>
+      <circle cx="48" cy="48" r="17"/>
+      <path d="M65 31V65"/>
+      <path d="M89 7V65"/>
+      <circle cx="106" cy="48" r="17"/>
+    </g>
   </g>
   <circle cx="57" cy="10" r="8.5" fill="${dot}"/>`;
 
@@ -97,24 +105,24 @@ const horizontalSvg = (v) =>
 
 // ── 4. Principal (empilhado) com slogan ──────────────────────────
 const primarySvg = (v, sloganColor) =>
-  svg(300, 260,
-    `<g transform="translate(110 0)">${tile(v.tileBg, v.tileInk, v.tileDot ?? v.dot, 80, 20)}</g>
-     <g transform="translate(61.5 112)">${wordmark(v.ink, v.dot)}</g>
-     <text x="150" y="240" text-anchor="middle" font-family="Manrope" font-weight="600" font-size="17" fill="${sloganColor}">Tecnologia se aprende fazendo.</text>`);
+  svg(380, 260,
+    `<g transform="translate(150 0)">${tile(v.tileBg, v.tileInk, v.tileDot ?? v.dot, 80, 20)}</g>
+     <g transform="translate(23.5 112)">${wordmark(v.ink, v.dot)}</g>
+     <text x="190" y="240" text-anchor="middle" font-family="Manrope" font-weight="600" font-size="17" fill="${sloganColor}">Tecnologia se aprende fazendo.</text>`);
 
 for (const [name, v] of Object.entries(variants)) {
   const suffix = name === 'light' ? '' : `-${name}`;
-  write(`kivo-symbol${suffix}.svg`, symbolSvg(v));
-  write(`kivo-wordmark${suffix}.svg`, wordmarkSvg(v));
-  write(`kivo-horizontal${suffix}.svg`, horizontalSvg(v));
+  write(`kivo-lab-symbol${suffix}.svg`, symbolSvg(v));
+  write(`kivo-lab-wordmark${suffix}.svg`, wordmarkSvg(v));
+  write(`kivo-lab-horizontal${suffix}.svg`, horizontalSvg(v));
 }
-write('kivo-primary.svg', primarySvg(variants.light, '#4A5266'));
-write('kivo-primary-dark.svg', primarySvg(variants.dark, '#C9CEDC'));
+write('kivo-lab-primary.svg', primarySvg(variants.light, '#4A5266'));
+write('kivo-lab-primary-dark.svg', primarySvg(variants.dark, '#C9CEDC'));
 
 // ── 5. Ícone do app ──────────────────────────────────────────────
 const iconSvg = svg(1024, 1024,
   `<g transform="translate(512 512) scale(8.6) translate(-49.5 -50)">${symbol(IVORY, ORANGE)}</g>`, NAVY);
-write('kivo-app-icon.svg', iconSvg);
+write('kivo-lab-app-icon.svg', iconSvg);
 png(iconSvg, join(appImages, 'icon.png'), 1024);
 
 // Android adaptive icon (o sistema aplica a máscara; manter na zona segura de 66%)
@@ -147,15 +155,15 @@ const label = (x, y, t, color = '#5A6273') =>
 
 const sheet = svg(1600, 1180, `
   <rect width="1600" height="1180" fill="${IVORY}"/>
-  ${label(64, 72, 'KIVO · IDENTIDADE VISUAL · v1')}
+  ${label(64, 72, 'KIVO LAB · IDENTIDADE VISUAL · v2')}
   <text x="64" y="120" font-family="Manrope" font-weight="800" font-size="40" fill="${GRAPHITE}" letter-spacing="-1">O caminho até o próximo ponto.</text>
   <text x="64" y="154" font-family="Manrope" font-weight="600" font-size="17" fill="#4A5266">A haste é a base. A perna é o caminho já percorrido. O braço aponta para o ponto laranja: o próximo passo de quem aprende.</text>
 
   ${label(64, 222, '01 — PRINCIPAL')}
   <rect x="64" y="240" width="460" height="330" rx="24" fill="#FFFFFF" stroke="#E3DDD0"/>
-  <g transform="translate(144 274)">${primarySvg(variants.light, '#4A5266').replace(/<\/?svg[^>]*>/g, '')}</g>
+  <g transform="translate(104 274)">${primarySvg(variants.light, '#4A5266').replace(/<\/?svg[^>]*>/g, '')}</g>
   <rect x="548" y="240" width="460" height="330" rx="24" fill="${NAVY}"/>
-  <g transform="translate(628 274)">${primarySvg(variants.dark, '#C9CEDC').replace(/<\/?svg[^>]*>/g, '')}</g>
+  <g transform="translate(588 274)">${primarySvg(variants.dark, '#C9CEDC').replace(/<\/?svg[^>]*>/g, '')}</g>
 
   ${label(1032, 222, '02 — ÍCONE DO APP')}
   <g transform="translate(1032 240)">
@@ -168,19 +176,19 @@ const sheet = svg(1600, 1180, `
 
   ${label(64, 628, '03 — HORIZONTAL · REDUZIDA · MONOCROMÁTICA')}
   <rect x="64" y="646" width="944" height="150" rx="24" fill="#FFFFFF" stroke="#E3DDD0"/>
-  <g transform="translate(104 685)">${horizontalSvg(variants.light).replace(/<\/?svg[^>]*>/g, '')}</g>
-  <g transform="translate(440 674)">${symbolSvg(variants.light).replace(/<\/?svg[^>]*>/g, '')}</g>
-  <g transform="translate(560 685)" color="${GRAPHITE}">${horizontalSvg(variants.mono).replace(/<\/?svg[^>]*>/g, '').replace('fill="#FFFFFF"', `fill="#FFFFFF"`)}</g>
-  <g transform="translate(870 674)" color="${GRAPHITE}">${symbolSvg(variants.mono).replace(/<\/?svg[^>]*>/g, '')}</g>
+  <g transform="translate(96 695) scale(0.72)">${horizontalSvg(variants.light).replace(/<\/?svg[^>]*>/g, '')}</g>
+  <g transform="translate(432 680)">${symbolSvg(variants.light).replace(/<\/?svg[^>]*>/g, '')}</g>
+  <g transform="translate(540 695) scale(0.72)" color="${GRAPHITE}">${horizontalSvg(variants.mono).replace(/<\/?svg[^>]*>/g, '').replace('fill="#FFFFFF"', `fill="#FFFFFF"`)}</g>
+  <g transform="translate(876 680)" color="${GRAPHITE}">${symbolSvg(variants.mono).replace(/<\/?svg[^>]*>/g, '')}</g>
 
   <rect x="1032" y="646" width="504" height="150" rx="24" fill="${NAVY}"/>
-  <g transform="translate(1072 685)">${horizontalSvg(variants.dark).replace(/<\/?svg[^>]*>/g, '')}</g>
-  <g transform="translate(1410 674)">${symbolSvg(variants.dark).replace(/<\/?svg[^>]*>/g, '')}</g>
+  <g transform="translate(1064 695) scale(0.72)">${horizontalSvg(variants.dark).replace(/<\/?svg[^>]*>/g, '')}</g>
+  <g transform="translate(1430 680)">${symbolSvg(variants.dark).replace(/<\/?svg[^>]*>/g, '')}</g>
 
   ${label(64, 858, '04 — CORES')}
   ${swatch(64, 876, NAVY, 'Marinho', '#0B1533', 'Identidade e navegação')}
   ${swatch(256, 876, BLUE, 'Azul vivo', '#2F6BFF', 'Interação e tecnologia')}
-  ${swatch(448, 876, ORANGE, 'Laranja', '#FF7A2F', 'Ações e o ponto KIVO')}
+  ${swatch(448, 876, ORANGE, 'Laranja', '#FF7A2F', 'Ações e o ponto da marca')}
   ${swatch(640, 876, TEAL, 'Verde-azulado', '#19B39E', 'Progresso e acerto')}
   ${swatch(832, 876, IVORY, 'Marfim', '#F7F4EC', 'Superfícies claras')}
   ${swatch(1024, 876, '#FFFFFF', 'Branco', '#FFFFFF', 'Leitura')}
@@ -192,7 +200,7 @@ const sheet = svg(1600, 1180, `
   <text x="1408" y="992" font-family="JetBrains Mono" font-weight="500" font-size="22" fill="${GRAPHITE}">mono()</text>
   <text x="1408" y="1018" font-family="Manrope" font-weight="600" font-size="14" fill="#4A5266">Código e rótulos técnicos</text>
 `);
-write('kivo-brand-sheet.svg', sheet);
-png(sheet, join(here, 'kivo-brand-sheet.png'), 1600);
+write('kivo-lab-brand-sheet.svg', sheet);
+png(sheet, join(here, 'kivo-lab-brand-sheet.png'), 1600);
 
-console.log('Marca KIVO gerada em', out);
+console.log('Marca Kivo Lab gerada em', out);

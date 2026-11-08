@@ -26,7 +26,7 @@ type ButtonProps = {
 };
 
 /**
- * Botão KIVO. Cantos firmes (não cápsula), rótulo em negrito,
+ * Botão Kivo Lab. Cantos firmes (não cápsula), rótulo em negrito,
  * ícone opcional à direita indicando avanço.
  * - primary: ação principal da tela (laranja, texto marinho — contraste 6,9:1)
  * - secondary: ação forte alternativa (marinho)

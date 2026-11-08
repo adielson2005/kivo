@@ -96,7 +96,7 @@ export function BrandSplash({ ready, onDone }: Props) {
   return (
     <Animated.View
       style={[StyleSheet.absoluteFill, styles.root, root]}
-      accessibilityLabel="KIVO. Tecnologia se aprende fazendo."
+      accessibilityLabel="Kivo Lab. Tecnologia se aprende fazendo."
       pointerEvents={introDone && ready ? 'none' : 'auto'}>
       <Animated.View style={[{ width: SYMBOL_W, height: SYMBOL_H }, symbol]}>
         <KivoSymbol size={SYMBOL_H} ink={palette.ivory100} dot="transparent" />
@@ -109,7 +109,7 @@ export function BrandSplash({ ready, onDone }: Props) {
         />
       </Animated.View>
       <Animated.View style={[styles.word, wordStyle]}>
-        <KivoWordmark height={40} ink={palette.ivory100} />
+        <KivoWordmark height={36} ink={palette.ivory100} />
         <Text variant="callout" color="#C9CEDC" align="center">
           Tecnologia se aprende fazendo.
         </Text>

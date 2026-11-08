@@ -24,7 +24,7 @@ import { gutter, size, space } from '@/theme/tokens';
 const panels: { art: SceneId; eyebrow: string; title: string; body: string }[] = [
   {
     art: 'path',
-    eyebrow: 'Bem-vindo ao KIVO',
+    eyebrow: 'Bem-vindo ao Kivo Lab',
     title: 'Tecnologia se aprende fazendo.',
     body: 'Aulas curtas, jogos e desafios para sair do zero e chegar aonde você quiser.',
   },

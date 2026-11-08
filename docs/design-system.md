@@ -1,4 +1,4 @@
-# Design system KIVO
+# Design system Kivo Lab
 
 Fonte: `apps/mobile/src/theme/tokens.ts`. Telas nunca usam valores soltos.
 
@@ -20,7 +20,7 @@ Fonte: `apps/mobile/src/theme/tokens.ts`. Telas nunca usam valores soltos.
 | `text` | `#1A1F2C` grafite | `#F3EFE6` | texto |
 | `textMuted` | `#5A6273` | `#A9B1C7` | apoio (≥ 4,5:1) |
 | `primary` | `#2457E6` | `#7FA2FF` | links e seleção |
-| `accent` | `#FF7A2F` | `#FF7A2F` | ação principal e ponto KIVO |
+| `accent` | `#FF7A2F` | `#FF7A2F` | ação principal e ponto laranja da marca |
 | `onAccent` | `#0B1533` | `#0B1533` | texto sobre laranja (6,9:1) |
 | `success` / `successFill` | `#0B7A6C` / `#19B39E` | `#3DD2BC` / `#19B39E` | progresso e acerto |
 | `danger` | `#C9353B` | `#FF8A8E` | erro (sempre com ícone) |

@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "KIVO",
-    "slug": "kivo",
+    "name": "Kivo Lab",
+    "slug": "kivo-lab",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "kivo",
+    "scheme": "kivolab",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "app.kivo.mobile",
+      "bundleIdentifier": "app.kivolab.mobile",
       "supportsTablet": true
     },
     "android": {
-      "package": "app.kivo.mobile",
+      "package": "app.kivolab.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#0B1533",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -24,8 +24,8 @@
     "web": {
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "name": "KIVO",
-      "shortName": "KIVO",
+      "name": "Kivo Lab",
+      "shortName": "Kivo Lab",
       "themeColor": "#0B1533",
       "backgroundColor": "#F7F4EC"
     },

@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1180" viewBox="0 0 1600 1180">
   <rect width="1600" height="1180" fill="#F7F4EC"/>
-  <text x="64" y="72" font-family="JetBrains Mono" font-weight="500" font-size="12" letter-spacing="1.6" fill="#5A6273">KIVO · IDENTIDADE VISUAL · v1</text>
+  <text x="64" y="72" font-family="JetBrains Mono" font-weight="500" font-size="12" letter-spacing="1.6" fill="#5A6273">KIVO LAB · IDENTIDADE VISUAL · v2</text>
   <text x="64" y="120" font-family="Manrope" font-weight="800" font-size="40" fill="#1A1F2C" letter-spacing="-1">O caminho até o próximo ponto.</text>
   <text x="64" y="154" font-family="Manrope" font-weight="600" font-size="17" fill="#4A5266">A haste é a base. A perna é o caminho já percorrido. O braço aponta para o ponto laranja: o próximo passo de quem aprende.</text>
 
   <text x="64" y="222" font-family="JetBrains Mono" font-weight="500" font-size="12" letter-spacing="1.6" fill="#5A6273">01 — PRINCIPAL</text>
   <rect x="64" y="240" width="460" height="330" rx="24" fill="#FFFFFF" stroke="#E3DDD0"/>
-  <g transform="translate(144 274)"><g transform="translate(110 0)">
+  <g transform="translate(104 274)"><g transform="translate(150 0)">
   <rect width="80" height="80" rx="20" fill="#0B1533"/>
   <g transform="translate(40 40) scale(0.7360000000000001) translate(-49.5 -50)">
   <g fill="none" stroke="#F7F4EC" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
@@ -15,20 +15,27 @@
     <path d="M32 52L48.5 39"/>
   </g>
   <circle cx="65" cy="26" r="9" fill="#FF7A2F"/></g></g>
-     <g transform="translate(61.5 112)">
+     <g transform="translate(23.5 112)">
   <g fill="none" stroke="#0B1533" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
     <path d="M7 7V65"/>
     <path d="M33 31L7 48L34 65"/>
     <path d="M57 31V65"/>
     <path d="M79 31L96 65L113 31"/>
     <circle cx="153" cy="48" r="17"/>
+    <g transform="translate(203 0)">
+      <path d="M7 7V65"/>
+      <circle cx="48" cy="48" r="17"/>
+      <path d="M65 31V65"/>
+      <path d="M89 7V65"/>
+      <circle cx="106" cy="48" r="17"/>
+    </g>
   </g>
   <circle cx="57" cy="10" r="8.5" fill="#FF7A2F"/></g>
-     <text x="150" y="240" text-anchor="middle" font-family="Manrope" font-weight="600" font-size="17" fill="#4A5266">Tecnologia se aprende fazendo.</text>
+     <text x="190" y="240" text-anchor="middle" font-family="Manrope" font-weight="600" font-size="17" fill="#4A5266">Tecnologia se aprende fazendo.</text>
 
 </g>
   <rect x="548" y="240" width="460" height="330" rx="24" fill="#0B1533"/>
-  <g transform="translate(628 274)"><g transform="translate(110 0)">
+  <g transform="translate(588 274)"><g transform="translate(150 0)">
   <rect width="80" height="80" rx="20" fill="#1E3063"/>
   <g transform="translate(40 40) scale(0.7360000000000001) translate(-49.5 -50)">
   <g fill="none" stroke="#F7F4EC" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
@@ -37,16 +44,23 @@
     <path d="M32 52L48.5 39"/>
   </g>
   <circle cx="65" cy="26" r="9" fill="#FF7A2F"/></g></g>
-     <g transform="translate(61.5 112)">
+     <g transform="translate(23.5 112)">
   <g fill="none" stroke="#F7F4EC" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
     <path d="M7 7V65"/>
     <path d="M33 31L7 48L34 65"/>
     <path d="M57 31V65"/>
     <path d="M79 31L96 65L113 31"/>
     <circle cx="153" cy="48" r="17"/>
+    <g transform="translate(203 0)">
+      <path d="M7 7V65"/>
+      <circle cx="48" cy="48" r="17"/>
+      <path d="M65 31V65"/>
+      <path d="M89 7V65"/>
+      <circle cx="106" cy="48" r="17"/>
+    </g>
   </g>
   <circle cx="57" cy="10" r="8.5" fill="#FF7A2F"/></g>
-     <text x="150" y="240" text-anchor="middle" font-family="Manrope" font-weight="600" font-size="17" fill="#C9CEDC">Tecnologia se aprende fazendo.</text>
+     <text x="190" y="240" text-anchor="middle" font-family="Manrope" font-weight="600" font-size="17" fill="#C9CEDC">Tecnologia se aprende fazendo.</text>
 
 </g>
 
@@ -85,7 +99,7 @@
 
   <text x="64" y="628" font-family="JetBrains Mono" font-weight="500" font-size="12" letter-spacing="1.6" fill="#5A6273">03 — HORIZONTAL · REDUZIDA · MONOCROMÁTICA</text>
   <rect x="64" y="646" width="944" height="150" rx="24" fill="#FFFFFF" stroke="#E3DDD0"/>
-  <g transform="translate(104 685)"><g>
+  <g transform="translate(96 695) scale(0.72)"><g>
   <rect width="72" height="72" rx="18" fill="#0B1533"/>
   <g transform="translate(36 36) scale(0.6624) translate(-49.5 -50)">
   <g fill="none" stroke="#F7F4EC" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
@@ -100,11 +114,18 @@
     <path d="M57 31V65"/>
     <path d="M79 31L96 65L113 31"/>
     <circle cx="153" cy="48" r="17"/>
+    <g transform="translate(203 0)">
+      <path d="M7 7V65"/>
+      <circle cx="48" cy="48" r="17"/>
+      <path d="M65 31V65"/>
+      <path d="M89 7V65"/>
+      <circle cx="106" cy="48" r="17"/>
+    </g>
   </g>
   <circle cx="57" cy="10" r="8.5" fill="#FF7A2F"/></g>
 
 </g>
-  <g transform="translate(440 674)"><g transform="translate(-17 -9)">
+  <g transform="translate(432 680)"><g transform="translate(-17 -9)">
   <g fill="none" stroke="#0B1533" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
     <path d="M32 24V76"/>
     <path d="M32 52L64 76"/>
@@ -113,7 +134,7 @@
   <circle cx="65" cy="26" r="9" fill="#FF7A2F"/></g>
 
 </g>
-  <g transform="translate(560 685)" color="#1A1F2C"><g>
+  <g transform="translate(540 695) scale(0.72)" color="#1A1F2C"><g>
   <rect width="72" height="72" rx="18" fill="currentColor"/>
   <g transform="translate(36 36) scale(0.6624) translate(-49.5 -50)">
   <g fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
@@ -128,11 +149,18 @@
     <path d="M57 31V65"/>
     <path d="M79 31L96 65L113 31"/>
     <circle cx="153" cy="48" r="17"/>
+    <g transform="translate(203 0)">
+      <path d="M7 7V65"/>
+      <circle cx="48" cy="48" r="17"/>
+      <path d="M65 31V65"/>
+      <path d="M89 7V65"/>
+      <circle cx="106" cy="48" r="17"/>
+    </g>
   </g>
   <circle cx="57" cy="10" r="8.5" fill="currentColor"/></g>
 
 </g>
-  <g transform="translate(870 674)" color="#1A1F2C"><g transform="translate(-17 -9)">
+  <g transform="translate(876 680)" color="#1A1F2C"><g transform="translate(-17 -9)">
   <g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
     <path d="M32 24V76"/>
     <path d="M32 52L64 76"/>
@@ -143,7 +171,7 @@
 </g>
 
   <rect x="1032" y="646" width="504" height="150" rx="24" fill="#0B1533"/>
-  <g transform="translate(1072 685)"><g>
+  <g transform="translate(1064 695) scale(0.72)"><g>
   <rect width="72" height="72" rx="18" fill="#1E3063"/>
   <g transform="translate(36 36) scale(0.6624) translate(-49.5 -50)">
   <g fill="none" stroke="#F7F4EC" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
@@ -158,11 +186,18 @@
     <path d="M57 31V65"/>
     <path d="M79 31L96 65L113 31"/>
     <circle cx="153" cy="48" r="17"/>
+    <g transform="translate(203 0)">
+      <path d="M7 7V65"/>
+      <circle cx="48" cy="48" r="17"/>
+      <path d="M65 31V65"/>
+      <path d="M89 7V65"/>
+      <circle cx="106" cy="48" r="17"/>
+    </g>
   </g>
   <circle cx="57" cy="10" r="8.5" fill="#FF7A2F"/></g>
 
 </g>
-  <g transform="translate(1410 674)"><g transform="translate(-17 -9)">
+  <g transform="translate(1430 680)"><g transform="translate(-17 -9)">
   <g fill="none" stroke="#F7F4EC" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
     <path d="M32 24V76"/>
     <path d="M32 52L64 76"/>
@@ -192,7 +227,7 @@
     <rect width="168" height="96" rx="14" fill="#FF7A2F" stroke="#00000014"/>
     <text x="0" y="122" font-family="Manrope" font-weight="800" font-size="15" fill="#1A1F2C">Laranja</text>
     <text x="0" y="142" font-family="JetBrains Mono" font-weight="500" font-size="12" fill="#5A6273">#FF7A2F</text>
-    <text x="0" y="160" font-family="Manrope" font-weight="600" font-size="12" fill="#5A6273">Ações e o ponto KIVO</text>
+    <text x="0" y="160" font-family="Manrope" font-weight="600" font-size="12" fill="#5A6273">Ações e o ponto da marca</text>
   </g>
   
   <g transform="translate(640 876)">

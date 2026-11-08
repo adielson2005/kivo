@@ -1,5 +1,5 @@
 /**
- * Cenas ilustradas do KIVO. Linguagem visual: traço grosso arredondado,
+ * Cenas ilustradas do Kivo Lab. Linguagem visual: traço grosso arredondado,
  * caminhos pontilhados e o ponto laranja marcando "o próximo passo".
  */
 import { View } from 'react-native';
@@ -248,10 +248,10 @@ export function Scene({ id, width = 300 }: { id: SceneId; width?: number }) {
 
 type Mood = 'happy' | 'thinking' | 'oops';
 
-/** "Pontinho": o ponto KIVO como personagem — usado na experiência infantil. */
+/** "Pontinho": o ponto laranja da marca como personagem — usado na experiência infantil. */
 export function DotBuddy({ size = 56, mood = 'happy' }: { size?: number; mood?: Mood }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityLabel="Pontinho, o guia do KIVO">
+    <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityLabel="Pontinho, o guia do Kivo Lab">
       <Circle cx={50} cy={54} r={40} fill={palette.orange500} />
       <Circle cx={36} cy={48} r={6} fill={palette.navy900} />
       <Circle cx={64} cy={48} r={6} fill={palette.navy900} />

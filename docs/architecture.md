@@ -1,4 +1,4 @@
-# Arquitetura do KIVO
+# Arquitetura do Kivo Lab
 
 ## Visão geral
 

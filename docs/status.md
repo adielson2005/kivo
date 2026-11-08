@@ -4,7 +4,7 @@
 
 | # | Item | Situação | Onde |
 |---|---|---|---|
-| 1 | Splash KIVO | ✅ animado; splash nativo contínuo | `components/brand/BrandSplash.tsx` |
+| 1 | Splash Kivo Lab | ✅ animado; splash nativo contínuo | `components/brand/BrandSplash.tsx` |
 | 2 | Onboarding | ✅ apresentação, idioma, faixa etária, 5 perguntas curtas, diagnóstico opcional, plano | `app/onboarding/*` |
 | 3 | Faixa etária | ✅ ajusta linguagem e segurança (crianças: sem ranking, Pontinho, área dos responsáveis) | `app/onboarding/age.tsx` |
 | 4 | Tela inicial | ✅ saudação, sequência, nível, continuar, missão do dia, desafio rápido, jogos, próxima conquista | `app/(tabs)/index.tsx` |

@@ -37,7 +37,7 @@ export const achievements: Achievement[] = [
   {
     id: 'first-step',
     title: 'Primeiro passo',
-    description: 'Você concluiu sua primeira aula no KIVO.',
+    description: 'Você concluiu sua primeira aula no Kivo Lab.',
     criterion: 'Concluir 1 aula.',
     shape: 'circle',
     glyph: 'footprints',

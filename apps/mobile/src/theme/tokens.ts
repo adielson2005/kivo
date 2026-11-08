@@ -1,5 +1,5 @@
 /**
- * KIVO Design Tokens
+ * Kivo Lab — Design Tokens
  *
  * Fonte única de cores, tipografia, espaçamento, raios e movimento do app.
  * Telas e componentes NUNCA devem usar valores soltos: sempre um token.
@@ -260,7 +260,7 @@ export const typography = {
   callout: { fontFamily: fontFamily.medium, fontSize: 15, lineHeight: 22 },
   caption: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 18 },
   small: { fontFamily: fontFamily.semibold, fontSize: 12, lineHeight: 16 },
-  /** Rótulo técnico em caixa-alta (assinatura editorial do KIVO). */
+  /** Rótulo técnico em caixa-alta (assinatura editorial do Kivo Lab). */
   eyebrow: {
     fontFamily: fontFamily.monoMedium,
     fontSize: 11,

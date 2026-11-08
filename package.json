@@ -1,7 +1,7 @@
 {
   "name": "kivo",
   "private": true,
-  "description": "KIVO — Tecnologia se aprende fazendo.",
+  "description": "Kivo Lab — Tecnologia se aprende fazendo.",
   "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": ">=22"
