@@ -1,0 +1,117 @@
+import type { Href } from 'expo-router';
+
+import type { CategoryKey } from '@/theme/tokens';
+
+export type GameId =
+  | 'algorithm'
+  | 'bug-hunt'
+  | 'complete-code'
+  | 'memory'
+  | 'lightning'
+  | 'network'
+  | 'detective'
+  | 'ui-builder'
+  | 'database'
+  | 'ai-review';
+
+export type GameInfo = {
+  id: GameId;
+  title: string;
+  pitch: string;
+  teaches: string[];
+  category: CategoryKey;
+  /** available = jogável neste protótipo. */
+  status: 'available' | 'in-development';
+  href?: Href;
+};
+
+/**
+ * Catálogo de mini-jogos. Cada jogo é um "motor" no app + fases como dados;
+ * novas fases e jogos do mesmo tipo virão do painel administrativo.
+ */
+export const games: GameInfo[] = [
+  {
+    id: 'algorithm',
+    title: 'Organize o Algoritmo',
+    pitch: 'Coloque os passos na ordem certa — do café ao código.',
+    teaches: ['Sequência lógica', 'Condições', 'Repetições'],
+    category: 'logic',
+    status: 'available',
+    href: '/game/algorithm',
+  },
+  {
+    id: 'bug-hunt',
+    title: 'Encontre o Erro',
+    pitch: 'Ache a linha com problema e escolha a correção.',
+    teaches: ['Sintaxe', 'Depuração', 'Leitura de código'],
+    category: 'security',
+    status: 'available',
+    href: '/game/bug-hunt',
+  },
+  {
+    id: 'complete-code',
+    title: 'Complete o Código',
+    pitch: 'Preencha as lacunas para o programa funcionar.',
+    teaches: ['Variáveis', 'Funções', 'Laços'],
+    category: 'dev',
+    status: 'in-development',
+  },
+  {
+    id: 'memory',
+    title: 'Memória Tecnológica',
+    pitch: 'Associe termos aos seus significados.',
+    teaches: ['Vocabulário técnico', 'Conceitos'],
+    category: 'ai',
+    status: 'in-development',
+  },
+  {
+    id: 'lightning',
+    title: 'Desafio Relâmpago',
+    pitch: 'Perguntas rápidas, com tempo opcional e explicação de cada erro.',
+    teaches: ['Revisão', 'Recuperação de memória'],
+    category: 'career',
+    status: 'in-development',
+  },
+  {
+    id: 'network',
+    title: 'Monte sua Rede',
+    pitch: 'Conecte dispositivos, roteador e servidor até a rede funcionar.',
+    teaches: ['IP', 'DNS', 'Roteadores'],
+    category: 'infra',
+    status: 'in-development',
+  },
+  {
+    id: 'detective',
+    title: 'Detetive Digital',
+    pitch: 'Leia logs e pistas para descobrir o que aconteceu.',
+    teaches: ['Análise de logs', 'Segurança'],
+    category: 'security',
+    status: 'in-development',
+  },
+  {
+    id: 'ui-builder',
+    title: 'Construtor de Interfaces',
+    pitch: 'Monte uma tela organizando componentes.',
+    teaches: ['HTML', 'CSS', 'Hierarquia visual'],
+    category: 'design',
+    status: 'in-development',
+  },
+  {
+    id: 'database',
+    title: 'Banco de Dados',
+    pitch: 'Organize tabelas, chaves e relacionamentos.',
+    teaches: ['SQL', 'Chaves', 'Consultas'],
+    category: 'data',
+    status: 'in-development',
+  },
+  {
+    id: 'ai-review',
+    title: 'Desafio de IA',
+    pitch: 'Avalie uma resposta de IA e melhore a instrução.',
+    teaches: ['Prompts', 'Pensamento crítico'],
+    category: 'ai',
+    status: 'in-development',
+  },
+];
+
+export const gameById = (id: GameId) => games.find((g) => g.id === id)!;

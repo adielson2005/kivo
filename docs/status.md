@@ -1,0 +1,59 @@
+# Status — primeira entrega (2026-11-08)
+
+## Entrega obrigatória (seção 31 da especificação)
+
+| # | Item | Situação | Onde |
+|---|---|---|---|
+| 1 | Splash KIVO | ✅ animado; splash nativo contínuo | `components/brand/BrandSplash.tsx` |
+| 2 | Onboarding | ✅ apresentação, idioma, faixa etária, 5 perguntas curtas, diagnóstico opcional, plano | `app/onboarding/*` |
+| 3 | Faixa etária | ✅ ajusta linguagem e segurança (crianças: sem ranking, Pontinho, área dos responsáveis) | `app/onboarding/age.tsx` |
+| 4 | Tela inicial | ✅ saudação, sequência, nível, continuar, missão do dia, desafio rápido, jogos, próxima conquista | `app/(tabs)/index.tsx` |
+| 5 | Explorar profissões | ✅ 54 profissões em 5 áreas, busca e filtro; 8 com perfil completo | `app/(tabs)/explore.tsx`, `app/career/[id].tsx` |
+| 6 | Roadmap interativo | ✅ caminho com estados, painel de etapa, todas as carreiras | `app/roadmap/[id].tsx` |
+| 7 | Tela de aula | ✅ 3 aulas + 1 avaliação, explicação simples/técnica, glossário tocável | `app/lesson/[id].tsx` |
+| 8 | Mini-jogo de lógica | ✅ Organize o Algoritmo, 4 fases | `app/game/algorithm.tsx` |
+| 9 | Mini-jogo de erros | ✅ Encontre o Erro, 6 fases (inclui código gerado por IA) | `app/game/bug-hunt.tsx` |
+| 10 | Dicionário | ✅ 34 termos, busca em 5 idiomas (com pinyin), favoritos, histórico | `app/dictionary/*` |
+| 11 | Minha biblioteca | ✅ salvos, favoritos, histórico, downloads (explicação do plano Pro) | `app/(tabs)/library.tsx` |
+| 12 | Perfil | ✅ nível, estatísticas, tema, acessibilidade, notificações, competição, idioma dos termos | `app/(tabs)/profile.tsx` |
+| 13 | Missões e conquistas | ✅ 8 missões (diárias, semanais, da trilha), 10 conquistas | `app/missions.tsx` |
+
+## Verificado
+
+- `tsc --noEmit` (strict) sem erros; `eslint` sem problemas.
+- **70 testes passando**: regras de domínio, integridade de todo o conteúdo, serviço de recompensas e fluxos de tela dos dois jogos.
+- Revisão visual no **Expo Web** em viewport de celular (390×844), temas claro e escuro: onboarding completo, Início, aula com glossário, os dois jogos (acerto, erro e dica), roadmap, Explorar, profissão, dicionário e Perfil. Ajustes feitos durante a revisão: anel de progresso na web, ícone das medalhas na web, título espremido em Explorar, pergunta do diagnóstico.
+
+### Rodada de ajuste visual (seção 29)
+
+Revisado também em **celular compacto (320×568)** e **tablet (768×1024)**. Ajustes:
+
+- Código sem ligaduras: `>=`, `==` e `=>` aparecem como se digitam (antes viravam símbolos).
+- Código inline nos textos e no feedback (`` `assim` ``), em fonte mono.
+- Questões verificadas marcam a resposta certa (✓) e a escolha errada (✗); explicação sem repetição.
+- Missões em listas por período, com anel de progresso, em vez de um card por missão.
+- Medalhas bloqueadas mantêm a cor da área; dicionário com tradução em linha própria; etiquetas "Em breve" neutras.
+- Ilustrações novas nas explicações das aulas (computador seguindo instruções, placar, bifurcação).
+- Telas compactas: títulos menores, código menor e seletor de fases numa linha só. Tablets: barra superior alinhada à coluna de conteúdo.
+- Abertura com tempo-limite de segurança: nunca prende o app se a animação não rodar.
+
+## Não verificado
+
+- **Android e iOS nativos**: esta máquina não tem Android SDK, Java ou Xcode. Nada foi executado em emulador ou aparelho. Próximo passo: `pnpm mobile` com Expo Go ou um development build.
+- Leitores de tela reais (TalkBack/VoiceOver). Os rótulos e papéis acessíveis estão no código, mas não foram ouvidos.
+- Desempenho em aparelho de entrada.
+
+## Conhecido / limitações honestas
+
+- Idiomas da interface: só português. Inglês, espanhol, francês e mandarim aparecem como "em breve" (o dicionário já traduz os termos).
+- Conteúdo além dos Fundamentos aparece como "em produção" no roadmap (nunca como bloqueado por plano).
+- 8 dos 10 mini-jogos estão "em desenvolvimento" (aparecem no catálogo com a mecânica descrita).
+- Progresso salvo só no aparelho (ver ADR 0003). Sem conta, login ou sincronização.
+
+## Próximas fases
+
+1. **Backend (Fase 1/5):** `services/api` com FastAPI, PostgreSQL + Alembic, autenticação (Argon2id, tokens com rotação), RBAC, eventos de progresso idempotentes.
+2. **Mobile ligado à API:** TanStack Query, SecureStore, cadastro/login/recuperação de senha.
+3. **Painel administrativo** (Next.js) com editor de aulas e fases no formato de `src/content`.
+4. Execução em emulador Android/iOS e ajustes nativos.
+5. Mais mini-jogos (Complete o Código e Memória Tecnológica são os próximos naturais), i18n da interface.

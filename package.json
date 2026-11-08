@@ -1,0 +1,20 @@
+{
+  "name": "kivo",
+  "private": true,
+  "description": "KIVO — Tecnologia se aprende fazendo.",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "mobile": "pnpm --filter @kivo/mobile start",
+    "mobile:web": "pnpm --filter @kivo/mobile web",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "brand:build": "node brand/build.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

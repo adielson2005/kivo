@@ -1,0 +1,66 @@
+# KIVO
+
+**Tecnologia se aprende fazendo.**
+
+Aplicativo de educação tecnológica, interativo e gamificado, para Android e iOS — do absoluto zero ao nível profissional.
+
+> Status: **Primeira entrega (protótipo mobile funcional)** — identidade visual, design system, onboarding, navegação, roadmap interativo, aulas, dois mini-jogos, dicionário, biblioteca, missões e conquistas. Backend, autenticação e painel administrativo são as próximas fases. Veja [`docs/status.md`](docs/status.md).
+
+## Estrutura do repositório
+
+```
+apps/mobile        App React Native + Expo (SDK 58, Expo Router, TypeScript strict)
+brand/             Gerador da marca (SVG/PNG) e logotipos em todas as versões
+docs/              Arquitetura, design system, ADRs e status
+.github/workflows  CI (lint, tipos e testes)
+```
+
+Pastas previstas e ainda não criadas (só quando houver código real): `services/api` (FastAPI), `apps/admin` (Next.js), `services/runner` (execução isolada), `packages/*`, `infra/`. Ver [`docs/architecture.md`](docs/architecture.md).
+
+## Requisitos
+
+- Node.js 22+
+- pnpm 10 (`corepack enable` ou `npx pnpm@10.34.9`)
+- Para Android/iOS nativo: Android Studio (emulador) ou Xcode; ou o app **Expo Go**/development build no celular.
+
+## Rodando
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm mobile:web
+```
+
+```bash
+pnpm mobile
+```
+
+`pnpm mobile:web` abre no navegador (use o modo de dispositivo móvel do navegador). `pnpm mobile` abre o Expo CLI para escolher Android, iOS ou web.
+
+## Qualidade
+
+```bash
+pnpm typecheck
+```
+
+```bash
+pnpm lint
+```
+
+```bash
+pnpm test
+```
+
+## Marca
+
+Os logotipos e ícones do app são gerados a partir de uma única geometria:
+
+```bash
+pnpm brand:build
+```
+
+Saídas em `brand/logo/` e `apps/mobile/assets/images/`. Folha da marca: `brand/kivo-brand-sheet.png`.
+
+> Antes do lançamento comercial, verificar a disponibilidade de "KIVO" no INPI, domínios e redes sociais. Isso **não** foi verificado.

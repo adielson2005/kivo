@@ -1,0 +1,93 @@
+import { useFonts } from 'expo-font';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { BrandSplash } from '@/components/brand/BrandSplash';
+import { ToastHost } from '@/components/ui/ToastHost';
+import { useLibrary } from '@/store/library';
+import { usePreferences } from '@/store/preferences';
+import { useProfile } from '@/store/profile';
+import { useProgress } from '@/store/progress';
+import { kivoFonts } from '@/theme/fonts';
+import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+
+void SplashScreen.preventAutoHideAsync();
+
+const persisted = [usePreferences, useProfile, useProgress, useLibrary];
+
+/** Espera todas as stores persistidas carregarem do armazenamento local. */
+function useHydrated() {
+  const [hydrated, setHydrated] = useState(() => persisted.every((s) => s.persist.hasHydrated()));
+  useEffect(() => {
+    if (hydrated) return;
+    const check = () => {
+      if (persisted.every((s) => s.persist.hasHydrated())) setHydrated(true);
+    };
+    const unsubs = persisted.map((s) => s.persist.onFinishHydration(check));
+    check();
+    return () => unsubs.forEach((u) => u());
+  }, [hydrated]);
+  return hydrated;
+}
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(kivoFonts);
+  const hydrated = useHydrated();
+  const [splashDone, setSplashDone] = useState(false);
+  const ready = (fontsLoaded || !!fontError) && hydrated;
+  const finishSplash = useCallback(() => setSplashDone(true), []);
+
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <AppShell ready={ready} />
+          {!splashDone ? <BrandSplash ready={ready} onDone={finishSplash} /> : null}
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+function AppShell({ ready }: { ready: boolean }) {
+  const { c, scheme } = useTheme();
+  const onboarded = useProfile((s) => s.onboarded);
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...base,
+    colors: { ...base.colors, background: c.bg, card: c.bg, text: c.text, border: c.border, primary: c.accent },
+  };
+
+  if (!ready) return null;
+
+  return (
+    <NavThemeProvider value={navTheme}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
+        <Stack.Protected guard={onboarded}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="lesson/[id]" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/algorithm" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/bug-hunt" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="career/[id]" />
+          <Stack.Screen name="roadmap/[id]" />
+          <Stack.Screen name="dictionary/index" />
+          <Stack.Screen name="dictionary/[id]" />
+          <Stack.Screen name="missions" />
+          <Stack.Screen name="parents" />
+        </Stack.Protected>
+        <Stack.Protected guard={!onboarded}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+      </Stack>
+      <ToastHost />
+    </NavThemeProvider>
+  );
+}
+
+const styles = StyleSheet.create({ root: { flex: 1 } });

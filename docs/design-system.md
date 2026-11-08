@@ -1,0 +1,68 @@
+# Design system KIVO
+
+Fonte: `apps/mobile/src/theme/tokens.ts`. Telas nunca usam valores soltos.
+
+## Princípios
+
+1. **Editorial antes de dashboard.** Seções com rótulo técnico em mono (`02 · MISSÃO DO DIA`) e título; listas com divisórias finas em vez de um card por item.
+2. **O ponto laranja tem função:** "você está aqui" (aba ativa, nó atual, passo atual). Não é decoração.
+3. **Uma ação principal por tela**, no rodapé, ao alcance do polegar.
+4. **Estado nunca só por cor:** acerto e erro sempre têm ícone (✓/✗) e texto.
+5. **Cantos firmes.** Cápsula só em indicadores pequenos (sequência de estudo).
+
+## Cores
+
+| Token | Claro | Escuro | Uso |
+|---|---|---|---|
+| `bg` | `#F7F4EC` marfim | `#060C22` | fundo das telas |
+| `surface` | `#FFFFFF` | `#0E1733` | listas, opções |
+| `hero` | `#0B1533` marinho | `#14244F` | bloco "continuar", toasts |
+| `text` | `#1A1F2C` grafite | `#F3EFE6` | texto |
+| `textMuted` | `#5A6273` | `#A9B1C7` | apoio (≥ 4,5:1) |
+| `primary` | `#2457E6` | `#7FA2FF` | links e seleção |
+| `accent` | `#FF7A2F` | `#FF7A2F` | ação principal e ponto KIVO |
+| `onAccent` | `#0B1533` | `#0B1533` | texto sobre laranja (6,9:1) |
+| `success` / `successFill` | `#0B7A6C` / `#19B39E` | `#3DD2BC` / `#19B39E` | progresso e acerto |
+| `danger` | `#C9353B` | `#FF8A8E` | erro (sempre com ícone) |
+
+Cores de categoria (lógica, desenvolvimento, segurança, IA, dados, infra, design, carreira) existem em `fg`/`soft`/`ink` para os dois temas e são usadas só em etiquetas, ilustrações e jogos.
+
+## Tipografia
+
+Manrope (cada peso é uma família) + JetBrains Mono.
+
+| Variante | Tamanho/linha | Uso |
+|---|---|---|
+| `display` | 34/40 ExtraBold | marcos (resultado, nome da profissão) |
+| `title` | 26/32 ExtraBold | título de tela |
+| `heading` | 20/26 Bold | seção |
+| `subheading` | 17/23 Bold | item de lista, opção |
+| `question` | 21/29 Bold | enunciado de questão |
+| `body` | 16/24 Medium | texto |
+| `callout` | 15/22 Medium | texto de apoio |
+| `caption` / `small` | 13/18, 12/16 SemiBold | metadados |
+| `eyebrow` | 11/14 Mono, caixa-alta | rótulo técnico |
+| `code` | 14/22 Mono | código |
+| `stat` | 22/26 ExtraBold | XP, nível |
+
+Títulos crescem até 1,35× com a fonte do sistema; texto corrido até 1,8×.
+
+**Código nunca usa ligaduras** (`fontVariant: no-contextual`): quem aprende precisa ver `>=` e não `≥`. Nos textos de conteúdo, `` `crases` `` viram código inline em mono. Em telas com menos de 360 pt, títulos de destaque e código ficam um pouco menores (`hooks/useLayout.ts`).
+
+## Espaço, raio e toque
+
+- Espaço base 4: `4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 56`. Margem lateral 20.
+- Raios: 6 · 10 · 14 (botões) · 20 (blocos) · 28 (hero, painéis).
+- Toque mínimo 48; botões 54 de altura. Conteúdo limitado a 560 de largura em tablets e web.
+
+## Componentes (`src/components/ui`)
+
+`Text` · `Button` (primary, secondary, outline, quiet) · `IconButton` · `Screen` (área segura + rodapé fixo) · `TopBar` · `Section`/`Tag`/`Surface` · `ListGroup`/`ListRow`/`SwitchRow`/`IconTile` · `Chip`/`OptionCard`/`Segmented` · `ProgressBar`/`ProgressRing`/`StepDots` · `Sheet` (painel inferior) · `TextField`/`SearchField` · `ToastHost`.
+
+Aprendizagem (`src/components/learning`): `CodeBlock` (realce e linhas tocáveis), `OrderBoard` (montar sequências por toque), `FeedbackPanel`, `ResultView`, `RichText` (termos do dicionário tocáveis), `QuickChallengeCard`, `GameTile`, `LevelPicker`.
+
+Arte (`src/components/art`): `GameArt` (10 jogos), `Scene` (onboarding e aulas), `Badge` (medalhas geométricas), `DotBuddy` (personagem infantil).
+
+## Movimento
+
+140/220/360 ms. Animações curtas e com função (feedback, progresso, transição de etapa). Tudo respeita "reduzir movimento" do sistema e o ajuste do app (Perfil → Reduzir movimento).
