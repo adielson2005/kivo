@@ -27,7 +27,7 @@ import { OrderBoard } from '@/components/learning/OrderBoard';
 import { ReadingSheet } from '@/components/learning/ReadingSheet';
 import { ResultView } from '@/components/learning/ResultView';
 import { RichText } from '@/components/learning/RichText';
-import { MascotHead, MascotSay, MascotTip, type MascotFace } from '@/components/mascot/Mascot';
+import { Mascot, MascotHead, MascotSay, MascotTip, type MascotFace } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { OptionCard } from '@/components/ui/Choice';
 import { IconButton } from '@/components/ui/IconButton';
@@ -377,6 +377,9 @@ export default function LessonScreen() {
             <Text variant="display" accessibilityRole="header">
               {lesson.title}
             </Text>
+            <View style={[styles.mascotStage, { backgroundColor: c.surfaceMuted, borderColor: c.border }]}>
+              <Mascot pose={assessment ? 'laptop' : 'point'} face={assessment ? 'focus' : 'happy'} size={120} />
+            </View>
             <MascotSay
               pose={assessment ? 'think' : 'point'}
               face={assessment ? 'focus' : 'happy'}
@@ -636,6 +639,7 @@ const styles = StyleSheet.create({
   topActions: { flexDirection: 'row' },
   step: { gap: space.lg, paddingTop: space.sm },
   stepHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 34 },
+  mascotStage: { borderRadius: radius.xl, borderWidth: 1, paddingVertical: space.md, alignItems: 'center', justifyContent: 'center' },
   art: { alignItems: 'center' },
   objective: { borderRadius: radius.md, padding: space.lg, gap: space.xs },
   outline: { gap: space.sm },

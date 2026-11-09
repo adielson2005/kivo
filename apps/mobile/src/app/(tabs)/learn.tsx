@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { GameArt } from '@/components/art/GameArt';
 import { GameTile } from '@/components/learning/GameTile';
 import { ReadingSheet } from '@/components/learning/ReadingSheet';
-import { MascotTip } from '@/components/mascot/Mascot';
+import { Mascot, MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Columns } from '@/components/ui/Columns';
 import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
@@ -209,6 +209,23 @@ export default function LearnScreen() {
         </Text>
       </View>
 
+      <View style={[styles.studyHero, { backgroundColor: c.hero, borderColor: c.border }]}>
+        <View style={styles.studyHeroBody}>
+          <Mascot pose="laptop" face="happy" size={120} />
+          <View style={styles.flex}>
+            <Text variant="eyebrow" color={c.onHeroMuted}>
+              Área de estudo
+            </Text>
+            <Text variant="title" color={c.onHero}>
+              O Kivo te guia em cada passo
+            </Text>
+            <Text variant="callout" color={c.onHeroMuted}>
+              Aulas, revisão e desafio em um só lugar, com o mascote da marca sempre presente.
+            </Text>
+          </View>
+        </View>
+      </View>
+
       <MascotTip
         face="wink"
         text="Escolha no seu ritmo: **aula**, **jogo** ou **prova**. Errar aqui faz parte — o que ficar difícil volta na Revisão, explicado de outro jeito.">
@@ -274,6 +291,8 @@ export default function LearnScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { gap: space.xs },
+  studyHero: { borderWidth: 1, borderRadius: radius.xl, padding: space.lg },
+  studyHeroBody: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   track: { borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   empty: { flexDirection: 'row', gap: space.md, padding: space.lg, borderRadius: radius.md, alignItems: 'center' },
