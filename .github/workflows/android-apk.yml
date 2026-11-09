@@ -1,0 +1,102 @@
+name: Android APK
+
+# Gera um APK instalável do Kivo Lab (prévia para testes, não é a versão da loja).
+# Roda sob demanda (aba Actions → "Android APK" → Run workflow) ou ao criar uma tag v*.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Publicar o APK na página de releases
+        type: boolean
+        default: true
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Gerar APK (Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: pnpm install --frozen-lockfile
+
+      # O projeto nativo é gerado a partir do app.json (Continuous Native Generation).
+      - name: Gerar o projeto Android
+        working-directory: apps/mobile
+        run: |
+          npx expo prebuild --platform android --no-install
+          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> android/gradle.properties
+
+      # arm64-v8a cobre praticamente todos os celulares Android atuais e deixa o APK menor.
+      - name: Compilar o APK de release
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+
+      - name: Assinar e nomear o APK
+        id: apk
+        working-directory: apps/mobile
+        run: |
+          VERSION=$(node -p "require('./app.json').expo.version")
+          OUT="$GITHUB_WORKSPACE/kivo-lab-$VERSION.apk"
+          DIR=android/app/build/outputs/apk/release
+          ls -la "$DIR"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          if [ -f "$DIR/app-release.apk" ] && "$BT/apksigner" verify "$DIR/app-release.apk"; then
+            cp "$DIR/app-release.apk" "$OUT"
+          else
+            # Sem assinatura: usa a chave de teste do projeto gerado (sempre a mesma),
+            # para que uma prévia nova instale por cima da anterior.
+            SRC=$(ls "$DIR"/*.apk | head -1)
+            KS=android/app/debug.keystore
+            if [ ! -f "$KS" ]; then
+              keytool -genkeypair -keystore "$KS" -storepass android -alias androiddebugkey -keypass android \
+                -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            fi
+            "$BT/zipalign" -f -p 4 "$SRC" aligned.apk
+            "$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --out "$OUT" aligned.apk
+          fi
+          "$BT/apksigner" verify --print-certs "$OUT"
+          ls -la "$OUT"
+          echo "path=$OUT" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kivo-lab-apk
+          path: ${{ steps.apk.outputs.path }}
+          retention-days: 30
+
+      - name: Publicar na página de releases
+        if: startsWith(github.ref, 'refs/tags/') || inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v${{ steps.apk.outputs.version }}-preview.${{ github.run_number }}"
+          fi
+          gh release create "$TAG" "${{ steps.apk.outputs.path }}" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Kivo Lab ${{ steps.apk.outputs.version }} · Android (prévia)" \
+            --notes-file .github/apk-release-notes.md

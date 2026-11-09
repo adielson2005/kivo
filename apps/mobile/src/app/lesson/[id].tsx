@@ -381,7 +381,7 @@ export default function LessonScreen() {
               <Mascot pose={assessment ? 'laptop' : 'point'} face={assessment ? 'focus' : 'happy'} size={120} />
             </View>
             <MascotSay
-              pose={assessment ? 'think' : 'point'}
+              pose={assessment ? 'think' : 'wave'}
               face={assessment ? 'focus' : 'happy'}
               text={step.say ?? 'Oi! Vou estudar com você. Vá no seu ritmo.'}
               textStyle={read('callout')}

@@ -9,3 +9,6 @@ jest.mock('expo-speech', () => ({
   stop: jest.fn(() => Promise.resolve()),
   isSpeakingAsync: jest.fn(() => Promise.resolve(false)),
 }));
+
+// O mascote anima em laço infinito; nos testes ele fica parado (mesmo desenho, sem timers).
+globalThis.__KIVO_STATIC_MASCOT__ = true;

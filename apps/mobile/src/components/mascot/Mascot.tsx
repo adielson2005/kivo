@@ -1,13 +1,15 @@
-import { type ReactNode, useMemo } from 'react';
-import { StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
 
 import { RichText } from '@/components/learning/RichText';
+import { haptic } from '@/lib/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
-import { MASCOT_RATIO, type MascotFace, type MascotPose, mascotSvg } from './mascotSvg';
+import { defaultFace, MASCOT_RATIO, type MascotFace, type MascotPose, mascotLayers, mascotSvg } from './mascotSvg';
+import { ORIGIN, useMascotMotion } from './useMascotMotion';
 
 export type { MascotFace, MascotPose };
 
@@ -17,7 +19,11 @@ const poseLabel: Record<MascotPose, string> = {
   think: 'pensando',
   point: 'apontando uma dica',
   laptop: 'estudando no notebook',
+  wave: 'acenando',
 };
+
+/** Testes desligam os laços infinitos de animação (ver jest.setup.js). */
+const STATIC = (globalThis as { __KIVO_STATIC_MASCOT__?: boolean }).__KIVO_STATIC_MASCOT__ === true;
 
 type MascotProps = {
   pose?: MascotPose;
@@ -25,21 +31,98 @@ type MascotProps = {
   /** Altura em pt. */
   size?: number;
   label?: string;
+  /** Animação de entrada (aparecer subindo). */
   animate?: boolean;
+  /** Movimento contínuo: respirar, piscar e o gesto da pose. */
+  motion?: boolean;
+  /** Toque faz o mascote pular e sorrir. */
+  interactive?: boolean;
   style?: ViewStyle;
 };
 
-/** Mascote oficial da Kivo Lab, corpo inteiro. */
-export function Mascot({ pose = 'thumbsUp', face, size = 140, label, animate = true, style }: MascotProps) {
-  const xml = useMemo(() => mascotSvg({ pose, face }), [pose, face]);
+/**
+ * Mascote oficial da Kivo Lab, corpo inteiro e animado.
+ * O desenho é montado em camadas (sombra, braços, corpo, cabeça, olhos e efeitos)
+ * para que cada parte se mova: respira, pisca, balança a cabeça e faz o gesto da pose.
+ * Respeita "reduzir movimento" (do sistema e do app): aí fica parado.
+ */
+export function Mascot({
+  pose = 'thumbsUp',
+  face,
+  size = 140,
+  label,
+  animate = true,
+  motion = true,
+  interactive = true,
+  style,
+}: MascotProps) {
+  const { reduceMotion } = useTheme();
+  const [reacting, setReacting] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const currentFace: MascotFace = reacting ? 'joy' : (face ?? defaultFace[pose]);
+  const layers = useMemo(() => mascotLayers({ pose, face: currentFace }), [pose, currentFace]);
+  const live = motion && !reduceMotion && !STATIC;
+  const m = useMascotMotion(pose, size, live);
+  const w = size * MASCOT_RATIO.full;
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  const layer = (xml: string, key: string, anim?: object, origin?: string) =>
+    xml ? (
+      <Animated.View key={key} pointerEvents="none" style={[StyleSheet.absoluteFill, origin ? { transformOrigin: origin } : null, anim]}>
+        <SvgXml xml={xml} width={w} height={size} />
+      </Animated.View>
+    ) : null;
+
+  // Braço da frente principal: o direito acena e aponta; nas outras poses é o esquerdo.
+  const originA = pose === 'wave' || pose === 'point' ? ORIGIN.right : ORIGIN.left;
+
+  const figure = (
+    <View style={{ width: w, height: size }}>
+      {layer(layers.shadow, 'shadow', m.shadow, ORIGIN.shadow)}
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transformOrigin: ORIGIN.body }, m.body]}>
+        {layers.back.map((xml, i) => layer(xml, `back-${i}`))}
+        {layer(layers.body, 'body')}
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transformOrigin: ORIGIN.head }, m.head]}>
+          <SvgXml xml={layers.head} width={w} height={size} />
+          {layer(layers.eyes, 'eyes', m.eyes, ORIGIN.eyes)}
+        </Animated.View>
+        {layer(layers.props, 'props')}
+        {layers.front.map((xml, i) => layer(xml, `front-${i}`, i === 0 ? m.frontA : m.frontB, i === 0 ? originA : ORIGIN.right))}
+        {layer(layers.extras, 'extras', m.extras, pose === 'think' ? ORIGIN.question : ORIGIN.sparks)}
+      </Animated.View>
+    </View>
+  );
+
+  const description = label ?? `Mascote da Kivo Lab ${poseLabel[pose]}`;
+
   return (
-    <Animated.View
-      entering={animate ? FadeInDown.duration(320) : undefined}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={label ?? `Mascote da Kivo Lab ${poseLabel[pose]}`}
-      style={style}>
-      <SvgXml xml={xml} width={size * MASCOT_RATIO.full} height={size} />
+    <Animated.View entering={animate ? FadeInDown.duration(320) : undefined} style={style}>
+      {interactive ? (
+        <Pressable
+          accessibilityRole="imagebutton"
+          accessibilityLabel={description}
+          accessibilityHint="Toque para o mascote reagir"
+          testID="mascot"
+          onPress={() => {
+            haptic.tap();
+            m.react();
+            setReacting(true);
+            if (timer.current) clearTimeout(timer.current);
+            timer.current = setTimeout(() => setReacting(false), 1200);
+          }}>
+          {figure}
+        </Pressable>
+      ) : (
+        <View accessible accessibilityRole="image" accessibilityLabel={description} testID="mascot">
+          {figure}
+        </View>
+      )}
     </Animated.View>
   );
 }

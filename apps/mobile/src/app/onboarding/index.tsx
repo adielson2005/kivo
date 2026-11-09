@@ -89,7 +89,7 @@ export default function OnboardingIntro() {
             importantForAccessibility={i === index ? 'auto' : 'no-hide-descendants'}>
             <View style={styles.art}>
               {p.art === 'mascot' ? (
-                <Mascot pose="thumbsUp" size={Math.min(220, width * 0.55)} label="Mascote da Kivo Lab dando boas-vindas com sinal de positivo" />
+                <Mascot pose="wave" size={Math.min(220, width * 0.55)} label="Mascote da Kivo Lab acenando para dar boas-vindas" />
               ) : (
                 <Scene id={p.art} width={Math.min(width - gutter * 2, 340)} />
               )}

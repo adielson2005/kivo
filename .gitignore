@@ -2,6 +2,11 @@ node_modules/
 .expo/
 dist/
 web-build/
+# Projetos nativos gerados (CNG): `expo prebuild` cria, nunca versionamos
+apps/mobile/android/
+apps/mobile/ios/
+*.apk
+*.aab
 coverage/
 *.tsbuildinfo
 .env

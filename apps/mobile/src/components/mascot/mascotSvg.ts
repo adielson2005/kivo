@@ -11,7 +11,7 @@
  * símbolo K-caminho com o ponto laranja.
  */
 
-export type MascotPose = 'thumbsUp' | 'celebrate' | 'think' | 'point' | 'laptop';
+export type MascotPose = 'thumbsUp' | 'celebrate' | 'think' | 'point' | 'laptop' | 'wave';
 export type MascotFace = 'happy' | 'joy' | 'curious' | 'think' | 'wink' | 'focus';
 
 export type MascotOptions = {
@@ -42,6 +42,7 @@ export const defaultFace: Record<MascotPose, MascotFace> = {
   think: 'think',
   point: 'wink',
   laptop: 'focus',
+  wave: 'happy',
 };
 
 type P = [number, number];
@@ -113,7 +114,8 @@ function eyes(face: MascotFace): string {
   }
 }
 
-function head(face: MascotFace): string {
+/** Cabeça sem os olhos (os olhos são uma camada própria, para piscar). */
+function headBase(): string {
   return `
   <g>
     <path d="M50 60 L40 12 Q39 4 47 7 L88 32 Z" fill="${C.blue}" stroke="${C.blue}" stroke-width="6" stroke-linejoin="round"/>
@@ -127,14 +129,18 @@ function head(face: MascotFace): string {
     <path d="M62 86 Q68 68 88 61" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.14"/>
     <circle cx="66" cy="113" r="5" fill="${C.orange}" opacity="0.85"/>
     <circle cx="134" cy="113" r="5" fill="${C.orange}" opacity="0.85"/>
-    ${eyes(face)}
   </g>`;
 }
+
+function head(face: MascotFace): string {
+  return `<g>${headBase()}${eyes(face)}</g>`;
+}
+
+const shadow = `<ellipse cx="100" cy="232" rx="50" ry="5" fill="${C.navy900}" opacity="0.14"/>`;
 
 function torso(): string {
   return `
   <g>
-    <ellipse cx="100" cy="232" rx="50" ry="5" fill="${C.navy900}" opacity="0.14"/>
     <rect x="72" y="192" width="22" height="22" rx="8" fill="${C.navy800}"/>
     <rect x="106" y="192" width="22" height="22" rx="8" fill="${C.navy800}"/>
     <rect x="56" y="219" width="42" height="10" rx="5" fill="#FFFFFF" stroke="#CFC7B6" stroke-width="1.5"/>
@@ -173,41 +179,74 @@ function laptop(): string {
   <rect x="48" y="206" width="104" height="9" rx="4.5" fill="${C.navy800}"/>`;
 }
 
+/** Ombros: pivôs dos braços (também usados nas animações). */
+export const SHOULDER = { left: [64, 148] as P, right: [136, 148] as P };
+
+type PoseParts = { back: string[]; front: string[]; props: string; extras: string };
+
+function poseParts(pose: MascotPose): PoseParts {
+  const L = SHOULDER.left;
+  const R = SHOULDER.right;
+  const downR = arm(R, [156, 170], [150, 186]);
+  switch (pose) {
+    case 'thumbsUp':
+      return { back: [downR], front: [arm(L, [36, 150], [30, 114], 'thumb')], props: '', extras: '' };
+    case 'celebrate':
+      return { back: [], front: [arm(L, [36, 150], [30, 114]), arm(R, [164, 150], [170, 114])], props: '', extras: sparks };
+    case 'think':
+      return { back: [downR], front: [arm(L, [60, 178], [88, 156])], props: '', extras: question };
+    case 'point':
+      return { back: [arm(L, [42, 162], [58, 182])], front: [arm(R, [160, 152], [178, 136], 'finger')], props: '', extras: '' };
+    case 'laptop':
+      return { back: [], front: [arm(L, [50, 172], [66, 190]), arm(R, [150, 172], [134, 190])], props: laptop(), extras: '' };
+    case 'wave':
+      // Braço direito levantado (acena); o esquerdo descansa ao lado do corpo.
+      return { back: [arm(L, [44, 170], [50, 186])], front: [arm(R, [162, 146], [168, 108])], props: '', extras: '' };
+  }
+}
+
+const svg = (viewBox: string, content: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${content}</svg>`;
+
 /** SVG completo do mascote. */
 export function mascotSvg({ pose = 'thumbsUp', face, headOnly = false }: MascotOptions = {}): string {
   const f = face ?? defaultFace[pose];
-  if (headOnly) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MASCOT_VIEWBOX.head}">${head(f)}</svg>`;
-  }
-  const L: P = [64, 148];
-  const R: P = [136, 148];
-  const downR = arm(R, [156, 170], [150, 186]);
-  let back = '';
-  let front = '';
-  let props = '';
-  let extras = '';
-  switch (pose) {
-    case 'thumbsUp':
-      back = downR;
-      front = arm(L, [36, 150], [30, 114], 'thumb');
-      break;
-    case 'celebrate':
-      front = arm(L, [36, 150], [30, 114]) + arm(R, [164, 150], [170, 114]);
-      extras = sparks;
-      break;
-    case 'think':
-      back = downR;
-      front = arm(L, [60, 178], [88, 156]);
-      extras = question;
-      break;
-    case 'point':
-      back = arm(L, [42, 162], [58, 182]);
-      front = arm(R, [160, 152], [178, 136], 'finger');
-      break;
-    case 'laptop':
-      props = laptop();
-      front = arm(L, [50, 172], [66, 190]) + arm(R, [150, 172], [134, 190]);
-      break;
-  }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MASCOT_VIEWBOX.full}">${back}${torso()}${strings}${head(f)}${props}${front}${extras}</svg>`;
+  if (headOnly) return svg(MASCOT_VIEWBOX.head, head(f));
+  const p = poseParts(pose);
+  return svg(
+    MASCOT_VIEWBOX.full,
+    `${shadow}${p.back.join('')}${torso()}${strings}${head(f)}${p.props}${p.front.join('')}${p.extras}`,
+  );
+}
+
+/**
+ * O mesmo desenho em camadas (mesmo viewBox, empilhadas na mesma ordem),
+ * para animar cada parte: sombra, braços, corpo, cabeça, olhos e efeitos.
+ * Sobrepostas, as camadas reproduzem exatamente `mascotSvg`.
+ */
+export type MascotLayers = {
+  shadow: string;
+  back: string[];
+  body: string;
+  head: string;
+  eyes: string;
+  /** Acessórios na frente do corpo e atrás dos braços (notebook). */
+  props: string;
+  front: string[];
+  extras: string;
+};
+
+export function mascotLayers({ pose = 'thumbsUp', face }: Omit<MascotOptions, 'headOnly'> = {}): MascotLayers {
+  const f = face ?? defaultFace[pose];
+  const p = poseParts(pose);
+  const full = (content: string) => (content ? svg(MASCOT_VIEWBOX.full, content) : '');
+  return {
+    shadow: full(shadow),
+    back: p.back.map(full),
+    body: full(`${torso()}${strings}`),
+    head: full(headBase()),
+    eyes: full(eyes(f)),
+    props: full(p.props),
+    front: p.front.map(full),
+    extras: full(p.extras),
+  };
 }
