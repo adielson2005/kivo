@@ -39,6 +39,16 @@ pnpm mobile
 
 `pnpm mobile:web` abre no navegador: em telas largas (≥ 1024 px) o app usa menu lateral, colunas e diálogos centralizados; em janelas estreitas ou no modo de dispositivo móvel, o layout de celular. `pnpm mobile` abre o Expo CLI para escolher Android, iOS ou web.
 
+## APK para Android
+
+O APK de prévia é gerado no GitHub Actions (não precisa de Android Studio):
+
+1. GitHub → **Actions** → **Android APK** → **Run workflow**.
+2. Em ~20–30 min o arquivo aparece em **Releases** (`kivo-lab-<versão>.apk`) e como artefato da execução.
+3. No celular: baixe, abra e permita "instalar apps desconhecidos".
+
+Também dá para criar uma tag `v*` (ex.: `git tag v0.2.0 && git push --tags`). É uma prévia assinada com chave de teste, para arm64 (celulares atuais). Para a Google Play, use o perfil `production` do `eas.json` (`npx eas-cli@latest build -p android --profile production`), que gera AAB com a chave da conta Expo.
+
 ## Qualidade
 
 ```bash

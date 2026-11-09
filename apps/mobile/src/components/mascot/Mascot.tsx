@@ -185,7 +185,7 @@ export function SpeechBubble({
 }) {
   const { c } = useTheme();
   return (
-    <Animated.View entering={FadeIn.duration(260)} style={[styles.bubble, styles.bubbleFree, { backgroundColor: c.surface, borderColor: c.border }]} testID={testID}>
+    <Animated.View entering={FadeIn.duration(260)} style={[styles.bubbleFree, { backgroundColor: c.surface, borderColor: c.border }]} testID={testID}>
       <View style={[styles.tail, styles.tailUp, { backgroundColor: c.surface, borderColor: c.border }]} />
       <RichText variant="callout" source={text} style={textStyle} />
       {children ? <View style={styles.actions}>{children}</View> : null}
@@ -236,7 +236,8 @@ const styles = StyleSheet.create({
     paddingVertical: space.md,
   },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm },
-  bubbleFree: { flex: 0, borderBottomLeftRadius: radius.lg },
+  // Balão solto (coluna): cresce com o texto, sem o flex: 1 do balão em linha.
+  bubbleFree: { borderWidth: 1, borderRadius: radius.lg, paddingHorizontal: space.lg, paddingVertical: space.md },
   tailUp: { left: '50%', bottom: undefined, top: -7, marginLeft: -6, borderLeftWidth: 1, borderTopWidth: 1, borderBottomWidth: 0 },
   tail: {
     position: 'absolute',
