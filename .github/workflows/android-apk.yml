@@ -44,7 +44,10 @@ jobs:
         working-directory: apps/mobile
         run: |
           npx expo prebuild --platform android --no-install
-          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> android/gradle.properties
+          # O arquivo gerado não termina com quebra de linha: começar com \n evita
+          # grudar na última propriedade (expo.inlineModules.watchedDirectories=[]).
+          printf '\norg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\n' >> android/gradle.properties
+          tail -n 4 android/gradle.properties
 
       # arm64-v8a cobre praticamente todos os celulares Android atuais e deixa o APK menor.
       - name: Compilar o APK de release
