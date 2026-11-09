@@ -1,4 +1,4 @@
-import type { GameId } from './games';
+import { type GameId, gamePaths } from './games';
 import { areaModules, type Level, type ModuleKind, professionById } from './professions';
 
 export type NodeTarget =
@@ -57,6 +57,15 @@ const fundamentals1: RoadmapStage = {
       target: { type: 'lesson', id: 'variaveis' },
     },
     {
+      id: 'f-memoria',
+      title: 'Memória Tecnológica',
+      kind: 'game',
+      minutes: 4,
+      objective: 'Aprender as primeiras palavras da tecnologia ligando termo e significado.',
+      activities: ['Fase 1: partes do computador', 'Fase 2: palavras da programação'],
+      target: { type: 'game', id: 'memory', levels: ['computador', 'programacao'] },
+    },
+    {
       id: 'f-condicoes',
       title: 'Condições',
       kind: 'lesson',
@@ -66,6 +75,15 @@ const fundamentals1: RoadmapStage = {
       target: { type: 'lesson', id: 'condicoes' },
     },
     {
+      id: 'f-completar',
+      title: 'Complete o Código',
+      kind: 'game',
+      minutes: 5,
+      objective: 'Completar programas curtos com variáveis e condições.',
+      activities: ['Fase 1: primeira mensagem', 'Fase 2: somar pontos', 'Fase 3: aprovado ou não?'],
+      target: { type: 'game', id: 'complete-code', levels: ['mensagem', 'pontos', 'aprovado'] },
+    },
+    {
       id: 'f-bugs',
       title: 'Encontre o Erro',
       kind: 'game',
@@ -73,6 +91,15 @@ const fundamentals1: RoadmapStage = {
       objective: 'Ler código com atenção e corrigir erros de sintaxe e de nome.',
       activities: ['Fase 1: dois-pontos', 'Fase 2: nome errado'],
       target: { type: 'game', id: 'bug-hunt', levels: ['dois-pontos', 'nome-errado'] },
+    },
+    {
+      id: 'f-relampago',
+      title: 'Desafio Relâmpago: revisão',
+      kind: 'game',
+      minutes: 4,
+      objective: 'Revisar a etapa com perguntas rápidas — com ou sem tempo.',
+      activities: ['Rodada de lógica', 'Rodada de Python'],
+      target: { type: 'game', id: 'lightning', levels: ['logica', 'python'] },
     },
     {
       id: 'f-checkpoint',
@@ -118,6 +145,24 @@ const fundamentals2: RoadmapStage = {
       objective: 'Encontrar erros de lógica — inclusive em código gerado por IA.',
       activities: ['Fases 3 a 6'],
       target: { type: 'game', id: 'bug-hunt', levels: ['senha-js', 'contagem', 'carrinho-js', 'media-ia'] },
+    },
+    {
+      id: 'f-completar-2',
+      title: 'Complete o Código: laços e funções',
+      kind: 'game',
+      minutes: 5,
+      objective: 'Completar um laço e uma função de verdade.',
+      activities: ['Fase 4: contar até 3', 'Fase 5: função dobro'],
+      target: { type: 'game', id: 'complete-code', levels: ['contar', 'dobro'] },
+    },
+    {
+      id: 'f-memoria-2',
+      title: 'Memória Tecnológica: internet e segurança',
+      kind: 'game',
+      minutes: 5,
+      objective: 'Entender as palavras de redes e segurança.',
+      activities: ['Fase 3: como a internet funciona', 'Fase 4: segurança digital'],
+      target: { type: 'game', id: 'memory', levels: ['internet', 'seguranca'] },
     },
     { id: 'f-listas', title: 'Listas', kind: 'lesson', minutes: 5, objective: 'Guardar vários valores em uma só variável.', activities: ['Microaula', 'Percorrer listas'] },
     { id: 'f-projeto', title: 'Projeto: calculadora de gorjeta', kind: 'project', minutes: 20, objective: 'Juntar variáveis, condições e funções em um programa útil.', activities: ['3 etapas guiadas', 'Critérios de avaliação'] },
@@ -239,7 +284,8 @@ export function hrefForNode(node: RoadmapNode, completedLevels: Record<string, u
   if (!node.target) return null;
   if (node.target.type === 'lesson') return { pathname: '/lesson/[id]' as const, params: { id: node.target.id } };
   const level = node.target.levels.find((l) => !completedLevels[l]) ?? node.target.levels[0];
-  const pathname = node.target.id === 'algorithm' ? ('/game/algorithm' as const) : ('/game/bug-hunt' as const);
+  const pathname = gamePaths[node.target.id as keyof typeof gamePaths];
+  if (!pathname) return null;
   return { pathname, params: { level } };
 }
 

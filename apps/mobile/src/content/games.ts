@@ -14,6 +14,17 @@ export type GameId =
   | 'database'
   | 'ai-review';
 
+/** Rotas dos jogos jogáveis. */
+export const gamePaths = {
+  algorithm: '/game/algorithm',
+  'bug-hunt': '/game/bug-hunt',
+  'complete-code': '/game/complete-code',
+  memory: '/game/memory',
+  lightning: '/game/lightning',
+} as const satisfies Partial<Record<GameId, string>>;
+
+export type GamePath = (typeof gamePaths)[keyof typeof gamePaths];
+
 export type GameInfo = {
   id: GameId;
   title: string;
@@ -37,7 +48,7 @@ export const games: GameInfo[] = [
     teaches: ['Sequência lógica', 'Condições', 'Repetições'],
     category: 'logic',
     status: 'available',
-    href: '/game/algorithm',
+    href: gamePaths.algorithm,
   },
   {
     id: 'bug-hunt',
@@ -46,23 +57,25 @@ export const games: GameInfo[] = [
     teaches: ['Sintaxe', 'Depuração', 'Leitura de código'],
     category: 'security',
     status: 'available',
-    href: '/game/bug-hunt',
+    href: gamePaths['bug-hunt'],
   },
   {
     id: 'complete-code',
     title: 'Complete o Código',
     pitch: 'Preencha as lacunas para o programa funcionar.',
-    teaches: ['Variáveis', 'Funções', 'Laços'],
+    teaches: ['Variáveis', 'Condições', 'Laços', 'Funções'],
     category: 'dev',
-    status: 'in-development',
+    status: 'available',
+    href: gamePaths['complete-code'],
   },
   {
     id: 'memory',
     title: 'Memória Tecnológica',
-    pitch: 'Associe termos aos seus significados.',
+    pitch: 'Ligue cada palavra da tecnologia ao seu significado.',
     teaches: ['Vocabulário técnico', 'Conceitos'],
     category: 'ai',
-    status: 'in-development',
+    status: 'available',
+    href: gamePaths.memory,
   },
   {
     id: 'lightning',
@@ -70,7 +83,8 @@ export const games: GameInfo[] = [
     pitch: 'Perguntas rápidas, com tempo opcional e explicação de cada erro.',
     teaches: ['Revisão', 'Recuperação de memória'],
     category: 'career',
-    status: 'in-development',
+    status: 'available',
+    href: gamePaths.lightning,
   },
   {
     id: 'network',

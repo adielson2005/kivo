@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Badge } from '@/components/art/Badge';
+import { ReadingControls } from '@/components/learning/ReadingSheet';
 import { MascotHead } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Columns } from '@/components/ui/Columns';
@@ -156,6 +157,10 @@ export default function ProfileScreen() {
         side={
           <>
             {/* Configurações */}
+            <Section eyebrow="Leitura">
+              <ReadingControls withTitle={false} />
+            </Section>
+
             <Section eyebrow="Aparência e acessibilidade">
               <Segmented<ThemePreference>
                 label="Tema"

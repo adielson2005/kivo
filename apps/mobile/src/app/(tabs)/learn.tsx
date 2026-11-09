@@ -1,22 +1,24 @@
 import { type Href, useRouter } from 'expo-router';
-import { ArrowRight, Code2, RotateCcw } from 'lucide-react-native';
+import { ArrowRight, Check, ClipboardCheck, Code2, RotateCcw } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { GameArt } from '@/components/art/GameArt';
 import { GameTile } from '@/components/learning/GameTile';
+import { ReadingSheet } from '@/components/learning/ReadingSheet';
 import { MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Columns } from '@/components/ui/Columns';
 import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Screen } from '@/components/ui/Screen';
-import { Section, Tag } from '@/components/ui/Section';
+import { Section, Tag, TextLink } from '@/components/ui/Section';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { concepts } from '@/content/concepts';
 import { type Course, courses } from '@/content/courses';
 import { games } from '@/content/games';
+import { assessmentList, gradedSteps, passMark } from '@/content/lessons';
 import { useLayout } from '@/hooks/useLayout';
 import { useTrack } from '@/hooks/useTrack';
 import { useProgress } from '@/store/progress';
@@ -34,6 +36,8 @@ export default function LearnScreen() {
   const { c, tone } = useTheme();
   const track = useTrack();
   const conceptStats = useProgress((s) => s.concepts);
+  const completedLessons = useProgress((s) => s.completedLessons);
+  const [reading, setReading] = useState(false);
   const [course, setCourse] = useState<Course | null>(null);
   const { desktop } = useLayout();
 
@@ -117,7 +121,7 @@ export default function LearnScreen() {
     <Section eyebrow="Mini-jogos" title="Prática que ensina">
       <View style={styles.gameGrid}>
         {available.map((g) => (
-          <GameTile key={g.id} game={g} />
+          <GameTile key={g.id} game={g} layout="row" />
         ))}
       </View>
       <Text variant="caption" color="textMuted">
@@ -143,6 +147,34 @@ export default function LearnScreen() {
           </View>
         ))}
       </View>
+    </Section>
+  );
+
+  const provasSec = (
+    <Section eyebrow="Provas" title="Mostre o que você sabe">
+      <Text variant="callout" color="textMuted">
+        Sem limite de tempo, com explicação a cada resposta. Dá para refazer quantas vezes quiser — e nenhuma prova depende de plano.
+      </Text>
+      <ListGroup>
+        {assessmentList.map((a) => {
+          const passed = !!completedLessons[a.id];
+          return (
+            <ListRow
+              key={a.id}
+              testID={`prova-${a.id}`}
+              title={a.title}
+              subtitle={`${gradedSteps(a).length} questões · aprovação com ${passMark(a)} acertos · ${a.minutes} min`}
+              leading={
+                <IconTile bg={passed ? c.successSoft : c.primarySoft}>
+                  {passed ? <Check size={18} color={c.success} strokeWidth={3} /> : <ClipboardCheck size={18} color={c.primary} />}
+                </IconTile>
+              }
+              meta={passed ? <Tag label="Aprovada" bg={c.successSoft} fg={c.success} style={styles.tag} /> : null}
+              onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: a.id } })}
+            />
+          );
+        })}
+      </ListGroup>
     </Section>
   );
 
@@ -173,9 +205,15 @@ export default function LearnScreen() {
           Aprender
         </Text>
         <Text variant="title" accessibilityRole="header">
-          Sua trilha, jogos e revisões
+          Sua trilha, jogos e provas
         </Text>
       </View>
+
+      <MascotTip
+        face="wink"
+        text="Escolha no seu ritmo: **aula**, **jogo** ou **prova**. Errar aqui faz parte — o que ficar difícil volta na Revisão, explicado de outro jeito.">
+        <TextLink label="Ajustar a leitura (texto maior)" onPress={() => setReading(true)} />
+      </MascotTip>
 
       {/* Desktop: estudo na coluna principal, jogos ao lado. Celular: a ordem de sempre. */}
       {desktop ? (
@@ -184,6 +222,7 @@ export default function LearnScreen() {
             <>
               {trail}
               {reviewSec}
+              {provasSec}
               {coursesSec}
             </>
           }
@@ -194,9 +233,12 @@ export default function LearnScreen() {
           {trail}
           {reviewSec}
           {gamesSec}
+          {provasSec}
           {coursesSec}
         </>
       )}
+
+      <ReadingSheet visible={reading} onClose={() => setReading(false)} />
 
       <Sheet visible={!!course} onClose={() => setCourse(null)} label={course?.name ?? 'Curso'}>
         {course ? (
@@ -236,6 +278,7 @@ const styles = StyleSheet.create({
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   empty: { flexDirection: 'row', gap: space.md, padding: space.lg, borderRadius: radius.md, alignItems: 'center' },
   gameGrid: { gap: space.md },
+  tag: { marginTop: space.xs },
   upcoming: { gap: space.sm },
   upcomingItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth },
 });

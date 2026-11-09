@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ArrowRight } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Text as RNText, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
@@ -11,7 +11,7 @@ import { parseTerms } from '@/domain/richText';
 import { rewards } from '@/services/rewards';
 import { usePreferences } from '@/store/preferences';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, space, typography } from '@/theme/tokens';
+import { fontFamily, radius, space, typography } from '@/theme/tokens';
 
 const langLabel = { en: 'Inglês', es: 'Espanhol', fr: 'Francês', zh: 'Mandarim' } as const;
 
@@ -29,9 +29,12 @@ export function RichText({ source, ...textProps }: { source: string } & TextProp
   const [open, setOpen] = useState<Term | null>(null);
   const segments = parseTerms(source);
   const base = typography[textProps.variant ?? 'body'];
+  // Respeita tamanhos ajustados (texto maior / leitura facilitada) vindos de `style`.
+  const flat = StyleSheet.flatten(textProps.style) ?? {};
+  const fontSize = flat.fontSize ?? base.fontSize;
   const codeStyle = [
     typography.code,
-    { fontSize: Math.round(base.fontSize * 0.9), lineHeight: base.lineHeight, color: c.text, backgroundColor: c.surfaceMuted },
+    { fontSize: Math.round(fontSize * 0.9), lineHeight: flat.lineHeight ?? base.lineHeight, color: c.text, backgroundColor: c.surfaceMuted },
   ];
 
   return (
@@ -39,10 +42,9 @@ export function RichText({ source, ...textProps }: { source: string } & TextProp
       <Text {...textProps}>
         {segments.map((s, i) =>
           s.termId ? (
-            <Text
+            // Texto aninhado herda fonte e tamanho do parágrafo; só muda cor e sublinhado.
+            <RNText
               key={i}
-              variant={textProps.variant}
-              color="primary"
               accessibilityRole="button"
               accessibilityHint="Abre a definição do termo"
               onPress={() => {
@@ -51,9 +53,13 @@ export function RichText({ source, ...textProps }: { source: string } & TextProp
                 rewards.termViewed(term.id);
                 setOpen(term);
               }}
-              style={[styles.term, { textDecorationColor: c.primary }]}>
+              style={[styles.term, { color: c.primary, textDecorationColor: c.primary }]}>
               {s.text}
-            </Text>
+            </RNText>
+          ) : s.strong ? (
+            <RNText key={i} style={styles.strong}>
+              {s.text}
+            </RNText>
           ) : s.code ? (
             <Text key={i} style={codeStyle}>
               {` ${s.text} `}
@@ -107,5 +113,6 @@ export function TermSheet({ term, onClose }: { term: Term | null; onClose: () =>
 
 const styles = StyleSheet.create({
   term: { textDecorationLine: 'underline', textDecorationStyle: 'dotted' },
+  strong: { fontFamily: fontFamily.extrabold },
   example: { borderRadius: radius.md, padding: space.md, gap: space.xs },
 });

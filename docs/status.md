@@ -10,20 +10,22 @@
 | 4 | Tela inicial | ✅ saudação, sequência, nível, continuar, missão do dia, desafio rápido, jogos, próxima conquista | `app/(tabs)/index.tsx` |
 | 5 | Explorar profissões | ✅ 54 profissões em 5 áreas, busca e filtro; 8 com perfil completo | `app/(tabs)/explore.tsx`, `app/career/[id].tsx` |
 | 6 | Roadmap interativo | ✅ caminho com estados, painel de etapa, todas as carreiras | `app/roadmap/[id].tsx` |
-| 7 | Tela de aula | ✅ 3 aulas + 1 avaliação, explicação simples/técnica, glossário tocável | `app/lesson/[id].tsx` |
+| 7 | Tela de aula | ✅ 3 aulas guiadas pelo mascote, com apoios para quem tem dificuldade (ouvir, explicar de outro jeito, dica, voltar, texto maior) — ADR 0008 | `app/lesson/[id].tsx` |
 | 8 | Mini-jogo de lógica | ✅ Organize o Algoritmo, 4 fases | `app/game/algorithm.tsx` |
 | 9 | Mini-jogo de erros | ✅ Encontre o Erro, 6 fases (inclui código gerado por IA) | `app/game/bug-hunt.tsx` |
 | 10 | Dicionário | ✅ 34 termos, busca em 5 idiomas (com pinyin), favoritos, histórico | `app/dictionary/*` |
 | 11 | Minha biblioteca | ✅ salvos, favoritos, histórico, downloads (explicação do plano Pro) | `app/(tabs)/library.tsx` |
 | 12 | Perfil | ✅ nível, estatísticas, tema, acessibilidade, notificações, competição, idioma dos termos | `app/(tabs)/profile.tsx` |
 | 13 | Missões e conquistas | ✅ 8 missões (diárias, semanais, da trilha), 10 conquistas | `app/missions.tsx` |
+| + | Mais jogos | ✅ 5 jogáveis: + Complete o Código (5 fases), Memória Tecnológica (5), Desafio Relâmpago (4 rodadas, tempo opcional) | `app/game/*` |
+| + | Mais provas | ✅ 6 provas (39 questões), seção Provas em Aprender, prova sugerida ao fim de cada aula | `content/assessments.ts` |
 | + | Planos e assinatura | ✅ mensal/anual, 4 planos, comparação, o que nunca é pago, gerenciar/histórico/cancelar/restaurar — sem cobrança simulada (ADR 0007) | `app/plans.tsx`, `content/plans.ts` |
 | + | Navegador: desktop e celular | ✅ menu lateral, duas colunas e diálogos no desktop; layout de celular em telas estreitas | `app/(tabs)/_layout.tsx`, `components/ui/Columns.tsx` |
 
 ## Verificado
 
 - `tsc --noEmit` (strict) sem erros; `eslint` sem problemas.
-- **83 testes passando**: regras de domínio, integridade de todo o conteúdo, serviço de recompensas, preços e regras dos planos, e fluxos de tela dos dois jogos e da tela de planos.
+- **121 testes passando**: regras de domínio, integridade de todo o conteúdo (inclui: toda explicação tem fala do mascote e outro jeito de explicar; toda questão de aula tem dica; provas numeradas e com nota de corte coerente), motores dos 5 jogos, leitura em voz alta, ajustes de leitura, serviço de recompensas, planos e fluxos de tela da aula, das provas e dos 5 jogos.
 - Revisão visual no **Expo Web** em viewport de celular (390×844), temas claro e escuro: onboarding completo, Início, aula com glossário, os dois jogos (acerto, erro e dica), roadmap, Explorar, profissão, dicionário e Perfil. Ajustes feitos durante a revisão: anel de progresso na web, ícone das medalhas na web, título espremido em Explorar, pergunta do diagnóstico.
 
 ### Rodada de ajuste visual (seção 29)
@@ -43,17 +45,23 @@ Revisado também em **celular compacto (320×568)** e **tablet (768×1024)**. Aj
 
 Revisado no Expo Web em **desktop (1280×800)**, **tablet (768×1024)** e **celular (390×844)**: Início, Aprender, Explorar e Perfil em duas colunas no desktop; tela de planos (4 colunas no desktop, 2 no tablet, 1 no celular), tabela comparativa, alternância mensal/anual, diálogo de assinatura centralizado no desktop (fecha com `Esc`) e painel inferior no celular. Perfil, Biblioteca (downloads) e o menu lateral levam à tela de planos.
 
+### Aulas acessíveis, mais jogos e provas
+
+Revisado no Expo Web em celular (390×844) e desktop (1280×800): abertura da aula com o mascote, "explicar de outro jeito", dica, alternativa já tentada, texto maior + leitura facilitada, os 3 jogos novos, seção Provas em Aprender, mascote na etapa atual do roadmap, no dicionário e em Explorar.
+
 ## Não verificado
 
 - **Android e iOS nativos**: esta máquina não tem Android SDK, Java ou Xcode. Nada foi executado em emulador ou aparelho. Próximo passo: `pnpm mobile` com Expo Go ou um development build.
 - Leitores de tela reais (TalkBack/VoiceOver). Os rótulos e papéis acessíveis estão no código, mas não foram ouvidos.
+- A voz do botão "Ouvir" em aparelhos reais (depende da voz pt-BR instalada). No navegador a chamada foi feita; o áudio não foi ouvido nesta revisão.
+- Teste com pessoas com dislexia, TDAH ou outras dificuldades de aprendizagem (ADR 0008).
 - Desempenho em aparelho de entrada.
 
 ## Conhecido / limitações honestas
 
 - Idiomas da interface: só português. Inglês, espanhol, francês e mandarim aparecem como "em breve" (o dicionário já traduz os termos).
 - Conteúdo além dos Fundamentos aparece como "em produção" no roadmap (nunca como bloqueado por plano).
-- 8 dos 10 mini-jogos estão "em desenvolvimento" (aparecem no catálogo com a mecânica descrita).
+- 5 dos 10 mini-jogos estão "em desenvolvimento" (aparecem no catálogo com a mecânica descrita).
 - Progresso salvo só no aparelho (ver ADR 0003). Sem conta, login ou sincronização.
 
 ## Próximas fases

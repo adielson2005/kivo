@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import { MascotHead, MascotSay, MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Screen } from '@/components/ui/Screen';
@@ -111,6 +112,8 @@ function StageMap({
                 ]}>
                 <Icon size={24} color={fg} strokeWidth={s === 'done' ? 3 : 2.3} />
               </View>
+              {/* O mascote "senta" na etapa atual: você está aqui. */}
+              {s === 'current' ? <MascotHead size={34} face="wink" style={styles.nodeMascot} /> : null}
             </View>
             <View style={styles.label}>
               {s === 'current' ? <Tag label="Você está aqui" bg={c.accentSoft} fg={c.text} /> : null}
@@ -141,7 +144,7 @@ export default function RoadmapScreen() {
   if (!roadmap) {
     return (
       <Screen topBar={<TopBar title="Roadmap" />}>
-        <Text variant="heading">Roadmap não encontrado</Text>
+        <MascotSay pose="think" text="Não encontrei este roadmap. Que tal escolher uma profissão em Explorar?" />
         <Button label="Explorar profissões" onPress={() => router.replace('/explore')} />
       </Screen>
     );
@@ -188,6 +191,12 @@ export default function RoadmapScreen() {
           ))}
         </View>
       </View>
+
+      <MascotTip
+        face="happy"
+        text={`Eu fico na etapa em que você está. Toque em qualquer etapa para ver o que tem nela — a ordem é só uma sugestão.`}
+        testID="roadmap-mascot"
+      />
 
       {roadmap.stages.map((stage, si) => {
         const done = stage.nodes.filter((n) => statuses[n.id] === 'done').length;
@@ -291,6 +300,7 @@ const styles = StyleSheet.create({
   row: { position: 'absolute', left: 0, right: 0, height: ROW, flexDirection: 'row', alignItems: 'center', borderRadius: radius.md },
   nodeWrap: { position: 'absolute', width: NODE, height: NODE, alignItems: 'center', justifyContent: 'center' },
   node: { width: NODE, height: NODE, borderRadius: NODE / 2, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
+  nodeMascot: { position: 'absolute', top: -18, left: -26 },
   pulse: { position: 'absolute', width: NODE, height: NODE, borderRadius: NODE / 2, borderWidth: 3 },
   label: { marginLeft: 136, flex: 1, gap: 3, paddingRight: space.sm },
   note: { borderRadius: radius.md, padding: space.lg },

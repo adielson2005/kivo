@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { translationFor } from '@/components/learning/RichText';
-import { MascotHead } from '@/components/mascot/Mascot';
+import { MascotHead, MascotTip } from '@/components/mascot/Mascot';
 import { Chip } from '@/components/ui/Choice';
 import { ListGroup, ListRow } from '@/components/ui/List';
 import { Screen } from '@/components/ui/Screen';
@@ -44,6 +44,12 @@ export default function DictionaryScreen() {
           Busque em português, inglês, espanhol, francês ou mandarim (com pinyin).
         </Text>
       </View>
+
+      <MascotTip
+        face="wink"
+        size={40}
+        text="Travou numa palavra? Procure aqui. Eu explico **do jeito simples** primeiro — o técnico fica para quando você quiser."
+      />
 
       <SearchField value={query} onChange={setQuery} placeholder="Buscar termo (ex.: API, 变量, loop)" testID="dictionary-search" />
 

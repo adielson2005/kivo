@@ -74,6 +74,9 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="lesson/[id]" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/algorithm" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/bug-hunt" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/complete-code" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/memory" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/lightning" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="career/[id]" />
           <Stack.Screen name="roadmap/[id]" />
           <Stack.Screen name="dictionary/index" />

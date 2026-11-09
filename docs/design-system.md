@@ -72,7 +72,7 @@ Títulos crescem até 1,35× com a fonte do sistema; texto corrido até 1,8×.
 
 `Text` · `Button` (primary, secondary, outline, quiet) · `IconButton` · `Screen` (área segura + rodapé fixo; `width` narrow/wide) · `Columns` (duas colunas no desktop) · `TopBar` · `Section`/`Tag`/`Surface` · `ListGroup`/`ListRow`/`SwitchRow`/`IconTile` · `Chip`/`OptionCard`/`Segmented` · `ProgressBar`/`ProgressRing`/`StepDots` · `Sheet` (painel inferior no celular, diálogo no desktop) · `TextField`/`SearchField` · `ToastHost`.
 
-Aprendizagem (`src/components/learning`): `CodeBlock` (realce e linhas tocáveis), `OrderBoard` (montar sequências por toque), `FeedbackPanel`, `ResultView`, `RichText` (termos do dicionário tocáveis), `QuickChallengeCard`, `GameTile`, `LevelPicker`.
+Aprendizagem (`src/components/learning`): `CodeBlock` (realce e linhas tocáveis), `OrderBoard` (montar sequências por toque), `FeedbackPanel` (com Ouvir), `ResultView`, `RichText` (termos tocáveis, `código` e **destaque**), `ListenButton`, `ReadingSheet`, `GameTopBar`/`GameIntro`, `QuickChallengeCard`, `GameTile` (cartão ou linha), `LevelPicker`.
 
 Arte (`src/components/art`): `GameArt` (10 jogos), `Scene` (onboarding e aulas), `Badge` (medalhas geométricas), `DotBuddy` (personagem infantil).
 
@@ -81,8 +81,16 @@ Arte (`src/components/art`): `GameArt` (10 jogos), `Scene` (onboarding e aulas),
 Fonte única: `src/components/mascot/mascotSvg.ts` (SVG em código; o app e `brand/build.mjs` usam o mesmo arquivo).
 
 - **Componentes:** `Mascot` (corpo inteiro: `thumbsUp`, `celebrate`, `think`, `point`, `laptop`), `MascotHead` (avatar: `happy`, `joy`, `curious`, `think`, `wink`, `focus`) e `MascotTip` (mascote + balão de fala).
-- **Onde aparece:** boas-vindas do onboarding, plano recomendado, aviso para crianças, bloco "continuar" da Início, feedback de aulas e jogos, tela de resultado, instruções dos jogos, introdução das missões, avisos de missão e nível, estados vazios e buscas sem resultado, avatar infantil e área dos responsáveis.
+- **Onde aparece:** boas-vindas do onboarding, plano recomendado, aviso para crianças, bloco "continuar" da Início, **todas as etapas das aulas** (abertura de corpo inteiro, fala com a ideia principal, "explicar de outro jeito", dica, fechamento comemorando), feedback de aulas, provas e jogos, tela de resultado, instruções dos jogos, desafio rápido, Aprender, Explorar (apontando), página da profissão, roadmap (sentado na etapa atual), dicionário (explica o termo no modo simples), introdução das missões, avisos de missão e nível, planos, estados vazios, página não encontrada, menu lateral, avatar infantil e área dos responsáveis.
+- **Componentes de fala:** `MascotTip` (cabeça + balão, para dicas) e `MascotSay` (corpo inteiro + balão, para abrir e fechar aulas e cabeçalhos).
 - **Regras:** orienta, reage ou comemora — nunca é só enfeite. Cabeça a partir de 28 pt, corpo a partir de 96 pt. Só as cores da marca. No feedback, a expressão vem sempre com selo de ícone e texto (estado nunca só pela cor ou pela cara).
+
+## Leitura e apoio ao aprendizado
+
+- **Ouvir** (`ListenButton`): em toda etapa de aula, prova, feedback, dicionário e jogos. Lê o texto sem marcação.
+- **Ajustes de leitura** (`ReadingSheet`, `hooks/useReading.ts`): texto 1×, 1,15× ou 1,3× e leitura facilitada (entrelinha +20%, letras mais espaçadas). Vale para aulas, provas e jogos; fica no Aa e no Perfil.
+- **Destaque**: `**palavra-chave**` no conteúdo vira negrito — use só para a ideia principal.
+- Regras da aula e das provas: ver ADR 0008.
 
 ## Movimento
 

@@ -2,9 +2,13 @@ import { parseTerms } from '@/domain/richText';
 
 import { algorithmLevels } from '../algorithmLevels';
 import { bugHuntLevels } from '../bugHuntLevels';
+import { completeCodeLevels } from '../completeCodeLevels';
 import { concepts } from '../concepts';
 import { termById, terms } from '../dictionary';
-import { lessons } from '../lessons';
+import { games } from '../games';
+import { assessmentList, gradedSteps, lessonById, lessons, passMark } from '../lessons';
+import { lightningRounds } from '../lightningRounds';
+import { memoryLevels } from '../memoryLevels';
 import { professionById, professions } from '../professions';
 import { quickChallenges } from '../quickChallenges';
 import { allNodes, fundamentalsRoadmap, nodeStatuses, roadmapFor } from '../roadmaps';
@@ -37,7 +41,13 @@ describe('aulas', () => {
         const texts = [
           'body' in s ? s.body : '',
           'technical' in s ? (s.technical ?? '') : '',
+          'analogy' in s ? (s.analogy ?? '') : '',
           'whereToUse' in s ? s.whereToUse : '',
+          'explanation' in s ? s.explanation : '',
+          'hint' in s ? (s.hint ?? '') : '',
+          'statement' in s ? s.statement : '',
+          s.say ?? '',
+          ...('options' in s ? s.options.map((o) => o.feedback ?? '') : []),
         ];
         for (const text of texts) {
           const marked = [...text.matchAll(/\[\[([a-z0-9-]+)/g)].map((m) => m[1]);
@@ -70,14 +80,52 @@ describe('aulas', () => {
     }
   });
 
-  it('avaliações têm nota mínima', () => {
-    for (const l of lessons.filter((x) => x.kind === 'assessment')) expect(l.passRatio).toBeGreaterThan(0);
+  it('avaliações têm nota mínima coerente com o que a abertura promete', () => {
+    for (const l of assessmentList) {
+      expect(l.passRatio).toBeGreaterThan(0);
+      const intro = l.steps[0];
+      if (intro.kind !== 'intro') throw new Error('sem abertura');
+      expect(intro.outline.join(' ')).toContain(`${gradedSteps(l).length} questões`);
+      expect(intro.outline.join(' ')).toContain(`${passMark(l)} acertos`);
+    }
+  });
+
+  it('nota de corte sem erro de arredondamento (7 de 10 com 70%)', () => {
+    expect(passMark(lessonById('prova-fundamentos')!)).toBe(7);
+    expect(passMark(lessonById('checkpoint-logica')!)).toBe(4);
+  });
+
+  it('há pelo menos 6 provas, e as questões são numeradas certinho', () => {
+    expect(assessmentList.length).toBeGreaterThanOrEqual(6);
+    for (const l of assessmentList) {
+      const qs = gradedSteps(l);
+      qs.forEach((q, i) => expect(q.eyebrow).toBe(`Questão ${i + 1} de ${qs.length}`));
+    }
+  });
+
+  it('aulas guiam quem tem dificuldade: fala do mascote, outro jeito de explicar e dica', () => {
+    for (const l of lessons.filter((x) => x.kind === 'lesson')) {
+      for (const s of l.steps) {
+        if (s.kind === 'explain') {
+          expect(s.say).toBeTruthy();
+          expect(s.analogy).toBeTruthy();
+        }
+        if (s.kind === 'choice' || s.kind === 'truefalse' || s.kind === 'order') expect(s.hint).toBeTruthy();
+      }
+      expect(l.assessmentId && lessonById(l.assessmentId)?.kind).toBe('assessment');
+    }
   });
 });
 
 describe('roadmaps', () => {
   it('alvos de jogos apontam para fases reais', () => {
-    const ids = { algorithm: algorithmLevels.map((l) => l.id), 'bug-hunt': bugHuntLevels.map((l) => l.id) };
+    const ids = {
+      algorithm: algorithmLevels.map((l) => l.id),
+      'bug-hunt': bugHuntLevels.map((l) => l.id),
+      'complete-code': completeCodeLevels.map((l) => l.id),
+      memory: memoryLevels.map((l) => l.id),
+      lightning: lightningRounds.map((l) => l.id),
+    };
     for (const n of allNodes(fundamentalsRoadmap)) {
       if (n.target?.type === 'game') {
         const known = ids[n.target.id as keyof typeof ids];
@@ -111,6 +159,41 @@ describe('roadmaps', () => {
   });
 });
 
+describe('novos jogos', () => {
+  it('cinco jogos jogáveis, cada um com rota', () => {
+    const playable = games.filter((g) => g.status === 'available');
+    expect(playable.map((g) => g.id).sort()).toEqual(['algorithm', 'bug-hunt', 'complete-code', 'lightning', 'memory']);
+    for (const g of playable) expect(g.href).toBeTruthy();
+  });
+
+  it('Complete o Código: toda resposta está no banco de peças, sem peça repetida', () => {
+    for (const l of completeCodeLevels) {
+      expect(new Set(l.bank).size).toBe(l.bank.length);
+      for (const a of l.answers) expect(l.bank).toContain(a);
+      expect(l.bank.length).toBeGreaterThan(l.answers.length);
+      expect(concepts[l.conceptId]).toBeDefined();
+    }
+  });
+
+  it('Memória Tecnológica: termos do dicionário existem e pares são únicos', () => {
+    for (const l of memoryLevels) {
+      expect(new Set(l.pairs.map((p) => p.id)).size).toBe(l.pairs.length);
+      for (const p of l.pairs) if (p.termId) expect(termById(p.termId)).toBeDefined();
+    }
+  });
+
+  it('Desafio Relâmpago: resposta válida, conceito conhecido e termos marcados existentes', () => {
+    for (const r of lightningRounds) {
+      expect(r.questions).toHaveLength(5);
+      for (const q of r.questions) {
+        expect(q.options.map((o) => o.id)).toContain(q.correct);
+        expect(concepts[q.conceptId]).toBeDefined();
+        for (const m of q.explanation.matchAll(/\[\[([a-z0-9-]+)/g)) expect(termById(m[1])).toBeDefined();
+      }
+    }
+  });
+});
+
 describe('desafios rápidos e marcação de termos', () => {
   it('cada desafio tem resposta válida', () => {
     for (const q of quickChallenges) expect(q.options.map((o) => o.id)).toContain(q.correct);
@@ -121,6 +204,14 @@ describe('desafios rápidos e marcação de termos', () => {
       { text: 'Use ' },
       { text: '>=', code: true },
       { text: ' para comparar.' },
+    ]);
+  });
+
+  it('interpreta **destaque**', () => {
+    expect(parseTerms('Guarde: **passos em ordem**.')).toEqual([
+      { text: 'Guarde: ' },
+      { text: 'passos em ordem', strong: true },
+      { text: '.' },
     ]);
   });
 

@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { type ReactNode, useMemo } from 'react';
+import { StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
 
@@ -66,24 +66,61 @@ type TipProps = {
   text: string;
   face?: MascotFace;
   size?: number;
+  /** Ajustes de leitura (texto maior / leitura facilitada). */
+  textStyle?: TextStyle;
+  /** Ações dentro do balão (ex.: "Ouvir"). */
+  children?: ReactNode;
   testID?: string;
 };
 
 /** O mascote orientando: cabeça + balão de fala. Use para dicas e instruções, não para enfeite. */
-export function MascotTip({ text, face = 'happy', size = 48, testID }: TipProps) {
+export function MascotTip({ text, face = 'happy', size = 48, textStyle, children, testID }: TipProps) {
   const { c } = useTheme();
   return (
     <Animated.View entering={FadeIn.duration(260)} style={styles.tip} testID={testID}>
       <MascotHead face={face} size={size} />
       <View style={[styles.bubble, { backgroundColor: c.surface, borderColor: c.border }]}>
         <View style={[styles.tail, { backgroundColor: c.surface, borderColor: c.border }]} />
-        <RichText variant="callout" source={text} />
+        <RichText variant="callout" source={text} style={textStyle} />
+        {children ? <View style={styles.actions}>{children}</View> : null}
+      </View>
+    </Animated.View>
+  );
+}
+
+type SayProps = {
+  text: string;
+  pose?: MascotPose;
+  face?: MascotFace;
+  /** Altura do mascote em pt. */
+  size?: number;
+  textStyle?: TextStyle;
+  children?: ReactNode;
+  testID?: string;
+};
+
+/**
+ * Mascote de corpo inteiro falando: abertura e fechamento de aulas, cabeçalhos
+ * de seções importantes. Para dicas curtas, prefira `MascotTip`.
+ */
+export function MascotSay({ text, pose = 'point', face, size = 116, textStyle, children, testID }: SayProps) {
+  const { c } = useTheme();
+  return (
+    <Animated.View entering={FadeIn.duration(260)} style={styles.say} testID={testID}>
+      <Mascot pose={pose} face={face} size={size} animate={false} />
+      <View style={[styles.bubble, styles.sayBubble, { backgroundColor: c.surface, borderColor: c.border }]}>
+        <View style={[styles.tail, styles.sayTail, { backgroundColor: c.surface, borderColor: c.border }]} />
+        <RichText variant="callout" source={text} style={textStyle} />
+        {children ? <View style={styles.actions}>{children}</View> : null}
       </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  say: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  sayBubble: { borderBottomLeftRadius: radius.lg },
+  sayTail: { bottom: undefined, top: '45%' },
   tip: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   bubble: {
     flex: 1,
@@ -93,6 +130,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
   },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm },
   tail: {
     position: 'absolute',
     left: -6,

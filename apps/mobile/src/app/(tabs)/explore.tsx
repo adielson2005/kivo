@@ -3,7 +3,7 @@ import { BookA, ChevronRight, Cpu, Database, Palette, Shield, Sparkles } from 'l
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { MascotHead } from '@/components/mascot/Mascot';
+import { Mascot, MascotHead } from '@/components/mascot/Mascot';
 import { Chip } from '@/components/ui/Choice';
 import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
 import { Screen } from '@/components/ui/Screen';
@@ -62,16 +62,20 @@ export default function ExploreScreen() {
 
   return (
     <Screen gap={space['2xl']} width="wide">
-      <View style={styles.head}>
-        <Text variant="eyebrow" color="textMuted">
-          Explorar
-        </Text>
-        <Text variant="title" accessibilityRole="header">
-          Descubra carreiras em tecnologia
-        </Text>
-        <Text variant="callout" color="textMuted">
-          {professions.length} profissões, cada uma com roadmap, ferramentas e projetos. Todas gratuitas.
-        </Text>
+      <View style={styles.headRow}>
+        <View style={[styles.head, styles.flex]}>
+          <Text variant="eyebrow" color="textMuted">
+            Explorar
+          </Text>
+          <Text variant="title" accessibilityRole="header">
+            Descubra carreiras em tecnologia
+          </Text>
+          <Text variant="callout" color="textMuted">
+            {professions.length} profissões, cada uma com roadmap, ferramentas e projetos. Todas gratuitas.
+          </Text>
+        </View>
+        {/* O mascote aponta para as carreiras: no desktop de corpo inteiro, no celular só a cabeça. */}
+        {desktop ? <Mascot pose="point" size={132} /> : <MascotHead size={60} face="curious" />}
       </View>
 
       <Pressable
@@ -154,6 +158,7 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { gap: space.xs },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   dict: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.lg },
   dictIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   filters: { gap: space.md },

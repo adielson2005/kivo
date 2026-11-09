@@ -3,13 +3,15 @@ import { ArrowRight, Bookmark, Check, Hammer } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { MascotSay, MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
 import { Section, Tag } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { TopBar } from '@/components/ui/TopBar';
-import { areaById, areaModules, professionById } from '@/content/professions';
+import { areaById, professionById } from '@/content/professions';
+import { roadmapFor } from '@/content/roadmaps';
 import { rewards } from '@/services/rewards';
 import { useIsSaved, useLibrary } from '@/store/library';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -55,7 +57,7 @@ export default function CareerScreen() {
   if (!profession) {
     return (
       <Screen topBar={<TopBar title="Profissão" fallbackHref="/explore" />}>
-        <Text variant="heading">Profissão não encontrada</Text>
+        <MascotSay pose="think" text="Não encontrei esta profissão. Vamos procurar outra em Explorar?" />
         <Button label="Voltar para Explorar" onPress={() => router.replace('/explore')} />
       </Screen>
     );
@@ -64,10 +66,11 @@ export default function CareerScreen() {
   const area = areaById(profession.area);
   const t = tone(area.category);
   const d = profession.detail;
-  const modules = d?.modules ?? areaModules[profession.area];
+  const roadmap = roadmapFor(profession.id);
+  // Etapas reais do roadmap por nível (inclui os Fundamentos compartilhados).
   const byLevel = (['Básico', 'Intermediário', 'Avançado'] as const).map((l) => ({
     level: l,
-    count: modules.filter((m) => m.level === l).length,
+    count: (roadmap?.stages ?? []).filter((st) => st.level === l).reduce((n, st) => n + st.nodes.length, 0),
   }));
 
   return (
@@ -112,13 +115,19 @@ export default function CareerScreen() {
       <View style={[styles.levels, { borderColor: c.border }]}>
         {byLevel.map((l, i) => (
           <View key={l.level} style={[styles.levelCol, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: c.border }]}>
-            <Text variant="heading">{l.count + (i === 0 ? 6 : 0)}</Text>
+            <Text variant="heading">{l.count}</Text>
             <Text variant="small" color="textMuted">
               etapas · {l.level}
             </Text>
           </View>
         ))}
       </View>
+
+      <MascotTip
+        face="happy"
+        text={`Não precisa saber nada antes. O caminho de **${profession.name}** começa pelos Fundamentos, com aulas curtas, jogos e provas — no seu ritmo.`}
+        testID="career-mascot"
+      />
 
       {d ? (
         <>

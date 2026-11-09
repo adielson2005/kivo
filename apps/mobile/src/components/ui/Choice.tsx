@@ -1,6 +1,6 @@
 import { Check, X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, type TextStyle, View } from 'react-native';
 
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
@@ -56,6 +56,8 @@ type OptionProps = {
   badge?: string;
   /** Depois de verificar: marca a resposta certa e a escolha errada (ícone + cor). */
   result?: 'correct' | 'wrong';
+  /** Ajustes de leitura (texto maior / leitura facilitada) para o título. */
+  textStyle?: TextStyle;
   testID?: string;
 };
 
@@ -70,6 +72,7 @@ export function OptionCard({
   disabled = false,
   badge,
   result,
+  textStyle,
   testID,
 }: OptionProps) {
   const { c } = useTheme();
@@ -96,7 +99,9 @@ export function OptionCard({
       ]}>
       {leading}
       <View style={styles.optionText}>
-        <Text variant="subheading">{title}</Text>
+        <Text variant="subheading" style={textStyle}>
+          {title}
+        </Text>
         {description ? (
           <Text variant="callout" color="textMuted">
             {description}

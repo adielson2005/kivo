@@ -3,6 +3,8 @@ import type { Href } from 'expo-router';
 import type { SceneId } from '@/components/art/Scenes';
 import type { CodeLang } from '@/domain/highlight';
 
+import { assessments } from './assessments';
+
 /**
  * Aulas como DADOS, separados da apresentação: o mesmo formato será editado
  * no painel administrativo. Termos do dicionário são marcados com
@@ -11,36 +13,48 @@ import type { CodeLang } from '@/domain/highlight';
  * Estrutura didática (seção 35 da especificação): O que é → Por que importa →
  * Exemplo do dia a dia → Demonstração → Vamos praticar → Tente sozinho →
  * Entenda o resultado → Onde usar → Revisão. Só usamos as etapas que ajudam.
+ *
+ * Apoio para quem tem mais dificuldade (ver docs/adr/0008):
+ *  - `say`: a fala do mascote — a ideia principal em uma frase curta;
+ *  - `analogy`: "explicar de outro jeito", com uma comparação do dia a dia;
+ *  - `hint`: dica antes de responder (não tira pontos).
  */
 
 export type ChoiceOption = { id: string; text: string; feedback?: string };
 
-export type LessonStep =
-  | { kind: 'intro'; objective: string; art?: SceneId; outline: string[] }
-  | { kind: 'explain'; eyebrow: string; title: string; body: string; technical?: string; art?: SceneId }
-  | { kind: 'steps'; eyebrow: string; title: string; steps: string[]; caption: string; art?: SceneId }
-  | { kind: 'code'; eyebrow: string; title: string; body: string; lang: CodeLang; lines: string[] }
-  | {
-      kind: 'choice';
-      eyebrow: string;
-      question: string;
-      code?: { lang: CodeLang; lines: string[] };
-      options: ChoiceOption[];
-      correct: string;
-      explanation: string;
-      conceptId: string;
-    }
-  | { kind: 'truefalse'; eyebrow: string; statement: string; answer: boolean; explanation: string; conceptId: string }
-  | {
-      kind: 'order';
-      eyebrow: string;
-      prompt: string;
-      items: { id: string; text: string; indent?: 0 | 1 }[];
-      solution: string[];
-      explanation: string;
-      conceptId: string;
-    }
-  | { kind: 'summary'; points: string[]; whereToUse: string };
+/** Fala do mascote na etapa: uma frase, linguagem simples. */
+type Guide = { say?: string };
+
+export type LessonStep = Guide &
+  (
+    | { kind: 'intro'; objective: string; art?: SceneId; outline: string[] }
+    | { kind: 'explain'; eyebrow: string; title: string; body: string; technical?: string; analogy?: string; art?: SceneId }
+    | { kind: 'steps'; eyebrow: string; title: string; steps: string[]; caption: string; art?: SceneId }
+    | { kind: 'code'; eyebrow: string; title: string; body: string; lang: CodeLang; lines: string[] }
+    | {
+        kind: 'choice';
+        eyebrow: string;
+        question: string;
+        code?: { lang: CodeLang; lines: string[] };
+        options: ChoiceOption[];
+        correct: string;
+        explanation: string;
+        hint?: string;
+        conceptId: string;
+      }
+    | { kind: 'truefalse'; eyebrow: string; statement: string; answer: boolean; explanation: string; hint?: string; conceptId: string }
+    | {
+        kind: 'order';
+        eyebrow: string;
+        prompt: string;
+        items: { id: string; text: string; indent?: 0 | 1 }[];
+        solution: string[];
+        explanation: string;
+        hint?: string;
+        conceptId: string;
+      }
+    | { kind: 'summary'; points: string[]; whereToUse: string }
+  );
 
 export type Lesson = {
   id: string;
@@ -51,11 +65,13 @@ export type Lesson = {
   kind: 'lesson' | 'assessment';
   /** Avaliações: fração mínima de acertos para concluir. */
   passRatio?: number;
+  /** Aulas: a prova curta que confirma o que foi aprendido. */
+  assessmentId?: string;
   steps: LessonStep[];
   next?: { label: string; href: Href };
 };
 
-export const lessons: Lesson[] = [
+const microLessons: Lesson[] = [
   {
     id: 'algoritmos',
     title: 'Algoritmos no dia a dia',
@@ -63,12 +79,14 @@ export const lessons: Lesson[] = [
     minutes: 4,
     level: 'Básico',
     kind: 'lesson',
+    assessmentId: 'prova-algoritmos',
     steps: [
       {
         kind: 'intro',
         objective: 'Entender o que é um algoritmo e criar o seu primeiro.',
         art: 'coffee',
         outline: ['O que é um algoritmo', 'Um exemplo com café', 'Seu primeiro algoritmo'],
+        say: 'Oi! Vou estudar com você. Você vai ver que já usa algoritmos todo dia, sem perceber.',
       },
       {
         kind: 'explain',
@@ -78,6 +96,9 @@ export const lessons: Lesson[] = [
         body: 'Um [[algoritmo]] é uma lista de passos, em ordem, para resolver um problema. Você já usa algoritmos todos os dias — só não chamava assim.',
         technical:
           'Formalmente, um algoritmo é uma sequência finita e bem definida de instruções que, executadas em ordem, levam de uma entrada a um resultado.',
+        analogy:
+          'Pense numa receita de bolo. Ela diz o que fazer primeiro, depois e por último. Seguindo os passos, você chega no bolo. Um algoritmo é a mesma coisa — só que serve para resolver qualquer problema.',
+        say: 'Guarde só isto: **algoritmo = passos em ordem**.',
       },
       {
         kind: 'explain',
@@ -85,6 +106,9 @@ export const lessons: Lesson[] = [
         title: 'O computador faz exatamente o que foi pedido',
         art: 'computer',
         body: 'Um computador não adivinha. Ele segue as instruções na ordem em que foram escritas. Programar é, antes de tudo, saber organizar essas instruções.',
+        analogy:
+          'Imagine um amigo que faz tudo ao pé da letra. Se você diz "pegue o copo" e esquece de dizer "encha de água", ele entrega o copo vazio. O computador é esse amigo: faz só o que foi dito, do jeito que foi dito.',
+        say: 'O computador não adivinha: ele **só segue o que você escreveu**.',
       },
       {
         kind: 'steps',
@@ -98,6 +122,7 @@ export const lessons: Lesson[] = [
           'Servir o café na xícara',
         ],
         caption: 'Se você despejar a água antes de fervê-la, o resultado muda. A ordem faz parte do algoritmo.',
+        say: 'Leia de cima para baixo. **Cada passo precisa do anterior** para dar certo.',
       },
       {
         kind: 'code',
@@ -106,6 +131,7 @@ export const lessons: Lesson[] = [
         body: 'Pseudocódigo é um rascunho de programa escrito em linguagem humana. É o passo entre a ideia e o código.',
         lang: 'pseudo',
         lines: ['// Algoritmo: preparar café', 'pegar xícara', 'colocar pó no filtro', 'ferver água', 'despejar água sobre o pó', 'servir café na xícara'],
+        say: 'É o mesmo café, um passo por linha. Ainda não é programa de verdade — e está tudo bem.',
       },
       {
         kind: 'choice',
@@ -118,6 +144,7 @@ export const lessons: Lesson[] = [
         ],
         correct: 'b',
         explanation: 'O computador segue a ordem que você escreveu. Passos trocados podem gerar um resultado diferente do esperado.',
+        hint: 'Lembre do amigo que faz tudo ao pé da letra: ele arruma alguma coisa sozinho?',
         conceptId: 'sequencia',
       },
       {
@@ -133,6 +160,7 @@ export const lessons: Lesson[] = [
         ],
         solution: ['desbloquear', 'abrir', 'contato', 'digitar', 'enviar'],
         explanation: 'Cada passo depende do anterior: não dá para digitar antes de abrir a conversa com o contato.',
+        hint: 'Comece pelo que precisa acontecer antes de tudo: dá para usar o celular bloqueado? E o último passo é sempre enviar.',
         conceptId: 'sequencia',
       },
       {
@@ -142,6 +170,7 @@ export const lessons: Lesson[] = [
         answer: false,
         explanation:
           'Algoritmos podem ser escritos em português, desenhados como fluxograma ou virar código. A linguagem de programação é só uma das formas.',
+        hint: 'Lembre do pseudocódigo do café: em que língua ele estava escrito?',
         conceptId: 'algoritmo',
       },
       {
@@ -153,6 +182,7 @@ export const lessons: Lesson[] = [
         ],
         whereToUse:
           'Todo programa — de apps de banco a jogos — é feito de algoritmos. Profissionais de [[backend]] e de dados escrevem algoritmos todos os dias.',
+        say: 'Você aprendeu a base de toda a programação. Mandou bem!',
       },
     ],
     next: { label: 'Praticar em Organize o Algoritmo', href: '/game/algorithm' },
@@ -164,20 +194,26 @@ export const lessons: Lesson[] = [
     minutes: 5,
     level: 'Básico',
     kind: 'lesson',
+    assessmentId: 'prova-variaveis',
     steps: [
       {
         kind: 'intro',
         objective: 'Entender variáveis como caixas com etiqueta que guardam informações.',
         art: 'boxes',
         outline: ['O que é uma variável', 'Como o valor muda', 'Bons nomes'],
+        say: 'O nome parece difícil, mas variável é só uma caixa com nome. Bora ver?',
       },
       {
         kind: 'explain',
         eyebrow: 'O que é',
         title: 'Uma caixa com etiqueta',
+        art: 'boxes',
         body: 'Uma [[variavel|variável]] guarda uma informação e tem um nome para você encontrá-la depois. O nome é a etiqueta; o valor é o que está dentro da caixa.',
         technical:
           'Uma variável é um nome associado a um valor armazenado na [[memoria-ram|memória]]. Em Python, o valor pode ser substituído a qualquer momento durante a execução.',
+        analogy:
+          'Pense numa lancheira com uma etiqueta escrito "lanche". A etiqueta é o nome. O que está dentro — uma maçã, um sanduíche — é o valor. Você pode trocar o lanche, e a etiqueta continua a mesma.',
+        say: 'Guarde só isto: **variável = nome + valor**.',
       },
       {
         kind: 'explain',
@@ -185,6 +221,9 @@ export const lessons: Lesson[] = [
         title: 'O placar de um jogo',
         art: 'scoreboard',
         body: 'Durante uma partida, o placar muda o tempo todo, mas continua sendo "o placar". Variáveis funcionam assim: o nome fica, o valor muda.',
+        analogy:
+          'No seu celular, o contato "Mãe" pode trocar de número, mas você continua procurando por "Mãe". O nome do contato é a variável; o número é o valor.',
+        say: 'O **nome** fica. O **valor** pode mudar.',
       },
       {
         kind: 'code',
@@ -193,6 +232,7 @@ export const lessons: Lesson[] = [
         body: 'O sinal = não é o "igual" da matemática. Ele quer dizer: guarde este valor nesta caixa.',
         lang: 'python',
         lines: ['nome = "Ana"', 'pontos = 10', 'pontos = pontos + 5', 'print(nome, pontos)  # Ana 15'],
+        say: 'Leia o `=` como "guarde". `pontos = 10` quer dizer: guarde 10 na caixa pontos.',
       },
       {
         kind: 'choice',
@@ -206,6 +246,7 @@ export const lessons: Lesson[] = [
         ],
         correct: 'b',
         explanation: 'Primeiro o Python calcula `pontos + 5` (10 + 5), depois guarda 15 na mesma caixa.',
+        hint: 'Leia uma linha por vez. Na segunda, faça a conta: quanto é 10 + 5? É isso que vai para a caixa.',
         conceptId: 'variavel',
       },
       {
@@ -219,6 +260,7 @@ export const lessons: Lesson[] = [
         ],
         correct: 'c',
         explanation: 'Bons nomes são curtos, sem espaços e dizem o que a caixa guarda. Código é lido muito mais vezes do que é escrito.',
+        hint: 'Procure o nome que diz o que tem dentro da caixa e que não tem espaços.',
         conceptId: 'nomes',
       },
       {
@@ -227,6 +269,7 @@ export const lessons: Lesson[] = [
         statement: 'O valor de uma variável pode mudar enquanto o programa roda.',
         answer: true,
         explanation: 'Por isso o nome "variável": o valor pode variar. A etiqueta continua a mesma.',
+        hint: 'O próprio nome dá a pista: o que é que "varia"?',
         conceptId: 'variavel',
       },
       {
@@ -238,6 +281,7 @@ export const lessons: Lesson[] = [
         ],
         whereToUse:
           'Toda tela de app usa variáveis: seu nome no perfil, o total do carrinho, o placar de um jogo. Em [[frontend]] e [[backend]], elas estão em todo lugar.',
+        say: 'Agora você sabe guardar informações. Isso aparece em todo programa!',
       },
     ],
     next: { label: 'Próxima aula: Condições', href: { pathname: '/lesson/[id]', params: { id: 'condicoes' } } },
@@ -249,20 +293,26 @@ export const lessons: Lesson[] = [
     minutes: 5,
     level: 'Básico',
     kind: 'lesson',
+    assessmentId: 'prova-condicoes',
     steps: [
       {
         kind: 'intro',
         objective: 'Usar condições para o programa escolher entre caminhos.',
         art: 'fork',
         outline: ['SE, ENTÃO, SENÃO', 'Condições em Python', 'Comparar valores'],
+        say: 'Hoje o programa aprende a decidir — do mesmo jeito que você decide se leva guarda-chuva.',
       },
       {
         kind: 'explain',
         eyebrow: 'O que é',
         title: 'Se… então… senão',
+        art: 'fork',
         body: 'Uma [[condicional|condição]] faz o programa escolher um caminho. SE algo for verdade, faça isto. SENÃO, faça aquilo.',
         technical:
           'Estruturas condicionais avaliam uma expressão booleana (verdadeiro ou falso) e desviam o fluxo de execução conforme o resultado.',
+        analogy:
+          'Pense num semáforo para pedestres: SE estiver verde, atravesse. SENÃO, espere. Uma pergunta de sim ou não decide o que você faz — e você só faz uma das duas coisas.',
+        say: '**SE** for verdade, faz uma coisa. **SENÃO**, faz a outra.',
       },
       {
         kind: 'explain',
@@ -270,6 +320,9 @@ export const lessons: Lesson[] = [
         title: 'Vai chover?',
         art: 'umbrella',
         body: 'SE estiver chovendo, leve o guarda-chuva. SENÃO, leve óculos de sol. Você decide assim o tempo todo — e o computador também pode.',
+        analogy:
+          'É como uma estrada que se divide em duas. Uma placa pergunta: "vai para a praia?". Se sim, vire à direita; se não, siga em frente. O carro passa por um caminho só.',
+        say: 'Você já toma decisões assim o dia inteiro.',
       },
       {
         kind: 'code',
@@ -278,6 +331,7 @@ export const lessons: Lesson[] = [
         body: 'Repare nos dois-pontos e no recuo: em Python, eles mostram o que pertence a cada caminho.',
         lang: 'python',
         lines: ['chovendo = True', '', 'if chovendo:', '    print("Leve o guarda-chuva")', 'else:', '    print("Leve óculos de sol")'],
+        say: '`if` quer dizer "se" e `else` quer dizer "senão". O espaço no começo da linha mostra o que pertence a cada caminho.',
       },
       {
         kind: 'choice',
@@ -291,6 +345,7 @@ export const lessons: Lesson[] = [
         ],
         correct: 'b',
         explanation: 'A comparação `5 >= 6` resulta em falso. Quando a condição é falsa, o programa executa o bloco do `else`.',
+        hint: 'Pergunte: 5 é maior ou igual a 6? Se a resposta for "não", o programa vai para o `else`.',
         conceptId: 'condicional',
       },
       {
@@ -305,6 +360,7 @@ export const lessons: Lesson[] = [
         ],
         solution: ['se', 'ligar', 'senao', 'manter'],
         explanation: 'A condição vem primeiro; logo abaixo, o que fazer quando ela é verdadeira; depois o SENÃO, com o caminho alternativo.',
+        hint: 'A pergunta (SE) vem sempre primeiro. Logo abaixo dela fica o que fazer quando a resposta é "sim".',
         conceptId: 'condicional',
       },
       {
@@ -313,6 +369,7 @@ export const lessons: Lesson[] = [
         statement: 'Em Python, `=` e `==` significam a mesma coisa.',
         answer: false,
         explanation: '`=` guarda um valor (atribuição). `==` compara dois valores e responde verdadeiro ou falso.',
+        hint: 'Um sinal guarda, dois sinais perguntam "são iguais?".',
         conceptId: 'comparacao',
       },
       {
@@ -324,100 +381,27 @@ export const lessons: Lesson[] = [
         ],
         whereToUse:
           'Login (senha certa ou errada), frete grátis acima de um valor, alertas de [[firewall]]: quase toda regra de um sistema é uma condição.',
+        say: 'Agora seus programas sabem decidir. Isso é muito poderoso!',
       },
     ],
     next: { label: 'Caçar bugs em Encontre o Erro', href: '/game/bug-hunt' },
   },
-  {
-    id: 'checkpoint-logica',
-    title: 'Checkpoint: lógica básica',
-    subtitle: 'Avaliação curta da etapa',
-    minutes: 4,
-    level: 'Básico',
-    kind: 'assessment',
-    passRatio: 0.8,
-    steps: [
-      {
-        kind: 'intro',
-        objective: 'Mostrar o que você já domina de algoritmos, variáveis e condições.',
-        art: 'checkpoint',
-        outline: ['5 questões', 'Explicação a cada resposta', 'Aprovação com 4 acertos'],
-      },
-      {
-        kind: 'choice',
-        eyebrow: 'Questão 1 de 5',
-        question: 'Qual destas opções é um algoritmo?',
-        options: [
-          { id: 'a', text: 'A foto de um bolo', feedback: 'Uma foto mostra o resultado, mas não os passos.' },
-          { id: 'b', text: 'Uma receita de bolo com passos numerados' },
-          { id: 'c', text: 'A palavra "bolo"', feedback: 'Uma palavra não descreve como resolver nada.' },
-        ],
-        correct: 'b',
-        explanation: 'Um algoritmo descreve passos em ordem para chegar a um resultado — exatamente o que uma receita faz.',
-        conceptId: 'algoritmo',
-      },
-      {
-        kind: 'choice',
-        eyebrow: 'Questão 2 de 5',
-        question: 'O que aparece na tela?',
-        code: { lang: 'python', lines: ['x = 3', 'x = x * 2', 'print(x)'] },
-        options: [
-          { id: 'a', text: '6' },
-          { id: 'b', text: '3', feedback: 'A segunda linha muda o valor de `x` antes do `print`.' },
-          { id: 'c', text: 'x * 2', feedback: 'O Python calcula a conta e guarda o resultado.' },
-        ],
-        correct: 'a',
-        explanation: '`x` começa com 3; a segunda linha calcula `3 * 2` e guarda 6 em `x`.',
-        conceptId: 'variavel',
-      },
-      {
-        kind: 'choice',
-        eyebrow: 'Questão 3 de 5',
-        question: 'O que este código mostra?',
-        code: { lang: 'python', lines: ['temperatura = 30', 'if temperatura > 25:', '    print("Calor")', 'else:', '    print("Frio")'] },
-        options: [
-          { id: 'a', text: 'Frio', feedback: '`30 > 25` é verdadeiro, então o bloco do `if` é executado.' },
-          { id: 'b', text: 'Calor e Frio', feedback: 'Só um dos caminhos é executado.' },
-          { id: 'c', text: 'Calor' },
-        ],
-        correct: 'c',
-        explanation: '30 é maior que 25: a condição é verdadeira e o programa mostra "Calor".',
-        conceptId: 'condicional',
-      },
-      {
-        kind: 'truefalse',
-        eyebrow: 'Questão 4 de 5',
-        statement: 'Trocar a ordem de dois passos de um algoritmo nunca muda o resultado.',
-        answer: false,
-        explanation:
-          'Às vezes não muda (pegar a xícara antes ou depois de ferver a água), mas muitas vezes muda. Por isso pensamos nas dependências entre os passos.',
-        conceptId: 'sequencia',
-      },
-      {
-        kind: 'choice',
-        eyebrow: 'Questão 5 de 5',
-        question: 'Qual linha tem erro de sintaxe em Python?',
-        options: [
-          { id: 'a', text: 'if idade >= 18:', feedback: 'Esta linha está correta: termina com dois-pontos.' },
-          { id: 'b', text: 'if idade >= 18' },
-          { id: 'c', text: 'print("Olá")', feedback: 'Esta linha está correta.' },
-        ],
-        correct: 'b',
-        explanation: 'Falta o dois-pontos no fim do if. Em Python, ele é obrigatório para abrir um bloco.',
-        conceptId: 'sintaxe',
-      },
-      {
-        kind: 'summary',
-        points: ['Algoritmos organizam passos.', 'Variáveis guardam valores que podem mudar.', 'Condições escolhem caminhos.'],
-        whereToUse: 'Com essa base você está pronto para repetições, funções e o primeiro projeto.',
-      },
-    ],
-  },
 ];
 
+export const lessons: Lesson[] = [...microLessons, ...assessments];
+
 export const lessonById = (id: string) => lessons.find((l) => l.id === id);
+
+/** Provas e checkpoints, na ordem em que aparecem em Aprender. */
+export const assessmentList = lessons.filter((l) => l.kind === 'assessment');
 
 /** Número de questões avaliadas de uma aula. */
 export function gradedSteps(lesson: Lesson) {
   return lesson.steps.filter((s) => s.kind === 'choice' || s.kind === 'truefalse' || s.kind === 'order');
+}
+
+/** Acertos mínimos para passar numa avaliação. */
+export function passMark(lesson: Lesson) {
+  // Tolerância evita erro de ponto flutuante (0,7 × 10 = 7,000000000000001).
+  return Math.ceil((lesson.passRatio ?? 0.7) * gradedSteps(lesson).length - 1e-9);
 }

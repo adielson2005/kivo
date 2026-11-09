@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { RichText } from '@/components/learning/RichText';
+import { MascotHead } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { quickChallenges } from '@/content/quickChallenges';
@@ -79,9 +80,13 @@ export function QuickChallengeCard() {
       </View>
       {answered ? (
         <Animated.View entering={FadeIn.duration(200)} style={styles.feedback} accessibilityLiveRegion="polite">
-          <Text variant="bodyStrong" color={correct ? 'success' : 'danger'}>
-            {correct ? (xp > 0 ? `Isso! +${xp} XP` : 'Isso! Você já tinha acertado este.') : 'Ainda não — e tudo bem.'}
-          </Text>
+          <View style={styles.reaction}>
+            {/* O mascote reage; o texto colorido continua dizendo o resultado. */}
+            <MascotHead size={36} face={correct ? 'joy' : 'curious'} />
+            <Text variant="bodyStrong" color={correct ? 'success' : 'danger'} style={styles.optionText}>
+              {correct ? (xp > 0 ? `Isso! +${xp} XP` : 'Isso! Você já tinha acertado este.') : 'Ainda não — e tudo bem.'}
+            </Text>
+          </View>
           <RichText variant="callout" color="textMuted" source={q.explanation} />
           <Button
             label="Próximo desafio"
@@ -117,4 +122,5 @@ const styles = StyleSheet.create({
   letter: { width: 26, height: 26, borderRadius: radius.xs, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   optionText: { flex: 1 },
   feedback: { gap: space.sm },
+  reaction: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

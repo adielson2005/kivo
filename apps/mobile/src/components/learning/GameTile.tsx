@@ -6,7 +6,10 @@ import { ProgressBar } from '@/components/ui/Progress';
 import { Text } from '@/components/ui/Text';
 import { algorithmLevels } from '@/content/algorithmLevels';
 import { bugHuntLevels } from '@/content/bugHuntLevels';
+import { completeCodeLevels } from '@/content/completeCodeLevels';
 import type { GameInfo } from '@/content/games';
+import { lightningRounds } from '@/content/lightningRounds';
+import { memoryLevels } from '@/content/memoryLevels';
 import { isHovered } from '@/lib/interaction';
 import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -15,6 +18,9 @@ import { radius, space } from '@/theme/tokens';
 const totalLevels: Partial<Record<string, number>> = {
   algorithm: algorithmLevels.length,
   'bug-hunt': bugHuntLevels.length,
+  'complete-code': completeCodeLevels.length,
+  memory: memoryLevels.length,
+  lightning: lightningRounds.length,
 };
 
 type Props = {

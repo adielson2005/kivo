@@ -5,6 +5,8 @@ import { persistStorage, STORAGE_VERSION } from './storage';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type TermLanguage = 'en' | 'es' | 'fr' | 'zh';
+/** Tamanho do texto de estudo (aulas, provas e jogos). */
+export type ReadingScale = 1 | 1.15 | 1.3;
 
 type PreferencesState = {
   theme: ThemePreference;
@@ -16,6 +18,10 @@ type PreferencesState = {
   competition: boolean;
   /** Idioma secundário para consultar termos técnicos. */
   termLanguage: TermLanguage;
+  /** Texto maior nas aulas, provas e jogos. */
+  readingScale: ReadingScale;
+  /** Leitura facilitada: mais espaço entre letras e linhas (ajuda na dislexia). */
+  easyReading: boolean;
   setTheme: (theme: ThemePreference) => void;
   set: (patch: Partial<Omit<PreferencesState, 'set' | 'setTheme'>>) => void;
 };
@@ -29,6 +35,8 @@ export const usePreferences = create<PreferencesState>()(
       notifications: false,
       competition: true,
       termLanguage: 'en',
+      readingScale: 1,
+      easyReading: false,
       setTheme: (theme) => set({ theme }),
       set: (patch) => set(patch),
     }),

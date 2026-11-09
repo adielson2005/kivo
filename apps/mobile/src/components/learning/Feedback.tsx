@@ -2,6 +2,7 @@ import { ArrowRight, Check, Lightbulb, RotateCcw } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { ListenButton } from '@/components/learning/ListenButton';
 import { RichText } from '@/components/learning/RichText';
 import { MascotHead } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
@@ -50,6 +51,7 @@ export function FeedbackPanel({ status, title, body, actionLabel, onAction, seco
         <Text variant="heading" color={tone.fg} style={styles.title} accessibilityRole="header">
           {title}
         </Text>
+        <ListenButton text={`${title}. ${body}`} testID={testID ? `${testID}-listen` : undefined} />
       </View>
       <RichText variant="callout" source={body} />
       <View style={styles.actions}>

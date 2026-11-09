@@ -3,6 +3,8 @@ import { Star } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ListenButton } from '@/components/learning/ListenButton';
+import { MascotSay, MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Chip, Segmented } from '@/components/ui/Choice';
 import { IconButton } from '@/components/ui/IconButton';
@@ -36,10 +38,7 @@ export default function TermScreen() {
   if (!term) {
     return (
       <Screen topBar={<TopBar title="Dicionário" fallbackHref="/dictionary" />}>
-        <Text variant="heading">Termo não encontrado</Text>
-        <Text variant="callout" color="textMuted">
-          Ele pode ter sido renomeado. Volte e busque novamente.
-        </Text>
+        <MascotSay pose="think" text="Não encontrei este termo. Ele pode ter sido renomeado — volte e busque de novo." />
         <Button label="Abrir o dicionário" onPress={() => router.replace('/dictionary')} />
       </Screen>
     );
@@ -95,9 +94,19 @@ export default function TermScreen() {
             { value: 'technical', label: 'Explicação técnica' },
           ]}
         />
-        <Text variant="body" style={styles.def} testID="term-definition">
-          {mode === 'simple' ? term.simple : term.technical}
-        </Text>
+        {mode === 'simple' ? (
+          // Na explicação simples, quem explica é o mascote.
+          <MascotTip face="happy" text={term.simple} textStyle={styles.def} testID="term-definition">
+            <ListenButton text={`${term.name}. ${term.simple} Exemplo: ${term.example}`} />
+          </MascotTip>
+        ) : (
+          <View style={styles.block}>
+            <Text variant="body" style={styles.def} testID="term-definition">
+              {term.technical}
+            </Text>
+            <ListenButton text={`${term.name}. ${term.technical}`} />
+          </View>
+        )}
       </View>
 
       <View style={[styles.example, { backgroundColor: c.surfaceMuted }]}>

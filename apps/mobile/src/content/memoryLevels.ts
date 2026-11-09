@@ -1,0 +1,81 @@
+import type { MemoryLevel } from '@/domain/games/memory';
+
+/** Fases de "Memória Tecnológica": significados curtos, em linguagem simples. */
+export const memoryLevels: MemoryLevel[] = [
+  {
+    id: 'computador',
+    title: 'Fase 1 · Partes do computador',
+    concept: 'Hardware e software',
+    conceptId: 'tecnologia',
+    story: 'Ligue cada palavra ao que ela significa.',
+    pairs: [
+      { id: 'hardware', term: 'Hardware', meaning: 'A parte física, que dá para tocar', termId: 'hardware' },
+      { id: 'software', term: 'Software', meaning: 'Os programas e aplicativos', termId: 'software' },
+      { id: 'cpu', term: 'Processador', meaning: 'O "cérebro" que faz as contas', termId: 'cpu' },
+      { id: 'ram', term: 'Memória RAM', meaning: 'Memória rápida que apaga ao desligar', termId: 'memoria-ram' },
+    ],
+    success: 'Hardware você toca; software você usa. O processador calcula e a RAM guarda o que está em uso agora.',
+    xp: 20,
+  },
+  {
+    id: 'programacao',
+    title: 'Fase 2 · Palavras da programação',
+    concept: 'Vocabulário de código',
+    conceptId: 'tecnologia',
+    story: 'As palavras das suas primeiras aulas. Ligue cada uma ao significado.',
+    pairs: [
+      { id: 'algoritmo', term: 'Algoritmo', meaning: 'Passos em ordem para resolver um problema', termId: 'algoritmo' },
+      { id: 'variavel', term: 'Variável', meaning: 'Caixa com nome que guarda um valor', termId: 'variavel' },
+      { id: 'condicional', term: 'Condição', meaning: 'Escolhe um caminho: se… senão', termId: 'condicional' },
+      { id: 'bug', term: 'Bug', meaning: 'Um erro no programa', termId: 'bug' },
+    ],
+    success: 'Essas quatro palavras aparecem em qualquer linguagem de programação.',
+    xp: 20,
+  },
+  {
+    id: 'internet',
+    title: 'Fase 3 · Como a internet funciona',
+    concept: 'Redes',
+    conceptId: 'tecnologia',
+    story: 'O que acontece quando você abre um site? Ligue as peças.',
+    pairs: [
+      { id: 'ip', term: 'Endereço IP', meaning: 'O "endereço" de um aparelho na rede', termId: 'endereco-ip' },
+      { id: 'dns', term: 'DNS', meaning: 'Troca o nome do site pelo endereço IP', termId: 'dns' },
+      { id: 'servidor', term: 'Servidor', meaning: 'Computador que entrega sites e dados', termId: 'servidor' },
+      { id: 'roteador', term: 'Roteador', meaning: 'Distribui a internet entre os aparelhos', termId: 'roteador' },
+    ],
+    success: 'O DNS acha o IP, o roteador leva o pedido e o servidor responde com o site.',
+    xp: 25,
+  },
+  {
+    id: 'seguranca',
+    title: 'Fase 4 · Segurança digital',
+    concept: 'Segurança',
+    conceptId: 'tecnologia',
+    story: 'Palavras que protegem você e as suas contas.',
+    pairs: [
+      { id: 'phishing', term: 'Phishing', meaning: 'Mensagem falsa para roubar seus dados', termId: 'phishing' },
+      { id: 'firewall', term: 'Firewall', meaning: 'Barreira que bloqueia acessos suspeitos', termId: 'firewall' },
+      { id: 'criptografia', term: 'Criptografia', meaning: 'Embaralha dados para só quem tem a chave ler', termId: 'criptografia' },
+      { id: 'autenticacao', term: 'Autenticação', meaning: 'Provar que você é você (senha, digital)', termId: 'autenticacao' },
+    ],
+    success: 'Desconfiar de mensagens com pressa já evita a maior parte dos golpes.',
+    xp: 25,
+  },
+  {
+    id: 'ia',
+    title: 'Fase 5 · IA, nuvem e código',
+    concept: 'Tecnologias atuais',
+    conceptId: 'tecnologia',
+    story: 'Cinco palavras que você vai ouvir muito no trabalho com tecnologia.',
+    pairs: [
+      { id: 'ia', term: 'Inteligência artificial', meaning: 'Sistemas que aprendem padrões com dados', termId: 'inteligencia-artificial' },
+      { id: 'prompt', term: 'Prompt', meaning: 'A instrução que você escreve para a IA', termId: 'prompt' },
+      { id: 'llm', term: 'LLM', meaning: 'Modelo de IA treinado com muito texto', termId: 'llm' },
+      { id: 'nuvem', term: 'Nuvem', meaning: 'Usar computadores de outra empresa pela internet', termId: 'nuvem' },
+      { id: 'git', term: 'Git', meaning: 'Guarda o histórico de versões do código', termId: 'git' },
+    ],
+    success: 'Prompt bom e revisão cuidadosa: assim se trabalha bem com IA.',
+    xp: 30,
+  },
+];
