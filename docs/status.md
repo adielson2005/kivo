@@ -18,6 +18,8 @@
 | 12 | Perfil | ✅ nível, estatísticas, tema, acessibilidade, notificações, competição, idioma dos termos | `app/(tabs)/profile.tsx` |
 | 13 | Missões e conquistas | ✅ 8 missões (diárias, semanais, da trilha), 10 conquistas | `app/missions.tsx` |
 | + | Mais jogos | ✅ 5 jogáveis: + Complete o Código (5 fases), Memória Tecnológica (5), Desafio Relâmpago (4 rodadas, tempo opcional) | `app/game/*` |
+| + | Mascote animado | ✅ corpo inteiro em camadas: respira, pisca, balança a cabeça e faz o gesto da pose (acena, joinha, comemora pulando, aponta, digita, pensa); toque faz pular; parado com "reduzir movimento" | `components/mascot/useMascotMotion.ts` |
+| + | APK Android | ✅ gerado no GitHub Actions (release `v0.2.0-preview.2`, 35 MB, arm64, assinado com chave de teste) | `.github/workflows/android-apk.yml` |
 | + | Mais provas | ✅ 6 provas (39 questões), seção Provas em Aprender, prova sugerida ao fim de cada aula | `content/assessments.ts` |
 | + | Planos e assinatura | ✅ mensal/anual, 4 planos, comparação, o que nunca é pago, gerenciar/histórico/cancelar/restaurar — sem cobrança simulada (ADR 0007) | `app/plans.tsx`, `content/plans.ts` |
 | + | Navegador: desktop e celular | ✅ menu lateral, duas colunas e diálogos no desktop; layout de celular em telas estreitas | `app/(tabs)/_layout.tsx`, `components/ui/Columns.tsx` |
@@ -55,6 +57,7 @@ Revisado no Expo Web em celular (390×844) e desktop (1280×800): abertura da au
 - Leitores de tela reais (TalkBack/VoiceOver). Os rótulos e papéis acessíveis estão no código, mas não foram ouvidos.
 - A voz do botão "Ouvir" em aparelhos reais (depende da voz pt-BR instalada). No navegador a chamada foi feita; o áudio não foi ouvido nesta revisão.
 - Teste com pessoas com dislexia, TDAH ou outras dificuldades de aprendizagem (ADR 0008).
+- **O APK não foi instalado em aparelho nem emulador.** Conferido: o build no GitHub Actions, a assinatura (apksigner) e o conteúdo do pacote (manifesto, bundle JS, bibliotecas arm64). As animações foram conferidas no navegador, não no Android.
 - Desempenho em aparelho de entrada.
 
 ## Conhecido / limitações honestas
