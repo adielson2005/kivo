@@ -7,6 +7,7 @@ import { GameArt } from '@/components/art/GameArt';
 import { GameTile } from '@/components/learning/GameTile';
 import { MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
+import { Columns } from '@/components/ui/Columns';
 import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Screen } from '@/components/ui/Screen';
@@ -16,6 +17,7 @@ import { Text } from '@/components/ui/Text';
 import { concepts } from '@/content/concepts';
 import { type Course, courses } from '@/content/courses';
 import { games } from '@/content/games';
+import { useLayout } from '@/hooks/useLayout';
 import { useTrack } from '@/hooks/useTrack';
 import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -33,6 +35,7 @@ export default function LearnScreen() {
   const track = useTrack();
   const conceptStats = useProgress((s) => s.concepts);
   const [course, setCourse] = useState<Course | null>(null);
+  const { desktop } = useLayout();
 
   // Revisão inteligente: conceitos com erros, mais erros primeiro — sem repetir o curso inteiro.
   const review = Object.entries(conceptStats)
@@ -45,8 +48,126 @@ export default function LearnScreen() {
   const available = games.filter((g) => g.status === 'available');
   const upcoming = games.filter((g) => g.status !== 'available');
 
+  const trail = (
+    <Section eyebrow="Sua trilha">
+      <View style={[styles.track, { backgroundColor: c.surface, borderColor: c.border }]}>
+        <Text variant="heading">{track.roadmap.title}</Text>
+        <Text variant="callout" color="textMuted">
+          {track.next ? `Próximo: ${track.next.title}` : 'Tudo o que está disponível foi concluído.'}
+        </Text>
+        <View style={styles.progressRow}>
+          <View style={styles.flex}>
+            <ProgressBar value={track.progress.ratio} label="Progresso da trilha" />
+          </View>
+          <Text variant="small" color="textMuted">
+            {track.progress.done}/{track.progress.total}
+          </Text>
+        </View>
+        <Button
+          label="Abrir o mapa"
+          variant="secondary"
+          icon={ArrowRight}
+          onPress={() => router.push({ pathname: '/roadmap/[id]', params: { id: track.roadmap.id } })}
+          testID="learn-open-roadmap"
+        />
+        {track.profession ? (
+          <Button
+            label={`Roadmap de ${track.profession.name}`}
+            variant="quiet"
+            compact
+            onPress={() => router.push({ pathname: '/roadmap/[id]', params: { id: track.profession!.id } })}
+          />
+        ) : null}
+      </View>
+    </Section>
+  );
+
+  const reviewSec = (
+    <Section eyebrow="Revisão inteligente" title="O que vale praticar de novo">
+      {review.length === 0 ? (
+        <MascotTip text="Nada para revisar agora. Quando você errar algo, a revisão aparece aqui — com o motivo e sem pressa." />
+      ) : (
+        <ListGroup>
+          {review.map((r) => {
+            const href: Href | null = r.concept.lessonId
+              ? { pathname: '/lesson/[id]', params: { id: r.concept.lessonId } }
+              : (r.concept.gameHref ?? null);
+            return (
+              <ListRow
+                key={r.id}
+                testID={`review-${r.id}`}
+                title={r.concept.name}
+                subtitle={`${r.wrong} ${r.wrong === 1 ? 'erro' : 'erros'}${r.correct > 0 ? `, ${r.correct} ${r.correct === 1 ? 'acerto' : 'acertos'}` : ''} · último erro ${relativeDays(r.lastWrongAt)} · revisão de 3 min`}
+                leading={
+                  <IconTile bg={c.warningSoft}>
+                    <RotateCcw size={18} color={c.warning} />
+                  </IconTile>
+                }
+                onPress={href ? () => router.push(href) : undefined}
+                accessibilityHint="Abre uma revisão curta deste conceito"
+              />
+            );
+          })}
+        </ListGroup>
+      )}
+    </Section>
+  );
+
+  const gamesSec = (
+    <Section eyebrow="Mini-jogos" title="Prática que ensina">
+      <View style={styles.gameGrid}>
+        {available.map((g) => (
+          <GameTile key={g.id} game={g} />
+        ))}
+      </View>
+      <Text variant="caption" color="textMuted">
+        Em desenvolvimento
+      </Text>
+      <View style={styles.upcoming}>
+        {upcoming.map((g) => (
+          <View
+            key={g.id}
+            accessible
+            accessibilityLabel={`${g.title}, em desenvolvimento. ${g.pitch}`}
+            style={[styles.upcomingItem, { borderColor: c.border }]}>
+            <GameArt game={g.id} width={64} muted />
+            <View style={styles.flex}>
+              <Text variant="bodyStrong" numberOfLines={1}>
+                {g.title}
+              </Text>
+              <Text variant="small" color="textMuted" numberOfLines={1}>
+                {g.teaches.join(' · ')}
+              </Text>
+            </View>
+            <Tag label="Em breve" bg={c.surfaceMuted} fg={c.textMuted} />
+          </View>
+        ))}
+      </View>
+    </Section>
+  );
+
+  const coursesSec = (
+    <Section eyebrow="Linguagens" title="Cursos completos">
+      <ListGroup>
+        {courses.map((co) => (
+          <ListRow
+            key={co.id}
+            title={co.name}
+            subtitle={`${co.kind} · ${co.blurb}`}
+            leading={
+              <IconTile bg={tone('dev').soft}>
+                <Code2 size={18} color={tone('dev').ink} />
+              </IconTile>
+            }
+            onPress={() => setCourse(co)}
+          />
+        ))}
+      </ListGroup>
+    </Section>
+  );
+
   return (
-    <Screen gap={space['3xl']}>
+    <Screen gap={space['3xl']} width="wide">
       <View style={styles.head}>
         <Text variant="eyebrow" color="textMuted">
           Aprender
@@ -56,115 +177,26 @@ export default function LearnScreen() {
         </Text>
       </View>
 
-      <Section eyebrow="Sua trilha">
-        <View style={[styles.track, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <Text variant="heading">{track.roadmap.title}</Text>
-          <Text variant="callout" color="textMuted">
-            {track.next ? `Próximo: ${track.next.title}` : 'Tudo o que está disponível foi concluído.'}
-          </Text>
-          <View style={styles.progressRow}>
-            <View style={styles.flex}>
-              <ProgressBar value={track.progress.ratio} label="Progresso da trilha" />
-            </View>
-            <Text variant="small" color="textMuted">
-              {track.progress.done}/{track.progress.total}
-            </Text>
-          </View>
-          <Button
-            label="Abrir o mapa"
-            variant="secondary"
-            icon={ArrowRight}
-            onPress={() => router.push({ pathname: '/roadmap/[id]', params: { id: track.roadmap.id } })}
-            testID="learn-open-roadmap"
-          />
-          {track.profession ? (
-            <Button
-              label={`Roadmap de ${track.profession.name}`}
-              variant="quiet"
-              compact
-              onPress={() => router.push({ pathname: '/roadmap/[id]', params: { id: track.profession!.id } })}
-            />
-          ) : null}
-        </View>
-      </Section>
-
-      <Section eyebrow="Revisão inteligente" title="O que vale praticar de novo">
-        {review.length === 0 ? (
-          <MascotTip text="Nada para revisar agora. Quando você errar algo, a revisão aparece aqui — com o motivo e sem pressa." />
-        ) : (
-          <ListGroup>
-            {review.map((r) => {
-              const href: Href | null = r.concept.lessonId
-                ? { pathname: '/lesson/[id]', params: { id: r.concept.lessonId } }
-                : (r.concept.gameHref ?? null);
-              return (
-                <ListRow
-                  key={r.id}
-                  testID={`review-${r.id}`}
-                  title={r.concept.name}
-                  subtitle={`${r.wrong} ${r.wrong === 1 ? 'erro' : 'erros'}${r.correct > 0 ? `, ${r.correct} ${r.correct === 1 ? 'acerto' : 'acertos'}` : ''} · último erro ${relativeDays(r.lastWrongAt)} · revisão de 3 min`}
-                  leading={
-                    <IconTile bg={c.warningSoft}>
-                      <RotateCcw size={18} color={c.warning} />
-                    </IconTile>
-                  }
-                  onPress={href ? () => router.push(href) : undefined}
-                  accessibilityHint="Abre uma revisão curta deste conceito"
-                />
-              );
-            })}
-          </ListGroup>
-        )}
-      </Section>
-
-      <Section eyebrow="Mini-jogos" title="Prática que ensina">
-        <View style={styles.gameGrid}>
-          {available.map((g) => (
-            <GameTile key={g.id} game={g} />
-          ))}
-        </View>
-        <Text variant="caption" color="textMuted">
-          Em desenvolvimento
-        </Text>
-        <View style={styles.upcoming}>
-          {upcoming.map((g) => (
-            <View
-              key={g.id}
-              accessible
-              accessibilityLabel={`${g.title}, em desenvolvimento. ${g.pitch}`}
-              style={[styles.upcomingItem, { borderColor: c.border }]}>
-              <GameArt game={g.id} width={64} muted />
-              <View style={styles.flex}>
-                <Text variant="bodyStrong" numberOfLines={1}>
-                  {g.title}
-                </Text>
-                <Text variant="small" color="textMuted" numberOfLines={1}>
-                  {g.teaches.join(' · ')}
-                </Text>
-              </View>
-              <Tag label="Em breve" bg={c.surfaceMuted} fg={c.textMuted} />
-            </View>
-          ))}
-        </View>
-      </Section>
-
-      <Section eyebrow="Linguagens" title="Cursos completos">
-        <ListGroup>
-          {courses.map((co) => (
-            <ListRow
-              key={co.id}
-              title={co.name}
-              subtitle={`${co.kind} · ${co.blurb}`}
-              leading={
-                <IconTile bg={tone('dev').soft}>
-                  <Code2 size={18} color={tone('dev').ink} />
-                </IconTile>
-              }
-              onPress={() => setCourse(co)}
-            />
-          ))}
-        </ListGroup>
-      </Section>
+      {/* Desktop: estudo na coluna principal, jogos ao lado. Celular: a ordem de sempre. */}
+      {desktop ? (
+        <Columns
+          main={
+            <>
+              {trail}
+              {reviewSec}
+              {coursesSec}
+            </>
+          }
+          side={gamesSec}
+        />
+      ) : (
+        <>
+          {trail}
+          {reviewSec}
+          {gamesSec}
+          {coursesSec}
+        </>
+      )}
 
       <Sheet visible={!!course} onClose={() => setCourse(null)} label={course?.name ?? 'Curso'}>
         {course ? (

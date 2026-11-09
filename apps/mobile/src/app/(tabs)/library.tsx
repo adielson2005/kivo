@@ -231,6 +231,7 @@ export default function LibraryScreen() {
             icon={CloudOff}
             title="Estudar sem internet"
             body="Downloads para estudar offline fazem parte do plano Pro. Todo o conteúdo continua disponível online, de graça, no plano Free."
+            action={{ label: 'Comparar planos', onPress: () => router.push('/plans') }}
           />
           <View style={[styles.plan, { borderColor: c.border }]}>
             <Text variant="eyebrow" color="textMuted">

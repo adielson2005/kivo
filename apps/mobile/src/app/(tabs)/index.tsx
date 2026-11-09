@@ -7,6 +7,7 @@ import { MascotHead } from '@/components/mascot/Mascot';
 import { GameTile } from '@/components/learning/GameTile';
 import { QuickChallengeCard } from '@/components/learning/QuickChallenge';
 import { Button } from '@/components/ui/Button';
+import { Columns } from '@/components/ui/Columns';
 import { ProgressBar, ProgressRing } from '@/components/ui/Progress';
 import { Screen } from '@/components/ui/Screen';
 import { Section } from '@/components/ui/Section';
@@ -22,12 +23,14 @@ import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
 import { gutter, radius, space } from '@/theme/tokens';
 
+const available = games.filter((g) => g.status === 'available');
+
 const kindLabel = { lesson: 'Microaula', game: 'Mini-jogo', project: 'Projeto', assessment: 'Avaliação' } as const;
 
 export default function HomeScreen() {
   const router = useRouter();
   const { c } = useTheme();
-  const { compact } = useLayout();
+  const { compact, desktop } = useLayout();
   const nickname = useProfile((s) => s.nickname);
   const stats = useStats();
   const track = useTrack();
@@ -40,7 +43,7 @@ export default function HomeScreen() {
   const nextHref = track.next ? hrefForNode(track.next, gameLevels[track.next.target?.id ?? ''] ?? {}) : null;
 
   return (
-    <Screen testID="home" gap={space['3xl']}>
+    <Screen testID="home" gap={space['3xl']} width="wide">
       {/* Cabeçalho: saudação + sequência + nível */}
       <View style={styles.header}>
         <View style={styles.flex}>
@@ -65,129 +68,141 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
-      {/* 01 · Continuar */}
-      <View style={[styles.hero, { backgroundColor: c.hero }]} testID="home-continue">
-        <View style={styles.heroTop}>
-          <Text variant="eyebrow" color={c.onHeroMuted}>
-            {fresh ? '01 · Comece por aqui' : '01 · Continue de onde parou'}
-          </Text>
-          <MascotHead size={40} face={fresh ? 'wink' : 'happy'} />
-        </View>
-        {track.next ? (
+      <Columns
+        main={
           <>
-            <Text variant="title" color={c.onHero} style={compact ? styles.heroTitleCompact : null}>
-              {track.next.title}
-            </Text>
-            <Text variant="callout" color={c.onHeroMuted}>
-              {track.stage.title} · {kindLabel[track.next.kind]} · {track.next.minutes} min
-            </Text>
-          </>
-        ) : (
-          <Text variant="title" color={c.onHero}>
-            Você concluiu tudo o que está disponível nesta trilha.
-          </Text>
-        )}
-        {/* Caminho da etapa: o ponto laranja marca "você está aqui" */}
-        <View style={styles.path} accessibilityLabel={`${track.progress.done} de ${track.progress.total} etapas concluídas`} accessible>
-          {track.stage.nodes.map((n, i) => {
-            const s = track.statuses[n.id];
-            return (
-              <View key={n.id} style={[styles.pathItem, i === 0 && styles.pathFirst]}>
-                {i > 0 ? <View style={[styles.pathLine, { backgroundColor: s === 'done' ? c.successFill : 'rgba(255,255,255,0.18)' }]} /> : null}
-                <View
-                  style={[
-                    styles.pathDot,
-                    s === 'done' && { backgroundColor: c.successFill, borderColor: c.successFill },
-                    s === 'current' && { backgroundColor: c.accent, borderColor: c.accent, width: 16, height: 16, borderRadius: 8 },
-                    (s === 'available' || s === 'soon') && { borderColor: 'rgba(255,255,255,0.35)' },
-                  ]}
-                />
+            {/* 01 · Continuar */}
+            <View style={[styles.hero, { backgroundColor: c.hero }]} testID="home-continue">
+              <View style={styles.heroTop}>
+                <Text variant="eyebrow" color={c.onHeroMuted}>
+                  {fresh ? '01 · Comece por aqui' : '01 · Continue de onde parou'}
+                </Text>
+                <MascotHead size={40} face={fresh ? 'wink' : 'happy'} />
               </View>
-            );
-          })}
-        </View>
-        {nextHref ? (
-          <Button label={`${fresh ? 'Começar' : 'Continuar'} · ${track.next?.minutes} min`} icon={ArrowRight} onPress={() => router.push(nextHref)} testID="home-continue-cta" />
-        ) : (
-          <Button label="Ver o mapa da trilha" icon={ArrowRight} onPress={() => router.push({ pathname: '/roadmap/[id]', params: { id: track.roadmap.id } })} />
-        )}
-        <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/roadmap/[id]', params: { id: track.roadmap.id } })} hitSlop={8}>
-          <Text variant="caption" color={c.onHeroMuted} align="center">
-            {track.roadmap.title} · {track.progress.done}/{track.progress.total} etapas · ver mapa
-          </Text>
-        </Pressable>
-      </View>
-
-      {/* 02 · Missão do dia */}
-      <Section eyebrow="02 · Missão do dia" action={{ label: 'Todas as missões', onPress: () => router.push('/missions') }}>
-        <Pressable
-          testID="home-mission"
-          accessibilityRole="button"
-          accessibilityLabel={`${mission.title}. ${mp.current} de ${mp.target}. Recompensa ${mission.rewardXp} XP.`}
-          onPress={() => router.push(mission.href)}
-          style={({ pressed }) => [styles.mission, { backgroundColor: pressed ? c.surfaceMuted : c.surface, borderColor: c.border }]}>
-          <ProgressRing value={mp.ratio} size={52} stroke={5} color={mp.done ? c.successFill : c.accent} label="Progresso da missão">
-            {mp.done ? <Text variant="small" color="success">OK</Text> : <Target size={20} color={c.text} />}
-          </ProgressRing>
-          <View style={styles.flex}>
-            <Text variant="subheading">{mission.title}</Text>
-            <Text variant="caption" color="textMuted">
-              {mp.done ? 'Concluída hoje. Bom trabalho!' : `${mp.current}/${mp.target} · ${mission.minutes} min · ${mission.difficulty} · `}
-              {mp.done ? null : (
-                <Text variant="caption" color="accent">
-                  +{mission.rewardXp} XP
+              {track.next ? (
+                <>
+                  <Text variant="title" color={c.onHero} style={compact ? styles.heroTitleCompact : null}>
+                    {track.next.title}
+                  </Text>
+                  <Text variant="callout" color={c.onHeroMuted}>
+                    {track.stage.title} · {kindLabel[track.next.kind]} · {track.next.minutes} min
+                  </Text>
+                </>
+              ) : (
+                <Text variant="title" color={c.onHero}>
+                  Você concluiu tudo o que está disponível nesta trilha.
                 </Text>
               )}
-            </Text>
-          </View>
-        </Pressable>
-      </Section>
-
-      {/* 03 · Desafio rápido */}
-      <Section eyebrow="03 · Desafio rápido" title="Um minuto, uma pergunta">
-        <QuickChallengeCard />
-      </Section>
-
-      {/* 04 · Jogos */}
-      <Section eyebrow="04 · Mini-jogos" title="Aprenda jogando" action={{ label: 'Ver todos', onPress: () => router.push('/learn') }}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.bleed}
-          contentContainerStyle={styles.games}>
-          {games
-            .filter((g) => g.status === 'available')
-            .map((g) => (
-              <GameTile key={g.id} game={g} width={232} />
-            ))}
-        </ScrollView>
-      </Section>
-
-      {/* 05 · Próxima conquista */}
-      {next ? (
-        <Section eyebrow="05 · Próxima conquista">
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push({ pathname: '/missions', params: { tab: 'achievements' } })}
-            style={({ pressed }) => [styles.achievement, { borderColor: c.border, backgroundColor: pressed ? c.surfaceMuted : 'transparent' }]}>
-            <Badge shape={next.achievement.shape} glyph={next.achievement.glyph} category={next.achievement.category} size={56} locked />
-            <View style={styles.flex}>
-              <Text variant="subheading">{next.achievement.title}</Text>
-              <Text variant="caption" color="textMuted">
-                {next.achievement.criterion}
-              </Text>
-              <View style={styles.achievementBar}>
-                <View style={styles.flex}>
-                  <ProgressBar value={next.progress.ratio} height={6} color={c.accent} label={`Progresso: ${next.progress.current} de ${next.progress.target}`} />
-                </View>
-                <Text variant="small" color="textMuted">
-                  {next.progress.current}/{next.progress.target}
-                </Text>
+              {/* Caminho da etapa: o ponto laranja marca "você está aqui" */}
+              <View style={styles.path} accessibilityLabel={`${track.progress.done} de ${track.progress.total} etapas concluídas`} accessible>
+                {track.stage.nodes.map((n, i) => {
+                  const s = track.statuses[n.id];
+                  return (
+                    <View key={n.id} style={[styles.pathItem, i === 0 && styles.pathFirst]}>
+                      {i > 0 ? <View style={[styles.pathLine, { backgroundColor: s === 'done' ? c.successFill : 'rgba(255,255,255,0.18)' }]} /> : null}
+                      <View
+                        style={[
+                          styles.pathDot,
+                          s === 'done' && { backgroundColor: c.successFill, borderColor: c.successFill },
+                          s === 'current' && { backgroundColor: c.accent, borderColor: c.accent, width: 16, height: 16, borderRadius: 8 },
+                          (s === 'available' || s === 'soon') && { borderColor: 'rgba(255,255,255,0.35)' },
+                        ]}
+                      />
+                    </View>
+                  );
+                })}
               </View>
+              {nextHref ? (
+                <Button label={`${fresh ? 'Começar' : 'Continuar'} · ${track.next?.minutes} min`} icon={ArrowRight} onPress={() => router.push(nextHref)} testID="home-continue-cta" />
+              ) : (
+                <Button label="Ver o mapa da trilha" icon={ArrowRight} onPress={() => router.push({ pathname: '/roadmap/[id]', params: { id: track.roadmap.id } })} />
+              )}
+              <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/roadmap/[id]', params: { id: track.roadmap.id } })} hitSlop={8}>
+                <Text variant="caption" color={c.onHeroMuted} align="center">
+                  {track.roadmap.title} · {track.progress.done}/{track.progress.total} etapas · ver mapa
+                </Text>
+              </Pressable>
             </View>
-          </Pressable>
-        </Section>
-      ) : null}
+
+            {/* 02 · Missão do dia */}
+            <Section eyebrow="02 · Missão do dia" action={{ label: 'Todas as missões', onPress: () => router.push('/missions') }}>
+              <Pressable
+                testID="home-mission"
+                accessibilityRole="button"
+                accessibilityLabel={`${mission.title}. ${mp.current} de ${mp.target}. Recompensa ${mission.rewardXp} XP.`}
+                onPress={() => router.push(mission.href)}
+                style={({ pressed }) => [styles.mission, { backgroundColor: pressed ? c.surfaceMuted : c.surface, borderColor: c.border }]}>
+                <ProgressRing value={mp.ratio} size={52} stroke={5} color={mp.done ? c.successFill : c.accent} label="Progresso da missão">
+                  {mp.done ? <Text variant="small" color="success">OK</Text> : <Target size={20} color={c.text} />}
+                </ProgressRing>
+                <View style={styles.flex}>
+                  <Text variant="subheading">{mission.title}</Text>
+                  <Text variant="caption" color="textMuted">
+                    {mp.done ? 'Concluída hoje. Bom trabalho!' : `${mp.current}/${mp.target} · ${mission.minutes} min · ${mission.difficulty} · `}
+                    {mp.done ? null : (
+                      <Text variant="caption" color="accent">
+                        +{mission.rewardXp} XP
+                      </Text>
+                    )}
+                  </Text>
+                </View>
+              </Pressable>
+            </Section>
+
+            {/* 03 · Desafio rápido */}
+            <Section eyebrow="03 · Desafio rápido" title="Um minuto, uma pergunta">
+              <QuickChallengeCard />
+            </Section>
+          </>
+        }
+        side={
+          <>
+            {/* 04 · Jogos */}
+            <Section eyebrow="04 · Mini-jogos" title="Aprenda jogando" action={{ label: 'Ver todos', onPress: () => router.push('/learn') }}>
+              {desktop ? (
+                // Coluna lateral: lista vertical, sem rolagem horizontal escondida.
+                <View style={styles.gameList}>
+                  {available.map((g) => (
+                    <GameTile key={g.id} game={g} layout="row" />
+                  ))}
+                </View>
+              ) : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.games}>
+                  {available.map((g) => (
+                    <GameTile key={g.id} game={g} width={232} />
+                  ))}
+                </ScrollView>
+              )}
+            </Section>
+
+            {/* 05 · Próxima conquista */}
+            {next ? (
+              <Section eyebrow="05 · Próxima conquista">
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push({ pathname: '/missions', params: { tab: 'achievements' } })}
+                  style={({ pressed }) => [styles.achievement, { borderColor: c.border, backgroundColor: pressed ? c.surfaceMuted : 'transparent' }]}>
+                  <Badge shape={next.achievement.shape} glyph={next.achievement.glyph} category={next.achievement.category} size={56} locked />
+                  <View style={styles.flex}>
+                    <Text variant="subheading">{next.achievement.title}</Text>
+                    <Text variant="caption" color="textMuted">
+                      {next.achievement.criterion}
+                    </Text>
+                    <View style={styles.achievementBar}>
+                      <View style={styles.flex}>
+                        <ProgressBar value={next.progress.ratio} height={6} color={c.accent} label={`Progresso: ${next.progress.current} de ${next.progress.target}`} />
+                      </View>
+                      <Text variant="small" color="textMuted">
+                        {next.progress.current}/{next.progress.target}
+                      </Text>
+                    </View>
+                  </View>
+                </Pressable>
+              </Section>
+            ) : null}
+          </>
+        }
+      />
     </Screen>
   );
 }
@@ -207,6 +222,7 @@ const styles = StyleSheet.create({
   mission: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.lg, borderWidth: 1 },
   bleed: { marginHorizontal: -gutter },
   games: { paddingHorizontal: gutter, gap: space.md },
+  gameList: { gap: space.md },
   achievement: { flexDirection: 'row', gap: space.lg, alignItems: 'center', padding: space.lg, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed' },
   achievementBar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm },
 });

@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { haptic } from '@/lib/haptics';
+import { isHovered } from '@/lib/interaction';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, size, space } from '@/theme/tokens';
 
@@ -75,16 +76,16 @@ export function Button({
         if (variant === 'primary') haptic.tap();
         onPress?.();
       }}
-      style={({ pressed }) => [
+      style={(s) => [
         styles.base,
         {
           height: compact ? size.buttonHeightCompact : size.buttonHeight,
           paddingHorizontal: compact ? space.lg : space.xl,
-          backgroundColor: pressed ? palette.pressed : palette.bg,
+          backgroundColor: s.pressed || isHovered(s) ? palette.pressed : palette.bg,
           borderColor: palette.border,
           alignSelf: block ? 'stretch' : 'flex-start',
           opacity: inactive ? 0.45 : 1,
-          transform: [{ scale: pressed ? 0.985 : 1 }],
+          transform: [{ scale: s.pressed ? 0.985 : 1 }],
         },
         style,
       ]}>

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useLayout } from '@/hooks/useLayout';
 import { useTheme } from '@/theme/ThemeProvider';
 import { gutter, size, space } from '@/theme/tokens';
 
@@ -20,6 +21,8 @@ type TopBarProps = {
   /** Conteúdo central alternativo (ex.: barra de progresso da aula). */
   center?: ReactNode;
   background?: string;
+  /** Acompanha a largura da tela (Screen width="wide") no desktop. */
+  width?: 'narrow' | 'wide';
 };
 
 export function TopBar({
@@ -30,8 +33,10 @@ export function TopBar({
   right,
   center,
   background,
+  width = 'narrow',
 }: TopBarProps) {
   const { c } = useTheme();
+  const { desktop } = useLayout();
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
@@ -43,7 +48,7 @@ export function TopBar({
 
   return (
     <View style={{ paddingTop: insets.top, backgroundColor: background ?? c.bg, alignItems: 'center' }}>
-      <View style={styles.bar}>
+      <View style={[styles.bar, desktop && width === 'wide' && { maxWidth: size.maxWideWidth, paddingHorizontal: space['3xl'] - space.md }]}>
         <View style={styles.side}>
           {leading !== 'none' ? (
             <IconButton

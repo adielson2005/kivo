@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
+import { isHovered } from '@/lib/interaction';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
@@ -48,9 +49,11 @@ export function TextLink({ label, onPress }: { label: string; onPress: () => voi
       onPress={onPress}
       hitSlop={12}
       style={({ pressed }) => [styles.link, pressed && { opacity: 0.6 }]}>
-      <Text variant="caption" color="primary">
-        {label}
-      </Text>
+      {(s) => (
+        <Text variant="caption" color="primary" style={isHovered(s) ? styles.underline : null}>
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -96,6 +99,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.md },
   headerText: { flex: 1, gap: space.xs },
   link: { paddingVertical: space.xs },
+  underline: { textDecorationLine: 'underline' },
   tag: {
     alignSelf: 'flex-start',
     paddingHorizontal: space.sm,

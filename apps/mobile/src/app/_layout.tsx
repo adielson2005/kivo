@@ -80,6 +80,7 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="dictionary/[id]" />
           <Stack.Screen name="missions" />
           <Stack.Screen name="parents" />
+          <Stack.Screen name="plans" />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded}>
           <Stack.Screen name="onboarding" />

@@ -13,8 +13,21 @@ import { SearchField } from '@/components/ui/TextField';
 import { terms } from '@/content/dictionary';
 import { type AreaId, areas, professions } from '@/content/professions';
 import { normalize } from '@/domain/search';
+import { useLayout } from '@/hooks/useLayout';
 import { useTheme } from '@/theme/ThemeProvider';
 import { gutter, radius, space } from '@/theme/tokens';
+
+/** Distribui as áreas entre colunas equilibrando a altura (cada profissão conta uma linha). */
+function splitColumns<T extends { list: unknown[] }>(groups: T[], count: number): T[][] {
+  const cols: T[][] = Array.from({ length: count }, () => []);
+  const heights = new Array<number>(count).fill(0);
+  for (const g of groups) {
+    const i = heights.indexOf(Math.min(...heights));
+    cols[i].push(g);
+    heights[i] += g.list.length + 1;
+  }
+  return cols;
+}
 
 const areaIcon = { dev: Cpu, ai: Sparkles, security: Shield, infra: Database, other: Palette } as const;
 
@@ -23,6 +36,7 @@ export default function ExploreScreen() {
   const { c, tone } = useTheme();
   const [query, setQuery] = useState('');
   const [area, setArea] = useState<AreaId | null>(null);
+  const { desktop } = useLayout();
 
   const filtered = useMemo(() => {
     const q = normalize(query);
@@ -33,8 +47,21 @@ export default function ExploreScreen() {
     );
   }, [query, area]);
 
+  const groups = areas
+    .map((a) => ({ area: a, list: filtered.filter((p) => p.area === a.id) }))
+    .filter((g) => g.list.length > 0);
+
+  const chips = (
+    <>
+      <Chip label="Todas" selected={!area} onPress={() => setArea(null)} />
+      {areas.map((a) => (
+        <Chip key={a.id} label={a.name} selected={area === a.id} onPress={() => setArea(area === a.id ? null : a.id)} />
+      ))}
+    </>
+  );
+
   return (
-    <Screen gap={space['2xl']}>
+    <Screen gap={space['2xl']} width="wide">
       <View style={styles.head}>
         <Text variant="eyebrow" color="textMuted">
           Explorar
@@ -69,12 +96,14 @@ export default function ExploreScreen() {
 
       <View style={styles.filters}>
         <SearchField value={query} onChange={setQuery} placeholder="Buscar profissão" testID="explore-search" />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.chips}>
-          <Chip label="Todas" selected={!area} onPress={() => setArea(null)} />
-          {areas.map((a) => (
-            <Chip key={a.id} label={a.name} selected={area === a.id} onPress={() => setArea(area === a.id ? null : a.id)} />
-          ))}
-        </ScrollView>
+        {desktop ? (
+          // No desktop cabem todos: sem rolagem horizontal escondida.
+          <View style={styles.chipWrap}>{chips}</View>
+        ) : (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.chips}>
+            {chips}
+          </ScrollView>
+        )}
       </View>
 
       {filtered.length === 0 ? (
@@ -86,34 +115,37 @@ export default function ExploreScreen() {
           </Text>
         </View>
       ) : (
-        areas
-          .filter((a) => filtered.some((p) => p.area === a.id))
-          .map((a) => {
-            const t = tone(a.category);
-            const Icon = areaIcon[a.id];
-            const list = filtered.filter((p) => p.area === a.id);
-            return (
-              <Section key={a.id} eyebrow={`${a.name} · ${list.length}`}>
-                <ListGroup>
-                  {list.map((p) => (
-                    <ListRow
-                      key={p.id}
-                      testID={`profession-${p.id}`}
-                      title={p.name}
-                      subtitle={p.oneLiner}
-                      leading={
-                        <IconTile bg={t.soft}>
-                          <Icon size={18} color={t.ink} />
-                        </IconTile>
-                      }
-                      meta={p.detail ? <Tag label="Perfil completo" bg={t.soft} fg={t.ink} style={styles.full} /> : null}
-                      onPress={() => router.push({ pathname: '/career/[id]', params: { id: p.id } })}
-                    />
-                  ))}
-                </ListGroup>
-              </Section>
-            );
-          })
+        <View style={desktop ? styles.columns : styles.stack}>
+          {splitColumns(groups, desktop ? 2 : 1).map((col, i) => (
+            <View key={i} style={styles.column}>
+              {col.map(({ area: a, list }) => {
+                const t = tone(a.category);
+                const Icon = areaIcon[a.id];
+                return (
+                  <Section key={a.id} eyebrow={`${a.name} · ${list.length}`}>
+                    <ListGroup>
+                      {list.map((p) => (
+                        <ListRow
+                          key={p.id}
+                          testID={`profession-${p.id}`}
+                          title={p.name}
+                          subtitle={p.oneLiner}
+                          leading={
+                            <IconTile bg={t.soft}>
+                              <Icon size={18} color={t.ink} />
+                            </IconTile>
+                          }
+                          meta={p.detail ? <Tag label="Perfil completo" bg={t.soft} fg={t.ink} style={styles.full} /> : null}
+                          onPress={() => router.push({ pathname: '/career/[id]', params: { id: p.id } })}
+                        />
+                      ))}
+                    </ListGroup>
+                  </Section>
+                );
+              })}
+            </View>
+          ))}
+        </View>
       )}
     </Screen>
   );
@@ -127,6 +159,10 @@ const styles = StyleSheet.create({
   filters: { gap: space.md },
   bleed: { marginHorizontal: -gutter },
   chips: { paddingHorizontal: gutter, gap: space.sm },
+  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  stack: { gap: space['2xl'] },
+  columns: { flexDirection: 'row', alignItems: 'flex-start', gap: space['3xl'] },
+  column: { flex: 1, minWidth: 0, gap: space['2xl'] },
   empty: { padding: space.xl, borderRadius: radius.lg, gap: space.xs },
   full: { marginTop: space.xs },
 });

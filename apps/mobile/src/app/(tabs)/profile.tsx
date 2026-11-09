@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Badge } from '@/components/art/Badge';
 import { MascotHead } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
+import { Columns } from '@/components/ui/Columns';
 import { Segmented } from '@/components/ui/Choice';
 import { IconTile, ListGroup, ListRow, SwitchRow } from '@/components/ui/List';
 import { ProgressBar } from '@/components/ui/Progress';
@@ -44,191 +45,207 @@ export default function ProfileScreen() {
   };
 
   return (
-    <Screen gap={space['3xl']}>
-      {/* Identidade */}
-      <View style={styles.identity}>
-        {kids ? (
-          <MascotHead size={72} face="happy" label="Seu avatar: o mascote da Kivo Lab" />
-        ) : (
-          <View style={[styles.avatar, { backgroundColor: c.hero }]}>
-            <Text variant="title" color={c.onHero}>
-              {initial}
-            </Text>
-            <View style={[styles.avatarDot, { borderColor: c.bg }]} />
-          </View>
-        )}
-        <View style={styles.flex}>
-          <Text variant="title" accessibilityRole="header">
-            {profile.nickname || 'Seu perfil'}
-          </Text>
-          <Text variant="caption" color="textMuted">
-            {age ? `${age.label} · ` : ''}Plano Free
-          </Text>
-        </View>
-      </View>
+    <Screen gap={space['3xl']} width="wide">
+      <Columns
+        main={
+          <>
+            {/* Identidade */}
+            <View style={styles.identity}>
+              {kids ? (
+                <MascotHead size={72} face="happy" label="Seu avatar: o mascote da Kivo Lab" />
+              ) : (
+                <View style={[styles.avatar, { backgroundColor: c.hero }]}>
+                  <Text variant="title" color={c.onHero}>
+                    {initial}
+                  </Text>
+                  <View style={[styles.avatarDot, { borderColor: c.bg }]} />
+                </View>
+              )}
+              <View style={styles.flex}>
+                <Text variant="title" accessibilityRole="header">
+                  {profile.nickname || 'Seu perfil'}
+                </Text>
+                <Text variant="caption" color="textMuted">
+                  {age ? `${age.label} · ` : ''}Plano Free
+                </Text>
+              </View>
+            </View>
 
-      {/* Nível */}
-      <View style={[styles.level, { backgroundColor: c.surface, borderColor: c.border }]}>
-        <View style={styles.levelHead}>
-          <View>
-            <Text variant="eyebrow" color="textMuted">
-              Nível
-            </Text>
-            <Text variant="display">{stats.level.level}</Text>
-          </View>
-          <View style={styles.levelRight}>
-            <Text variant="stat">{stats.xp} XP</Text>
-            <Text variant="caption" color="textMuted">
-              faltam {stats.level.xpToNext} para o nível {stats.level.level + 1}
-            </Text>
-          </View>
-        </View>
-        <ProgressBar value={stats.level.progress} height={10} color={c.accent} label="Progresso até o próximo nível" />
-        <View style={styles.stats}>
-          {[
-            { n: stats.streak, l: stats.streak === 1 ? 'dia seguido' : 'dias seguidos' },
-            { n: stats.lessons, l: 'aulas' },
-            { n: stats.gameLevels, l: 'fases' },
-            { n: stats.terms, l: 'termos' },
-          ].map((s, i) => (
-            <View key={s.l} style={[styles.stat, i > 0 && { borderLeftColor: c.border, borderLeftWidth: StyleSheet.hairlineWidth }]}>
-              <Text variant="heading">{s.n}</Text>
-              <Text variant="small" color="textMuted" numberOfLines={1}>
-                {s.l}
+            {/* Nível */}
+            <View style={[styles.level, { backgroundColor: c.surface, borderColor: c.border }]}>
+              <View style={styles.levelHead}>
+                <View>
+                  <Text variant="eyebrow" color="textMuted">
+                    Nível
+                  </Text>
+                  <Text variant="display">{stats.level.level}</Text>
+                </View>
+                <View style={styles.levelRight}>
+                  <Text variant="stat">{stats.xp} XP</Text>
+                  <Text variant="caption" color="textMuted">
+                    faltam {stats.level.xpToNext} para o nível {stats.level.level + 1}
+                  </Text>
+                </View>
+              </View>
+              <ProgressBar value={stats.level.progress} height={10} color={c.accent} label="Progresso até o próximo nível" />
+              <View style={styles.stats}>
+                {[
+                  { n: stats.streak, l: stats.streak === 1 ? 'dia seguido' : 'dias seguidos' },
+                  { n: stats.lessons, l: 'aulas' },
+                  { n: stats.gameLevels, l: 'fases' },
+                  { n: stats.terms, l: 'termos' },
+                ].map((s, i) => (
+                  <View key={s.l} style={[styles.stat, i > 0 && { borderLeftColor: c.border, borderLeftWidth: StyleSheet.hairlineWidth }]}>
+                    <Text variant="heading">{s.n}</Text>
+                    <Text variant="small" color="textMuted" numberOfLines={1}>
+                      {s.l}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+              <Text variant="small" color="textSubtle">
+                XP vem de conhecimento demonstrado em aulas, jogos e desafios — nunca de pagamento.
               </Text>
             </View>
-          ))}
-        </View>
-        <Text variant="small" color="textSubtle">
-          XP vem de conhecimento demonstrado em aulas, jogos e desafios — nunca de pagamento.
-        </Text>
-      </View>
 
-      {/* Conquistas */}
-      <Section
-        eyebrow={`Conquistas · ${unlockedCount}/${achievements.length}`}
-        action={{ label: 'Ver todas', onPress: () => router.push({ pathname: '/missions', params: { tab: 'achievements' } }) }}>
-        <View style={styles.badges}>
-          {achievements.slice(0, 5).map((a) => (
-            <Badge key={a.id} shape={a.shape} glyph={a.glyph} category={a.category} size={56} locked={!unlocked[a.id]} />
-          ))}
-        </View>
-      </Section>
+            {/* Conquistas */}
+            <Section
+              eyebrow={`Conquistas · ${unlockedCount}/${achievements.length}`}
+              action={{ label: 'Ver todas', onPress: () => router.push({ pathname: '/missions', params: { tab: 'achievements' } }) }}>
+              <View style={styles.badges}>
+                {achievements.slice(0, 5).map((a) => (
+                  <Badge key={a.id} shape={a.shape} glyph={a.glyph} category={a.category} size={56} locked={!unlocked[a.id]} />
+                ))}
+              </View>
+            </Section>
 
-      <ListGroup>
-        <ListRow
-          title="Missões"
-          subtitle="Diárias, semanais e da sua trilha"
-          leading={
-            <IconTile bg={c.accentSoft}>
-              <Target size={18} color={c.accent} />
-            </IconTile>
-          }
-          onPress={() => router.push('/missions')}
-        />
-        <ListRow
-          title="Conquistas"
-          subtitle={`${unlockedCount} desbloqueadas`}
-          leading={
-            <IconTile bg={tone('logic').soft}>
-              <Trophy size={18} color={tone('logic').ink} />
-            </IconTile>
-          }
-          onPress={() => router.push({ pathname: '/missions', params: { tab: 'achievements' } })}
-        />
-        <ListRow
-          title="Área dos responsáveis"
-          subtitle={kids ? 'Acompanhe o progresso e ajuste a segurança' : 'Para famílias com crianças'}
-          leading={
-            <IconTile bg={tone('data').soft}>
-              <ShieldCheck size={18} color={tone('data').ink} />
-            </IconTile>
-          }
-          onPress={() => router.push('/parents')}
-        />
-      </ListGroup>
+            <ListGroup>
+              <ListRow
+                title="Missões"
+                subtitle="Diárias, semanais e da sua trilha"
+                leading={
+                  <IconTile bg={c.accentSoft}>
+                    <Target size={18} color={c.accent} />
+                  </IconTile>
+                }
+                onPress={() => router.push('/missions')}
+              />
+              <ListRow
+                title="Conquistas"
+                subtitle={`${unlockedCount} desbloqueadas`}
+                leading={
+                  <IconTile bg={tone('logic').soft}>
+                    <Trophy size={18} color={tone('logic').ink} />
+                  </IconTile>
+                }
+                onPress={() => router.push({ pathname: '/missions', params: { tab: 'achievements' } })}
+              />
+              <ListRow
+                title="Área dos responsáveis"
+                subtitle={kids ? 'Acompanhe o progresso e ajuste a segurança' : 'Para famílias com crianças'}
+                leading={
+                  <IconTile bg={tone('data').soft}>
+                    <ShieldCheck size={18} color={tone('data').ink} />
+                  </IconTile>
+                }
+                onPress={() => router.push('/parents')}
+              />
+            </ListGroup>
+          </>
+        }
+        side={
+          <>
+            {/* Configurações */}
+            <Section eyebrow="Aparência e acessibilidade">
+              <Segmented<ThemePreference>
+                label="Tema"
+                value={prefs.theme}
+                onChange={prefs.setTheme}
+                options={[
+                  { value: 'system', label: 'Sistema' },
+                  { value: 'light', label: 'Claro' },
+                  { value: 'dark', label: 'Escuro' },
+                ]}
+              />
+              <ListGroup>
+                <SwitchRow
+                  title="Reduzir movimento"
+                  subtitle="Desliga animações não essenciais"
+                  value={prefs.reduceMotion}
+                  onChange={(v) => prefs.set({ reduceMotion: v })}
+                  testID="pref-reduce-motion"
+                />
+                <SwitchRow title="Retorno tátil" subtitle="Vibração leve ao acertar e errar" value={prefs.haptics} onChange={(v) => prefs.set({ haptics: v })} />
+              </ListGroup>
+            </Section>
 
-      {/* Configurações */}
-      <Section eyebrow="Aparência e acessibilidade">
-        <Segmented<ThemePreference>
-          label="Tema"
-          value={prefs.theme}
-          onChange={prefs.setTheme}
-          options={[
-            { value: 'system', label: 'Sistema' },
-            { value: 'light', label: 'Claro' },
-            { value: 'dark', label: 'Escuro' },
-          ]}
-        />
-        <ListGroup>
-          <SwitchRow
-            title="Reduzir movimento"
-            subtitle="Desliga animações não essenciais"
-            value={prefs.reduceMotion}
-            onChange={(v) => prefs.set({ reduceMotion: v })}
-            testID="pref-reduce-motion"
-          />
-          <SwitchRow title="Retorno tátil" subtitle="Vibração leve ao acertar e errar" value={prefs.haptics} onChange={(v) => prefs.set({ haptics: v })} />
-        </ListGroup>
-      </Section>
+            <Section eyebrow="Notificações e competição">
+              <ListGroup>
+                <SwitchRow
+                  title="Lembretes de estudo"
+                  subtitle="No máximo um por dia, no horário que você escolher"
+                  value={prefs.notifications}
+                  onChange={(v) => prefs.set({ notifications: v })}
+                />
+                <SwitchRow
+                  title="Ranking e competição"
+                  subtitle={kids ? 'Desligado para crianças: rankings públicos não misturam idades' : 'Mostrar sua posição em rankings opcionais'}
+                  value={prefs.competition && !kids}
+                  onChange={(v) => !kids && prefs.set({ competition: v })}
+                />
+              </ListGroup>
+            </Section>
 
-      <Section eyebrow="Notificações e competição">
-        <ListGroup>
-          <SwitchRow
-            title="Lembretes de estudo"
-            subtitle="No máximo um por dia, no horário que você escolher"
-            value={prefs.notifications}
-            onChange={(v) => prefs.set({ notifications: v })}
-          />
-          <SwitchRow
-            title="Ranking e competição"
-            subtitle={kids ? 'Desligado para crianças: rankings públicos não misturam idades' : 'Mostrar sua posição em rankings opcionais'}
-            value={prefs.competition && !kids}
-            onChange={(v) => !kids && prefs.set({ competition: v })}
-          />
-        </ListGroup>
-      </Section>
+            <Section eyebrow="Idioma dos termos técnicos">
+              <Text variant="caption" color="textMuted">
+                Você estuda em português e consulta cada termo também em:
+              </Text>
+              <Segmented<TermLanguage>
+                label="Idioma secundário do dicionário"
+                value={prefs.termLanguage}
+                onChange={(v) => prefs.set({ termLanguage: v })}
+                options={[
+                  { value: 'en', label: 'Inglês' },
+                  { value: 'es', label: 'Espanhol' },
+                  { value: 'fr', label: 'Francês' },
+                  { value: 'zh', label: 'Mandarim' },
+                ]}
+              />
+            </Section>
 
-      <Section eyebrow="Idioma dos termos técnicos">
-        <Text variant="caption" color="textMuted">
-          Você estuda em português e consulta cada termo também em:
-        </Text>
-        <Segmented<TermLanguage>
-          label="Idioma secundário do dicionário"
-          value={prefs.termLanguage}
-          onChange={(v) => prefs.set({ termLanguage: v })}
-          options={[
-            { value: 'en', label: 'Inglês' },
-            { value: 'es', label: 'Espanhol' },
-            { value: 'fr', label: 'Francês' },
-            { value: 'zh', label: 'Mandarim' },
-          ]}
-        />
-      </Section>
+            <Section eyebrow="Plano">
+              <ListGroup>
+                <ListRow
+                  title="Free"
+                  subtitle="Todo o conhecimento fundamental é gratuito, para sempre."
+                  meta={
+                    <Text variant="caption" color="primary">
+                      Comparar planos e gerenciar assinatura
+                    </Text>
+                  }
+                  onPress={() => router.push('/plans')}
+                  testID="profile-plans"
+                  leading={
+                    <IconTile bg={c.surfaceMuted}>
+                      <Crown size={18} color={c.textMuted} />
+                    </IconTile>
+                  }
+                />
+              </ListGroup>
+            </Section>
 
-      <Section eyebrow="Plano">
-        <ListGroup>
-          <ListRow
-            title="Free"
-            subtitle="Todo o conhecimento fundamental é gratuito. Planos pagos (Pro, High, Max) só adicionam conveniência e capacidade."
-            leading={
-              <IconTile bg={c.surfaceMuted}>
-                <Crown size={18} color={c.textMuted} />
-              </IconTile>
-            }
-          />
-        </ListGroup>
-      </Section>
-
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setConfirmReset(true)}
-        style={({ pressed }) => [styles.danger, { borderColor: c.border, backgroundColor: pressed ? c.dangerSoft : 'transparent' }]}>
-        <Trash2 size={18} color={c.danger} />
-        <Text variant="bodyStrong" color="danger">
-          Apagar progresso e recomeçar
-        </Text>
-      </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setConfirmReset(true)}
+              style={({ pressed }) => [styles.danger, { borderColor: c.border, backgroundColor: pressed ? c.dangerSoft : 'transparent' }]}>
+              <Trash2 size={18} color={c.danger} />
+              <Text variant="bodyStrong" color="danger">
+                Apagar progresso e recomeçar
+              </Text>
+            </Pressable>
+          </>
+        }
+      />
 
       <Sheet visible={confirmReset} onClose={() => setConfirmReset(false)} label="Confirmar apagar progresso">
         <Text variant="title">Apagar todo o progresso?</Text>

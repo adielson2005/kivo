@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { isHovered } from '@/lib/interaction';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, size } from '@/theme/tokens';
 
@@ -34,11 +35,11 @@ export function IconButton({
       accessibilityState={{ selected: active }}
       onPress={onPress}
       hitSlop={4}
-      style={({ pressed }) => [
+      style={(s) => [
         styles.base,
         tone === 'surface' && { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1 },
         tone === 'hero' && { backgroundColor: 'rgba(255,255,255,0.08)' },
-        pressed && { backgroundColor: c.surfaceMuted },
+        (s.pressed || isHovered(s)) && { backgroundColor: tone === 'hero' ? 'rgba(255,255,255,0.16)' : c.surfaceMuted },
       ]}>
       <Icon size={size.icon} color={fg} strokeWidth={2.2} fill={active ? fg : 'transparent'} />
     </Pressable>

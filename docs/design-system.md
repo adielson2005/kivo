@@ -53,11 +53,24 @@ Títulos crescem até 1,35× com a fonte do sistema; texto corrido até 1,8×.
 
 - Espaço base 4: `4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 56`. Margem lateral 20.
 - Raios: 6 · 10 · 14 (botões) · 20 (blocos) · 28 (hero, painéis).
-- Toque mínimo 48; botões 54 de altura. Conteúdo limitado a 560 de largura em tablets e web.
+- Toque mínimo 48; botões 54 de altura.
+
+## Telas e navegador (`hooks/useLayout.ts`)
+
+| Faixa | Largura | Layout |
+|---|---|---|
+| Compacto | < 360 | uma coluna; títulos e código menores |
+| Celular | 360–699 | uma coluna; barra de abas inferior; painéis sobem de baixo |
+| Tablet | 700–1023 | coluna central de 560; planos em 2 colunas |
+| Desktop | ≥ 1024 | menu lateral (248) com nível e plano; telas principais até 1080 com duas colunas (`Columns`); diálogos centralizados; filtros sem rolagem horizontal |
+
+- `Screen width="wide"` nas telas principais (Início, Aprender, Explorar, Perfil, Planos); aulas, jogos e formulários continuam numa coluna de leitura de 560.
+- No celular, `Columns` empilha na mesma ordem (principal primeiro): a prioridade do conteúdo não muda com a tela.
+- **Mouse:** botões, linhas de lista, chips, opções, abas e cartões de jogo têm estado de *hover* (`lib/interaction.ts`); links ganham sublinhado. `Esc` fecha diálogos e o foco volta ao botão de origem.
 
 ## Componentes (`src/components/ui`)
 
-`Text` · `Button` (primary, secondary, outline, quiet) · `IconButton` · `Screen` (área segura + rodapé fixo) · `TopBar` · `Section`/`Tag`/`Surface` · `ListGroup`/`ListRow`/`SwitchRow`/`IconTile` · `Chip`/`OptionCard`/`Segmented` · `ProgressBar`/`ProgressRing`/`StepDots` · `Sheet` (painel inferior) · `TextField`/`SearchField` · `ToastHost`.
+`Text` · `Button` (primary, secondary, outline, quiet) · `IconButton` · `Screen` (área segura + rodapé fixo; `width` narrow/wide) · `Columns` (duas colunas no desktop) · `TopBar` · `Section`/`Tag`/`Surface` · `ListGroup`/`ListRow`/`SwitchRow`/`IconTile` · `Chip`/`OptionCard`/`Segmented` · `ProgressBar`/`ProgressRing`/`StepDots` · `Sheet` (painel inferior no celular, diálogo no desktop) · `TextField`/`SearchField` · `ToastHost`.
 
 Aprendizagem (`src/components/learning`): `CodeBlock` (realce e linhas tocáveis), `OrderBoard` (montar sequências por toque), `FeedbackPanel`, `ResultView`, `RichText` (termos do dicionário tocáveis), `QuickChallengeCard`, `GameTile`, `LevelPicker`.
 

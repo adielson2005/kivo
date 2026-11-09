@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useLayout } from '@/hooks/useLayout';
 import { useTheme } from '@/theme/ThemeProvider';
 import { gutter, size, space } from '@/theme/tokens';
 
@@ -18,6 +19,11 @@ type ScreenProps = {
   testID?: string;
   /** Espaço vertical entre os blocos da tela. */
   gap?: number;
+  /**
+   * narrow: coluna de leitura (aulas, formulários, listas).
+   * wide: telas principais — no desktop usam até 1080 pt e duas colunas.
+   */
+  width?: 'narrow' | 'wide';
 };
 
 export function Screen({
@@ -30,15 +36,18 @@ export function Screen({
   background,
   testID,
   gap = space['2xl'],
+  width = 'narrow',
 }: ScreenProps) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const { desktop } = useLayout();
+  const maxWidth = desktop && width === 'wide' ? size.maxWideWidth : size.maxContentWidth;
 
   const inner = [
     styles.content,
-    { gap },
-    padded && { paddingHorizontal: gutter },
-    !topBar && { paddingTop: insets.top + space.md },
+    { gap, maxWidth },
+    padded && { paddingHorizontal: desktop ? space['3xl'] : gutter },
+    !topBar && { paddingTop: insets.top + (desktop ? space['3xl'] : space.md) },
     contentStyle,
   ];
 

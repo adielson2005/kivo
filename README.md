@@ -37,7 +37,7 @@ pnpm mobile:web
 pnpm mobile
 ```
 
-`pnpm mobile:web` abre no navegador (use o modo de dispositivo móvel do navegador). `pnpm mobile` abre o Expo CLI para escolher Android, iOS ou web.
+`pnpm mobile:web` abre no navegador: em telas largas (≥ 1024 px) o app usa menu lateral, colunas e diálogos centralizados; em janelas estreitas ou no modo de dispositivo móvel, o layout de celular. `pnpm mobile` abre o Expo CLI para escolher Android, iOS ou web.
 
 ## Qualidade
 

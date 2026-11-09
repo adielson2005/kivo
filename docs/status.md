@@ -17,11 +17,13 @@
 | 11 | Minha biblioteca | ✅ salvos, favoritos, histórico, downloads (explicação do plano Pro) | `app/(tabs)/library.tsx` |
 | 12 | Perfil | ✅ nível, estatísticas, tema, acessibilidade, notificações, competição, idioma dos termos | `app/(tabs)/profile.tsx` |
 | 13 | Missões e conquistas | ✅ 8 missões (diárias, semanais, da trilha), 10 conquistas | `app/missions.tsx` |
+| + | Planos e assinatura | ✅ mensal/anual, 4 planos, comparação, o que nunca é pago, gerenciar/histórico/cancelar/restaurar — sem cobrança simulada (ADR 0007) | `app/plans.tsx`, `content/plans.ts` |
+| + | Navegador: desktop e celular | ✅ menu lateral, duas colunas e diálogos no desktop; layout de celular em telas estreitas | `app/(tabs)/_layout.tsx`, `components/ui/Columns.tsx` |
 
 ## Verificado
 
 - `tsc --noEmit` (strict) sem erros; `eslint` sem problemas.
-- **70 testes passando**: regras de domínio, integridade de todo o conteúdo, serviço de recompensas e fluxos de tela dos dois jogos.
+- **83 testes passando**: regras de domínio, integridade de todo o conteúdo, serviço de recompensas, preços e regras dos planos, e fluxos de tela dos dois jogos e da tela de planos.
 - Revisão visual no **Expo Web** em viewport de celular (390×844), temas claro e escuro: onboarding completo, Início, aula com glossário, os dois jogos (acerto, erro e dica), roadmap, Explorar, profissão, dicionário e Perfil. Ajustes feitos durante a revisão: anel de progresso na web, ícone das medalhas na web, título espremido em Explorar, pergunta do diagnóstico.
 
 ### Rodada de ajuste visual (seção 29)
@@ -36,6 +38,10 @@ Revisado também em **celular compacto (320×568)** e **tablet (768×1024)**. Aj
 - Ilustrações novas nas explicações das aulas (computador seguindo instruções, placar, bifurcação).
 - Telas compactas: títulos menores, código menor e seletor de fases numa linha só. Tablets: barra superior alinhada à coluna de conteúdo.
 - Abertura com tempo-limite de segurança: nunca prende o app se a animação não rodar.
+
+### Planos e responsividade no navegador
+
+Revisado no Expo Web em **desktop (1280×800)**, **tablet (768×1024)** e **celular (390×844)**: Início, Aprender, Explorar e Perfil em duas colunas no desktop; tela de planos (4 colunas no desktop, 2 no tablet, 1 no celular), tabela comparativa, alternância mensal/anual, diálogo de assinatura centralizado no desktop (fecha com `Esc`) e painel inferior no celular. Perfil, Biblioteca (downloads) e o menu lateral levam à tela de planos.
 
 ## Não verificado
 

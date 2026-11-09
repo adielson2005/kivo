@@ -293,6 +293,9 @@ export const size = {
   buttonHeightCompact: 44,
   tabBarHeight: 62,
   maxContentWidth: 560,
+  /** Telas principais no desktop (duas colunas). */
+  maxWideWidth: 1080,
+  sidebarWidth: 248,
   icon: 22,
   iconSmall: 18,
 } as const;

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { haptic } from '@/lib/haptics';
+import { isHovered } from '@/lib/interaction';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, size, space } from '@/theme/tokens';
 
@@ -29,10 +30,10 @@ export function Chip({ label, selected = false, onPress, role = 'button', testID
         haptic.tap();
         onPress();
       }}
-      style={({ pressed }) => [
+      style={(s) => [
         styles.chip,
         {
-          backgroundColor: selected ? c.text : pressed ? c.surfaceMuted : c.surface,
+          backgroundColor: selected ? c.text : s.pressed || isHovered(s) ? c.surfaceMuted : c.surface,
           borderColor: selected ? c.text : c.border,
         },
       ]}>
@@ -85,10 +86,10 @@ export function OptionCard({
         haptic.tap();
         onPress();
       }}
-      style={({ pressed }) => [
+      style={(s) => [
         styles.option,
         {
-          backgroundColor: tone ? tone.bg : selected ? c.primarySoft : pressed ? c.surfaceMuted : c.surface,
+          backgroundColor: tone ? tone.bg : selected ? c.primarySoft : s.pressed || (isHovered(s) && !disabled) ? c.surfaceMuted : c.surface,
           borderColor: tone ? tone.line : selected ? c.primary : c.border,
           opacity: disabled && !tone && !selected ? 0.5 : 1,
         },
@@ -148,9 +149,10 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
               haptic.tap();
               onChange(o.value);
             }}
-            style={[
+            style={(s) => [
               styles.segment,
               active && { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1 },
+              !active && isHovered(s) && { backgroundColor: c.bg },
             ]}>
             <Text variant="caption" color={active ? 'text' : 'textMuted'} numberOfLines={1}>
               {o.label}

@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { Children, Fragment, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { isHovered } from '@/lib/interaction';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, size, space } from '@/theme/tokens';
 
@@ -87,7 +88,7 @@ export function ListRow({
       accessibilityLabel={subtitle ? `${title}. ${subtitle}` : title}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pad, pressed && { backgroundColor: c.surfaceMuted }]}>
+      style={(s) => [styles.row, pad, (s.pressed || isHovered(s)) && { backgroundColor: c.surfaceMuted }]}>
       {content}
     </Pressable>
   );
