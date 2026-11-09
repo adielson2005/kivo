@@ -27,7 +27,7 @@ import { OrderBoard } from '@/components/learning/OrderBoard';
 import { ReadingSheet } from '@/components/learning/ReadingSheet';
 import { ResultView } from '@/components/learning/ResultView';
 import { RichText } from '@/components/learning/RichText';
-import { Mascot, MascotHead, MascotSay, MascotTip, type MascotFace } from '@/components/mascot/Mascot';
+import { Mascot, MascotHead, MascotSay, MascotTip, SpeechBubble, type MascotFace } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { OptionCard } from '@/components/ui/Choice';
 import { IconButton } from '@/components/ui/IconButton';
@@ -380,9 +380,8 @@ export default function LessonScreen() {
             <View style={[styles.mascotStage, { backgroundColor: c.surfaceMuted, borderColor: c.border }]}>
               <Mascot pose={assessment ? 'laptop' : 'point'} face={assessment ? 'focus' : 'happy'} size={120} />
             </View>
-            <MascotSay
-              pose={assessment ? 'think' : 'wave'}
-              face={assessment ? 'focus' : 'happy'}
+            {/* O mascote do palco é quem fala: só o balão, sem repetir a figura. */}
+            <SpeechBubble
               text={step.say ?? 'Oi! Vou estudar com você. Vá no seu ritmo.'}
               textStyle={read('callout')}
               testID="lesson-mascot-intro"
