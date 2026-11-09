@@ -43,7 +43,7 @@ const pause = (ms: number) => withDelay(ms, withTiming(0, { duration: 1 }));
  * pausas: chamam atenção sem distrair de quem está estudando.
  * Com "reduzir movimento" ligado (`live = false`), fica parado.
  */
-export function useMascotMotion(pose: MascotPose, size: number, live: boolean) {
+export function useMascotMotion(pose: MascotPose, size: number, live: boolean, peek = false) {
   const bob = useSharedValue(0);
   const tilt = useSharedValue(0.5);
   const blink = useSharedValue(0);
@@ -51,6 +51,13 @@ export function useMascotMotion(pose: MascotPose, size: number, live: boolean) {
   const armB = useSharedValue(0);
   const fx = useSharedValue(0);
   const jump = useSharedValue(0);
+  /** Pose "cover": 1 = mãos afastadas, espiando por entre os dedos. */
+  const peekV = useSharedValue(peek ? 1 : 0);
+
+  useEffect(() => {
+    if (live) peekV.value = withTiming(peek ? 1 : 0, { duration: 260, easing: out });
+    else peekV.value = peek ? 1 : 0;
+  }, [peek, live, peekV]);
 
   useEffect(() => {
     const all = [bob, tilt, blink, armA, armB, fx, jump];
@@ -136,6 +143,11 @@ export function useMascotMotion(pose: MascotPose, size: number, live: boolean) {
         armB.value = typing(75);
         break;
       }
+      case 'cover':
+        // Mãos tremendo de leve, como quem segura a vontade de espiar.
+        armA.value = withRepeat(withTiming(1, { duration: 1100, easing: sine }), -1, true);
+        armB.value = withDelay(300, withRepeat(withTiming(1, { duration: 1100, easing: sine }), -1, true));
+        break;
       case 'think':
         armA.value = withRepeat(
           withSequence(
@@ -185,16 +197,32 @@ export function useMascotMotion(pose: MascotPose, size: number, live: boolean) {
         return { transform: [{ translateX: armA.value * 0.03 * s }, { translateY: -armA.value * 0.012 * s }] };
       case 'laptop':
         return { transform: [{ translateY: -armA.value * 0.014 * s }] };
+      case 'cover':
+        return {
+          transform: [
+            { translateX: -peekV.value * 0.1 * s },
+            { translateY: peekV.value * 0.035 * s },
+            { rotate: `${(armA.value * 2 - 1) * 2}deg` },
+          ],
+        };
       default:
         return { transform: [{ rotate: `${-armA.value * 4}deg` }] };
     }
   });
 
-  const frontB = useAnimatedStyle(() =>
-    pose === 'celebrate'
-      ? { transform: [{ rotate: `${(1 - armB.value * 2) * 9}deg` }] }
-      : { transform: [{ translateY: -armB.value * 0.014 * s }] },
-  );
+  const frontB = useAnimatedStyle(() => {
+    if (pose === 'celebrate') return { transform: [{ rotate: `${(1 - armB.value * 2) * 9}deg` }] };
+    if (pose === 'cover') {
+      return {
+        transform: [
+          { translateX: peekV.value * 0.1 * s },
+          { translateY: peekV.value * 0.035 * s },
+          { rotate: `${(1 - armB.value * 2) * 2}deg` },
+        ],
+      };
+    }
+    return { transform: [{ translateY: -armB.value * 0.014 * s }] };
+  });
 
   const extras = useAnimatedStyle(() => {
     if (pose === 'celebrate') return { opacity: 0.45 + fx.value * 0.55, transform: [{ scale: 0.9 + fx.value * 0.2 }] };

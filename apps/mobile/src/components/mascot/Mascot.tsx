@@ -20,6 +20,7 @@ const poseLabel: Record<MascotPose, string> = {
   point: 'apontando uma dica',
   laptop: 'estudando no notebook',
   wave: 'acenando',
+  cover: 'tampando os olhos',
 };
 
 /** Testes desligam os laços infinitos de animação (ver jest.setup.js). */
@@ -37,6 +38,8 @@ type MascotProps = {
   motion?: boolean;
   /** Toque faz o mascote pular e sorrir. */
   interactive?: boolean;
+  /** Pose "cover": afasta as mãos para espiar (ex.: senha visível). */
+  peek?: boolean;
   style?: ViewStyle;
 };
 
@@ -54,6 +57,7 @@ export function Mascot({
   animate = true,
   motion = true,
   interactive = true,
+  peek = false,
   style,
 }: MascotProps) {
   const { reduceMotion } = useTheme();
@@ -62,7 +66,7 @@ export function Mascot({
   const currentFace: MascotFace = reacting ? 'joy' : (face ?? defaultFace[pose]);
   const layers = useMemo(() => mascotLayers({ pose, face: currentFace }), [pose, currentFace]);
   const live = motion && !reduceMotion && !STATIC;
-  const m = useMascotMotion(pose, size, live);
+  const m = useMascotMotion(pose, size, live, peek);
   const w = size * MASCOT_RATIO.full;
 
   useEffect(
@@ -79,7 +83,7 @@ export function Mascot({
       </Animated.View>
     ) : null;
 
-  // Braço da frente principal: o direito acena e aponta; nas outras poses é o esquerdo.
+  // Braço da frente principal: o direito acena e aponta; nas outras poses é o esquerdo ("cover": esquerdo e direito).
   const originA = pose === 'wave' || pose === 'point' ? ORIGIN.right : ORIGIN.left;
 
   const figure = (

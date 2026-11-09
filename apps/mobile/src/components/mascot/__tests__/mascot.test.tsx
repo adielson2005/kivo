@@ -7,7 +7,7 @@ import { type MascotPose, mascotLayers, mascotSvg } from '../mascotSvg';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 
-const poses: MascotPose[] = ['thumbsUp', 'celebrate', 'think', 'point', 'laptop', 'wave'];
+const poses: MascotPose[] = ['thumbsUp', 'celebrate', 'think', 'point', 'laptop', 'wave', 'cover'];
 
 /** Conteúdo desenhado, sem o <svg> externo nem os <g> de agrupamento. */
 const drawn = (xml: string) =>

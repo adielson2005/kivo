@@ -18,6 +18,7 @@
 | 12 | Perfil | ✅ nível, estatísticas, tema, acessibilidade, notificações, competição, idioma dos termos | `app/(tabs)/profile.tsx` |
 | 13 | Missões e conquistas | ✅ 8 missões (diárias, semanais, da trilha), 10 conquistas | `app/missions.tsx` |
 | + | Mais jogos | ✅ 5 jogáveis: + Complete o Código (5 fases), Memória Tecnológica (5), Desafio Relâmpago (4 rodadas, tempo opcional) | `app/game/*` |
+| + | Tela de entrada | ✅ entrar, criar conta (força da senha) ou explorar sem conta; mascote reage ao formulário e tampa os olhos na senha; conta só local, sem guardar senha (ADR 0009) | `app/login.tsx`, `components/auth/*` |
 | + | Mascote animado | ✅ corpo inteiro em camadas: respira, pisca, balança a cabeça e faz o gesto da pose (acena, joinha, comemora pulando, aponta, digita, pensa); toque faz pular; parado com "reduzir movimento" | `components/mascot/useMascotMotion.ts` |
 | + | APK Android | ✅ gerado no GitHub Actions (release `v0.2.0-preview.2`, 35 MB, arm64, assinado com chave de teste) | `.github/workflows/android-apk.yml` |
 | + | Mais provas | ✅ 6 provas (39 questões), seção Provas em Aprender, prova sugerida ao fim de cada aula | `content/assessments.ts` |

@@ -11,7 +11,7 @@
  * símbolo K-caminho com o ponto laranja.
  */
 
-export type MascotPose = 'thumbsUp' | 'celebrate' | 'think' | 'point' | 'laptop' | 'wave';
+export type MascotPose = 'thumbsUp' | 'celebrate' | 'think' | 'point' | 'laptop' | 'wave' | 'cover';
 export type MascotFace = 'happy' | 'joy' | 'curious' | 'think' | 'wink' | 'focus';
 
 export type MascotOptions = {
@@ -43,6 +43,7 @@ export const defaultFace: Record<MascotPose, MascotFace> = {
   point: 'wink',
   laptop: 'focus',
   wave: 'happy',
+  cover: 'curious',
 };
 
 type P = [number, number];
@@ -88,6 +89,30 @@ function arm(from: P, ctrl: P, to: P, extra: 'none' | 'thumb' | 'finger' = 'none
   }
   const handCircle = `<circle cx="${r1(hand[0])}" cy="${r1(hand[1])}" r="13.5" fill="${C.navy900}" stroke="${C.blue}" stroke-width="2.5"/>`;
   return extra === 'thumb' ? sleeve + cuffPath + fingers + handCircle : sleeve + cuffPath + handCircle + fingers;
+}
+
+/**
+ * Braço com a palma aberta sobre o olho (pose "cover"): palma maior que a mão
+ * comum, inclinada, com marcas de dedos — as duas palmas se encostam no meio,
+ * para ler como "tampando os olhos" e não como um binóculo.
+ */
+function palmArm(side: 'left' | 'right'): string {
+  const s = side === 'left' ? 1 : -1;
+  const x = (v: number) => r1(100 - s * (100 - v));
+  const from: P = side === 'left' ? [64, 148] : [136, 148];
+  const ctrl: P = [x(36), 134];
+  const to: P = [x(76), 110];
+  const cuff = quad(from, ctrl, to, 0.8);
+  const cx = x(86);
+  const cy = 98;
+  const tilt = -12 * s;
+  const sleeve = `<path d="M${from[0]} ${from[1]} Q${ctrl[0]} ${ctrl[1]} ${to[0]} ${to[1]}" fill="none" stroke="${C.navy700}" stroke-width="22" stroke-linecap="round"/>`;
+  const cuffPath = `<path d="M${r1(cuff[0])} ${r1(cuff[1])} L${to[0]} ${to[1]}" stroke="${C.blue}" stroke-width="22.5" stroke-linecap="round"/>`;
+  const palm = `<ellipse cx="${cx}" cy="${cy}" rx="17.5" ry="15.5" fill="${C.navy900}" stroke="${C.blue}" stroke-width="2.5" transform="rotate(${tilt} ${cx} ${cy})"/>`;
+  const fingers = [-7, 0, 7]
+    .map((dx) => `<path d="M${r1(cx + dx)} ${cy - 13} L${r1(cx + dx * 1.1)} ${cy - 5}" stroke="${C.blue}" stroke-width="2" stroke-linecap="round" opacity="0.7" transform="rotate(${tilt} ${cx} ${cy})"/>`)
+    .join('');
+  return sleeve + cuffPath + palm + fingers;
 }
 
 function eyes(face: MascotFace): string {
@@ -202,6 +227,9 @@ function poseParts(pose: MascotPose): PoseParts {
     case 'wave':
       // Braço direito levantado (acena); o esquerdo descansa ao lado do corpo.
       return { back: [arm(L, [44, 170], [50, 186])], front: [arm(R, [162, 146], [168, 108])], props: '', extras: '' };
+    case 'cover':
+      // As duas mãos sobre os olhos ("não estou olhando") — usada no campo de senha.
+      return { back: [], front: [palmArm('left'), palmArm('right')], props: '', extras: '' };
   }
 }
 

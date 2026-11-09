@@ -13,12 +13,13 @@ import { useLibrary } from '@/store/library';
 import { usePreferences } from '@/store/preferences';
 import { useProfile } from '@/store/profile';
 import { useProgress } from '@/store/progress';
+import { useSession } from '@/store/session';
 import { kivoFonts } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 void SplashScreen.preventAutoHideAsync();
 
-const persisted = [usePreferences, useProfile, useProgress, useLibrary];
+const persisted = [usePreferences, useProfile, useProgress, useLibrary, useSession];
 
 /** Espera todas as stores persistidas carregarem do armazenamento local. */
 function useHydrated() {
@@ -57,6 +58,8 @@ export default function RootLayout() {
 function AppShell({ ready }: { ready: boolean }) {
   const { c, scheme } = useTheme();
   const onboarded = useProfile((s) => s.onboarded);
+  const session = useSession((s) => s.session);
+  const signedIn = session !== null;
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,
@@ -69,7 +72,8 @@ function AppShell({ ready }: { ready: boolean }) {
     <NavThemeProvider value={navTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
-        <Stack.Protected guard={onboarded}>
+        {/* Ordem importa: a primeira tela disponível é onde o app abre. */}
+        <Stack.Protected guard={signedIn && onboarded}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="lesson/[id]" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/algorithm" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
@@ -85,8 +89,12 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="parents" />
           <Stack.Screen name="plans" />
         </Stack.Protected>
-        <Stack.Protected guard={!onboarded}>
+        <Stack.Protected guard={signedIn && !onboarded}>
           <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        {/* Entrada: sem sessão, ou visitante que quer entrar/criar conta (pelo Perfil). */}
+        <Stack.Protected guard={!signedIn || session.kind === 'guest'}>
+          <Stack.Screen name="login" options={{ animation: 'fade' }} />
         </Stack.Protected>
       </Stack>
       <ToastHost />

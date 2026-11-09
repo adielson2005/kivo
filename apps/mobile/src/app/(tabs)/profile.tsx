@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Crown, ShieldCheck, Target, Trash2, Trophy } from 'lucide-react-native';
+import { Crown, LogIn, LogOut, ShieldCheck, Target, Trash2, Trophy, UserRound } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -22,6 +22,7 @@ import { useLibrary } from '@/store/library';
 import { type TermLanguage, type ThemePreference, usePreferences } from '@/store/preferences';
 import { useProfile } from '@/store/profile';
 import { useProgress } from '@/store/progress';
+import { useSession } from '@/store/session';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
@@ -33,6 +34,8 @@ export default function ProfileScreen() {
   const unlocked = useProgress((s) => s.achievements);
   const stats = useStats();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const session = useSession((s) => s.session);
   const kids = profile.ageGroup === 'kids';
   const age = ageGroups.find((g) => g.id === profile.ageGroup);
   const initial = (profile.nickname.trim()[0] ?? 'K').toUpperCase();
@@ -43,6 +46,8 @@ export default function ProfileScreen() {
     useLibrary.getState().reset();
     setConfirmReset(false);
     useProfile.getState().reset();
+    // Recomeçar de verdade: volta para a tela de entrada.
+    useSession.getState().signOut();
   };
 
   return (
@@ -218,6 +223,48 @@ export default function ProfileScreen() {
               />
             </Section>
 
+            <Section eyebrow="Conta">
+              <ListGroup>
+                {session?.kind === 'account' ? (
+                  <>
+                    <ListRow
+                      title={session.name || 'Sua conta'}
+                      subtitle={`${session.email} · conta só neste aparelho (protótipo)`}
+                      leading={
+                        <IconTile bg={c.primarySoft}>
+                          <UserRound size={18} color={c.primary} />
+                        </IconTile>
+                      }
+                      testID="profile-account"
+                    />
+                    <ListRow
+                      title="Sair da conta"
+                      subtitle="Seu progresso continua salvo neste aparelho."
+                      leading={
+                        <IconTile bg={c.surfaceMuted}>
+                          <LogOut size={18} color={c.textMuted} />
+                        </IconTile>
+                      }
+                      onPress={() => setConfirmSignOut(true)}
+                      testID="profile-signout"
+                    />
+                  </>
+                ) : (
+                  <ListRow
+                    title="Entrar ou criar conta"
+                    subtitle="Você está como visitante. Seu progresso continua com você ao entrar."
+                    leading={
+                      <IconTile bg={c.accentSoft}>
+                        <LogIn size={18} color={c.text} />
+                      </IconTile>
+                    }
+                    onPress={() => router.push('/login')}
+                    testID="profile-login"
+                  />
+                )}
+              </ListGroup>
+            </Section>
+
             <Section eyebrow="Plano">
               <ListGroup>
                 <ListRow
@@ -251,6 +298,25 @@ export default function ProfileScreen() {
           </>
         }
       />
+
+      <Sheet visible={confirmSignOut} onClose={() => setConfirmSignOut(false)} label="Confirmar sair da conta">
+        <MascotHead size={56} face="curious" />
+        <Text variant="title">Sair da conta?</Text>
+        <Text variant="body" color="textMuted">
+          Você volta para a tela de entrada. Seu progresso, suas conquistas e sua biblioteca continuam salvos neste aparelho.
+        </Text>
+        <Button
+          label="Sair"
+          variant="secondary"
+          leadingIcon={LogOut}
+          onPress={() => {
+            setConfirmSignOut(false);
+            useSession.getState().signOut();
+          }}
+          testID="confirm-signout"
+        />
+        <Button label="Cancelar" variant="outline" onPress={() => setConfirmSignOut(false)} />
+      </Sheet>
 
       <Sheet visible={confirmReset} onClose={() => setConfirmReset(false)} label="Confirmar apagar progresso">
         <Text variant="title">Apagar todo o progresso?</Text>
