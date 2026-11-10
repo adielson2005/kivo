@@ -59,7 +59,7 @@ Revisado no Expo Web em celular (390×844) e desktop (1280×800): abertura da au
 - **76 testes** passando no **SQLite** e no **PostgreSQL 16** (rodado localmente), inclusive a migração comparada com os modelos. `ruff` e `mypy --strict` sem problemas.
 - Teste de fumaça com `alembic upgrade head` + `uvicorn` e o Argon2 em força de produção: cadastro, login, evento de aula (30 XP) e resumo.
 - CI: novo job da API, com um serviço PostgreSQL 16.
-- **Correção no CI do app:** o passo de testes rodava `jest -- --ci`, e o Jest entendia `--ci` como filtro de arquivo — **nenhum teste do app rodava no CI** ("No tests found", e o job ficava verde). Agora roda a suíte inteira (153 testes).
+- **Correção no CI do app:** o passo de testes rodava `jest -- --ci`, e o Jest entendia `--ci` como filtro de arquivo — **nenhum teste do app rodava no CI** ("No tests found", e o job ficava verde). Rodando de verdade no Linux, a suíte quebrava ao carregar o Reanimated: o resolver oficial do Jest procura `react-native-worklets` em qualquer parte do caminho, e no Linux o pnpm põe esse nome na pasta do próprio Reanimated (no Windows o nome é encurtado). `apps/mobile/jest.resolver.js` faz o mesmo olhando só a pasta do pacote. O limite por teste subiu para 30 s: no CI o cache do Jest está sempre frio, e o primeiro teste de cada tela compila muita coisa. Agora o CI roda os 153 testes.
 
 ## Não verificado
 
