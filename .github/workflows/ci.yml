@@ -24,4 +24,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @kivo/mobile typecheck
       - run: pnpm --filter @kivo/mobile exec eslint .
-      - run: pnpm --filter @kivo/mobile test -- --ci
+      # Sem `--` antes de --ci: com ele o Jest recebia "--ci" como filtro de arquivo e não rodava nenhum teste.
+      - run: pnpm --filter @kivo/mobile test --ci
+
