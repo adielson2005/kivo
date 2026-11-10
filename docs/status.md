@@ -28,7 +28,7 @@
 ## Verificado
 
 - `tsc --noEmit` (strict) sem erros; `eslint` sem problemas.
-- **121 testes passando**: regras de domínio, integridade de todo o conteúdo (inclui: toda explicação tem fala do mascote e outro jeito de explicar; toda questão de aula tem dica; provas numeradas e com nota de corte coerente), motores dos 5 jogos, leitura em voz alta, ajustes de leitura, serviço de recompensas, planos e fluxos de tela da aula, das provas e dos 5 jogos.
+- **153 testes passando** no app: regras de domínio, integridade de todo o conteúdo (inclui: toda explicação tem fala do mascote e outro jeito de explicar; toda questão de aula tem dica; provas numeradas e com nota de corte coerente), motores dos 5 jogos, leitura em voz alta, ajustes de leitura, serviço de recompensas, planos, tela de entrada (inclui: a senha nunca é guardada), mascote e fluxos de tela da aula, das provas e dos 5 jogos.
 - Revisão visual no **Expo Web** em viewport de celular (390×844), temas claro e escuro: onboarding completo, Início, aula com glossário, os dois jogos (acerto, erro e dica), roadmap, Explorar, profissão, dicionário e Perfil. Ajustes feitos durante a revisão: anel de progresso na web, ícone das medalhas na web, título espremido em Explorar, pergunta do diagnóstico.
 
 ### Rodada de ajuste visual (seção 29)
@@ -52,6 +52,15 @@ Revisado no Expo Web em **desktop (1280×800)**, **tablet (768×1024)** e **celu
 
 Revisado no Expo Web em celular (390×844) e desktop (1280×800): abertura da aula com o mascote, "explicar de outro jeito", dica, alternativa já tentada, texto maior + leitura facilitada, os 3 jogos novos, seção Provas em Aprender, mascote na etapa atual do roadmap, no dicionário e em Explorar.
 
+### API (backend) — começo
+
+`services/api` com FastAPI, SQLAlchemy 2 assíncrono e Alembic (ADR 0010): cadastro e login (Argon2id, mesma validação e mensagens do app), sessão com token de acesso de 15 min e token de renovação com rotação e detecção de reuso, sair, perfil, excluir conta (pedindo a senha), limite de tentativas de senha, permissões por papel e eventos de progresso idempotentes com o **XP calculado no servidor**.
+
+- **76 testes** passando no **SQLite** e no **PostgreSQL 16** (rodado localmente), inclusive a migração comparada com os modelos. `ruff` e `mypy --strict` sem problemas.
+- Teste de fumaça com `alembic upgrade head` + `uvicorn` e o Argon2 em força de produção: cadastro, login, evento de aula (30 XP) e resumo.
+- CI: novo job da API, com um serviço PostgreSQL 16.
+- **Correção no CI do app:** o passo de testes rodava `jest -- --ci`, e o Jest entendia `--ci` como filtro de arquivo — **nenhum teste do app rodava no CI** ("No tests found", e o job ficava verde). Agora roda a suíte inteira (153 testes).
+
 ## Não verificado
 
 - **Android e iOS nativos**: esta máquina não tem Android SDK, Java ou Xcode. Nada foi executado em emulador ou aparelho. Próximo passo: `pnpm mobile` com Expo Go ou um development build.
@@ -60,17 +69,18 @@ Revisado no Expo Web em celular (390×844) e desktop (1280×800): abertura da au
 - Teste com pessoas com dislexia, TDAH ou outras dificuldades de aprendizagem (ADR 0008).
 - **O APK não foi instalado em aparelho nem emulador.** Conferido: o build no GitHub Actions, a assinatura (apksigner) e o conteúdo do pacote (manifesto, bundle JS, bibliotecas arm64). As animações foram conferidas no navegador, não no Android.
 - Desempenho em aparelho de entrada.
+- **A API não tem deploy**: rodou nesta máquina e no CI. O app ainda não está ligado a ela, e não há recuperação de senha por e-mail.
 
 ## Conhecido / limitações honestas
 
 - Idiomas da interface: só português. Inglês, espanhol, francês e mandarim aparecem como "em breve" (o dicionário já traduz os termos).
 - Conteúdo além dos Fundamentos aparece como "em produção" no roadmap (nunca como bloqueado por plano).
 - 5 dos 10 mini-jogos estão "em desenvolvimento" (aparecem no catálogo com a mecânica descrita).
-- Progresso salvo só no aparelho (ver ADR 0003). Sem conta, login ou sincronização.
+- Progresso salvo só no aparelho (ver ADR 0003). A API de contas e progresso existe, mas o app ainda não a usa: a conta da tela de entrada continua só local (ADR 0009).
 
 ## Próximas fases
 
-1. **Backend (Fase 1/5):** `services/api` com FastAPI, PostgreSQL + Alembic, autenticação (Argon2id, tokens com rotação), RBAC, eventos de progresso idempotentes.
+1. **Backend:** ✅ começou — `services/api` com contas, sessões, RBAC e progresso com XP no servidor (ADR 0010). Falta: catálogo de conteúdo no servidor, missões e conquistas, recuperação de senha, deploy.
 2. **Mobile ligado à API:** TanStack Query, SecureStore, cadastro/login/recuperação de senha.
 3. **Painel administrativo** (Next.js) com editor de aulas e fases no formato de `src/content`.
 4. Execução em emulador Android/iOS e ajustes nativos.

@@ -17,9 +17,9 @@
 - **Admin** (Next.js): consome a mesma API; nada de acesso direto ao banco.
 - **Runner**: execução de código em ambiente isolado (microVM/container com limites), fora do servidor da API.
 
-## O que existe hoje (primeira entrega)
+## O que existe hoje
 
-Somente `apps/mobile`. As regras que serão do backend estão isoladas em módulos puros e testados, para serem portadas sem mudar a interface:
+`apps/mobile` (protótipo completo, com estado local) e o começo de `services/api` (contas, sessões e progresso — ver abaixo). O app ainda não chama a API. No app, as regras que são do backend estão isoladas em módulos puros e testados:
 
 | Camada | Pasta | Papel |
 |---|---|---|
@@ -42,7 +42,26 @@ Tela (ex.: jogo) → services/rewards.gameLevelCompleted()
                     └─ store/toasts       (aviso discreto)
 ```
 
-Na Fase 5 o corpo de `rewards.ts` passa a chamar `POST /api/v1/progress/events` (idempotente, com id do evento) e o backend devolve o estado oficial.
+Próximo passo: o corpo de `rewards.ts` passa a chamar `POST /api/v1/progress/events` (já existe: idempotente, com id do evento) e a usar o XP e o resumo oficiais que a API devolve.
+
+### API (`services/api`)
+
+| Módulo | Papel |
+|---|---|
+| `routers/` | Rotas em `/api/v1`: `auth`, `me`, `progress`, `admin`; `/health` fora do prefixo |
+| `deps.py` | Usuário autenticado (JWT), permissões por papel (`require_roles`), limite de tentativas |
+| `security.py`, `sessions.py` | Argon2id; token de acesso JWT (15 min); token de renovação opaco com rotação e detecção de reuso |
+| `progress.py`, `rules.py` | Eventos → XP (porte 1:1 de `domain/levels.ts` e `services/rewards.ts`), resumo e sequência de dias |
+| `models.py`, `migrations/` | `users`, `refresh_tokens`, `progress_events` (PostgreSQL; SQLite no desenvolvimento) |
+
+```
+App → POST /api/v1/progress/events   { id, type, ref_id, occurred_at, ... }   (sem XP)
+      ├─ evento já recebido? → "duplicate" (não conta de novo)
+      ├─ rules.py: XP pelas regras do app (aula refeita, melhora na fase, 1ª vez)
+      └─ resposta: XP de cada evento + resumo (XP, nível, sequência no dia local)
+```
+
+Ver [ADR 0010](adr/0010-api-contas-e-progresso.md).
 
 ## Navegação
 

@@ -27,3 +27,42 @@ jobs:
       # Sem `--` antes de --ci: com ele o Jest recebia "--ci" como filtro de arquivo e não rodava nenhum teste.
       - run: pnpm --filter @kivo/mobile test --ci
 
+  api:
+    name: API · lint, tipos e testes (SQLite e PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: kivo
+          POSTGRES_PASSWORD: kivo
+          POSTGRES_DB: kivo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kivo -d kivo_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/api/pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy src
+      - name: Testes (SQLite)
+        run: pytest -q
+      - name: Testes (PostgreSQL 16)
+        run: pytest -q
+        env:
+          # Banco descartável do serviço acima: os testes apagam e recriam as tabelas.
+          KIVO_TEST_DATABASE_URL: postgresql+asyncpg://kivo:kivo@localhost:5432/kivo_test

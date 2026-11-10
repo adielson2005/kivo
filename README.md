@@ -4,23 +4,25 @@
 
 Aplicativo de educação tecnológica, interativo e gamificado, para Android e iOS — do absoluto zero ao nível profissional.
 
-> Status: **Primeira entrega (protótipo mobile funcional)** — identidade visual, design system, onboarding, navegação, roadmap interativo, aulas, dois mini-jogos, dicionário, biblioteca, missões e conquistas. Backend, autenticação e painel administrativo são as próximas fases. Veja [`docs/status.md`](docs/status.md).
+> Status: **protótipo mobile funcional** — identidade visual, design system, onboarding, navegação, roadmap interativo, aulas, mini-jogos, provas, dicionário, biblioteca, missões e conquistas — e **começo da API** (contas, sessões, progresso e XP calculado no servidor). O app ainda não está ligado à API; o painel administrativo é uma próxima fase. Veja [`docs/status.md`](docs/status.md).
 
 ## Estrutura do repositório
 
 ```
 apps/mobile        App React Native + Expo (SDK 58, Expo Router, TypeScript strict)
+services/api       API (Python, FastAPI, PostgreSQL, Alembic): contas, sessões, progresso e XP
 brand/             Gerador da marca (SVG/PNG) e logotipos em todas as versões
 docs/              Arquitetura, design system, ADRs e status
 .github/workflows  CI (lint, tipos e testes)
 ```
 
-Pastas previstas e ainda não criadas (só quando houver código real): `services/api` (FastAPI), `apps/admin` (Next.js), `services/runner` (execução isolada), `packages/*`, `infra/`. Ver [`docs/architecture.md`](docs/architecture.md).
+Pastas previstas e ainda não criadas (só quando houver código real): `apps/admin` (Next.js), `services/runner` (execução isolada), `packages/*`, `infra/`. Ver [`docs/architecture.md`](docs/architecture.md).
 
 ## Requisitos
 
 - Node.js 22+
 - pnpm 10 (`corepack enable` ou `npx pnpm@10.34.9`)
+- Python 3.12+ (só para a API)
 - Para Android/iOS nativo: Android Studio (emulador) ou Xcode; ou o app **Expo Go**/development build no celular.
 
 ## Rodando
@@ -38,6 +40,26 @@ pnpm mobile
 ```
 
 `pnpm mobile:web` abre no navegador: em telas largas (≥ 1024 px) o app usa menu lateral, colunas e diálogos centralizados; em janelas estreitas ou no modo de dispositivo móvel, o layout de celular. `pnpm mobile` abre o Expo CLI para escolher Android, iOS ou web.
+
+## API (backend)
+
+Em `services/api`, com SQLite local por padrão (não precisa instalar banco). Passo a passo, rotas e variáveis: [`services/api/README.md`](services/api/README.md).
+
+```bash
+cd services/api && python -m venv .venv
+```
+
+Com o ambiente ativado:
+
+```bash
+pip install -e ".[dev]" && alembic upgrade head
+```
+
+```bash
+uvicorn kivo_api.main:create_app --factory --reload
+```
+
+A documentação interativa fica em http://127.0.0.1:8000/docs.
 
 ## APK para Android
 
@@ -61,6 +83,12 @@ pnpm lint
 
 ```bash
 pnpm test
+```
+
+API (dentro de `services/api`):
+
+```bash
+ruff check . && ruff format --check . && mypy src && pytest
 ```
 
 ## Marca
