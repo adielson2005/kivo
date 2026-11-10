@@ -2,14 +2,20 @@
 
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
+from .permissions import permissions_of
 from .rules import MAX_GAME_LEVEL_BASE_XP, MAX_LIGHTNING_QUESTIONS
 
 AgeGroup = Literal["kids", "teens", "adults"]
-Role = Literal["student", "guardian", "editor", "admin"]
+Role = Literal["student", "guardian", "teacher", "editor", "reviewer", "moderator", "support", "admin"]
+ContentKind = Literal["lesson", "assessment", "game_level", "term", "profession", "quick_challenge"]
+ContentStatus = Literal["draft", "review", "published", "archived"]
+ContentAction = Literal["edit", "submit", "approve", "reject", "archive", "restore"]
+#: Ids do app: minúsculas, números e hífens; fases levam o jogo antes (ex.: "bug-hunt:3").
+REF_PATTERN = r"^[a-z0-9][a-z0-9_-]*(:[a-z0-9][a-z0-9_-]*)?$"
 EventType = Literal[
     "lesson_completed",
     "game_level_completed",
@@ -48,6 +54,12 @@ class UserOut(BaseModel):
     role: Role
     age_group: AgeGroup | None
     created_at: datetime
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def permissions(self) -> list[str]:
+        """O que este perfil pode fazer no painel (a API confere de novo em cada rota)."""
+        return sorted(permissions_of(self.role))
 
 
 class UserUpdateIn(BaseModel):
@@ -147,6 +159,108 @@ class EventsPage(BaseModel):
     next_cursor: str | None
 
 
+# ── Painel administrativo ───────────────────────────────────────────
+
+
 class AdminStatsOut(BaseModel):
     users: int
     events: int
+    #: Itens do catálogo por situação (draft, review, published, archived).
+    content: dict[str, int]
+
+
+class ContentCreateIn(BaseModel):
+    kind: ContentKind
+    ref: str = Field(min_length=1, max_length=128, pattern=REF_PATTERN)
+    title: str = Field(min_length=1, max_length=200)
+    data: dict[str, Any]
+
+
+class ContentUpdateIn(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    data: dict[str, Any]
+    version: int = Field(
+        ge=1, description="Versão que você abriu. Se alguém salvou depois, a API responde 409."
+    )
+
+
+class ApproveIn(BaseModel):
+    version: int = Field(
+        ge=1, description="Versão que você revisou. Se o item mudou depois, a API responde 409."
+    )
+
+
+class ReviewNoteIn(BaseModel):
+    note: str = Field(min_length=1, max_length=1000, description="O que precisa mudar.")
+
+
+class ContentSummaryOut(BaseModel):
+    id: uuid.UUID
+    kind: ContentKind
+    ref: str
+    title: str
+    status: ContentStatus
+    version: int
+    updated_at: datetime
+    updated_by_email: str | None
+    published_at: datetime | None
+    review_note: str | None
+
+
+class ContentOut(ContentSummaryOut):
+    draft_data: dict[str, Any]
+    published_data: dict[str, Any] | None
+    published_title: str | None
+    #: Ações que quem pediu pode fazer agora (o painel mostra só esses botões).
+    actions: list[ContentAction]
+
+
+class ContentPage(BaseModel):
+    items: list[ContentSummaryOut]
+    total: int
+
+
+class PublicContentOut(BaseModel):
+    """Conteúdo publicado, como o app vai consumir."""
+
+    kind: ContentKind
+    ref: str
+    title: str
+    data: dict[str, Any]
+    published_at: datetime | None
+
+
+class AdminUserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    name: str
+    email: str
+    role: Role
+    created_at: datetime
+
+
+class AdminUsersPage(BaseModel):
+    items: list[AdminUserOut]
+    total: int
+
+
+class RoleUpdateIn(BaseModel):
+    role: Role
+
+
+class AuditOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    at: datetime
+    actor_email: str | None
+    action: str
+    target_type: str
+    target_id: str
+    details: dict[str, Any]
+
+
+class AuditPage(BaseModel):
+    items: list[AuditOut]
+    total: int

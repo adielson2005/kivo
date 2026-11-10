@@ -1,10 +1,42 @@
-"""Progresso: XP calculado no servidor, idempotência, anti-farm, sequência e isolamento."""
+"""Progresso: XP calculado no servidor, idempotência, anti-farm, sequência, isolamento e catálogo."""
 
 from datetime import UTC, datetime, timedelta
 
+import pytest
+from fastapi import FastAPI
 from httpx import AsyncClient
+from sqlalchemy import update
 
-from support import API, event, send, signup, summary
+from kivo_api.models import ContentItem
+from support import (
+    API,
+    LESSON,
+    PROFESSION,
+    QUICK,
+    TERM,
+    event,
+    game_level,
+    seed_content,
+    send,
+    signup,
+    summary,
+)
+
+
+@pytest.fixture(autouse=True)
+async def catalog(app: FastAPI) -> None:
+    """O XP só vale para conteúdo publicado: estes são os itens usados nos testes."""
+    await seed_content(
+        app,
+        [
+            *[("lesson", ref, LESSON) for ref in ("a", "aula-0", "aula-1", "aula-2", "aula-3")],
+            ("game_level", "bug-hunt:1", game_level(25)),
+            ("game_level", "lightning:logica", game_level(20, questions=5)),
+            ("quick_challenge", "desafio-7", QUICK),
+            *[("term", ref, TERM) for ref in ("api", "a", "b", "c")],
+            ("profession", "dev-mobile", PROFESSION),
+        ],
+    )
 
 
 async def test_progress_needs_login(client: AsyncClient) -> None:
@@ -238,3 +270,39 @@ async def test_history_is_paginated_in_order(client: AsyncClient) -> None:
 
     bad = await client.get(f"{API}/progress/events", params={"cursor": "nada"}, headers=headers)
     assert bad.status_code == 422
+
+
+async def test_content_outside_the_catalog_gives_no_xp(client: AsyncClient) -> None:
+    ana = await signup(client)
+    body = (
+        await send(
+            client,
+            ana,
+            event("lesson_completed", "aula-inventada"),
+            event("game_level_completed", "bug-hunt:99", base_xp=50, mistakes=0),
+            event("term_viewed", "termo-inventado"),
+        )
+    ).json()
+    # Fica registrado (a sequência de dias conta), mas não vale XP.
+    assert [r["status"] for r in body["results"]] == ["accepted"] * 3
+    assert body["xp_awarded"] == 0
+    assert body["summary"]["streak"] == 1
+
+
+async def test_game_level_xp_comes_from_the_catalog(client: AsyncClient) -> None:
+    ana = await signup(client)
+    # O app diz que a fase vale 50; no catálogo ela vale 25.
+    greedy = event("game_level_completed", "bug-hunt:1", base_xp=50, mistakes=0)
+    assert (await send(client, ana, greedy)).json()["xp_awarded"] == 25
+
+
+async def test_archived_content_gives_no_xp(app: FastAPI, client: AsyncClient) -> None:
+    async with app.state.sessionmaker() as session:
+        await session.execute(
+            update(ContentItem)
+            .where(ContentItem.ref == "aula-2")
+            .values(status="archived", published_at=None)
+        )
+        await session.commit()
+    ana = await signup(client)
+    assert (await send(client, ana, event("lesson_completed", "aula-2"))).json()["xp_awarded"] == 0

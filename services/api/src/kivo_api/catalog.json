@@ -1,0 +1,5421 @@
+[
+  {
+    "kind": "lesson",
+    "ref": "algoritmos",
+    "title": "Algoritmos no dia a dia",
+    "data": {
+      "id": "algoritmos",
+      "title": "Algoritmos no dia a dia",
+      "subtitle": "Do café ao computador",
+      "minutes": 4,
+      "level": "Básico",
+      "kind": "lesson",
+      "assessmentId": "prova-algoritmos",
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Entender o que é um algoritmo e criar o seu primeiro.",
+          "art": "coffee",
+          "outline": [
+            "O que é um algoritmo",
+            "Um exemplo com café",
+            "Seu primeiro algoritmo"
+          ],
+          "say": "Oi! Vou estudar com você. Você vai ver que já usa algoritmos todo dia, sem perceber."
+        },
+        {
+          "kind": "explain",
+          "eyebrow": "O que é",
+          "title": "Algoritmo é uma receita de passos",
+          "art": "blocks",
+          "body": "Um [[algoritmo]] é uma lista de passos, em ordem, para resolver um problema. Você já usa algoritmos todos os dias — só não chamava assim.",
+          "technical": "Formalmente, um algoritmo é uma sequência finita e bem definida de instruções que, executadas em ordem, levam de uma entrada a um resultado.",
+          "analogy": "Pense numa receita de bolo. Ela diz o que fazer primeiro, depois e por último. Seguindo os passos, você chega no bolo. Um algoritmo é a mesma coisa — só que serve para resolver qualquer problema.",
+          "say": "Guarde só isto: **algoritmo = passos em ordem**."
+        },
+        {
+          "kind": "explain",
+          "eyebrow": "Por que importa",
+          "title": "O computador faz exatamente o que foi pedido",
+          "art": "computer",
+          "body": "Um computador não adivinha. Ele segue as instruções na ordem em que foram escritas. Programar é, antes de tudo, saber organizar essas instruções.",
+          "analogy": "Imagine um amigo que faz tudo ao pé da letra. Se você diz \"pegue o copo\" e esquece de dizer \"encha de água\", ele entrega o copo vazio. O computador é esse amigo: faz só o que foi dito, do jeito que foi dito.",
+          "say": "O computador não adivinha: ele **só segue o que você escreveu**."
+        },
+        {
+          "kind": "steps",
+          "eyebrow": "Exemplo do dia a dia",
+          "title": "Preparar um café",
+          "steps": [
+            "Pegar a xícara",
+            "Colocar o pó no filtro",
+            "Ferver a água",
+            "Despejar a água quente sobre o pó",
+            "Servir o café na xícara"
+          ],
+          "caption": "Se você despejar a água antes de fervê-la, o resultado muda. A ordem faz parte do algoritmo.",
+          "say": "Leia de cima para baixo. **Cada passo precisa do anterior** para dar certo."
+        },
+        {
+          "kind": "code",
+          "eyebrow": "Demonstração",
+          "title": "O mesmo café, em pseudocódigo",
+          "body": "Pseudocódigo é um rascunho de programa escrito em linguagem humana. É o passo entre a ideia e o código.",
+          "lang": "pseudo",
+          "lines": [
+            "// Algoritmo: preparar café",
+            "pegar xícara",
+            "colocar pó no filtro",
+            "ferver água",
+            "despejar água sobre o pó",
+            "servir café na xícara"
+          ],
+          "say": "É o mesmo café, um passo por linha. Ainda não é programa de verdade — e está tudo bem."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Vamos praticar",
+          "question": "O que acontece se um algoritmo tiver passos fora de ordem?",
+          "options": [
+            {
+              "id": "a",
+              "text": "O computador corrige a ordem sozinho",
+              "feedback": "Ele não corrige: executa exatamente o que está escrito."
+            },
+            {
+              "id": "b",
+              "text": "O resultado pode sair errado"
+            },
+            {
+              "id": "c",
+              "text": "Nada muda, a ordem não importa",
+              "feedback": "Importa sim — lembre do café feito com água fria."
+            }
+          ],
+          "correct": "b",
+          "explanation": "O computador segue a ordem que você escreveu. Passos trocados podem gerar um resultado diferente do esperado.",
+          "hint": "Lembre do amigo que faz tudo ao pé da letra: ele arruma alguma coisa sozinho?",
+          "conceptId": "sequencia"
+        },
+        {
+          "kind": "order",
+          "eyebrow": "Tente sozinho",
+          "prompt": "Toque nos passos na ordem certa para enviar uma mensagem pelo celular.",
+          "items": [
+            {
+              "id": "enviar",
+              "text": "Tocar em enviar"
+            },
+            {
+              "id": "contato",
+              "text": "Escolher o contato"
+            },
+            {
+              "id": "desbloquear",
+              "text": "Desbloquear o celular"
+            },
+            {
+              "id": "digitar",
+              "text": "Digitar a mensagem"
+            },
+            {
+              "id": "abrir",
+              "text": "Abrir o app de mensagens"
+            }
+          ],
+          "solution": [
+            "desbloquear",
+            "abrir",
+            "contato",
+            "digitar",
+            "enviar"
+          ],
+          "explanation": "Cada passo depende do anterior: não dá para digitar antes de abrir a conversa com o contato.",
+          "hint": "Comece pelo que precisa acontecer antes de tudo: dá para usar o celular bloqueado? E o último passo é sempre enviar.",
+          "conceptId": "sequencia"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Entenda o resultado",
+          "statement": "Um algoritmo precisa ser escrito em uma linguagem de programação.",
+          "answer": false,
+          "explanation": "Algoritmos podem ser escritos em português, desenhados como fluxograma ou virar código. A linguagem de programação é só uma das formas.",
+          "hint": "Lembre do pseudocódigo do café: em que língua ele estava escrito?",
+          "conceptId": "algoritmo"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Algoritmo é uma sequência de passos para resolver um problema.",
+            "A ordem dos passos pode mudar o resultado.",
+            "Dá para escrever um algoritmo em português antes de virar código."
+          ],
+          "whereToUse": "Todo programa — de apps de banco a jogos — é feito de algoritmos. Profissionais de [[backend]] e de dados escrevem algoritmos todos os dias.",
+          "say": "Você aprendeu a base de toda a programação. Mandou bem!"
+        }
+      ],
+      "next": {
+        "label": "Praticar em Organize o Algoritmo",
+        "href": "/game/algorithm"
+      }
+    }
+  },
+  {
+    "kind": "lesson",
+    "ref": "variaveis",
+    "title": "Variáveis: caixas com etiqueta",
+    "data": {
+      "id": "variaveis",
+      "title": "Variáveis: caixas com etiqueta",
+      "subtitle": "Guardar informações para usar depois",
+      "minutes": 5,
+      "level": "Básico",
+      "kind": "lesson",
+      "assessmentId": "prova-variaveis",
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Entender variáveis como caixas com etiqueta que guardam informações.",
+          "art": "boxes",
+          "outline": [
+            "O que é uma variável",
+            "Como o valor muda",
+            "Bons nomes"
+          ],
+          "say": "O nome parece difícil, mas variável é só uma caixa com nome. Bora ver?"
+        },
+        {
+          "kind": "explain",
+          "eyebrow": "O que é",
+          "title": "Uma caixa com etiqueta",
+          "art": "boxes",
+          "body": "Uma [[variavel|variável]] guarda uma informação e tem um nome para você encontrá-la depois. O nome é a etiqueta; o valor é o que está dentro da caixa.",
+          "technical": "Uma variável é um nome associado a um valor armazenado na [[memoria-ram|memória]]. Em Python, o valor pode ser substituído a qualquer momento durante a execução.",
+          "analogy": "Pense numa lancheira com uma etiqueta escrito \"lanche\". A etiqueta é o nome. O que está dentro — uma maçã, um sanduíche — é o valor. Você pode trocar o lanche, e a etiqueta continua a mesma.",
+          "say": "Guarde só isto: **variável = nome + valor**."
+        },
+        {
+          "kind": "explain",
+          "eyebrow": "Exemplo do dia a dia",
+          "title": "O placar de um jogo",
+          "art": "scoreboard",
+          "body": "Durante uma partida, o placar muda o tempo todo, mas continua sendo \"o placar\". Variáveis funcionam assim: o nome fica, o valor muda.",
+          "analogy": "No seu celular, o contato \"Mãe\" pode trocar de número, mas você continua procurando por \"Mãe\". O nome do contato é a variável; o número é o valor.",
+          "say": "O **nome** fica. O **valor** pode mudar."
+        },
+        {
+          "kind": "code",
+          "eyebrow": "Demonstração",
+          "title": "Criando variáveis em Python",
+          "body": "O sinal = não é o \"igual\" da matemática. Ele quer dizer: guarde este valor nesta caixa.",
+          "lang": "python",
+          "lines": [
+            "nome = \"Ana\"",
+            "pontos = 10",
+            "pontos = pontos + 5",
+            "print(nome, pontos)  # Ana 15"
+          ],
+          "say": "Leia o `=` como \"guarde\". `pontos = 10` quer dizer: guarde 10 na caixa pontos."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Vamos praticar",
+          "question": "Depois destas duas linhas, quanto vale pontos?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "pontos = 10",
+              "pontos = pontos + 5"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "10",
+              "feedback": "A segunda linha substitui o valor: pega 10, soma 5 e guarda o resultado."
+            },
+            {
+              "id": "b",
+              "text": "15"
+            },
+            {
+              "id": "c",
+              "text": "pontos + 5",
+              "feedback": "O computador faz a conta antes de guardar. O que fica na caixa é o resultado."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Primeiro o Python calcula `pontos + 5` (10 + 5), depois guarda 15 na mesma caixa.",
+          "hint": "Leia uma linha por vez. Na segunda, faça a conta: quanto é 10 + 5? É isso que vai para a caixa.",
+          "conceptId": "variavel"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Tente sozinho",
+          "question": "Qual é o melhor nome de variável para guardar a idade de uma pessoa?",
+          "options": [
+            {
+              "id": "a",
+              "text": "x",
+              "feedback": "Funciona, mas não diz nada. Quem ler o código depois não vai saber o que é."
+            },
+            {
+              "id": "b",
+              "text": "a idade da pessoa",
+              "feedback": "Na maioria das linguagens, nomes de variáveis não podem ter espaços."
+            },
+            {
+              "id": "c",
+              "text": "idade"
+            }
+          ],
+          "correct": "c",
+          "explanation": "Bons nomes são curtos, sem espaços e dizem o que a caixa guarda. Código é lido muito mais vezes do que é escrito.",
+          "hint": "Procure o nome que diz o que tem dentro da caixa e que não tem espaços.",
+          "conceptId": "nomes"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Entenda o resultado",
+          "statement": "O valor de uma variável pode mudar enquanto o programa roda.",
+          "answer": true,
+          "explanation": "Por isso o nome \"variável\": o valor pode variar. A etiqueta continua a mesma.",
+          "hint": "O próprio nome dá a pista: o que é que \"varia\"?",
+          "conceptId": "variavel"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Variável = nome (etiqueta) + valor (conteúdo).",
+            "O sinal = guarda um valor; ele não compara.",
+            "Bons nomes explicam o que a variável guarda."
+          ],
+          "whereToUse": "Toda tela de app usa variáveis: seu nome no perfil, o total do carrinho, o placar de um jogo. Em [[frontend]] e [[backend]], elas estão em todo lugar.",
+          "say": "Agora você sabe guardar informações. Isso aparece em todo programa!"
+        }
+      ],
+      "next": {
+        "label": "Próxima aula: Condições",
+        "href": {
+          "pathname": "/lesson/[id]",
+          "params": {
+            "id": "condicoes"
+          }
+        }
+      }
+    }
+  },
+  {
+    "kind": "lesson",
+    "ref": "condicoes",
+    "title": "Condições: e se…?",
+    "data": {
+      "id": "condicoes",
+      "title": "Condições: e se…?",
+      "subtitle": "Ensinar o programa a decidir",
+      "minutes": 5,
+      "level": "Básico",
+      "kind": "lesson",
+      "assessmentId": "prova-condicoes",
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Usar condições para o programa escolher entre caminhos.",
+          "art": "fork",
+          "outline": [
+            "SE, ENTÃO, SENÃO",
+            "Condições em Python",
+            "Comparar valores"
+          ],
+          "say": "Hoje o programa aprende a decidir — do mesmo jeito que você decide se leva guarda-chuva."
+        },
+        {
+          "kind": "explain",
+          "eyebrow": "O que é",
+          "title": "Se… então… senão",
+          "art": "fork",
+          "body": "Uma [[condicional|condição]] faz o programa escolher um caminho. SE algo for verdade, faça isto. SENÃO, faça aquilo.",
+          "technical": "Estruturas condicionais avaliam uma expressão booleana (verdadeiro ou falso) e desviam o fluxo de execução conforme o resultado.",
+          "analogy": "Pense num semáforo para pedestres: SE estiver verde, atravesse. SENÃO, espere. Uma pergunta de sim ou não decide o que você faz — e você só faz uma das duas coisas.",
+          "say": "**SE** for verdade, faz uma coisa. **SENÃO**, faz a outra."
+        },
+        {
+          "kind": "explain",
+          "eyebrow": "Exemplo do dia a dia",
+          "title": "Vai chover?",
+          "art": "umbrella",
+          "body": "SE estiver chovendo, leve o guarda-chuva. SENÃO, leve óculos de sol. Você decide assim o tempo todo — e o computador também pode.",
+          "analogy": "É como uma estrada que se divide em duas. Uma placa pergunta: \"vai para a praia?\". Se sim, vire à direita; se não, siga em frente. O carro passa por um caminho só.",
+          "say": "Você já toma decisões assim o dia inteiro."
+        },
+        {
+          "kind": "code",
+          "eyebrow": "Demonstração",
+          "title": "A mesma decisão em Python",
+          "body": "Repare nos dois-pontos e no recuo: em Python, eles mostram o que pertence a cada caminho.",
+          "lang": "python",
+          "lines": [
+            "chovendo = True",
+            "",
+            "if chovendo:",
+            "    print(\"Leve o guarda-chuva\")",
+            "else:",
+            "    print(\"Leve óculos de sol\")"
+          ],
+          "say": "`if` quer dizer \"se\" e `else` quer dizer \"senão\". O espaço no começo da linha mostra o que pertence a cada caminho."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Vamos praticar",
+          "question": "O que este código mostra na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "nota = 5",
+              "if nota >= 6:",
+              "    print(\"Aprovado\")",
+              "else:",
+              "    print(\"Recuperação\")"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "Aprovado",
+              "feedback": "`5 >= 6` é falso, então o programa segue pelo `else`."
+            },
+            {
+              "id": "b",
+              "text": "Recuperação"
+            },
+            {
+              "id": "c",
+              "text": "Nada aparece",
+              "feedback": "Como existe um else, um dos dois caminhos sempre acontece."
+            }
+          ],
+          "correct": "b",
+          "explanation": "A comparação `5 >= 6` resulta em falso. Quando a condição é falsa, o programa executa o bloco do `else`.",
+          "hint": "Pergunte: 5 é maior ou igual a 6? Se a resposta for \"não\", o programa vai para o `else`.",
+          "conceptId": "condicional"
+        },
+        {
+          "kind": "order",
+          "eyebrow": "Tente sozinho",
+          "prompt": "Monte a regra do modo economia de bateria, na ordem certa.",
+          "items": [
+            {
+              "id": "manter",
+              "text": "manter o modo normal",
+              "indent": 1
+            },
+            {
+              "id": "se",
+              "text": "SE a bateria estiver abaixo de 20%"
+            },
+            {
+              "id": "senao",
+              "text": "SENÃO"
+            },
+            {
+              "id": "ligar",
+              "text": "ligar o modo economia",
+              "indent": 1
+            }
+          ],
+          "solution": [
+            "se",
+            "ligar",
+            "senao",
+            "manter"
+          ],
+          "explanation": "A condição vem primeiro; logo abaixo, o que fazer quando ela é verdadeira; depois o SENÃO, com o caminho alternativo.",
+          "hint": "A pergunta (SE) vem sempre primeiro. Logo abaixo dela fica o que fazer quando a resposta é \"sim\".",
+          "conceptId": "condicional"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Entenda o resultado",
+          "statement": "Em Python, `=` e `==` significam a mesma coisa.",
+          "answer": false,
+          "explanation": "`=` guarda um valor (atribuição). `==` compara dois valores e responde verdadeiro ou falso.",
+          "hint": "Um sinal guarda, dois sinais perguntam \"são iguais?\".",
+          "conceptId": "comparacao"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Condições fazem o programa escolher entre caminhos.",
+            "SE a condição for verdadeira, um bloco roda; SENÃO, o outro.",
+            "`=` guarda, `==` compara."
+          ],
+          "whereToUse": "Login (senha certa ou errada), frete grátis acima de um valor, alertas de [[firewall]]: quase toda regra de um sistema é uma condição.",
+          "say": "Agora seus programas sabem decidir. Isso é muito poderoso!"
+        }
+      ],
+      "next": {
+        "label": "Caçar bugs em Encontre o Erro",
+        "href": "/game/bug-hunt"
+      }
+    }
+  },
+  {
+    "kind": "assessment",
+    "ref": "checkpoint-logica",
+    "title": "Checkpoint: lógica básica",
+    "data": {
+      "id": "checkpoint-logica",
+      "title": "Checkpoint: lógica básica",
+      "subtitle": "Avaliação curta da etapa",
+      "minutes": 4,
+      "level": "Básico",
+      "kind": "assessment",
+      "passRatio": 0.8,
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Mostrar o que você já domina de algoritmos, variáveis e condições.",
+          "art": "checkpoint",
+          "outline": [
+            "5 questões",
+            "Explicação a cada resposta",
+            "Aprovação com 4 acertos"
+          ],
+          "say": "É uma prova curta e sem tempo. Leia com calma — você pode ouvir cada pergunta. Errar aqui também ensina."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 1 de 5",
+          "question": "Qual destas opções é um algoritmo?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A foto de um bolo",
+              "feedback": "Uma foto mostra o resultado, mas não os passos."
+            },
+            {
+              "id": "b",
+              "text": "Uma receita de bolo com passos numerados"
+            },
+            {
+              "id": "c",
+              "text": "A palavra \"bolo\"",
+              "feedback": "Uma palavra não descreve como resolver nada."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Um algoritmo descreve passos em ordem para chegar a um resultado — exatamente o que uma receita faz.",
+          "conceptId": "algoritmo"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 2 de 5",
+          "question": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "x = 3",
+              "x = x * 2",
+              "print(x)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "6"
+            },
+            {
+              "id": "b",
+              "text": "3",
+              "feedback": "A segunda linha muda o valor de `x` antes do `print`."
+            },
+            {
+              "id": "c",
+              "text": "x * 2",
+              "feedback": "O Python calcula a conta e guarda o resultado."
+            }
+          ],
+          "correct": "a",
+          "explanation": "`x` começa com 3; a segunda linha calcula `3 * 2` e guarda 6 em `x`.",
+          "conceptId": "variavel"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 3 de 5",
+          "question": "O que este código mostra?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "temperatura = 30",
+              "if temperatura > 25:",
+              "    print(\"Calor\")",
+              "else:",
+              "    print(\"Frio\")"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "Frio",
+              "feedback": "`30 > 25` é verdadeiro, então o bloco do `if` é executado."
+            },
+            {
+              "id": "b",
+              "text": "Calor e Frio",
+              "feedback": "Só um dos caminhos é executado."
+            },
+            {
+              "id": "c",
+              "text": "Calor"
+            }
+          ],
+          "correct": "c",
+          "explanation": "30 é maior que 25: a condição é verdadeira e o programa mostra \"Calor\".",
+          "conceptId": "condicional"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 4 de 5",
+          "statement": "Trocar a ordem de dois passos de um algoritmo nunca muda o resultado.",
+          "answer": false,
+          "explanation": "Às vezes não muda (pegar a xícara antes ou depois de ferver a água), mas muitas vezes muda. Por isso pensamos nas dependências entre os passos.",
+          "conceptId": "sequencia"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 5 de 5",
+          "question": "Qual linha tem erro de sintaxe em Python?",
+          "options": [
+            {
+              "id": "a",
+              "text": "if idade >= 18:",
+              "feedback": "Esta linha está correta: termina com dois-pontos."
+            },
+            {
+              "id": "b",
+              "text": "if idade >= 18"
+            },
+            {
+              "id": "c",
+              "text": "print(\"Olá\")",
+              "feedback": "Esta linha está correta."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Falta o dois-pontos no fim do if. Em Python, ele é obrigatório para abrir um bloco.",
+          "conceptId": "sintaxe"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Algoritmos organizam passos.",
+            "Variáveis guardam valores que podem mudar.",
+            "Condições escolhem caminhos."
+          ],
+          "whereToUse": "Com essa base você está pronto para repetições, funções e o primeiro projeto.",
+          "say": "Prova concluída! Veja o resumo do que você mostrou que sabe."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "assessment",
+    "ref": "prova-algoritmos",
+    "title": "Prova: Algoritmos",
+    "data": {
+      "id": "prova-algoritmos",
+      "title": "Prova: Algoritmos",
+      "subtitle": "Passos, ordem e pseudocódigo",
+      "minutes": 5,
+      "level": "Básico",
+      "kind": "assessment",
+      "passRatio": 0.65,
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Confirmar que você sabe montar e ler algoritmos simples.",
+          "art": "coffee",
+          "outline": [
+            "6 questões",
+            "Sem limite de tempo",
+            "Aprovação com 4 acertos"
+          ],
+          "say": "É uma prova curta e sem tempo. Leia com calma — você pode ouvir cada pergunta. Errar aqui também ensina."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 1 de 6",
+          "question": "Qual frase descreve melhor um algoritmo?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Um programa de computador muito difícil",
+              "feedback": "Algoritmos podem ser bem simples — uma receita já é um algoritmo."
+            },
+            {
+              "id": "b",
+              "text": "Uma sequência de passos para resolver um problema"
+            },
+            {
+              "id": "c",
+              "text": "Um tipo de computador",
+              "feedback": "Algoritmo não é máquina: é o plano com os passos."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Algoritmo é o plano: passos em ordem que levam a um resultado.",
+          "conceptId": "algoritmo"
+        },
+        {
+          "kind": "order",
+          "eyebrow": "Questão 2 de 6",
+          "prompt": "Coloque em ordem: escovar os dentes.",
+          "items": [
+            {
+              "id": "enxaguar",
+              "text": "Enxaguar a boca"
+            },
+            {
+              "id": "pegar",
+              "text": "Pegar a escova"
+            },
+            {
+              "id": "escovar",
+              "text": "Escovar os dentes"
+            },
+            {
+              "id": "pasta",
+              "text": "Colocar pasta na escova"
+            }
+          ],
+          "solution": [
+            "pegar",
+            "pasta",
+            "escovar",
+            "enxaguar"
+          ],
+          "explanation": "Primeiro a escova, depois a pasta, então escovar e, por fim, enxaguar.",
+          "conceptId": "sequencia"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 3 de 6",
+          "statement": "O computador entende o que você quis dizer, mesmo que os passos estejam errados.",
+          "answer": false,
+          "explanation": "O computador segue exatamente o que está escrito. Se os passos estiverem errados, o resultado também estará.",
+          "conceptId": "algoritmo"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 4 de 6",
+          "question": "Num algoritmo para atravessar a rua, qual passo vem logo depois de \"olhar para os dois lados\"?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Atravessar se não vier carro"
+            },
+            {
+              "id": "b",
+              "text": "Comprar um carro",
+              "feedback": "Esse passo não faz parte do problema."
+            },
+            {
+              "id": "c",
+              "text": "Chegar ao outro lado",
+              "feedback": "Isso é o resultado final, não o próximo passo."
+            }
+          ],
+          "correct": "a",
+          "explanation": "Depois de olhar, você decide e atravessa só se for seguro. Chegar do outro lado é o resultado.",
+          "conceptId": "sequencia"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 5 de 6",
+          "question": "O que é pseudocódigo?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Código com erro",
+              "feedback": "\"Pseudo\" quer dizer \"parecido com\". Não tem a ver com erro."
+            },
+            {
+              "id": "b",
+              "text": "Um algoritmo escrito em linguagem humana, parecido com código"
+            },
+            {
+              "id": "c",
+              "text": "Uma linguagem só para computadores",
+              "feedback": "Pseudocódigo é para pessoas lerem; o computador não o executa."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Pseudocódigo é um rascunho em português (ou outra língua) que organiza os passos antes de virar código.",
+          "conceptId": "algoritmo"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 6 de 6",
+          "statement": "Um mesmo problema pode ter mais de um algoritmo que funciona.",
+          "answer": true,
+          "explanation": "Existem vários caminhos para fazer café ou chegar à escola. Quem programa escolhe o mais claro ou o mais rápido.",
+          "conceptId": "algoritmo"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Algoritmo = passos em ordem.",
+            "Cada passo pode depender do anterior.",
+            "Pseudocódigo organiza a ideia antes do código."
+          ],
+          "whereToUse": "Antes de programar, escreva os passos em português. Isso evita muitos [[bug|bugs]].",
+          "say": "Prova concluída! Veja o que você mostrou que sabe."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "assessment",
+    "ref": "prova-variaveis",
+    "title": "Prova: Variáveis",
+    "data": {
+      "id": "prova-variaveis",
+      "title": "Prova: Variáveis",
+      "subtitle": "Guardar, mudar e nomear valores",
+      "minutes": 5,
+      "level": "Básico",
+      "kind": "assessment",
+      "passRatio": 0.65,
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Confirmar que você sabe criar, ler e atualizar variáveis.",
+          "art": "boxes",
+          "outline": [
+            "6 questões",
+            "Sem limite de tempo",
+            "Aprovação com 4 acertos"
+          ],
+          "say": "É uma prova curta e sem tempo. Leia com calma — você pode ouvir cada pergunta. Errar aqui também ensina."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 1 de 6",
+          "question": "Uma variável é parecida com…",
+          "options": [
+            {
+              "id": "a",
+              "text": "Uma caixa com etiqueta"
+            },
+            {
+              "id": "b",
+              "text": "Um botão da tela",
+              "feedback": "Botões são parte da interface. Variáveis guardam informações."
+            },
+            {
+              "id": "c",
+              "text": "Um cabo de internet",
+              "feedback": "Cabo é hardware. Variável é um nome que guarda um valor."
+            }
+          ],
+          "correct": "a",
+          "explanation": "A etiqueta é o nome; o que está dentro da caixa é o valor.",
+          "conceptId": "variavel"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 2 de 6",
+          "question": "Quanto vale idade no final?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "idade = 12",
+              "idade = idade + 1"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "12",
+              "feedback": "A segunda linha atualiza o valor da caixa."
+            },
+            {
+              "id": "b",
+              "text": "13"
+            },
+            {
+              "id": "c",
+              "text": "1",
+              "feedback": "O `+ 1` soma ao valor que já estava guardado."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Python calcula `12 + 1` e guarda 13 na mesma variável.",
+          "conceptId": "variavel"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 3 de 6",
+          "statement": "Em Python, `nome = \"Ana\"` guarda o texto Ana na variável nome.",
+          "answer": true,
+          "explanation": "O `=` guarda o valor da direita no nome da esquerda. As aspas mostram que é um texto.",
+          "conceptId": "variavel"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 4 de 6",
+          "question": "Qual nome de variável é válido e claro em Python?",
+          "options": [
+            {
+              "id": "a",
+              "text": "total compras",
+              "feedback": "Tem espaço — Python não aceita."
+            },
+            {
+              "id": "b",
+              "text": "total_compras"
+            },
+            {
+              "id": "c",
+              "text": "2total",
+              "feedback": "Nomes não podem começar com número."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Use letras, números (nunca no começo) e _ no lugar do espaço.",
+          "conceptId": "nomes"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 5 de 6",
+          "question": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "a = 5",
+              "b = a",
+              "a = 9",
+              "print(b)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "9",
+              "feedback": "`b` recebeu o valor 5 antes de `a` mudar."
+            },
+            {
+              "id": "b",
+              "text": "5"
+            },
+            {
+              "id": "c",
+              "text": "a",
+              "feedback": "Sem aspas, `a` é a variável — e `b` guardou o valor dela naquele momento."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Na linha 2, `b` guarda o valor 5. Mudar `a` depois não muda o que já está em `b`.",
+          "conceptId": "variavel"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 6 de 6",
+          "statement": "O sinal `=` em Python compara se dois valores são iguais.",
+          "answer": false,
+          "explanation": "`=` guarda (atribui). Para comparar usamos `==`.",
+          "conceptId": "comparacao"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Variável = nome + valor.",
+            "O valor pode ser atualizado.",
+            "Nomes claros, sem espaços e sem começar com número."
+          ],
+          "whereToUse": "Seu nome no perfil, o total do carrinho e o placar de um jogo são variáveis.",
+          "say": "Prova concluída! Veja o que você mostrou que sabe."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "assessment",
+    "ref": "prova-condicoes",
+    "title": "Prova: Condições",
+    "data": {
+      "id": "prova-condicoes",
+      "title": "Prova: Condições",
+      "subtitle": "Se, senão e comparações",
+      "minutes": 5,
+      "level": "Básico",
+      "kind": "assessment",
+      "passRatio": 0.65,
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Confirmar que você sabe ler e montar decisões.",
+          "art": "fork",
+          "outline": [
+            "6 questões",
+            "Sem limite de tempo",
+            "Aprovação com 4 acertos"
+          ],
+          "say": "É uma prova curta e sem tempo. Leia com calma — você pode ouvir cada pergunta. Errar aqui também ensina."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 1 de 6",
+          "question": "Para que serve uma condição (if)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Repetir um passo várias vezes",
+              "feedback": "Isso é um [[laco|laço]] (repetição)."
+            },
+            {
+              "id": "b",
+              "text": "Escolher entre caminhos conforme algo é verdade ou não"
+            },
+            {
+              "id": "c",
+              "text": "Guardar um valor",
+              "feedback": "Isso é uma variável."
+            }
+          ],
+          "correct": "b",
+          "explanation": "A condição faz uma pergunta de sim ou não e escolhe o caminho.",
+          "conceptId": "condicional"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 2 de 6",
+          "question": "O que este código mostra?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "idade = 16",
+              "if idade >= 18:",
+              "    print(\"Pode dirigir\")",
+              "else:",
+              "    print(\"Ainda não\")"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "Pode dirigir",
+              "feedback": "`16 >= 18` é falso."
+            },
+            {
+              "id": "b",
+              "text": "Ainda não"
+            },
+            {
+              "id": "c",
+              "text": "As duas frases",
+              "feedback": "Só um dos caminhos é executado."
+            }
+          ],
+          "correct": "b",
+          "explanation": "16 não é maior nem igual a 18. A condição é falsa e o programa segue pelo `else`.",
+          "conceptId": "condicional"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 3 de 6",
+          "statement": "`10 == 10` resulta em verdadeiro.",
+          "answer": true,
+          "explanation": "`==` pergunta se os dois lados são iguais. 10 é igual a 10.",
+          "conceptId": "comparacao"
+        },
+        {
+          "kind": "order",
+          "eyebrow": "Questão 4 de 6",
+          "prompt": "Monte a regra do portão: abrir só para quem tem a senha certa.",
+          "items": [
+            {
+              "id": "mostrar",
+              "text": "mostrar \"senha errada\"",
+              "indent": 1
+            },
+            {
+              "id": "senao",
+              "text": "SENÃO"
+            },
+            {
+              "id": "se",
+              "text": "SE a senha estiver certa"
+            },
+            {
+              "id": "abrir",
+              "text": "abrir o portão",
+              "indent": 1
+            }
+          ],
+          "solution": [
+            "se",
+            "abrir",
+            "senao",
+            "mostrar"
+          ],
+          "explanation": "Primeiro a pergunta (SE), depois o que fazer quando é verdade, então o SENÃO com o outro caminho.",
+          "conceptId": "condicional"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 5 de 6",
+          "question": "Como se escreve \"maior ou igual\" em Python?",
+          "options": [
+            {
+              "id": "a",
+              "text": "=>",
+              "feedback": "A ordem é ao contrário: primeiro o >, depois o =."
+            },
+            {
+              "id": "b",
+              "text": ">="
+            },
+            {
+              "id": "c",
+              "text": "=",
+              "feedback": "Um = sozinho guarda valor; não compara."
+            }
+          ],
+          "correct": "b",
+          "explanation": "`>=` lê-se \"maior ou igual\". Do mesmo jeito: `<=` é \"menor ou igual\".",
+          "conceptId": "comparacao"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 6 de 6",
+          "question": "O que este código mostra?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "chuva = False",
+              "if chuva:",
+              "    print(\"Guarda-chuva\")",
+              "else:",
+              "    print(\"Óculos de sol\")"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "Guarda-chuva",
+              "feedback": "`chuva` é False (falso), então o bloco do `if` não roda."
+            },
+            {
+              "id": "b",
+              "text": "Óculos de sol"
+            },
+            {
+              "id": "c",
+              "text": "Erro",
+              "feedback": "O código está correto."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Como `chuva` é falso, o programa segue pelo `else`.",
+          "conceptId": "condicional"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "SE verdadeiro → um caminho; SENÃO → o outro.",
+            "Só um dos caminhos roda.",
+            "`==` compara; `>=` é maior ou igual."
+          ],
+          "whereToUse": "Login, frete grátis e alertas de segurança são condições do dia a dia.",
+          "say": "Prova concluída! Veja o que você mostrou que sabe."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "assessment",
+    "ref": "prova-vocabulario",
+    "title": "Prova: palavras da tecnologia",
+    "data": {
+      "id": "prova-vocabulario",
+      "title": "Prova: palavras da tecnologia",
+      "subtitle": "Hardware, software, internet e segurança",
+      "minutes": 5,
+      "level": "Básico",
+      "kind": "assessment",
+      "passRatio": 0.65,
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Mostrar que você entende as palavras mais usadas em tecnologia.",
+          "art": "computer",
+          "outline": [
+            "6 questões",
+            "Sem limite de tempo",
+            "Aprovação com 4 acertos"
+          ],
+          "say": "É uma prova curta e sem tempo. Leia com calma — você pode ouvir cada pergunta. Errar aqui também ensina. As palavras sublinhadas abrem o dicionário."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 1 de 6",
+          "question": "O que é hardware?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A parte física do computador, que dá para tocar"
+            },
+            {
+              "id": "b",
+              "text": "Os aplicativos instalados",
+              "feedback": "Aplicativos são [[software]]."
+            },
+            {
+              "id": "c",
+              "text": "A internet",
+              "feedback": "Internet é a rede que liga os computadores."
+            }
+          ],
+          "correct": "a",
+          "explanation": "[[hardware|Hardware]] é a parte física: tela, teclado, processador, memória.",
+          "conceptId": "tecnologia"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 2 de 6",
+          "question": "O que é um bug?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Um vírus que sempre rouba dados",
+              "feedback": "Bug é um erro no programa — nem sempre é perigoso."
+            },
+            {
+              "id": "b",
+              "text": "Um erro no programa que faz ele agir de um jeito inesperado"
+            },
+            {
+              "id": "c",
+              "text": "Um tipo de teclado",
+              "feedback": "Teclado é hardware."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Um [[bug]] é um erro. Encontrar e corrigir bugs se chama [[depuracao|depuração]].",
+          "conceptId": "tecnologia"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 3 de 6",
+          "statement": "Phishing é quando alguém tenta te enganar com mensagens falsas para roubar senhas ou dados.",
+          "answer": true,
+          "explanation": "[[phishing|Phishing]] imita bancos, lojas ou amigos. Desconfie de links com pressa ou prêmios.",
+          "conceptId": "tecnologia"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 4 de 6",
+          "question": "Para que serve o DNS?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Traduzir nomes de sites em endereços que os computadores entendem"
+            },
+            {
+              "id": "b",
+              "text": "Deixar o computador mais rápido",
+              "feedback": "O DNS não acelera o computador: ele encontra endereços."
+            },
+            {
+              "id": "c",
+              "text": "Guardar fotos",
+              "feedback": "Fotos ficam no armazenamento ou na nuvem."
+            }
+          ],
+          "correct": "a",
+          "explanation": "O [[dns|DNS]] funciona como a agenda de contatos da internet: troca o nome do site pelo [[endereco-ip|endereço IP]].",
+          "conceptId": "tecnologia"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 5 de 6",
+          "question": "Qual é um exemplo de software?",
+          "options": [
+            {
+              "id": "a",
+              "text": "O mouse",
+              "feedback": "Mouse é hardware."
+            },
+            {
+              "id": "b",
+              "text": "O aplicativo de mensagens"
+            },
+            {
+              "id": "c",
+              "text": "A tela",
+              "feedback": "Tela é hardware."
+            }
+          ],
+          "correct": "b",
+          "explanation": "[[software|Software]] são os programas — você não toca neles, mas usa o tempo todo.",
+          "conceptId": "tecnologia"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 6 de 6",
+          "statement": "A memória RAM guarda seus arquivos para sempre, mesmo com o computador desligado.",
+          "answer": false,
+          "explanation": "A [[memoria-ram|memória RAM]] é rápida e temporária: apaga quando o computador desliga. Arquivos ficam no armazenamento (SSD ou HD).",
+          "conceptId": "tecnologia"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Hardware é físico; software são os programas.",
+            "Bug é erro; depurar é corrigir.",
+            "Phishing engana; DNS encontra sites."
+          ],
+          "whereToUse": "Essas palavras aparecem em entrevistas, cursos e no dia a dia de qualquer área de tecnologia.",
+          "say": "Prova concluída! Veja o que você mostrou que sabe."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "assessment",
+    "ref": "prova-fundamentos",
+    "title": "Prova final: pensar como quem programa",
+    "data": {
+      "id": "prova-fundamentos",
+      "title": "Prova final: pensar como quem programa",
+      "subtitle": "Algoritmos, variáveis e condições juntos",
+      "minutes": 8,
+      "level": "Básico",
+      "kind": "assessment",
+      "passRatio": 0.7,
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Juntar tudo da etapa: algoritmos, variáveis e condições.",
+          "art": "checkpoint",
+          "outline": [
+            "10 questões",
+            "Sem limite de tempo",
+            "Aprovação com 7 acertos"
+          ],
+          "say": "É uma prova curta e sem tempo. Leia com calma — você pode ouvir cada pergunta. Errar aqui também ensina."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 1 de 10",
+          "question": "Qual exemplo é um algoritmo do dia a dia?",
+          "options": [
+            {
+              "id": "a",
+              "text": "As instruções para montar um móvel"
+            },
+            {
+              "id": "b",
+              "text": "A cor do móvel",
+              "feedback": "A cor é uma característica, não uma sequência de passos."
+            },
+            {
+              "id": "c",
+              "text": "O preço do móvel",
+              "feedback": "Preço é uma informação, não um passo a passo."
+            }
+          ],
+          "correct": "a",
+          "explanation": "O manual de montagem diz o que fazer e em que ordem — é um algoritmo.",
+          "conceptId": "algoritmo"
+        },
+        {
+          "kind": "order",
+          "eyebrow": "Questão 2 de 10",
+          "prompt": "Coloque em ordem para fazer uma ligação.",
+          "items": [
+            {
+              "id": "falar",
+              "text": "Falar com a pessoa"
+            },
+            {
+              "id": "ligar",
+              "text": "Tocar em ligar"
+            },
+            {
+              "id": "abrir",
+              "text": "Abrir o app de telefone"
+            },
+            {
+              "id": "digitar",
+              "text": "Digitar o número"
+            }
+          ],
+          "solution": [
+            "abrir",
+            "digitar",
+            "ligar",
+            "falar"
+          ],
+          "explanation": "Abrir o app, digitar o número, ligar e só então falar.",
+          "conceptId": "sequencia"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 3 de 10",
+          "question": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "x = 2",
+              "x = x + 3",
+              "x = x * 2",
+              "print(x)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "10"
+            },
+            {
+              "id": "b",
+              "text": "7",
+              "feedback": "Faça linha por linha: 2 + 3 = 5; depois 5 × 2."
+            },
+            {
+              "id": "c",
+              "text": "5",
+              "feedback": "Falta a terceira linha, que dobra o valor."
+            }
+          ],
+          "correct": "a",
+          "explanation": "`x` vale 2, depois 5 (2 + 3), depois 10 (5 × 2).",
+          "conceptId": "variavel"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 4 de 10",
+          "statement": "Nomes de variáveis podem ter espaços em Python.",
+          "answer": false,
+          "explanation": "Use `_` no lugar do espaço: `nota_final`.",
+          "conceptId": "nomes"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 5 de 10",
+          "question": "O que este código mostra?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "pontos = 80",
+              "if pontos > 50:",
+              "    print(\"Passou de fase\")",
+              "else:",
+              "    print(\"Tente de novo\")"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "Tente de novo",
+              "feedback": "`80 > 50` é verdadeiro."
+            },
+            {
+              "id": "b",
+              "text": "Passou de fase"
+            },
+            {
+              "id": "c",
+              "text": "Nada",
+              "feedback": "Com if e else, um dos caminhos sempre acontece."
+            }
+          ],
+          "correct": "b",
+          "explanation": "80 é maior que 50: a condição é verdadeira.",
+          "conceptId": "condicional"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 6 de 10",
+          "question": "Qual é a diferença entre = e ==?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Um \"=\" guarda um valor; dois \"==\" comparam"
+            },
+            {
+              "id": "b",
+              "text": "São a mesma coisa",
+              "feedback": "Não são: confundir os dois é um dos bugs mais comuns."
+            },
+            {
+              "id": "c",
+              "text": "Um \"=\" compara; dois \"==\" guardam",
+              "feedback": "É o contrário."
+            }
+          ],
+          "correct": "a",
+          "explanation": "`=` guarda (atribui). `==` pergunta se dois valores são iguais.",
+          "conceptId": "comparacao"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 7 de 10",
+          "question": "Qual linha está escrita corretamente em Python?",
+          "options": [
+            {
+              "id": "a",
+              "text": "if nota >= 6",
+              "feedback": "Falta o dois-pontos no final."
+            },
+            {
+              "id": "b",
+              "text": "if nota >= 6:"
+            },
+            {
+              "id": "c",
+              "text": "se nota >= 6:",
+              "feedback": "Python usa palavras em inglês: if, else."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Em Python, o `if` termina com dois-pontos para abrir o bloco.",
+          "conceptId": "sintaxe"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 8 de 10",
+          "statement": "Em um if/else, os dois caminhos podem rodar ao mesmo tempo.",
+          "answer": false,
+          "explanation": "É um OU outro: se a condição for verdadeira, roda o if; senão, roda o else.",
+          "conceptId": "condicional"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 9 de 10",
+          "question": "Por que a ordem dos passos importa?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Porque cada passo pode depender do anterior"
+            },
+            {
+              "id": "b",
+              "text": "Ela não importa",
+              "feedback": "Importa: água fria não faz café."
+            },
+            {
+              "id": "c",
+              "text": "Porque o computador lê de baixo para cima",
+              "feedback": "Ele lê de cima para baixo."
+            }
+          ],
+          "correct": "a",
+          "explanation": "Passos dependem uns dos outros. Trocar a ordem pode mudar o resultado.",
+          "conceptId": "sequencia"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 10 de 10",
+          "question": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "nome = \"Leo\"",
+              "print(\"Oi, \" + nome)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "Oi, Leo"
+            },
+            {
+              "id": "b",
+              "text": "Oi, nome",
+              "feedback": "Sem aspas, `nome` é a variável: o Python usa o valor guardado nela."
+            },
+            {
+              "id": "c",
+              "text": "Erro",
+              "feedback": "Juntar dois textos com + é permitido."
+            }
+          ],
+          "correct": "a",
+          "explanation": "O `+` junta os textos \"Oi, \" e \"Leo\".",
+          "conceptId": "variavel"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Algoritmos organizam passos.",
+            "Variáveis guardam e atualizam valores.",
+            "Condições escolhem caminhos."
+          ],
+          "whereToUse": "Com essa base você está pronto para repetições, funções e o primeiro projeto.",
+          "say": "Você terminou a prova final da etapa. Que orgulho!"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "algorithm:cafe",
+    "title": "Fase 1 · Café da manhã",
+    "data": {
+      "id": "cafe",
+      "title": "Fase 1 · Café da manhã",
+      "concept": "Sequência",
+      "conceptId": "sequencia",
+      "story": "Monte o algoritmo para preparar um café coado. Pense no que precisa acontecer antes de cada passo.",
+      "lang": "pseudo",
+      "blocks": [
+        {
+          "id": "xicara",
+          "text": "Pegar a xícara",
+          "hint": "Você precisa da xícara antes de servir."
+        },
+        {
+          "id": "po",
+          "text": "Colocar o pó no filtro",
+          "hint": "O pó precisa estar no filtro antes da água passar."
+        },
+        {
+          "id": "ferver",
+          "text": "Ferver a água",
+          "hint": "A água precisa ferver antes de ser despejada."
+        },
+        {
+          "id": "despejar",
+          "text": "Despejar a água quente sobre o pó",
+          "hint": "Só dá para despejar depois de ferver a água e colocar o pó."
+        },
+        {
+          "id": "servir",
+          "text": "Servir o café na xícara",
+          "hint": "Servir é o último passo: o café precisa estar pronto."
+        }
+      ],
+      "solution": [
+        "xicara",
+        "po",
+        "ferver",
+        "despejar",
+        "servir"
+      ],
+      "rules": [
+        {
+          "before": "ferver",
+          "after": "despejar",
+          "why": "A água precisa estar quente antes de passar pelo pó."
+        },
+        {
+          "before": "po",
+          "after": "despejar",
+          "why": "Sem pó no filtro, você teria só água quente na xícara."
+        },
+        {
+          "before": "despejar",
+          "after": "servir",
+          "why": "Só dá para servir depois que o café estiver pronto."
+        },
+        {
+          "before": "xicara",
+          "after": "servir",
+          "why": "Você precisa ter a xícara em mãos antes de servir."
+        }
+      ],
+      "success": "Repare: \"pegar a xícara\" poderia vir em vários momentos. Um algoritmo pode ter mais de uma ordem correta — o que importa são as dependências entre os passos.",
+      "xp": 20
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "algorithm:planta",
+    "title": "Fase 2 · Regador automático",
+    "data": {
+      "id": "planta",
+      "title": "Fase 2 · Regador automático",
+      "concept": "Condição",
+      "conceptId": "condicional",
+      "story": "Um regador inteligente só deve regar quando a terra estiver seca. Organize as decisões dele.",
+      "lang": "pseudo",
+      "blocks": [
+        {
+          "id": "medir",
+          "text": "Medir a umidade da terra",
+          "hint": "Antes de decidir, o regador precisa saber como está a terra."
+        },
+        {
+          "id": "se",
+          "text": "SE a terra estiver seca",
+          "hint": "A condição vem antes das ações que dependem dela."
+        },
+        {
+          "id": "regar",
+          "text": "regar por 10 segundos",
+          "indent": 1,
+          "hint": "Regar é o que acontece quando a condição é verdadeira: logo abaixo do SE."
+        },
+        {
+          "id": "senao",
+          "text": "SENÃO",
+          "hint": "O SENÃO separa os dois caminhos: vem depois da ação do SE."
+        },
+        {
+          "id": "esperar",
+          "text": "esperar até amanhã",
+          "indent": 1,
+          "hint": "Esperar é o caminho do SENÃO: fica abaixo dele."
+        },
+        {
+          "id": "sempre",
+          "text": "Regar todos os dias, chova ou faça sol",
+          "distractor": true,
+          "hint": "Esse passo ignora a condição — e pode afogar a planta. Ele não faz parte do algoritmo."
+        }
+      ],
+      "solution": [
+        "medir",
+        "se",
+        "regar",
+        "senao",
+        "esperar"
+      ],
+      "success": "Você criou um algoritmo que toma decisões: ele observa (mede), compara (SE) e escolhe um entre dois caminhos.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "algorithm:louca",
+    "title": "Fase 3 · Pia cheia",
+    "data": {
+      "id": "louca",
+      "title": "Fase 3 · Pia cheia",
+      "concept": "Repetição",
+      "conceptId": "repeticao",
+      "story": "Lave toda a louça sem escrever \"lavar o prato\" mil vezes. Use uma repetição.",
+      "lang": "pseudo",
+      "blocks": [
+        {
+          "id": "abrir",
+          "text": "Abrir a torneira",
+          "hint": "A torneira abre uma vez só, antes de começar a repetição."
+        },
+        {
+          "id": "enquanto",
+          "text": "ENQUANTO houver louça suja",
+          "hint": "A repetição começa depois de abrir a torneira e envolve os passos de cada peça."
+        },
+        {
+          "id": "pegar",
+          "text": "pegar uma peça",
+          "indent": 1,
+          "hint": "Cada volta da repetição começa pegando uma peça."
+        },
+        {
+          "id": "lavar",
+          "text": "lavar e enxaguar a peça",
+          "indent": 1,
+          "hint": "Primeiro pegue a peça, depois lave."
+        },
+        {
+          "id": "escorredor",
+          "text": "colocar no escorredor",
+          "indent": 1,
+          "hint": "A peça vai para o escorredor depois de lavada."
+        },
+        {
+          "id": "fechar",
+          "text": "Fechar a torneira",
+          "hint": "Fechar a torneira acontece uma vez, quando a repetição termina."
+        },
+        {
+          "id": "tudo",
+          "text": "Lavar a louça inteira de uma vez",
+          "distractor": true,
+          "hint": "Uma repetição trabalha uma peça por vez e repete até acabar. \"Tudo de uma vez\" não é um passo que se possa executar."
+        }
+      ],
+      "solution": [
+        "abrir",
+        "enquanto",
+        "pegar",
+        "lavar",
+        "escorredor",
+        "fechar"
+      ],
+      "success": "Três passos dentro de um ENQUANTO resolvem 3 ou 300 pratos. Essa é a força das repetições.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "algorithm:codigo",
+    "title": "Fase 4 · Do algoritmo ao código",
+    "data": {
+      "id": "codigo",
+      "title": "Fase 4 · Do algoritmo ao código",
+      "concept": "Condição em Python",
+      "conceptId": "comparacao",
+      "story": "Agora em Python: mostre \"Aprovado\" para nota maior ou igual a 6 e \"Recuperação\" para as demais.",
+      "lang": "python",
+      "blocks": [
+        {
+          "id": "nota",
+          "text": "nota = 7",
+          "hint": "Primeiro guardamos a nota em uma variável — só depois dá para compará-la."
+        },
+        {
+          "id": "if",
+          "text": "if nota >= 6:",
+          "hint": "A comparação vem logo depois da variável existir."
+        },
+        {
+          "id": "ap",
+          "text": "print(\"Aprovado\")",
+          "indent": 1,
+          "hint": "\"Aprovado\" é o caminho do if: fica recuado logo abaixo dele."
+        },
+        {
+          "id": "else",
+          "text": "else:",
+          "hint": "O else vem depois do bloco do if."
+        },
+        {
+          "id": "rec",
+          "text": "print(\"Recuperação\")",
+          "indent": 1,
+          "hint": "\"Recuperação\" é o caminho do else: recuado abaixo dele."
+        },
+        {
+          "id": "atrib",
+          "text": "if nota = 6:",
+          "distractor": true,
+          "hint": "Um único `=` guarda um valor. Para comparar, usamos `>=` (ou `==` para igualdade). Em Python, isso é erro de sintaxe."
+        }
+      ],
+      "solution": [
+        "nota",
+        "if",
+        "ap",
+        "else",
+        "rec"
+      ],
+      "success": "Você acabou de escrever um programa real. É o mesmo algoritmo do regador, agora numa linguagem que o computador entende.",
+      "xp": 30
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "bug-hunt:dois-pontos",
+    "title": "Fase 1 · A carteira de motorista",
+    "data": {
+      "id": "dois-pontos",
+      "title": "Fase 1 · A carteira de motorista",
+      "lang": "python",
+      "goal": "Dizer se a pessoa já pode tirar a carteira de motorista.",
+      "lines": [
+        "idade = 19",
+        "if idade >= 18",
+        "    print(\"Pode tirar a carteira\")",
+        "else:",
+        "    print(\"Ainda não\")"
+      ],
+      "bugLine": 1,
+      "hints": [
+        "O erro está em uma linha que começa uma decisão.",
+        "Compare a linha do if com a linha do else. Falta alguma coisa no fim?"
+      ],
+      "fixes": [
+        {
+          "id": "a",
+          "line": "if (idade >= 18)",
+          "why": "Parênteses são permitidos, mas ainda falta o sinal que abre o bloco."
+        },
+        {
+          "id": "b",
+          "line": "if idade >= 18:",
+          "correct": true,
+          "why": "Em Python, toda linha que abre um bloco (if, else, for, def) termina com dois-pontos."
+        },
+        {
+          "id": "c",
+          "line": "if idade => 18:",
+          "why": "O operador `=>` não existe em Python. O correto é `>=`."
+        }
+      ],
+      "concept": "Sintaxe",
+      "conceptId": "sintaxe",
+      "kind": "Sintaxe",
+      "explanation": "Erro de sintaxe é quando o código quebra uma regra de escrita da linguagem. O Python nem começa a executar — ele aponta a linha com problema.",
+      "xp": 20
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "bug-hunt:nome-errado",
+    "title": "Fase 2 · Olá, Ana!",
+    "data": {
+      "id": "nome-errado",
+      "title": "Fase 2 · Olá, Ana!",
+      "lang": "python",
+      "goal": "Mostrar na tela: Olá, Ana!",
+      "lines": [
+        "nome = \"Ana\"",
+        "saudacao = \"Olá, \" + nme + \"!\"",
+        "print(saudacao)"
+      ],
+      "bugLine": 1,
+      "hints": [
+        "Leia com atenção os nomes usados em cada linha.",
+        "Alguma variável está sendo usada com um nome diferente do que foi criado?"
+      ],
+      "fixes": [
+        {
+          "id": "a",
+          "line": "saudacao = \"Olá, \" + \"nme\" + \"!\"",
+          "why": "Com aspas, vira o texto `\"nme\"`. A tela mostraria `Olá, nme!`."
+        },
+        {
+          "id": "b",
+          "line": "saudacao = Olá, + nome + !",
+          "why": "Sem aspas, o Python tenta ler Olá como código e dá erro."
+        },
+        {
+          "id": "c",
+          "line": "saudacao = \"Olá, \" + nome + \"!\"",
+          "correct": true,
+          "why": "A variável criada se chama nome. Com uma letra faltando, o Python não a encontra (NameError)."
+        }
+      ],
+      "concept": "Variáveis",
+      "conceptId": "variavel",
+      "kind": "Sintaxe",
+      "explanation": "Um nome digitado errado é um dos bugs mais comuns. Conferir o nome letra por letra resolve muitos problemas.",
+      "xp": 20
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "bug-hunt:senha-js",
+    "title": "Fase 3 · A porta que sempre abre",
+    "data": {
+      "id": "senha-js",
+      "title": "Fase 3 · A porta que sempre abre",
+      "lang": "javascript",
+      "goal": "Abrir a porta somente com a senha correta.",
+      "lines": [
+        "const senhaCorreta = \"kivo2026\";",
+        "let tentativa = \"1234\";",
+        "",
+        "if (tentativa = senhaCorreta) {",
+        "  console.log(\"Porta aberta\");",
+        "} else {",
+        "  console.log(\"Senha incorreta\");",
+        "}"
+      ],
+      "bugLine": 3,
+      "hints": [
+        "A porta abre mesmo com a senha errada. Em que linha a decisão é tomada?",
+        "Dentro do if, esse sinal compara dois valores ou guarda um valor?"
+      ],
+      "fixes": [
+        {
+          "id": "a",
+          "line": "if (tentativa === senhaCorreta) {",
+          "correct": true,
+          "why": "`===` compara valor e tipo. Agora a condição só é verdadeira quando as senhas são iguais."
+        },
+        {
+          "id": "b",
+          "line": "if (tentativa == \"senhaCorreta\") {",
+          "why": "Com aspas, você compara com o texto literal \"senhaCorreta\", não com a variável."
+        },
+        {
+          "id": "c",
+          "line": "if (tentativa !== senhaCorreta) {",
+          "why": "Isso inverte a lógica: a porta abriria justamente com a senha errada."
+        }
+      ],
+      "concept": "Comparação",
+      "conceptId": "comparacao",
+      "kind": "Lógica",
+      "explanation": "Erro de lógica: o código roda sem reclamar, mas faz a coisa errada. Um único = guarda um valor — e um texto não vazio conta como verdadeiro. Em um sistema real, isso seria uma falha de segurança.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "bug-hunt:contagem",
+    "title": "Fase 4 · Contando até 10",
+    "data": {
+      "id": "contagem",
+      "title": "Fase 4 · Contando até 10",
+      "lang": "python",
+      "goal": "Mostrar os números de 1 até 10.",
+      "lines": [
+        "for numero in range(1, 10):",
+        "    print(numero)"
+      ],
+      "bugLine": 0,
+      "hints": [
+        "O programa para no 9. Qual linha define até onde a contagem vai?",
+        "Em `range(início, fim)`, o valor do fim entra na contagem?"
+      ],
+      "fixes": [
+        {
+          "id": "a",
+          "line": "for numero in range(0, 10):",
+          "why": "Assim a contagem vai de 0 a 9."
+        },
+        {
+          "id": "b",
+          "line": "for numero in range(10):",
+          "why": "`range(10)` também gera de 0 a 9."
+        },
+        {
+          "id": "c",
+          "line": "for numero in range(1, 11):",
+          "correct": true,
+          "why": "`range` para antes do valor final. Para incluir o 10, o fim precisa ser 11."
+        }
+      ],
+      "concept": "Repetições",
+      "conceptId": "repeticao",
+      "kind": "Lógica",
+      "explanation": "Erro \"por um\" (off-by-one): o laço roda uma vez a menos ou a mais. É tão comum que tem nome próprio.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "bug-hunt:carrinho-js",
+    "title": "Fase 5 · O carrinho NaN",
+    "data": {
+      "id": "carrinho-js",
+      "title": "Fase 5 · O carrinho NaN",
+      "lang": "javascript",
+      "goal": "Somar os preços do carrinho: 12 + 30 + 8 = 50.",
+      "lines": [
+        "const precos = [12, 30, 8];",
+        "let total;",
+        "",
+        "for (const preco of precos) {",
+        "  total = total + preco;",
+        "}",
+        "console.log(total); // NaN"
+      ],
+      "bugLine": 1,
+      "hints": [
+        "O resultado é NaN (\"não é um número\"). Qual era o valor de total antes da primeira soma?",
+        "Toda soma precisa começar de algum número."
+      ],
+      "fixes": [
+        {
+          "id": "a",
+          "line": "let total = 0;",
+          "correct": true,
+          "why": "Começando em 0, a primeira soma é 0 + 12 e o resultado final é 50."
+        },
+        {
+          "id": "b",
+          "line": "let total = \"\";",
+          "why": "Com texto vazio, o JavaScript juntaria textos: `\"12308\"`."
+        },
+        {
+          "id": "c",
+          "line": "const total = 0;",
+          "why": "Com `const` o valor não pode mudar depois — o laço daria erro."
+        }
+      ],
+      "concept": "Valor inicial",
+      "conceptId": "inicializacao",
+      "kind": "Lógica",
+      "explanation": "Sem valor inicial, a variável começa como `undefined` — e `undefined + 12` resulta em `NaN`. Sempre inicialize acumuladores.",
+      "xp": 30
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "bug-hunt:media-ia",
+    "title": "Fase 6 · Revisando código de IA",
+    "data": {
+      "id": "media-ia",
+      "title": "Fase 6 · Revisando código de IA",
+      "lang": "python",
+      "goal": "Calcular a média de qualquer lista de notas. media([8, 6, 10, 4]) deveria dar 7.0.",
+      "lines": [
+        "# Código gerado por IA",
+        "def media(notas):",
+        "    soma = sum(notas)",
+        "    return soma / 3",
+        "",
+        "print(media([8, 6, 10, 4]))  # 9.33..."
+      ],
+      "bugLine": 3,
+      "hints": [
+        "O código roda, mas o resultado está errado. Revise o cálculo.",
+        "Por quanto a soma deveria ser dividida, se a lista pode ter qualquer tamanho?"
+      ],
+      "fixes": [
+        {
+          "id": "a",
+          "line": "    return soma / 4",
+          "why": "Funciona para este exemplo, mas quebra com 3 ou 5 notas. É o mesmo erro, só que escondido."
+        },
+        {
+          "id": "b",
+          "line": "    return soma / len(notas)",
+          "correct": true,
+          "why": "`len(notas)` conta quantas notas existem. Assim a função funciona para qualquer quantidade."
+        },
+        {
+          "id": "c",
+          "line": "    return sum(notas)",
+          "why": "Isso devolve a soma, não a média."
+        }
+      ],
+      "concept": "Revisão de código de IA",
+      "conceptId": "ia-revisao",
+      "kind": "Código de IA",
+      "aiGenerated": true,
+      "explanation": "Código gerado por IA pode parecer correto e ainda carregar suposições escondidas — aqui, \"sempre 3 notas\". Leia cada linha, teste com exemplos reais e só use o que você entende.",
+      "xp": 30
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "complete-code:mensagem",
+    "title": "Fase 1 · Primeira mensagem",
+    "data": {
+      "id": "mensagem",
+      "title": "Fase 1 · Primeira mensagem",
+      "concept": "Variáveis e print",
+      "conceptId": "variavel",
+      "story": "Guarde uma mensagem numa variável e mostre ela na tela.",
+      "lang": "python",
+      "lines": [
+        "mensagem = {{0}}",
+        "{{1}}(mensagem)"
+      ],
+      "answers": [
+        "\"Olá!\"",
+        "print"
+      ],
+      "bank": [
+        "print",
+        "Olá!",
+        "\"Olá!\"",
+        "input"
+      ],
+      "hint": "Textos ficam entre aspas. E o comando que mostra algo na tela é o print.",
+      "success": "Textos vão entre aspas, e `print` mostra o valor guardado na tela.",
+      "xp": 20
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "complete-code:pontos",
+    "title": "Fase 2 · Somar pontos",
+    "data": {
+      "id": "pontos",
+      "title": "Fase 2 · Somar pontos",
+      "concept": "Atualizar variável",
+      "conceptId": "variavel",
+      "story": "O jogador ganhou 5 pontos. Atualize o placar e mostre o total.",
+      "lang": "python",
+      "lines": [
+        "pontos = 10",
+        "pontos = pontos {{0}} 5",
+        "print({{1}})  # 15"
+      ],
+      "answers": [
+        "+",
+        "pontos"
+      ],
+      "bank": [
+        "-",
+        "pontos",
+        "+",
+        "\"pontos\""
+      ],
+      "hint": "Para ganhar pontos, some. E para mostrar o valor da caixa, use o nome sem aspas.",
+      "success": "Com aspas, `\"pontos\"` seria só um texto. Sem aspas é a variável — e o print mostra 15.",
+      "xp": 20
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "complete-code:aprovado",
+    "title": "Fase 3 · Aprovado ou não?",
+    "data": {
+      "id": "aprovado",
+      "title": "Fase 3 · Aprovado ou não?",
+      "concept": "Condição",
+      "conceptId": "condicional",
+      "story": "Mostre \"Aprovado\" quando a nota for 6 ou mais.",
+      "lang": "python",
+      "lines": [
+        "nota = 7",
+        "{{0}} nota >= 6{{1}}",
+        "    print(\"Aprovado\")",
+        "else:",
+        "    print(\"Recuperação\")"
+      ],
+      "answers": [
+        "if",
+        ":"
+      ],
+      "bank": [
+        "for",
+        ":",
+        "if",
+        ";"
+      ],
+      "hint": "\"Se\" em inglês é if. E toda linha que abre um bloco termina com dois-pontos.",
+      "success": "`if` abre a decisão e os dois-pontos `:` abrem o bloco que fica recuado embaixo.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "complete-code:contar",
+    "title": "Fase 4 · Contar até 3",
+    "data": {
+      "id": "contar",
+      "title": "Fase 4 · Contar até 3",
+      "concept": "Repetição",
+      "conceptId": "repeticao",
+      "story": "Use um laço para mostrar os números 1, 2 e 3.",
+      "lang": "python",
+      "lines": [
+        "for numero in {{0}}(1, 4):",
+        "    {{1}}(numero)"
+      ],
+      "answers": [
+        "range",
+        "print"
+      ],
+      "bank": [
+        "print",
+        "list",
+        "input",
+        "range"
+      ],
+      "hint": "range(1, 4) gera 1, 2 e 3 — o 4 fica de fora. Dentro do laço, mostre cada número na tela.",
+      "success": "O `for` repete o bloco para cada número que o `range` gera: 1, 2 e 3.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "complete-code:dobro",
+    "title": "Fase 5 · Função dobro",
+    "data": {
+      "id": "dobro",
+      "title": "Fase 5 · Função dobro",
+      "concept": "Funções",
+      "conceptId": "funcao",
+      "story": "Crie uma função que devolve o dobro de um número.",
+      "lang": "python",
+      "lines": [
+        "{{0}} dobro(n):",
+        "    {{1}} n * 2",
+        "",
+        "print(dobro(4))  # 8"
+      ],
+      "answers": [
+        "def",
+        "return"
+      ],
+      "bank": [
+        "return",
+        "function",
+        "def",
+        "print"
+      ],
+      "hint": "Em Python, funções começam com def. Para devolver o resultado, use return.",
+      "success": "`def` cria a função e `return` devolve o resultado para quem chamou: `dobro(4)` vale 8.",
+      "xp": 30
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "memory:computador",
+    "title": "Fase 1 · Partes do computador",
+    "data": {
+      "id": "computador",
+      "title": "Fase 1 · Partes do computador",
+      "concept": "Hardware e software",
+      "conceptId": "tecnologia",
+      "story": "Ligue cada palavra ao que ela significa.",
+      "pairs": [
+        {
+          "id": "hardware",
+          "term": "Hardware",
+          "meaning": "A parte física, que dá para tocar",
+          "termId": "hardware"
+        },
+        {
+          "id": "software",
+          "term": "Software",
+          "meaning": "Os programas e aplicativos",
+          "termId": "software"
+        },
+        {
+          "id": "cpu",
+          "term": "Processador",
+          "meaning": "O \"cérebro\" que faz as contas",
+          "termId": "cpu"
+        },
+        {
+          "id": "ram",
+          "term": "Memória RAM",
+          "meaning": "Memória rápida que apaga ao desligar",
+          "termId": "memoria-ram"
+        }
+      ],
+      "success": "Hardware você toca; software você usa. O processador calcula e a RAM guarda o que está em uso agora.",
+      "xp": 20
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "memory:programacao",
+    "title": "Fase 2 · Palavras da programação",
+    "data": {
+      "id": "programacao",
+      "title": "Fase 2 · Palavras da programação",
+      "concept": "Vocabulário de código",
+      "conceptId": "tecnologia",
+      "story": "As palavras das suas primeiras aulas. Ligue cada uma ao significado.",
+      "pairs": [
+        {
+          "id": "algoritmo",
+          "term": "Algoritmo",
+          "meaning": "Passos em ordem para resolver um problema",
+          "termId": "algoritmo"
+        },
+        {
+          "id": "variavel",
+          "term": "Variável",
+          "meaning": "Caixa com nome que guarda um valor",
+          "termId": "variavel"
+        },
+        {
+          "id": "condicional",
+          "term": "Condição",
+          "meaning": "Escolhe um caminho: se… senão",
+          "termId": "condicional"
+        },
+        {
+          "id": "bug",
+          "term": "Bug",
+          "meaning": "Um erro no programa",
+          "termId": "bug"
+        }
+      ],
+      "success": "Essas quatro palavras aparecem em qualquer linguagem de programação.",
+      "xp": 20
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "memory:internet",
+    "title": "Fase 3 · Como a internet funciona",
+    "data": {
+      "id": "internet",
+      "title": "Fase 3 · Como a internet funciona",
+      "concept": "Redes",
+      "conceptId": "tecnologia",
+      "story": "O que acontece quando você abre um site? Ligue as peças.",
+      "pairs": [
+        {
+          "id": "ip",
+          "term": "Endereço IP",
+          "meaning": "O \"endereço\" de um aparelho na rede",
+          "termId": "endereco-ip"
+        },
+        {
+          "id": "dns",
+          "term": "DNS",
+          "meaning": "Troca o nome do site pelo endereço IP",
+          "termId": "dns"
+        },
+        {
+          "id": "servidor",
+          "term": "Servidor",
+          "meaning": "Computador que entrega sites e dados",
+          "termId": "servidor"
+        },
+        {
+          "id": "roteador",
+          "term": "Roteador",
+          "meaning": "Distribui a internet entre os aparelhos",
+          "termId": "roteador"
+        }
+      ],
+      "success": "O DNS acha o IP, o roteador leva o pedido e o servidor responde com o site.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "memory:seguranca",
+    "title": "Fase 4 · Segurança digital",
+    "data": {
+      "id": "seguranca",
+      "title": "Fase 4 · Segurança digital",
+      "concept": "Segurança",
+      "conceptId": "tecnologia",
+      "story": "Palavras que protegem você e as suas contas.",
+      "pairs": [
+        {
+          "id": "phishing",
+          "term": "Phishing",
+          "meaning": "Mensagem falsa para roubar seus dados",
+          "termId": "phishing"
+        },
+        {
+          "id": "firewall",
+          "term": "Firewall",
+          "meaning": "Barreira que bloqueia acessos suspeitos",
+          "termId": "firewall"
+        },
+        {
+          "id": "criptografia",
+          "term": "Criptografia",
+          "meaning": "Embaralha dados para só quem tem a chave ler",
+          "termId": "criptografia"
+        },
+        {
+          "id": "autenticacao",
+          "term": "Autenticação",
+          "meaning": "Provar que você é você (senha, digital)",
+          "termId": "autenticacao"
+        }
+      ],
+      "success": "Desconfiar de mensagens com pressa já evita a maior parte dos golpes.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "memory:ia",
+    "title": "Fase 5 · IA, nuvem e código",
+    "data": {
+      "id": "ia",
+      "title": "Fase 5 · IA, nuvem e código",
+      "concept": "Tecnologias atuais",
+      "conceptId": "tecnologia",
+      "story": "Cinco palavras que você vai ouvir muito no trabalho com tecnologia.",
+      "pairs": [
+        {
+          "id": "ia",
+          "term": "Inteligência artificial",
+          "meaning": "Sistemas que aprendem padrões com dados",
+          "termId": "inteligencia-artificial"
+        },
+        {
+          "id": "prompt",
+          "term": "Prompt",
+          "meaning": "A instrução que você escreve para a IA",
+          "termId": "prompt"
+        },
+        {
+          "id": "llm",
+          "term": "LLM",
+          "meaning": "Modelo de IA treinado com muito texto",
+          "termId": "llm"
+        },
+        {
+          "id": "nuvem",
+          "term": "Nuvem",
+          "meaning": "Usar computadores de outra empresa pela internet",
+          "termId": "nuvem"
+        },
+        {
+          "id": "git",
+          "term": "Git",
+          "meaning": "Guarda o histórico de versões do código",
+          "termId": "git"
+        }
+      ],
+      "success": "Prompt bom e revisão cuidadosa: assim se trabalha bem com IA.",
+      "xp": 30
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "lightning:logica",
+    "title": "Rodada 1 · Lógica",
+    "data": {
+      "id": "logica",
+      "title": "Rodada 1 · Lógica",
+      "concept": "Algoritmos e decisões",
+      "story": "Cinco perguntas rápidas sobre algoritmos, ordem e decisões.",
+      "xp": 20,
+      "questions": [
+        {
+          "id": "l1",
+          "prompt": "Algoritmo é…",
+          "options": [
+            {
+              "id": "a",
+              "text": "Uma sequência de passos"
+            },
+            {
+              "id": "b",
+              "text": "Um tipo de computador"
+            }
+          ],
+          "correct": "a",
+          "explanation": "Algoritmo = passos em ordem para resolver um problema.",
+          "conceptId": "algoritmo"
+        },
+        {
+          "id": "l2",
+          "prompt": "A ordem dos passos pode mudar o resultado?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sim"
+            },
+            {
+              "id": "b",
+              "text": "Não"
+            }
+          ],
+          "correct": "a",
+          "explanation": "Água fria não faz café: cada passo depende do anterior.",
+          "conceptId": "sequencia"
+        },
+        {
+          "id": "l3",
+          "prompt": "Qual palavra escolhe entre dois caminhos?",
+          "options": [
+            {
+              "id": "a",
+              "text": "REPITA"
+            },
+            {
+              "id": "b",
+              "text": "SE"
+            }
+          ],
+          "correct": "b",
+          "explanation": "SE (if) escolhe um caminho. REPITA é para repetir passos.",
+          "conceptId": "condicional"
+        },
+        {
+          "id": "l4",
+          "prompt": "Para repetir algo 10 vezes, usamos…",
+          "options": [
+            {
+              "id": "a",
+              "text": "Uma condição"
+            },
+            {
+              "id": "b",
+              "text": "Um laço"
+            }
+          ],
+          "correct": "b",
+          "explanation": "Laços (como for e while) repetem um bloco quantas vezes for preciso.",
+          "conceptId": "repeticao"
+        },
+        {
+          "id": "l5",
+          "prompt": "O computador executa pseudocódigo?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sim"
+            },
+            {
+              "id": "b",
+              "text": "Não"
+            }
+          ],
+          "correct": "b",
+          "explanation": "Pseudocódigo é um rascunho para pessoas. Para o computador rodar, ele vira código.",
+          "conceptId": "algoritmo"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "lightning:python",
+    "title": "Rodada 2 · Python",
+    "data": {
+      "id": "python",
+      "title": "Rodada 2 · Python",
+      "concept": "Variáveis e condições",
+      "story": "Leia trechos curtos de Python e responda.",
+      "xp": 25,
+      "questions": [
+        {
+          "id": "p1",
+          "prompt": "Quanto vale x no final?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "x = 4",
+              "x = x + 1"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "4"
+            },
+            {
+              "id": "b",
+              "text": "5"
+            },
+            {
+              "id": "c",
+              "text": "1"
+            }
+          ],
+          "correct": "b",
+          "explanation": "A segunda linha soma 1 ao valor que já estava em x: 4 + 1 = 5.",
+          "conceptId": "variavel"
+        },
+        {
+          "id": "p2",
+          "prompt": "Qual comando mostra algo na tela?",
+          "options": [
+            {
+              "id": "a",
+              "text": "print"
+            },
+            {
+              "id": "b",
+              "text": "input"
+            },
+            {
+              "id": "c",
+              "text": "show"
+            }
+          ],
+          "correct": "a",
+          "explanation": "`print` mostra. `input` lê o que a pessoa digita.",
+          "conceptId": "sintaxe"
+        },
+        {
+          "id": "p3",
+          "prompt": "Qual sinal compara se dois valores são iguais?",
+          "options": [
+            {
+              "id": "a",
+              "text": "="
+            },
+            {
+              "id": "b",
+              "text": "=="
+            }
+          ],
+          "correct": "b",
+          "explanation": "`=` guarda; `==` compara.",
+          "conceptId": "comparacao"
+        },
+        {
+          "id": "p4",
+          "prompt": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "if 3 > 5:",
+              "    print(\"A\")",
+              "else:",
+              "    print(\"B\")"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "A"
+            },
+            {
+              "id": "b",
+              "text": "B"
+            }
+          ],
+          "correct": "b",
+          "explanation": "3 não é maior que 5, então o programa segue pelo else.",
+          "conceptId": "condicional"
+        },
+        {
+          "id": "p5",
+          "prompt": "Qual nome de variável é válido?",
+          "options": [
+            {
+              "id": "a",
+              "text": "minha idade"
+            },
+            {
+              "id": "b",
+              "text": "minha_idade"
+            },
+            {
+              "id": "c",
+              "text": "1idade"
+            }
+          ],
+          "correct": "b",
+          "explanation": "Sem espaços e sem começar com número. Use _ para separar palavras.",
+          "conceptId": "nomes"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "lightning:internet",
+    "title": "Rodada 3 · Internet e segurança",
+    "data": {
+      "id": "internet",
+      "title": "Rodada 3 · Internet e segurança",
+      "concept": "Segurança digital",
+      "story": "Perguntas rápidas para navegar com mais segurança.",
+      "xp": 25,
+      "questions": [
+        {
+          "id": "s1",
+          "prompt": "Uma senha forte é…",
+          "options": [
+            {
+              "id": "a",
+              "text": "Seu nome e ano de nascimento"
+            },
+            {
+              "id": "b",
+              "text": "Longa, com letras, números e símbolos"
+            }
+          ],
+          "correct": "b",
+          "explanation": "Senhas longas e únicas são muito mais difíceis de adivinhar. Um gerenciador de senhas ajuda.",
+          "conceptId": "tecnologia"
+        },
+        {
+          "id": "s2",
+          "prompt": "Chegou um link de \"prêmio\" pedindo para clicar rápido. Provavelmente é…",
+          "options": [
+            {
+              "id": "a",
+              "text": "Phishing"
+            },
+            {
+              "id": "b",
+              "text": "Uma atualização"
+            }
+          ],
+          "correct": "a",
+          "explanation": "Pressa e prêmio são sinais clássicos de [[phishing]]. Na dúvida, não clique.",
+          "conceptId": "tecnologia"
+        },
+        {
+          "id": "s3",
+          "prompt": "O DNS serve para…",
+          "options": [
+            {
+              "id": "a",
+              "text": "Encontrar o endereço de um site pelo nome"
+            },
+            {
+              "id": "b",
+              "text": "Carregar a bateria"
+            }
+          ],
+          "correct": "a",
+          "explanation": "O [[dns|DNS]] é a \"agenda de contatos\" da internet.",
+          "conceptId": "tecnologia"
+        },
+        {
+          "id": "s4",
+          "prompt": "O cadeado no endereço do site (https) indica…",
+          "options": [
+            {
+              "id": "a",
+              "text": "Que a conexão é criptografada"
+            },
+            {
+              "id": "b",
+              "text": "Que o site não tem anúncios"
+            }
+          ],
+          "correct": "a",
+          "explanation": "A conversa entre você e o site é embaralhada. Mesmo assim, confira se o endereço é o certo.",
+          "conceptId": "tecnologia"
+        },
+        {
+          "id": "s5",
+          "prompt": "A verificação em duas etapas…",
+          "options": [
+            {
+              "id": "a",
+              "text": "Deixa a conta mais segura"
+            },
+            {
+              "id": "b",
+              "text": "Apaga a sua senha"
+            }
+          ],
+          "correct": "a",
+          "explanation": "Mesmo que alguém descubra sua senha, ainda precisa do segundo código.",
+          "conceptId": "tecnologia"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "lightning:mistura",
+    "title": "Rodada 4 · Mistura geral",
+    "data": {
+      "id": "mistura",
+      "title": "Rodada 4 · Mistura geral",
+      "concept": "Revisão geral",
+      "story": "Um pouco de tudo para revisar.",
+      "xp": 30,
+      "questions": [
+        {
+          "id": "m1",
+          "prompt": "Hardware é…",
+          "options": [
+            {
+              "id": "a",
+              "text": "A parte física do computador"
+            },
+            {
+              "id": "b",
+              "text": "Os aplicativos"
+            }
+          ],
+          "correct": "a",
+          "explanation": "[[hardware|Hardware]] dá para tocar; [[software]] são os programas.",
+          "conceptId": "tecnologia"
+        },
+        {
+          "id": "m2",
+          "prompt": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "nome = \"Bia\"",
+              "print(nome)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "nome"
+            },
+            {
+              "id": "b",
+              "text": "Bia"
+            }
+          ],
+          "correct": "b",
+          "explanation": "Sem aspas, `nome` é a variável: o print mostra o valor guardado, \"Bia\".",
+          "conceptId": "variavel"
+        },
+        {
+          "id": "m3",
+          "prompt": "Bug é…",
+          "options": [
+            {
+              "id": "a",
+              "text": "Um erro no programa"
+            },
+            {
+              "id": "b",
+              "text": "Um inseto no teclado"
+            }
+          ],
+          "correct": "a",
+          "explanation": "O nome vem de uma história antiga com um inseto de verdade — mas hoje [[bug]] é qualquer erro no programa.",
+          "conceptId": "tecnologia"
+        },
+        {
+          "id": "m4",
+          "prompt": "Qual destas é uma linguagem de programação?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Wi-Fi"
+            },
+            {
+              "id": "b",
+              "text": "Python"
+            }
+          ],
+          "correct": "b",
+          "explanation": "Python é uma linguagem de programação. Wi-Fi é uma forma de conexão sem fio.",
+          "conceptId": "tecnologia"
+        },
+        {
+          "id": "m5",
+          "prompt": "Quem usa IA para programar deve…",
+          "options": [
+            {
+              "id": "a",
+              "text": "Confiar sempre, sem revisar"
+            },
+            {
+              "id": "b",
+              "text": "Conferir e testar as respostas"
+            }
+          ],
+          "correct": "b",
+          "explanation": "IA erra com confiança. Revisar e testar faz parte do trabalho.",
+          "conceptId": "ia-revisao"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "algoritmo",
+    "title": "Algoritmo",
+    "data": {
+      "id": "algoritmo",
+      "name": "Algoritmo",
+      "category": "Programação",
+      "simple": "Uma lista de passos, em ordem, para resolver um problema — como uma receita.",
+      "technical": "Sequência finita e bem definida de instruções que transforma uma entrada em um resultado. Pode ser descrita em linguagem natural, fluxograma, pseudocódigo ou código.",
+      "example": "Preparar café: pegar a xícara, ferver a água, passar o café, servir.",
+      "professions": [
+        "backend",
+        "data-science",
+        "software-engineering"
+      ],
+      "related": [
+        "variavel",
+        "condicional",
+        "laco",
+        "funcao"
+      ],
+      "translations": {
+        "en": "algorithm",
+        "es": "algoritmo",
+        "fr": "algorithme",
+        "zh": {
+          "hanzi": "算法",
+          "pinyin": "suànfǎ"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "variavel",
+    "title": "Variável",
+    "data": {
+      "id": "variavel",
+      "name": "Variável",
+      "category": "Programação",
+      "simple": "Uma \"caixa com etiqueta\" que guarda uma informação para usar depois.",
+      "technical": "Nome associado a um valor armazenado em memória. Em linguagens dinâmicas, como Python, o tipo é definido pelo valor atribuído.",
+      "example": "pontos = 10  →  a caixa \"pontos\" guarda o número 10.",
+      "professions": [
+        "frontend",
+        "backend",
+        "data-science"
+      ],
+      "related": [
+        "algoritmo",
+        "memoria-ram",
+        "funcao"
+      ],
+      "translations": {
+        "en": "variable",
+        "es": "variable",
+        "fr": "variable",
+        "zh": {
+          "hanzi": "变量",
+          "pinyin": "biànliàng"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "condicional",
+    "title": "Condicional",
+    "data": {
+      "id": "condicional",
+      "name": "Condicional",
+      "category": "Programação",
+      "simple": "Uma decisão no código: SE algo for verdade, faça isto; SENÃO, faça aquilo.",
+      "technical": "Estrutura de controle (if/else) que avalia uma expressão booleana e desvia o fluxo de execução conforme o resultado.",
+      "example": "if chovendo: print(\"Leve o guarda-chuva\")",
+      "professions": [
+        "frontend",
+        "backend",
+        "qa"
+      ],
+      "related": [
+        "algoritmo",
+        "laco"
+      ],
+      "translations": {
+        "en": "conditional",
+        "es": "condicional",
+        "fr": "condition",
+        "zh": {
+          "hanzi": "条件语句",
+          "pinyin": "tiáojiàn yǔjù"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "laco",
+    "title": "Laço (loop)",
+    "data": {
+      "id": "laco",
+      "name": "Laço (loop)",
+      "category": "Programação",
+      "simple": "Uma forma de repetir passos sem escrever a mesma coisa várias vezes.",
+      "technical": "Estrutura de repetição (for, while) que executa um bloco enquanto uma condição for verdadeira ou para cada item de uma coleção.",
+      "example": "for numero in range(1, 11): print(numero)  → conta de 1 a 10.",
+      "professions": [
+        "backend",
+        "data-science",
+        "game-dev"
+      ],
+      "related": [
+        "condicional",
+        "algoritmo"
+      ],
+      "translations": {
+        "en": "loop",
+        "es": "bucle",
+        "fr": "boucle",
+        "zh": {
+          "hanzi": "循环",
+          "pinyin": "xúnhuán"
+        }
+      },
+      "pronunciation": "lup"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "funcao",
+    "title": "Função",
+    "data": {
+      "id": "funcao",
+      "name": "Função",
+      "category": "Programação",
+      "simple": "Um conjunto de passos com nome, que você pode usar sempre que precisar.",
+      "technical": "Bloco de código reutilizável que recebe parâmetros, executa uma tarefa e pode devolver um valor (retorno).",
+      "example": "def media(notas): return sum(notas) / len(notas)",
+      "professions": [
+        "backend",
+        "frontend",
+        "software-engineering"
+      ],
+      "related": [
+        "algoritmo",
+        "variavel",
+        "api"
+      ],
+      "translations": {
+        "en": "function",
+        "es": "función",
+        "fr": "fonction",
+        "zh": {
+          "hanzi": "函数",
+          "pinyin": "hánshù"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "sintaxe",
+    "title": "Sintaxe",
+    "data": {
+      "id": "sintaxe",
+      "name": "Sintaxe",
+      "category": "Programação",
+      "simple": "As regras de escrita de uma linguagem — como a gramática do português.",
+      "technical": "Conjunto de regras que define quais combinações de símbolos formam um programa válido. Violações geram erros antes da execução.",
+      "example": "Em Python, esquecer os dois-pontos no fim do if é um erro de sintaxe.",
+      "professions": [
+        "frontend",
+        "backend",
+        "qa"
+      ],
+      "related": [
+        "bug",
+        "depuracao"
+      ],
+      "translations": {
+        "en": "syntax",
+        "es": "sintaxis",
+        "fr": "syntaxe",
+        "zh": {
+          "hanzi": "语法",
+          "pinyin": "yǔfǎ"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "bug",
+    "title": "Bug",
+    "data": {
+      "id": "bug",
+      "name": "Bug",
+      "category": "Programação",
+      "simple": "Um erro no programa que faz ele travar ou fazer algo diferente do esperado.",
+      "technical": "Defeito no software que produz resultado incorreto ou inesperado. Pode ser de sintaxe, de lógica, de integração ou de ambiente.",
+      "example": "Um app que soma 12 + 30 e mostra \"1230\" tem um bug.",
+      "professions": [
+        "qa",
+        "backend",
+        "appsec"
+      ],
+      "related": [
+        "depuracao",
+        "sintaxe"
+      ],
+      "translations": {
+        "en": "bug",
+        "es": "error (bug)",
+        "fr": "bogue",
+        "zh": {
+          "hanzi": "程序错误",
+          "pinyin": "chéngxù cuòwù"
+        }
+      },
+      "pronunciation": "bâg"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "depuracao",
+    "title": "Depuração (debug)",
+    "data": {
+      "id": "depuracao",
+      "name": "Depuração (debug)",
+      "category": "Programação",
+      "simple": "O trabalho de detetive de encontrar e corrigir bugs.",
+      "technical": "Processo de localizar a causa de um defeito, reproduzi-lo, corrigi-lo e verificar a correção — com leitura de código, logs, testes e ferramentas de debugger.",
+      "example": "Imprimir o valor de uma variável a cada passo para ver onde a conta dá errado.",
+      "professions": [
+        "qa",
+        "backend",
+        "frontend"
+      ],
+      "related": [
+        "bug",
+        "sintaxe"
+      ],
+      "translations": {
+        "en": "debugging",
+        "es": "depuración",
+        "fr": "débogage",
+        "zh": {
+          "hanzi": "调试",
+          "pinyin": "tiáoshì"
+        }
+      },
+      "pronunciation": "di-bâg"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "codigo-fonte",
+    "title": "Código-fonte",
+    "data": {
+      "id": "codigo-fonte",
+      "name": "Código-fonte",
+      "category": "Programação",
+      "simple": "O texto que a pessoa programadora escreve para criar um programa.",
+      "technical": "Conjunto de instruções em linguagem de programação legível por humanos, que é interpretado ou compilado para execução.",
+      "example": "Os arquivos .py de um projeto Python são o seu código-fonte.",
+      "professions": [
+        "frontend",
+        "backend",
+        "technical-writer"
+      ],
+      "related": [
+        "sintaxe",
+        "git"
+      ],
+      "translations": {
+        "en": "source code",
+        "es": "código fuente",
+        "fr": "code source",
+        "zh": {
+          "hanzi": "源代码",
+          "pinyin": "yuán dàimǎ"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "api",
+    "title": "API",
+    "data": {
+      "id": "api",
+      "name": "API",
+      "category": "Programação",
+      "simple": "Um \"garçom\" entre programas: leva pedidos de um sistema a outro e traz a resposta.",
+      "technical": "Interface de programação de aplicações: contrato que define como sistemas trocam dados e operações, comumente via HTTP com JSON (APIs REST).",
+      "example": "O app de clima pede a previsão para a API do serviço meteorológico.",
+      "professions": [
+        "backend",
+        "apis",
+        "fullstack"
+      ],
+      "related": [
+        "servidor",
+        "funcao",
+        "banco-de-dados"
+      ],
+      "translations": {
+        "en": "API",
+        "es": "API",
+        "fr": "API",
+        "zh": {
+          "hanzi": "应用程序接口",
+          "pinyin": "yìngyòng chéngxù jiēkǒu"
+        }
+      },
+      "pronunciation": "a-pê-i"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "frontend",
+    "title": "Frontend",
+    "data": {
+      "id": "frontend",
+      "name": "Frontend",
+      "category": "UX/UI",
+      "simple": "A parte do sistema que você vê e toca: telas, botões e textos.",
+      "technical": "Camada de apresentação de uma aplicação, executada no navegador ou dispositivo, responsável por interface, interação e consumo de APIs.",
+      "example": "A tela de login de um site é feita no frontend.",
+      "professions": [
+        "frontend",
+        "fullstack",
+        "ui-designer"
+      ],
+      "related": [
+        "backend",
+        "interface",
+        "api"
+      ],
+      "translations": {
+        "en": "front end",
+        "es": "frontend",
+        "fr": "front-end",
+        "zh": {
+          "hanzi": "前端",
+          "pinyin": "qiánduān"
+        }
+      },
+      "pronunciation": "frônt-énd"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "backend",
+    "title": "Backend",
+    "data": {
+      "id": "backend",
+      "name": "Backend",
+      "category": "Programação",
+      "simple": "A parte do sistema que trabalha \"nos bastidores\": regras, dados e segurança.",
+      "technical": "Camada de servidor que implementa regras de negócio, autenticação, persistência e integrações, expondo-as por APIs.",
+      "example": "Quando você faz um Pix, o backend do banco confere o saldo e registra a transferência.",
+      "professions": [
+        "backend",
+        "fullstack",
+        "apis"
+      ],
+      "related": [
+        "frontend",
+        "api",
+        "servidor",
+        "banco-de-dados"
+      ],
+      "translations": {
+        "en": "back end",
+        "es": "backend",
+        "fr": "back-end",
+        "zh": {
+          "hanzi": "后端",
+          "pinyin": "hòuduān"
+        }
+      },
+      "pronunciation": "béck-énd"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "banco-de-dados",
+    "title": "Banco de dados",
+    "data": {
+      "id": "banco-de-dados",
+      "name": "Banco de dados",
+      "category": "Banco de dados",
+      "simple": "Um lugar organizado para guardar informações e encontrá-las rápido.",
+      "technical": "Sistema que armazena, organiza e recupera dados de forma persistente e consistente. Bancos relacionais organizam dados em tabelas ligadas por chaves.",
+      "example": "A lista de alunos de uma escola, com nome, turma e notas.",
+      "professions": [
+        "dba",
+        "backend",
+        "data-engineering"
+      ],
+      "related": [
+        "sql",
+        "chave-primaria",
+        "servidor"
+      ],
+      "translations": {
+        "en": "database",
+        "es": "base de datos",
+        "fr": "base de données",
+        "zh": {
+          "hanzi": "数据库",
+          "pinyin": "shùjùkù"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "sql",
+    "title": "SQL",
+    "data": {
+      "id": "sql",
+      "name": "SQL",
+      "category": "Banco de dados",
+      "simple": "A língua usada para fazer perguntas a um banco de dados.",
+      "technical": "Structured Query Language: linguagem declarativa para consultar e manipular dados em bancos relacionais (SELECT, INSERT, UPDATE, DELETE).",
+      "example": "SELECT nome FROM alunos WHERE nota >= 6;",
+      "professions": [
+        "dba",
+        "data-science",
+        "bi"
+      ],
+      "related": [
+        "banco-de-dados",
+        "chave-primaria"
+      ],
+      "translations": {
+        "en": "SQL",
+        "es": "SQL",
+        "fr": "SQL",
+        "zh": {
+          "hanzi": "结构化查询语言",
+          "pinyin": "jiégòuhuà cháxún yǔyán"
+        }
+      },
+      "pronunciation": "ésse-quê-éle ou \"síquel\""
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "chave-primaria",
+    "title": "Chave primária",
+    "data": {
+      "id": "chave-primaria",
+      "name": "Chave primária",
+      "category": "Banco de dados",
+      "simple": "Um código único que identifica cada registro — como o número da matrícula.",
+      "technical": "Coluna (ou conjunto de colunas) cujo valor é único e não nulo, identificando cada linha de uma tabela e permitindo relacionamentos por chave estrangeira.",
+      "example": "Dois alunos podem ter o mesmo nome, mas nunca a mesma matrícula.",
+      "professions": [
+        "dba",
+        "backend",
+        "data-engineering"
+      ],
+      "related": [
+        "banco-de-dados",
+        "sql"
+      ],
+      "translations": {
+        "en": "primary key",
+        "es": "clave primaria",
+        "fr": "clé primaire",
+        "zh": {
+          "hanzi": "主键",
+          "pinyin": "zhǔjiàn"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "hardware",
+    "title": "Hardware",
+    "data": {
+      "id": "hardware",
+      "name": "Hardware",
+      "category": "Hardware",
+      "simple": "A parte física do computador: o que dá para tocar.",
+      "technical": "Componentes físicos de um sistema computacional: processador, memória, armazenamento, placas e periféricos.",
+      "example": "Tela, teclado, processador e bateria do celular são hardware.",
+      "professions": [
+        "embedded",
+        "sysadmin"
+      ],
+      "related": [
+        "software",
+        "cpu",
+        "memoria-ram"
+      ],
+      "translations": {
+        "en": "hardware",
+        "es": "hardware",
+        "fr": "matériel",
+        "zh": {
+          "hanzi": "硬件",
+          "pinyin": "yìngjiàn"
+        }
+      },
+      "pronunciation": "rárd-uér"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "software",
+    "title": "Software",
+    "data": {
+      "id": "software",
+      "name": "Software",
+      "category": "Hardware",
+      "simple": "Os programas: as instruções que dizem ao hardware o que fazer.",
+      "technical": "Conjunto de programas, dados e instruções executados pelo hardware — de sistemas operacionais a aplicativos.",
+      "example": "O sistema do celular e os apps instalados são software.",
+      "professions": [
+        "software-engineering",
+        "frontend",
+        "backend"
+      ],
+      "related": [
+        "hardware",
+        "codigo-fonte"
+      ],
+      "translations": {
+        "en": "software",
+        "es": "software",
+        "fr": "logiciel",
+        "zh": {
+          "hanzi": "软件",
+          "pinyin": "ruǎnjiàn"
+        }
+      },
+      "pronunciation": "sóft-uér"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "cpu",
+    "title": "Processador (CPU)",
+    "data": {
+      "id": "cpu",
+      "name": "Processador (CPU)",
+      "category": "Hardware",
+      "simple": "O \"cérebro de contas\" do computador: executa as instruções, uma após a outra, muito rápido.",
+      "technical": "Unidade central de processamento: busca, decodifica e executa instruções; desempenho depende de núcleos, frequência, cache e arquitetura.",
+      "example": "Um processador moderno executa bilhões de instruções por segundo.",
+      "professions": [
+        "embedded",
+        "sysadmin"
+      ],
+      "related": [
+        "hardware",
+        "memoria-ram"
+      ],
+      "translations": {
+        "en": "processor (CPU)",
+        "es": "procesador",
+        "fr": "processeur",
+        "zh": {
+          "hanzi": "中央处理器",
+          "pinyin": "zhōngyāng chǔlǐqì"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "memoria-ram",
+    "title": "Memória RAM",
+    "data": {
+      "id": "memoria-ram",
+      "name": "Memória RAM",
+      "category": "Hardware",
+      "simple": "A \"mesa de trabalho\" do computador: guarda o que está em uso agora.",
+      "technical": "Memória volátil de acesso aleatório, usada para dados e programas em execução. Perde o conteúdo quando o aparelho desliga.",
+      "example": "Abrir muitos apps ao mesmo tempo ocupa mais memória RAM.",
+      "professions": [
+        "embedded",
+        "sysadmin",
+        "game-dev"
+      ],
+      "related": [
+        "cpu",
+        "variavel"
+      ],
+      "translations": {
+        "en": "RAM",
+        "es": "memoria RAM",
+        "fr": "mémoire vive",
+        "zh": {
+          "hanzi": "内存",
+          "pinyin": "nèicún"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "endereco-ip",
+    "title": "Endereço IP",
+    "data": {
+      "id": "endereco-ip",
+      "name": "Endereço IP",
+      "category": "Redes",
+      "simple": "O \"endereço da casa\" de um aparelho na rede, para os dados chegarem ao lugar certo.",
+      "technical": "Identificador numérico de uma interface em uma rede IP (IPv4, como 192.168.0.10, ou IPv6). Usado para roteamento de pacotes.",
+      "example": "Seu celular recebe um IP do roteador quando entra no Wi-Fi.",
+      "professions": [
+        "network-admin",
+        "soc-analyst",
+        "cloud-engineer"
+      ],
+      "related": [
+        "dns",
+        "roteador",
+        "servidor"
+      ],
+      "translations": {
+        "en": "IP address",
+        "es": "dirección IP",
+        "fr": "adresse IP",
+        "zh": {
+          "hanzi": "IP地址",
+          "pinyin": "IP dìzhǐ"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "dns",
+    "title": "DNS",
+    "data": {
+      "id": "dns",
+      "name": "DNS",
+      "category": "Redes",
+      "simple": "A \"agenda de contatos\" da internet: troca nomes de sites por endereços IP.",
+      "technical": "Domain Name System: sistema hierárquico e distribuído que resolve nomes de domínio em registros (A, AAAA, MX, CNAME…).",
+      "example": "Você digita kivo.app e o DNS descobre qual servidor responde por esse nome.",
+      "professions": [
+        "network-admin",
+        "devops",
+        "security-analyst"
+      ],
+      "related": [
+        "endereco-ip",
+        "servidor"
+      ],
+      "translations": {
+        "en": "DNS",
+        "es": "DNS",
+        "fr": "DNS",
+        "zh": {
+          "hanzi": "域名系统",
+          "pinyin": "yùmíng xìtǒng"
+        }
+      },
+      "pronunciation": "dê-éne-ésse"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "roteador",
+    "title": "Roteador",
+    "data": {
+      "id": "roteador",
+      "name": "Roteador",
+      "category": "Redes",
+      "simple": "O aparelho que decide por onde os dados passam entre redes — como um carteiro.",
+      "technical": "Dispositivo de camada 3 que encaminha pacotes entre redes com base em tabelas de rotas; em casa, costuma acumular Wi-Fi, NAT e DHCP.",
+      "example": "O roteador de casa conecta seus aparelhos à internet.",
+      "professions": [
+        "network-admin",
+        "cloud-engineer"
+      ],
+      "related": [
+        "endereco-ip",
+        "firewall"
+      ],
+      "translations": {
+        "en": "router",
+        "es": "enrutador",
+        "fr": "routeur",
+        "zh": {
+          "hanzi": "路由器",
+          "pinyin": "lùyóuqì"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "servidor",
+    "title": "Servidor",
+    "data": {
+      "id": "servidor",
+      "name": "Servidor",
+      "category": "Infraestrutura",
+      "simple": "Um computador que fica ligado para atender pedidos de outros aparelhos.",
+      "technical": "Máquina (física ou virtual) ou processo que fornece serviços pela rede — páginas web, APIs, arquivos, bancos de dados.",
+      "example": "Quando você abre um vídeo, um servidor envia os dados para seu celular.",
+      "professions": [
+        "sysadmin",
+        "devops",
+        "backend"
+      ],
+      "related": [
+        "api",
+        "nuvem",
+        "endereco-ip"
+      ],
+      "translations": {
+        "en": "server",
+        "es": "servidor",
+        "fr": "serveur",
+        "zh": {
+          "hanzi": "服务器",
+          "pinyin": "fúwùqì"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "firewall",
+    "title": "Firewall",
+    "data": {
+      "id": "firewall",
+      "name": "Firewall",
+      "category": "Segurança",
+      "simple": "Um \"porteiro\" da rede: deixa passar só o tráfego permitido.",
+      "technical": "Controle de segurança que filtra tráfego de rede com base em regras (portas, protocolos, origem/destino, aplicação).",
+      "example": "Bloquear acessos externos ao banco de dados, liberando só o servidor da aplicação.",
+      "professions": [
+        "security-analyst",
+        "network-admin",
+        "cloud-security"
+      ],
+      "related": [
+        "roteador",
+        "endereco-ip"
+      ],
+      "translations": {
+        "en": "firewall",
+        "es": "cortafuegos",
+        "fr": "pare-feu",
+        "zh": {
+          "hanzi": "防火墙",
+          "pinyin": "fánghuǒqiáng"
+        }
+      },
+      "pronunciation": "fáier-uól"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "phishing",
+    "title": "Phishing",
+    "data": {
+      "id": "phishing",
+      "name": "Phishing",
+      "category": "Segurança",
+      "simple": "Golpe que usa mensagens falsas para enganar alguém e roubar dados.",
+      "technical": "Técnica de engenharia social que imita fontes confiáveis (e-mail, SMS, sites) para obter credenciais, dados ou induzir ações.",
+      "example": "Um SMS dizendo \"seu pacote está retido, clique aqui\" com link falso.",
+      "professions": [
+        "security-analyst",
+        "soc-analyst",
+        "blue-team"
+      ],
+      "related": [
+        "autenticacao",
+        "criptografia"
+      ],
+      "translations": {
+        "en": "phishing",
+        "es": "phishing",
+        "fr": "hameçonnage",
+        "zh": {
+          "hanzi": "网络钓鱼",
+          "pinyin": "wǎngluò diàoyú"
+        }
+      },
+      "pronunciation": "fíxin"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "criptografia",
+    "title": "Criptografia",
+    "data": {
+      "id": "criptografia",
+      "name": "Criptografia",
+      "category": "Segurança",
+      "simple": "Transformar uma mensagem em \"código secreto\" que só quem tem a chave consegue ler.",
+      "technical": "Uso de algoritmos matemáticos para garantir confidencialidade, integridade e autenticidade (cifras simétricas, assimétricas, hashes).",
+      "example": "O cadeado no navegador indica que a conexão com o site é criptografada (HTTPS).",
+      "professions": [
+        "security-analyst",
+        "appsec",
+        "blockchain"
+      ],
+      "related": [
+        "autenticacao",
+        "phishing"
+      ],
+      "translations": {
+        "en": "cryptography",
+        "es": "criptografía",
+        "fr": "cryptographie",
+        "zh": {
+          "hanzi": "密码学",
+          "pinyin": "mìmǎxué"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "autenticacao",
+    "title": "Autenticação",
+    "data": {
+      "id": "autenticacao",
+      "name": "Autenticação",
+      "category": "Segurança",
+      "simple": "Provar que você é você — com senha, código ou biometria.",
+      "technical": "Verificação de identidade de um usuário ou sistema. Pode combinar fatores (algo que você sabe, tem ou é) — a autenticação multifator.",
+      "example": "Entrar no app com senha e um código enviado ao celular.",
+      "professions": [
+        "appsec",
+        "backend",
+        "security-analyst"
+      ],
+      "related": [
+        "criptografia",
+        "phishing",
+        "api"
+      ],
+      "translations": {
+        "en": "authentication",
+        "es": "autenticación",
+        "fr": "authentification",
+        "zh": {
+          "hanzi": "身份验证",
+          "pinyin": "shēnfèn yànzhèng"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "inteligencia-artificial",
+    "title": "Inteligência artificial",
+    "data": {
+      "id": "inteligencia-artificial",
+      "name": "Inteligência artificial",
+      "category": "Inteligência artificial",
+      "simple": "Programas que aprendem padrões a partir de exemplos para realizar tarefas.",
+      "technical": "Campo da computação que desenvolve sistemas capazes de executar tarefas associadas à inteligência humana, como reconhecimento de padrões, linguagem e decisão — hoje majoritariamente via aprendizado de máquina.",
+      "example": "Um app que reconhece a planta de uma foto.",
+      "professions": [
+        "ai-engineer",
+        "ml-engineer",
+        "ai-analyst"
+      ],
+      "related": [
+        "llm",
+        "prompt"
+      ],
+      "translations": {
+        "en": "artificial intelligence",
+        "es": "inteligencia artificial",
+        "fr": "intelligence artificielle",
+        "zh": {
+          "hanzi": "人工智能",
+          "pinyin": "réngōng zhìnéng"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "llm",
+    "title": "Modelo de linguagem (LLM)",
+    "data": {
+      "id": "llm",
+      "name": "Modelo de linguagem (LLM)",
+      "category": "Inteligência artificial",
+      "simple": "Uma IA treinada com muito texto, capaz de escrever e responder perguntas.",
+      "technical": "Large Language Model: rede neural treinada em grandes volumes de texto para prever a próxima unidade de texto (token). Pode errar com segurança — respostas precisam ser verificadas.",
+      "example": "Assistentes que geram código ou resumos a partir de uma instrução.",
+      "professions": [
+        "ai-engineer",
+        "llm-specialist",
+        "prompt-engineer"
+      ],
+      "related": [
+        "inteligencia-artificial",
+        "prompt"
+      ],
+      "translations": {
+        "en": "large language model",
+        "es": "modelo de lenguaje grande",
+        "fr": "grand modèle de langage",
+        "zh": {
+          "hanzi": "大语言模型",
+          "pinyin": "dà yǔyán móxíng"
+        }
+      },
+      "pronunciation": "éle-éle-ême"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "prompt",
+    "title": "Prompt",
+    "data": {
+      "id": "prompt",
+      "name": "Prompt",
+      "category": "Inteligência artificial",
+      "simple": "A instrução que você escreve para uma IA.",
+      "technical": "Entrada textual (e contexto) enviada a um modelo de linguagem. Prompts claros definem objetivo, contexto, restrições e formato da resposta.",
+      "example": "\"Explique variáveis para uma criança de 10 anos, em 3 frases.\"",
+      "professions": [
+        "prompt-engineer",
+        "vibe-coder",
+        "ai-analyst"
+      ],
+      "related": [
+        "llm",
+        "inteligencia-artificial"
+      ],
+      "translations": {
+        "en": "prompt",
+        "es": "prompt (instrucción)",
+        "fr": "requête (prompt)",
+        "zh": {
+          "hanzi": "提示词",
+          "pinyin": "tíshìcí"
+        }
+      },
+      "pronunciation": "prômpt"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "nuvem",
+    "title": "Computação em nuvem",
+    "data": {
+      "id": "nuvem",
+      "name": "Computação em nuvem",
+      "category": "Cloud",
+      "simple": "Usar computadores de outra empresa pela internet, pagando pelo que usar.",
+      "technical": "Modelo de entrega sob demanda de recursos computacionais (servidores, armazenamento, bancos, IA) com elasticidade e cobrança por uso.",
+      "example": "Fotos do celular salvas automaticamente \"na nuvem\".",
+      "professions": [
+        "cloud-engineer",
+        "devops",
+        "sre"
+      ],
+      "related": [
+        "servidor",
+        "deploy"
+      ],
+      "translations": {
+        "en": "cloud computing",
+        "es": "computación en la nube",
+        "fr": "informatique en nuage",
+        "zh": {
+          "hanzi": "云计算",
+          "pinyin": "yún jìsuàn"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "deploy",
+    "title": "Deploy",
+    "data": {
+      "id": "deploy",
+      "name": "Deploy",
+      "category": "Infraestrutura",
+      "simple": "Colocar uma nova versão do sistema no ar para as pessoas usarem.",
+      "technical": "Implantação: processo de publicar uma versão do software em um ambiente (homologação, produção), idealmente automatizado e reversível.",
+      "example": "A equipe faz o deploy da correção e o app volta a funcionar.",
+      "professions": [
+        "devops",
+        "sre",
+        "platform-engineer"
+      ],
+      "related": [
+        "git",
+        "nuvem",
+        "servidor"
+      ],
+      "translations": {
+        "en": "deployment",
+        "es": "despliegue",
+        "fr": "déploiement",
+        "zh": {
+          "hanzi": "部署",
+          "pinyin": "bùshǔ"
+        }
+      },
+      "pronunciation": "di-plói"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "git",
+    "title": "Git",
+    "data": {
+      "id": "git",
+      "name": "Git",
+      "category": "Infraestrutura",
+      "simple": "Um \"histórico de versões\" do código: guarda cada mudança e quem fez.",
+      "technical": "Sistema de controle de versão distribuído: commits, branches e merges permitem trabalho paralelo e rastreabilidade.",
+      "example": "Voltar o projeto para como estava ontem, antes de um erro.",
+      "professions": [
+        "frontend",
+        "backend",
+        "devops"
+      ],
+      "related": [
+        "deploy",
+        "codigo-fonte"
+      ],
+      "translations": {
+        "en": "Git",
+        "es": "Git",
+        "fr": "Git",
+        "zh": {
+          "hanzi": "Git 版本控制",
+          "pinyin": "Git bǎnběn kòngzhì"
+        }
+      },
+      "pronunciation": "guít"
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "interface",
+    "title": "Interface (UI)",
+    "data": {
+      "id": "interface",
+      "name": "Interface (UI)",
+      "category": "UX/UI",
+      "simple": "Tudo o que você vê e usa para conversar com um sistema: telas, botões, menus.",
+      "technical": "User Interface: camada visual e interativa de um produto — layout, tipografia, cores, componentes e estados.",
+      "example": "O botão \"Continuar\" desta tela faz parte da interface.",
+      "professions": [
+        "ui-designer",
+        "frontend",
+        "product-designer"
+      ],
+      "related": [
+        "ux",
+        "frontend"
+      ],
+      "translations": {
+        "en": "user interface",
+        "es": "interfaz de usuario",
+        "fr": "interface utilisateur",
+        "zh": {
+          "hanzi": "用户界面",
+          "pinyin": "yònghù jièmiàn"
+        }
+      }
+    }
+  },
+  {
+    "kind": "term",
+    "ref": "ux",
+    "title": "Experiência do usuário (UX)",
+    "data": {
+      "id": "ux",
+      "name": "Experiência do usuário (UX)",
+      "category": "UX/UI",
+      "simple": "Como é usar algo: se é fácil, claro e agradável.",
+      "technical": "User Experience: disciplina que estuda necessidades, comportamento e contexto das pessoas para projetar produtos úteis e usáveis, com pesquisa e testes.",
+      "example": "Descobrir em testes que ninguém achava o botão de pagar — e mudá-lo de lugar.",
+      "professions": [
+        "ux-designer",
+        "product-designer",
+        "product-manager"
+      ],
+      "related": [
+        "interface",
+        "frontend"
+      ],
+      "translations": {
+        "en": "user experience",
+        "es": "experiencia de usuario",
+        "fr": "expérience utilisateur",
+        "zh": {
+          "hanzi": "用户体验",
+          "pinyin": "yònghù tǐyàn"
+        }
+      },
+      "pronunciation": "iú-écs"
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "frontend",
+    "title": "Desenvolvimento Frontend",
+    "data": {
+      "id": "frontend",
+      "name": "Desenvolvimento Frontend",
+      "area": "dev",
+      "oneLiner": "Constrói as telas que as pessoas veem e usam em sites e sistemas.",
+      "detail": {
+        "description": "Quem trabalha com frontend transforma designs em interfaces que funcionam: rápidas, acessíveis e agradáveis de usar no celular e no computador.",
+        "responsibilities": [
+          "Construir telas a partir de protótipos de design",
+          "Garantir que o site funcione bem em qualquer tamanho de tela",
+          "Conectar a interface a APIs e tratar erros com clareza",
+          "Cuidar de acessibilidade e desempenho"
+        ],
+        "tools": [
+          "VS Code",
+          "Git",
+          "Navegador e DevTools",
+          "Figma"
+        ],
+        "technologies": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "TypeScript",
+          "React"
+        ],
+        "skills": [
+          "Lógica de programação",
+          "Olhar para detalhes visuais",
+          "Empatia com quem usa",
+          "Comunicação com design"
+        ],
+        "prerequisites": [
+          "Nenhum — começamos pelos fundamentos de lógica"
+        ],
+        "projects": [
+          "Página pessoal responsiva",
+          "Lista de tarefas com filtros",
+          "App de clima consumindo uma API"
+        ],
+        "competences": [
+          "Interfaces responsivas",
+          "Componentização",
+          "Consumo de APIs",
+          "Acessibilidade digital"
+        ],
+        "modules": [
+          {
+            "level": "Básico",
+            "title": "HTML: a estrutura da página",
+            "kind": "lesson"
+          },
+          {
+            "level": "Básico",
+            "title": "CSS: cores, espaços e layout",
+            "kind": "lesson"
+          },
+          {
+            "level": "Básico",
+            "title": "Construtor de Interfaces",
+            "kind": "game"
+          },
+          {
+            "level": "Básico",
+            "title": "Projeto: página pessoal",
+            "kind": "project"
+          },
+          {
+            "level": "Intermediário",
+            "title": "JavaScript no navegador",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "TypeScript",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "React e componentes",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Projeto: app de clima",
+            "kind": "project"
+          },
+          {
+            "level": "Avançado",
+            "title": "Desempenho e acessibilidade",
+            "kind": "lesson"
+          },
+          {
+            "level": "Avançado",
+            "title": "Avaliação final de frontend",
+            "kind": "assessment"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "backend",
+    "title": "Desenvolvimento Backend",
+    "data": {
+      "id": "backend",
+      "name": "Desenvolvimento Backend",
+      "area": "dev",
+      "oneLiner": "Cria as regras, os dados e as APIs que funcionam por trás dos apps.",
+      "detail": {
+        "description": "Backend é o \"motor\" dos sistemas: guarda dados com segurança, aplica regras de negócio e oferece APIs para apps e sites.",
+        "responsibilities": [
+          "Projetar e construir APIs",
+          "Modelar e consultar bancos de dados",
+          "Implementar autenticação e permissões",
+          "Escrever testes e monitorar erros em produção"
+        ],
+        "tools": [
+          "VS Code",
+          "Git",
+          "Terminal",
+          "Postman/Insomnia",
+          "Docker"
+        ],
+        "technologies": [
+          "Python",
+          "SQL",
+          "PostgreSQL",
+          "FastAPI",
+          "Redis"
+        ],
+        "skills": [
+          "Lógica e algoritmos",
+          "Organização de código",
+          "Pensamento em segurança",
+          "Investigação de problemas"
+        ],
+        "prerequisites": [
+          "Nenhum — começamos pelos fundamentos de lógica"
+        ],
+        "projects": [
+          "API de lista de tarefas",
+          "Sistema de login seguro",
+          "Encurtador de links com banco de dados"
+        ],
+        "competences": [
+          "Modelagem de dados",
+          "APIs REST",
+          "Autenticação",
+          "Testes automatizados"
+        ],
+        "modules": [
+          {
+            "level": "Básico",
+            "title": "Python: primeiros programas",
+            "kind": "lesson"
+          },
+          {
+            "level": "Básico",
+            "title": "Banco de dados e SQL",
+            "kind": "lesson"
+          },
+          {
+            "level": "Básico",
+            "title": "Jogo: Banco de Dados",
+            "kind": "game"
+          },
+          {
+            "level": "Intermediário",
+            "title": "HTTP e APIs REST",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Autenticação e segurança",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Projeto: API de tarefas",
+            "kind": "project"
+          },
+          {
+            "level": "Avançado",
+            "title": "Filas, cache e escalabilidade",
+            "kind": "lesson"
+          },
+          {
+            "level": "Avançado",
+            "title": "Avaliação final de backend",
+            "kind": "assessment"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "fullstack",
+    "title": "Desenvolvimento Fullstack",
+    "data": {
+      "id": "fullstack",
+      "name": "Desenvolvimento Fullstack",
+      "area": "dev",
+      "oneLiner": "Atua do frontend ao backend, entregando funcionalidades completas."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "android",
+    "title": "Mobile Android",
+    "data": {
+      "id": "android",
+      "name": "Mobile Android",
+      "area": "dev",
+      "oneLiner": "Cria apps nativos para Android com Kotlin e Jetpack Compose."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "ios",
+    "title": "Mobile iOS",
+    "data": {
+      "id": "ios",
+      "name": "Mobile iOS",
+      "area": "dev",
+      "oneLiner": "Cria apps nativos para iPhone e iPad com Swift e SwiftUI."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "cross-platform",
+    "title": "Desenvolvimento multiplataforma",
+    "data": {
+      "id": "cross-platform",
+      "name": "Desenvolvimento multiplataforma",
+      "area": "dev",
+      "oneLiner": "Um código, vários sistemas: apps com React Native ou Flutter."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "desktop",
+    "title": "Desenvolvimento Desktop",
+    "data": {
+      "id": "desktop",
+      "name": "Desenvolvimento Desktop",
+      "area": "dev",
+      "oneLiner": "Programas para Windows, macOS e Linux."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "game-dev",
+    "title": "Desenvolvimento de Jogos",
+    "data": {
+      "id": "game-dev",
+      "name": "Desenvolvimento de Jogos",
+      "area": "dev",
+      "oneLiner": "Programa a lógica, a física e as interações de jogos."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "apis",
+    "title": "Desenvolvimento de APIs",
+    "data": {
+      "id": "apis",
+      "name": "Desenvolvimento de APIs",
+      "area": "dev",
+      "oneLiner": "Projeta contratos e integrações entre sistemas."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "software-engineering",
+    "title": "Engenharia de Software",
+    "data": {
+      "id": "software-engineering",
+      "name": "Engenharia de Software",
+      "area": "dev",
+      "oneLiner": "Aplica métodos para construir software confiável em equipe."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "software-architecture",
+    "title": "Arquitetura de Software",
+    "data": {
+      "id": "software-architecture",
+      "name": "Arquitetura de Software",
+      "area": "dev",
+      "oneLiner": "Decide a estrutura de sistemas grandes e suas trocas de custo e benefício."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "embedded",
+    "title": "Sistemas Embarcados",
+    "data": {
+      "id": "embedded",
+      "name": "Sistemas Embarcados",
+      "area": "dev",
+      "oneLiner": "Programa dispositivos físicos: sensores, eletrodomésticos, veículos."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "ai-analyst",
+    "title": "Analista de IA",
+    "data": {
+      "id": "ai-analyst",
+      "name": "Analista de IA",
+      "area": "ai",
+      "oneLiner": "Avalia onde e como usar IA com segurança em processos reais."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "ai-engineer",
+    "title": "Engenharia de IA",
+    "data": {
+      "id": "ai-engineer",
+      "name": "Engenharia de IA",
+      "area": "ai",
+      "oneLiner": "Integra modelos de IA em produtos, com qualidade, custo e segurança.",
+      "detail": {
+        "description": "Engenharia de IA leva modelos para o mundo real: escolhe o modelo certo, conecta a dados e sistemas, mede a qualidade e protege contra erros e abusos.",
+        "responsibilities": [
+          "Integrar modelos de linguagem a produtos por APIs",
+          "Criar e avaliar prompts e conjuntos de teste",
+          "Conectar a IA a dados com recuperação de contexto",
+          "Monitorar custo, latência, qualidade e segurança"
+        ],
+        "tools": [
+          "Python",
+          "Jupyter",
+          "Git",
+          "APIs de modelos de IA"
+        ],
+        "technologies": [
+          "Python",
+          "LLMs",
+          "Bancos vetoriais",
+          "FastAPI"
+        ],
+        "skills": [
+          "Pensamento crítico",
+          "Experimentação",
+          "Programação",
+          "Ética e uso responsável"
+        ],
+        "prerequisites": [
+          "Fundamentos de lógica",
+          "Python básico"
+        ],
+        "projects": [
+          "Assistente que responde sobre um documento",
+          "Avaliador automático de respostas",
+          "Classificador de mensagens"
+        ],
+        "competences": [
+          "Engenharia de prompts",
+          "Avaliação de modelos",
+          "Integração de IA",
+          "Uso responsável"
+        ],
+        "modules": [
+          {
+            "level": "Básico",
+            "title": "O que é IA (sem mistério)",
+            "kind": "lesson"
+          },
+          {
+            "level": "Básico",
+            "title": "Python para IA",
+            "kind": "lesson"
+          },
+          {
+            "level": "Básico",
+            "title": "Desafio de IA",
+            "kind": "game"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Modelos de linguagem e prompts",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Avaliação e testes de IA",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Projeto: assistente de documentos",
+            "kind": "project"
+          },
+          {
+            "level": "Avançado",
+            "title": "Agentes e ferramentas",
+            "kind": "lesson"
+          },
+          {
+            "level": "Avançado",
+            "title": "Segurança: prompt injection",
+            "kind": "lesson"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "ml-engineer",
+    "title": "Machine Learning",
+    "data": {
+      "id": "ml-engineer",
+      "name": "Machine Learning",
+      "area": "ai",
+      "oneLiner": "Treina e melhora modelos que aprendem com dados."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "data-science",
+    "title": "Ciência de Dados",
+    "data": {
+      "id": "data-science",
+      "name": "Ciência de Dados",
+      "area": "ai",
+      "oneLiner": "Encontra respostas em dados para ajudar pessoas a decidir.",
+      "detail": {
+        "description": "Ciência de dados combina programação, estatística e curiosidade para responder perguntas: quem compra mais, o que causa um problema, o que deve acontecer amanhã.",
+        "responsibilities": [
+          "Coletar, limpar e organizar dados",
+          "Explorar dados com gráficos e estatística",
+          "Construir modelos de previsão",
+          "Comunicar resultados de forma clara"
+        ],
+        "tools": [
+          "Python",
+          "Jupyter",
+          "SQL",
+          "Planilhas"
+        ],
+        "technologies": [
+          "Python",
+          "Pandas",
+          "SQL",
+          "Visualização de dados"
+        ],
+        "skills": [
+          "Curiosidade",
+          "Estatística",
+          "Comunicação",
+          "Pensamento crítico"
+        ],
+        "prerequisites": [
+          "Fundamentos de lógica",
+          "Matemática básica"
+        ],
+        "projects": [
+          "Análise de dados abertos da sua cidade",
+          "Painel de vendas",
+          "Previsão simples de demanda"
+        ],
+        "competences": [
+          "Análise exploratória",
+          "SQL",
+          "Visualização",
+          "Modelos preditivos"
+        ],
+        "modules": [
+          {
+            "level": "Básico",
+            "title": "Python para dados",
+            "kind": "lesson"
+          },
+          {
+            "level": "Básico",
+            "title": "SQL: perguntando aos dados",
+            "kind": "lesson"
+          },
+          {
+            "level": "Básico",
+            "title": "Jogo: Banco de Dados",
+            "kind": "game"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Estatística na prática",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Gráficos que explicam",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Projeto: dados da sua cidade",
+            "kind": "project"
+          },
+          {
+            "level": "Avançado",
+            "title": "Modelos de previsão",
+            "kind": "lesson"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "data-engineering",
+    "title": "Engenharia de Dados",
+    "data": {
+      "id": "data-engineering",
+      "name": "Engenharia de Dados",
+      "area": "ai",
+      "oneLiner": "Constrói os encanamentos que levam dados de um lugar a outro."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "genai",
+    "title": "IA Generativa",
+    "data": {
+      "id": "genai",
+      "name": "IA Generativa",
+      "area": "ai",
+      "oneLiner": "Cria soluções que geram texto, imagem e código com IA."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "llm-specialist",
+    "title": "Especialista em LLMs",
+    "data": {
+      "id": "llm-specialist",
+      "name": "Especialista em LLMs",
+      "area": "ai",
+      "oneLiner": "Ajusta, avalia e aplica grandes modelos de linguagem."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "ai-agents",
+    "title": "Agentes de IA",
+    "data": {
+      "id": "ai-agents",
+      "name": "Agentes de IA",
+      "area": "ai",
+      "oneLiner": "Projeta IAs que usam ferramentas para executar tarefas em etapas."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "mlops",
+    "title": "MLOps",
+    "data": {
+      "id": "mlops",
+      "name": "MLOps",
+      "area": "ai",
+      "oneLiner": "Coloca modelos em produção e cuida deles depois do lançamento."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "ai-automation",
+    "title": "Automação com IA",
+    "data": {
+      "id": "ai-automation",
+      "name": "Automação com IA",
+      "area": "ai",
+      "oneLiner": "Automatiza processos de empresas combinando IA e integrações."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "security-analyst",
+    "title": "Analista de Segurança",
+    "data": {
+      "id": "security-analyst",
+      "name": "Analista de Segurança",
+      "area": "security",
+      "oneLiner": "Protege pessoas, sistemas e dados contra ataques e falhas.",
+      "detail": {
+        "description": "Analistas de segurança previnem, detectam e respondem a incidentes. Entendem como ataques funcionam para defender — sempre em ambientes autorizados.",
+        "responsibilities": [
+          "Monitorar alertas e investigar comportamentos suspeitos",
+          "Analisar logs e tráfego de rede",
+          "Orientar equipes sobre boas práticas e phishing",
+          "Responder a incidentes e documentar lições aprendidas"
+        ],
+        "tools": [
+          "SIEM",
+          "Wireshark",
+          "Terminal Linux",
+          "Ferramentas de varredura em laboratório"
+        ],
+        "technologies": [
+          "Redes TCP/IP",
+          "Linux",
+          "Criptografia",
+          "OWASP Top 10"
+        ],
+        "skills": [
+          "Atenção a detalhes",
+          "Investigação",
+          "Ética",
+          "Comunicação em crise"
+        ],
+        "prerequisites": [
+          "Fundamentos de lógica",
+          "Noções de redes"
+        ],
+        "projects": [
+          "Investigação de incidente em laboratório",
+          "Campanha educativa de phishing simulado",
+          "Hardening de um servidor de teste"
+        ],
+        "competences": [
+          "Análise de logs",
+          "Resposta a incidentes",
+          "Segurança de redes",
+          "Conscientização"
+        ],
+        "modules": [
+          {
+            "level": "Básico",
+            "title": "Redes, IP e DNS",
+            "kind": "lesson"
+          },
+          {
+            "level": "Básico",
+            "title": "Monte sua Rede",
+            "kind": "game"
+          },
+          {
+            "level": "Básico",
+            "title": "Senhas, autenticação e phishing",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "OWASP Top 10",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Detetive Digital: análise de logs",
+            "kind": "game"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Laboratório: SQL Injection",
+            "kind": "project"
+          },
+          {
+            "level": "Avançado",
+            "title": "Resposta a incidentes",
+            "kind": "lesson"
+          },
+          {
+            "level": "Avançado",
+            "title": "Avaliação final de segurança",
+            "kind": "assessment"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "soc-analyst",
+    "title": "Analista SOC",
+    "data": {
+      "id": "soc-analyst",
+      "name": "Analista SOC",
+      "area": "security",
+      "oneLiner": "Monitora alertas 24 horas e investiga ameaças em tempo real."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "pentester",
+    "title": "Pentester",
+    "data": {
+      "id": "pentester",
+      "name": "Pentester",
+      "area": "security",
+      "oneLiner": "Testa sistemas, com autorização, para achar falhas antes dos atacantes."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "ethical-hacker",
+    "title": "Ethical Hacker",
+    "data": {
+      "id": "ethical-hacker",
+      "name": "Ethical Hacker",
+      "area": "security",
+      "oneLiner": "Usa técnicas de ataque de forma ética e autorizada para fortalecer defesas."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "red-team",
+    "title": "Red Team",
+    "data": {
+      "id": "red-team",
+      "name": "Red Team",
+      "area": "security",
+      "oneLiner": "Simula adversários reais em exercícios autorizados."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "blue-team",
+    "title": "Blue Team",
+    "data": {
+      "id": "blue-team",
+      "name": "Blue Team",
+      "area": "security",
+      "oneLiner": "Defende, detecta e responde a ataques."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "purple-team",
+    "title": "Purple Team",
+    "data": {
+      "id": "purple-team",
+      "name": "Purple Team",
+      "area": "security",
+      "oneLiner": "Une ataque e defesa para melhorar a detecção."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "appsec",
+    "title": "Segurança de Aplicações",
+    "data": {
+      "id": "appsec",
+      "name": "Segurança de Aplicações",
+      "area": "security",
+      "oneLiner": "Ajuda times de desenvolvimento a escrever código seguro."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "forensics",
+    "title": "Forense Digital",
+    "data": {
+      "id": "forensics",
+      "name": "Forense Digital",
+      "area": "security",
+      "oneLiner": "Coleta e analisa evidências digitais após incidentes."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "threat-hunting",
+    "title": "Threat Hunting",
+    "data": {
+      "id": "threat-hunting",
+      "name": "Threat Hunting",
+      "area": "security",
+      "oneLiner": "Procura ativamente ameaças escondidas nos sistemas."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "cloud-security",
+    "title": "Cloud Security",
+    "data": {
+      "id": "cloud-security",
+      "name": "Cloud Security",
+      "area": "security",
+      "oneLiner": "Protege ambientes e dados na nuvem."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "devsecops",
+    "title": "DevSecOps",
+    "data": {
+      "id": "devsecops",
+      "name": "DevSecOps",
+      "area": "security",
+      "oneLiner": "Coloca segurança automatizada em todo o ciclo de entrega."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "devops",
+    "title": "DevOps",
+    "data": {
+      "id": "devops",
+      "name": "DevOps",
+      "area": "infra",
+      "oneLiner": "Automatiza a entrega de software do código até a produção.",
+      "detail": {
+        "description": "DevOps aproxima desenvolvimento e operação: automatiza testes, builds e deploys, e cuida para que o sistema continue no ar com qualidade.",
+        "responsibilities": [
+          "Criar pipelines de integração e entrega contínuas",
+          "Empacotar aplicações em containers",
+          "Gerenciar ambientes de homologação e produção",
+          "Monitorar saúde dos sistemas e responder a falhas"
+        ],
+        "tools": [
+          "Git",
+          "GitHub Actions",
+          "Docker",
+          "Terminal Linux"
+        ],
+        "technologies": [
+          "Linux",
+          "Containers",
+          "Nuvem",
+          "Infraestrutura como código"
+        ],
+        "skills": [
+          "Automação",
+          "Resolução de problemas",
+          "Colaboração",
+          "Calma sob pressão"
+        ],
+        "prerequisites": [
+          "Fundamentos de lógica",
+          "Noções de terminal"
+        ],
+        "projects": [
+          "Pipeline que testa e publica um site",
+          "Aplicação em containers",
+          "Painel de monitoramento"
+        ],
+        "competences": [
+          "CI/CD",
+          "Containers",
+          "Observabilidade",
+          "Automação"
+        ],
+        "modules": [
+          {
+            "level": "Básico",
+            "title": "Linux e terminal",
+            "kind": "lesson"
+          },
+          {
+            "level": "Básico",
+            "title": "Git na prática",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Containers com Docker",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Pipelines de CI/CD",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Projeto: deploy automatizado",
+            "kind": "project"
+          },
+          {
+            "level": "Avançado",
+            "title": "Kubernetes e orquestração",
+            "kind": "lesson"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "cloud-engineer",
+    "title": "Cloud Engineer",
+    "data": {
+      "id": "cloud-engineer",
+      "name": "Cloud Engineer",
+      "area": "infra",
+      "oneLiner": "Projeta e opera sistemas em provedores de nuvem."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "sre",
+    "title": "SRE",
+    "data": {
+      "id": "sre",
+      "name": "SRE",
+      "area": "infra",
+      "oneLiner": "Mede e garante a confiabilidade de serviços em produção."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "network-admin",
+    "title": "Administração de Redes",
+    "data": {
+      "id": "network-admin",
+      "name": "Administração de Redes",
+      "area": "infra",
+      "oneLiner": "Mantém redes rápidas, estáveis e seguras."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "sysadmin",
+    "title": "Administração de Sistemas",
+    "data": {
+      "id": "sysadmin",
+      "name": "Administração de Sistemas",
+      "area": "infra",
+      "oneLiner": "Cuida de servidores, usuários, atualizações e backups."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "dba",
+    "title": "Administração de Banco de Dados",
+    "data": {
+      "id": "dba",
+      "name": "Administração de Banco de Dados",
+      "area": "infra",
+      "oneLiner": "Garante desempenho, integridade e backup dos dados."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "platform-engineer",
+    "title": "Engenharia de Plataforma",
+    "data": {
+      "id": "platform-engineer",
+      "name": "Engenharia de Plataforma",
+      "area": "infra",
+      "oneLiner": "Cria ferramentas internas para os times entregarem mais rápido."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "qa",
+    "title": "QA Engineer",
+    "data": {
+      "id": "qa",
+      "name": "QA Engineer",
+      "area": "other",
+      "oneLiner": "Garante qualidade com testes manuais e automatizados."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "ux-designer",
+    "title": "UX Designer",
+    "data": {
+      "id": "ux-designer",
+      "name": "UX Designer",
+      "area": "other",
+      "oneLiner": "Pesquisa pessoas e desenha experiências fáceis de usar.",
+      "detail": {
+        "description": "UX Design investiga necessidades reais e transforma descobertas em fluxos e telas simples. Testa com pessoas antes de construir.",
+        "responsibilities": [
+          "Conduzir entrevistas e testes de usabilidade",
+          "Mapear jornadas e problemas",
+          "Desenhar fluxos e protótipos",
+          "Trabalhar junto com desenvolvimento e produto"
+        ],
+        "tools": [
+          "Figma",
+          "FigJam",
+          "Ferramentas de pesquisa",
+          "Planilhas"
+        ],
+        "technologies": [
+          "Prototipação",
+          "Design systems",
+          "Acessibilidade",
+          "Noções de HTML e CSS"
+        ],
+        "skills": [
+          "Empatia",
+          "Escuta",
+          "Comunicação visual",
+          "Pensamento crítico"
+        ],
+        "prerequisites": [
+          "Nenhum"
+        ],
+        "projects": [
+          "Redesenho de um app que você usa",
+          "Teste de usabilidade com 5 pessoas",
+          "Protótipo navegável"
+        ],
+        "competences": [
+          "Pesquisa com usuários",
+          "Arquitetura de informação",
+          "Prototipação",
+          "Acessibilidade"
+        ],
+        "modules": [
+          {
+            "level": "Básico",
+            "title": "O que é experiência do usuário",
+            "kind": "lesson"
+          },
+          {
+            "level": "Básico",
+            "title": "Construtor de Interfaces",
+            "kind": "game"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Pesquisa e entrevistas",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Projeto: teste de usabilidade",
+            "kind": "project"
+          },
+          {
+            "level": "Avançado",
+            "title": "Design systems",
+            "kind": "lesson"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "ui-designer",
+    "title": "UI Designer",
+    "data": {
+      "id": "ui-designer",
+      "name": "UI Designer",
+      "area": "other",
+      "oneLiner": "Cria a aparência das interfaces: cores, tipografia e componentes."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "product-designer",
+    "title": "Product Designer",
+    "data": {
+      "id": "product-designer",
+      "name": "Product Designer",
+      "area": "other",
+      "oneLiner": "Une pesquisa, interface e estratégia de produto."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "systems-analyst",
+    "title": "Analista de Sistemas",
+    "data": {
+      "id": "systems-analyst",
+      "name": "Analista de Sistemas",
+      "area": "other",
+      "oneLiner": "Traduz necessidades do negócio em requisitos de software."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "product-manager",
+    "title": "Product Manager",
+    "data": {
+      "id": "product-manager",
+      "name": "Product Manager",
+      "area": "other",
+      "oneLiner": "Decide o que construir e por quê, junto com o time."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "bi",
+    "title": "Business Intelligence (BI)",
+    "data": {
+      "id": "bi",
+      "name": "Business Intelligence (BI)",
+      "area": "other",
+      "oneLiner": "Transforma dados em painéis e indicadores para decisões."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "blockchain",
+    "title": "Blockchain",
+    "data": {
+      "id": "blockchain",
+      "name": "Blockchain",
+      "area": "other",
+      "oneLiner": "Desenvolve sistemas com registros distribuídos e contratos inteligentes."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "web3",
+    "title": "Web3",
+    "data": {
+      "id": "web3",
+      "name": "Web3",
+      "area": "other",
+      "oneLiner": "Cria aplicações descentralizadas sobre blockchains."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "vibe-coder",
+    "title": "Vibe Coder",
+    "data": {
+      "id": "vibe-coder",
+      "name": "Vibe Coder",
+      "area": "other",
+      "oneLiner": "Constrói software com ferramentas de IA — e entende o que está construindo.",
+      "detail": {
+        "description": "Vibe coding é desenvolver conversando com ferramentas de IA. O diferencial profissional é entender o código gerado: revisar, testar, proteger e corrigir.",
+        "responsibilities": [
+          "Planejar o que construir antes de pedir à IA",
+          "Escrever instruções claras e verificáveis",
+          "Revisar, testar e corrigir o código gerado",
+          "Cuidar de segurança, dados e deploy"
+        ],
+        "tools": [
+          "Agentes de programação",
+          "VS Code",
+          "Git",
+          "Terminal"
+        ],
+        "technologies": [
+          "JavaScript ou Python",
+          "APIs",
+          "Banco de dados",
+          "Autenticação"
+        ],
+        "skills": [
+          "Lógica",
+          "Leitura de código",
+          "Pensamento crítico",
+          "Comunicação precisa"
+        ],
+        "prerequisites": [
+          "Fundamentos de lógica"
+        ],
+        "projects": [
+          "Site pessoal construído com IA e revisado linha a linha",
+          "App com login seguro",
+          "Correção de bugs em código gerado"
+        ],
+        "competences": [
+          "Engenharia de prompts",
+          "Revisão de código",
+          "Depuração",
+          "Segurança básica"
+        ],
+        "modules": [
+          {
+            "level": "Básico",
+            "title": "Encontre o Erro: código de IA",
+            "kind": "game"
+          },
+          {
+            "level": "Básico",
+            "title": "Planejar e escrever requisitos",
+            "kind": "lesson"
+          },
+          {
+            "level": "Básico",
+            "title": "Prompts para programar",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Git, testes e revisão",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "APIs, banco e autenticação",
+            "kind": "lesson"
+          },
+          {
+            "level": "Intermediário",
+            "title": "Projeto: app revisado linha a linha",
+            "kind": "project"
+          },
+          {
+            "level": "Avançado",
+            "title": "Segurança em código gerado",
+            "kind": "lesson"
+          },
+          {
+            "level": "Avançado",
+            "title": "Deploy responsável",
+            "kind": "lesson"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "prompt-engineer",
+    "title": "Prompt Engineer",
+    "data": {
+      "id": "prompt-engineer",
+      "name": "Prompt Engineer",
+      "area": "other",
+      "oneLiner": "Projeta e testa instruções para obter bons resultados de IA."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "technical-writer",
+    "title": "Technical Writer",
+    "data": {
+      "id": "technical-writer",
+      "name": "Technical Writer",
+      "area": "other",
+      "oneLiner": "Escreve documentação clara para produtos técnicos."
+    }
+  },
+  {
+    "kind": "profession",
+    "ref": "solutions-architect",
+    "title": "Arquiteto de Soluções",
+    "data": {
+      "id": "solutions-architect",
+      "name": "Arquiteto de Soluções",
+      "area": "other",
+      "oneLiner": "Desenha soluções técnicas completas para problemas de negócio."
+    }
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-ordem",
+    "title": "Em um algoritmo, o que costuma acontecer se trocarmos a ordem dos passos?",
+    "data": {
+      "id": "q-ordem",
+      "question": "Em um algoritmo, o que costuma acontecer se trocarmos a ordem dos passos?",
+      "options": [
+        {
+          "id": "a",
+          "text": "O resultado pode mudar"
+        },
+        {
+          "id": "b",
+          "text": "Nada, nunca muda"
+        }
+      ],
+      "correct": "a",
+      "explanation": "Passos dependem uns dos outros. Ferver a água depois de passar o café dá outro resultado.",
+      "conceptId": "sequencia"
+    }
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-atribuicao",
+    "title": "Em Python, o que faz a linha `pontos = 10`?",
+    "data": {
+      "id": "q-atribuicao",
+      "question": "Em Python, o que faz a linha `pontos = 10`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Compara pontos com 10"
+        },
+        {
+          "id": "b",
+          "text": "Guarda 10 na variável pontos"
+        }
+      ],
+      "correct": "b",
+      "explanation": "Um único `=` é atribuição: guarda o valor na variável. Para comparar, usamos `==`.",
+      "conceptId": "variavel"
+    }
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-hardware",
+    "title": "O teclado do computador é…",
+    "data": {
+      "id": "q-hardware",
+      "question": "O teclado do computador é…",
+      "options": [
+        {
+          "id": "a",
+          "text": "Software"
+        },
+        {
+          "id": "b",
+          "text": "Hardware"
+        }
+      ],
+      "correct": "b",
+      "explanation": "Hardware é a parte física — o que dá para tocar. Software são os programas.",
+      "conceptId": "tecnologia"
+    }
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-dns",
+    "title": "Para que serve o DNS?",
+    "data": {
+      "id": "q-dns",
+      "question": "Para que serve o DNS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Traduzir nomes de sites em endereços IP"
+        },
+        {
+          "id": "b",
+          "text": "Deixar a internet mais rápida"
+        },
+        {
+          "id": "c",
+          "text": "Bloquear vírus"
+        }
+      ],
+      "correct": "a",
+      "explanation": "O DNS funciona como uma agenda: você digita o nome do site e ele encontra o endereço do servidor.",
+      "conceptId": "tecnologia"
+    }
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-else",
+    "title": "Se a condição de um `if` for falsa e existir um `else`, o que acontece?",
+    "data": {
+      "id": "q-else",
+      "question": "Se a condição de um `if` for falsa e existir um `else`, o que acontece?",
+      "options": [
+        {
+          "id": "a",
+          "text": "O programa para"
+        },
+        {
+          "id": "b",
+          "text": "O bloco do else é executado"
+        }
+      ],
+      "correct": "b",
+      "explanation": "O `else` é o caminho alternativo: roda exatamente quando a condição do `if` é falsa.",
+      "conceptId": "condicional"
+    }
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-phishing",
+    "title": "Um SMS diz \"seu pacote está retido, clique aqui para pagar a taxa\". O mais seguro é…",
+    "data": {
+      "id": "q-phishing",
+      "question": "Um SMS diz \"seu pacote está retido, clique aqui para pagar a taxa\". O mais seguro é…",
+      "options": [
+        {
+          "id": "a",
+          "text": "Clicar para conferir"
+        },
+        {
+          "id": "b",
+          "text": "Verificar direto no site oficial, sem usar o link"
+        }
+      ],
+      "correct": "b",
+      "explanation": "Mensagens com urgência e link são sinais clássicos de phishing. Acesse o serviço pelo caminho oficial.",
+      "conceptId": "tecnologia"
+    }
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-range",
+    "title": "Quais números `range(1, 4)` gera em Python?",
+    "data": {
+      "id": "q-range",
+      "question": "Quais números `range(1, 4)` gera em Python?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1, 2, 3"
+        },
+        {
+          "id": "b",
+          "text": "1, 2, 3, 4"
+        }
+      ],
+      "correct": "a",
+      "explanation": "`range` para antes do valor final. `range(1, 4)` gera 1, 2 e 3.",
+      "conceptId": "repeticao"
+    }
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-ia",
+    "title": "Uma IA gerou um código que parece correto. O que fazer antes de usar?",
+    "data": {
+      "id": "q-ia",
+      "question": "Uma IA gerou um código que parece correto. O que fazer antes de usar?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Usar direto: a IA não erra"
+        },
+        {
+          "id": "b",
+          "text": "Ler, testar com exemplos e entender cada linha"
+        }
+      ],
+      "correct": "b",
+      "explanation": "Modelos de IA podem errar com confiança. Revisar e testar é parte do trabalho.",
+      "conceptId": "ia-revisao"
+    }
+  }
+]

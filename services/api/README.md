@@ -1,8 +1,8 @@
 # API do Kivo Lab
 
-FastAPI + SQLAlchemy 2 (assíncrono) + Alembic. Contas, sessões, progresso e XP — **o servidor é a fonte de verdade do XP**: o app conta o que a pessoa fez, e a API decide quanto vale.
+FastAPI + SQLAlchemy 2 (assíncrono) + Alembic. Contas, sessões, progresso e XP — **o servidor é a fonte de verdade do XP**: o app conta o que a pessoa fez, e a API decide quanto vale. Também guarda o **catálogo de conteúdo**, que só é publicado depois de revisado por outra pessoa, e serve o painel administrativo.
 
-> Decisões e limites conhecidos: [ADR 0010](../../docs/adr/0010-api-contas-e-progresso.md). Como o app usa esta API (fila offline, restauração ao entrar): [ADR 0011](../../docs/adr/0011-app-ligado-a-api.md).
+> Decisões e limites conhecidos: [ADR 0010](../../docs/adr/0010-api-contas-e-progresso.md). Como o app usa esta API (fila offline, restauração ao entrar): [ADR 0011](../../docs/adr/0011-app-ligado-a-api.md). Catálogo com revisão, perfis e auditoria: [ADR 0012](../../docs/adr/0012-painel-e-catalogo-com-revisao.md).
 
 ## Rodando
 
@@ -24,8 +24,14 @@ alembic upgrade head
 ```
 
 ```bash
+python -m kivo_api.seed
+```
+
+```bash
 uvicorn kivo_api.main:create_app --factory --reload
 ```
+
+`python -m kivo_api.seed` importa o conteúdo do app (`catalog.json`) como publicado. **Sem ele, nenhuma ação dá XP** — só conteúdo publicado no catálogo vale (a API avisa ao subir se o catálogo estiver vazio). Pode rodar de novo quando quiser: só acrescenta o que falta.
 
 Documentação interativa em http://127.0.0.1:8000/docs. Para usar PostgreSQL, defina `KIVO_DATABASE_URL=postgresql+asyncpg://usuario:senha@localhost:5432/kivo` (veja [`.env.example`](.env.example)).
 
@@ -54,10 +60,15 @@ KIVO_TEST_DATABASE_URL=postgresql+asyncpg://kivo:kivo@localhost:5432/kivo_test p
 | `POST /progress/events` | Eventos de aprendizagem em lote, idempotentes; devolve o XP de cada um e o resumo |
 | `GET /progress/events` | Histórico em ordem cronológica, paginado (`?cursor=`, `?limit=` até 1000): o app restaura o progresso com ele |
 | `GET /progress/summary` | XP, nível, aulas, fases e sequência de dias (`?today=AAAA-MM-DD`, o dia local do app) |
-| `GET /admin/stats` | Só para o papel `admin` |
+| `GET /content` | Conteúdo **publicado** (`?kind=lesson`, `term`…), aberto: é o que o app vai consumir |
+| `GET /admin/stats` | Números do painel (qualquer perfil do painel) |
+| `GET` / `POST /admin/content`, `GET` / `PATCH /admin/content/{id}` | Catálogo: listar (`?kind=`, `?status=`, `?q=`), criar rascunho, ler e editar (com a `version` que você abriu) |
+| `POST /admin/content/{id}/submit` · `approve` · `reject` · `archive` · `restore` | Fluxo de revisão. `approve` leva a `version` revisada e é recusado para quem fez a última edição; `reject` leva o comentário |
+| `GET /admin/users`, `PATCH /admin/users/{id}` | Usuários e perfis (mudar perfil: só administrador, e nunca o próprio) |
+| `GET /admin/audit` | Registro das alterações administrativas |
 | `GET /health`, `GET /health/db` | Saúde do serviço e do banco (fora do prefixo) |
 
-Erros vêm como `{"detail": {"message": "...", "errors": {"campo": "..."}}}`, com mensagens prontas para a tela.
+Erros vêm como `{"detail": {"message": "...", "errors": {"campo": "..."}}}`, com mensagens prontas para a tela. Datas vêm sempre em UTC, com fuso (`2026-11-10T22:52:00Z`), no SQLite e no PostgreSQL.
 
 Exemplo de evento (o XP **não** vai no corpo; se for, é ignorado):
 
@@ -78,19 +89,36 @@ Exemplo de evento (o XP **não** vai no corpo; se for, é ignorado):
 
 No Desafio Relâmpago (`ref_id` `lightning:<rodada>`), o evento também leva `total` (perguntas da rodada): o XP é proporcional aos acertos e zero abaixo de 60%, como no app.
 
+O `ref_id` precisa existir no catálogo e estar publicado; senão o evento fica guardado, mas vale 0 XP. O XP-base da fase e o número de perguntas da rodada vêm do catálogo — os valores enviados pelo app não decidem nada.
+
+## Perfis e painel
+
+Perfis: `student`, `guardian`, `teacher`, `editor`, `reviewer`, `moderator`, `support` e `admin`. O que cada um pode fazer está em [`permissions.py`](src/kivo_api/permissions.py), e `GET /me` devolve as permissões de quem pediu. O primeiro administrador nasce pela linha de comando (crie a conta antes, pelo app ou por `POST /auth/signup`); daí em diante, pelo [painel](../../apps/admin/README.md):
+
+```bash
+python -m kivo_api.manage set-role voce@exemplo.com admin
+```
+
+O conteúdo segue *rascunho → em revisão → publicado*. A versão publicada continua no ar enquanto um rascunho novo é revisado, e toda alteração entra na auditoria.
+
 ## Estrutura
 
 ```
 src/kivo_api/
   main.py          app (create_app), CORS e cabeçalhos de segurança
   config.py        variáveis KIVO_* (em produção, recusa segredo fraco e SQLite)
-  db.py, models.py banco: users, refresh_tokens, progress_events
+  db.py, models.py banco: users, refresh_tokens, progress_events, content_items, audit_log
   security.py      Argon2id, JWT de acesso, token de renovação opaco
-  sessions.py      emissão, rotação com detecção de reuso, revogação
+  sessions.py      emissão, rotação com detecção de reuso (tolerância de 30 s), revogação
+  permissions.py   o que cada perfil pode fazer (RBAC)
+  catalog.py       catálogo: validação por tipo, revisão, versões e auditoria
+  catalog.json     conteúdo do app exportado (gerado em apps/mobile; não edite à mão)
+  seed.py          importa o catalog.json como publicado
+  manage.py        linha de comando: set-role
   ratelimit.py     tentativas de senha por e-mail + IP
   rules.py         regras de XP e nível (porte 1:1 do app, com os mesmos casos de teste)
   validation.py    validação de cadastro (mesmas mensagens do app)
-  progress.py      eventos → XP, resumo e sequência de dias
+  progress.py      eventos → XP (só para conteúdo publicado), resumo e sequência de dias
   routers/         rotas HTTP
 migrations/        Alembic
 tests/             pytest (SQLite e PostgreSQL)
@@ -99,6 +127,6 @@ tests/             pytest (SQLite e PostgreSQL)
 ## Produção (quando houver deploy)
 
 - `KIVO_ENV=prod`, `KIVO_JWT_SECRET` forte (32+ caracteres), `KIVO_DATABASE_URL` do PostgreSQL e `KIVO_CORS_ORIGINS` com os domínios oficiais. Com valores inseguros a API não sobe.
-- `alembic upgrade head` antes de cada versão.
+- `alembic upgrade head && python -m kivo_api.seed` antes de cada versão (sem catálogo publicado, nenhuma ação dá XP).
 - Atrás de proxy: `uvicorn ... --proxy-headers --forwarded-allow-ips=<ip do proxy>` (o limite de tentativas usa o IP de quem chama) e limite de tamanho do corpo no proxy.
 - O limite de tentativas fica em memória (vale por processo). Com várias instâncias, ele passa para o Redis.

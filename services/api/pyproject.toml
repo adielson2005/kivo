@@ -33,6 +33,10 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+# Conteúdo exportado do app (apps/mobile/src/content), importado por `python -m kivo_api.seed`.
+kivo_api = ["catalog.json"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"

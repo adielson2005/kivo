@@ -60,16 +60,22 @@ async def rotate(
     token = await session.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(raw)))
     if token is None or token.revoked_at is not None:
         raise RefreshError
-    if token.used_at is not None:
-        await revoke_family(session, token.family_id, current)
-        await session.commit()
-        raise RefreshError
     if as_utc(token.expires_at) <= current:
         raise RefreshError
+    if token.used_at is not None:
+        reused_after = (current - as_utc(token.used_at)).total_seconds()
+        if reused_after > settings.refresh_reuse_seconds:
+            # Token já trocado aparecendo bem depois: pode ter sido copiado. Derruba a sessão inteira.
+            await revoke_family(session, token.family_id, current)
+            await session.commit()
+            raise RefreshError
+        # Renovações quase juntas (abas, pedidos em paralelo): outro par, na mesma sessão.
     user = await session.get(User, token.user_id)
     if user is None:
         raise RefreshError
-    token.used_at = current
+    if token.used_at is None:
+        # Só a primeira troca marca a hora: reusos não esticam a tolerância.
+        token.used_at = current
     pair = await issue_tokens(session, user, settings, family_id=token.family_id, now=current)
     await session.commit()
     return user, pair

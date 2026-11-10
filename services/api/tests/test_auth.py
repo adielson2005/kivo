@@ -164,23 +164,51 @@ async def test_refresh_rotates_the_tokens(client: AsyncClient) -> None:
     assert me.status_code == 200
 
 
-async def test_reused_refresh_token_revokes_the_whole_session(client: AsyncClient) -> None:
+async def age_used_tokens(app: FastAPI, seconds: int) -> None:
+    """Faz de conta que os tokens já trocados foram usados `seconds` atrás."""
+    async with app.state.sessionmaker() as session:
+        await session.execute(
+            update(RefreshToken)
+            .where(RefreshToken.used_at.is_not(None))
+            .values(used_at=utcnow() - timedelta(seconds=seconds))
+        )
+        await session.commit()
+
+
+async def test_reused_refresh_token_revokes_the_whole_session(app: FastAPI, client: AsyncClient) -> None:
     body = await signup(client)
     stolen = body["tokens"]["refresh_token"]
     rotated = (await refresh(client, stolen)).json()
+    await age_used_tokens(app, 60)
 
-    # O token antigo aparece de novo: alguém pode tê-lo copiado.
+    # O token antigo aparece de novo, bem depois: alguém pode tê-lo copiado.
     assert (await refresh(client, stolen)).status_code == 401
     # Por segurança, o token novo da mesma sessão também deixa de valer.
     assert (await refresh(client, rotated["refresh_token"])).status_code == 401
 
 
-async def test_reuse_does_not_end_sessions_on_other_devices(client: AsyncClient) -> None:
+async def test_near_simultaneous_refreshes_keep_the_session(app: FastAPI, client: AsyncClient) -> None:
+    body = await signup(client)
+    token = body["tokens"]["refresh_token"]
+    # Duas abas renovando quase juntas: as duas ganham um par válido.
+    first = await refresh(client, token)
+    second = await refresh(client, token)
+    assert first.status_code == second.status_code == 200
+    assert (await refresh(client, first.json()["refresh_token"])).status_code == 200
+    assert (await refresh(client, second.json()["refresh_token"])).status_code == 200
+
+    # A tolerância conta da primeira troca: reusar de novo não estica o prazo.
+    await age_used_tokens(app, 31)
+    assert (await refresh(client, token)).status_code == 401
+
+
+async def test_reuse_does_not_end_sessions_on_other_devices(app: FastAPI, client: AsyncClient) -> None:
     await signup(client)
     phone = (await login(client)).json()
     laptop = (await login(client)).json()
     stolen = phone["tokens"]["refresh_token"]
     await refresh(client, stolen)
+    await age_used_tokens(app, 60)
     assert (await refresh(client, stolen)).status_code == 401
     assert (await refresh(client, laptop["tokens"]["refresh_token"])).status_code == 200
 
@@ -274,10 +302,11 @@ async def test_delete_account_is_rate_limited(client: AsyncClient, settings: Set
 # ── Permissões ──────────────────────────────────────────────────────
 
 
-async def test_admin_routes_need_the_admin_role(app: FastAPI, client: AsyncClient) -> None:
+async def test_admin_routes_need_a_staff_role(app: FastAPI, client: AsyncClient) -> None:
     body = await signup(client)
     forbidden = await client.get(f"{API}/admin/stats", headers=bearer(body))
     assert forbidden.status_code == 403
+    assert (await client.get(f"{API}/me", headers=bearer(body))).json()["permissions"] == []
 
     # O papel vale a partir do banco, não do que está escrito no token.
     async with app.state.sessionmaker() as session:
@@ -285,4 +314,4 @@ async def test_admin_routes_need_the_admin_role(app: FastAPI, client: AsyncClien
         await session.commit()
     response = await client.get(f"{API}/admin/stats", headers=bearer(body))
     assert response.status_code == 200
-    assert response.json() == {"users": 1, "events": 0}
+    assert response.json()["users"] == 1

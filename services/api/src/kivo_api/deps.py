@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .config import Settings
 from .db import get_session
 from .models import User
+from .permissions import Perm, can
 from .ratelimit import LoginLimiter
 from .security import Passwords, decode_access_token
 from .validation import normalize_email
@@ -82,14 +83,27 @@ async def current_user(
 CurrentUser = Annotated[User, Depends(current_user)]
 
 
+def forbidden() -> HTTPException:
+    return HTTPException(status.HTTP_403_FORBIDDEN, detail={"message": "Você não tem permissão para isso."})
+
+
 def require_roles(*roles: str) -> Callable[[User], Awaitable[User]]:
     """Exige um dos papéis. Ex.: `Depends(require_roles("admin"))`."""
 
     async def check(user: CurrentUser) -> User:
         if user.role not in roles:
-            raise HTTPException(
-                status.HTTP_403_FORBIDDEN, detail={"message": "Você não tem permissão para isso."}
-            )
+            raise forbidden()
+        return user
+
+    return check
+
+
+def require(perm: Perm) -> Callable[[User], Awaitable[User]]:
+    """Exige uma permissão do perfil (permissions.py). Ex.: `Depends(require(Perm.CONTENT_EDIT))`."""
+
+    async def check(user: CurrentUser) -> User:
+        if not can(user.role, perm):
+            raise forbidden()
         return user
 
     return check

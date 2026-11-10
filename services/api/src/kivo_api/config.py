@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     jwt_issuer: str = "kivo-api"
     access_token_minutes: int = Field(15, ge=1, le=60)
     refresh_token_days: int = Field(30, ge=1, le=90)
+    # Duas renovações quase juntas com o mesmo token (abas, pedidos em paralelo) não são roubo:
+    # dentro deste intervalo, o reuso ganha outro par em vez de derrubar a sessão.
+    refresh_reuse_seconds: int = Field(30, ge=0, le=300)
 
     # Origens do app em desenvolvimento (Expo Web). Em produção, só os domínios oficiais.
     cors_origins: list[str] = Field(

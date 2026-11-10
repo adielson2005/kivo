@@ -1,12 +1,16 @@
-"""Atalhos dos testes: configuração, cadastro, login e eventos de progresso."""
+"""Atalhos dos testes: configuração, cadastro, login, eventos de progresso, catálogo e perfis."""
 
 import os
 import uuid
 from typing import Any
 
+from fastapi import FastAPI
 from httpx import AsyncClient, Response
+from sqlalchemy import update
 
 from kivo_api.config import Settings
+from kivo_api.db import utcnow
+from kivo_api.models import ContentItem, User
 
 API = "/api/v1"
 PASSWORD = "segredo123"
@@ -69,3 +73,49 @@ async def summary(client: AsyncClient, auth: dict[str, Any], today: str | None =
     assert response.status_code == 200, response.text
     body: dict[str, Any] = response.json()
     return body
+
+
+# ── Catálogo e perfis ───────────────────────────────────────────────
+
+LESSON = {"title": "Aula", "steps": [{"kind": "summary", "points": ["x"], "whereToUse": "y"}]}
+TERM = {"name": "Termo", "simple": "Explicação simples."}
+PROFESSION = {"name": "Profissão", "area": "dev"}
+QUICK = {"question": "Pergunta?", "options": [{"id": "a"}, {"id": "b"}], "correct": "a", "conceptId": "c"}
+
+
+def game_level(xp: int, questions: int = 0) -> dict[str, Any]:
+    level: dict[str, Any] = {"title": "Fase", "xp": xp}
+    if questions:
+        level["questions"] = [{"id": f"p{i}"} for i in range(questions)]
+    return level
+
+
+async def seed_content(app: FastAPI, items: list[tuple[str, str, dict[str, Any]]]) -> None:
+    """Itens já publicados no catálogo (como depois da importação)."""
+    now = utcnow()
+    async with app.state.sessionmaker() as session:
+        for kind, ref, data in items:
+            session.add(
+                ContentItem(
+                    kind=kind,
+                    ref=ref,
+                    title=str(data.get("title") or data.get("name") or ref),
+                    status="published",
+                    draft_data=data,
+                    published_data=data,
+                    published_title=str(data.get("title") or data.get("name") or ref),
+                    created_at=now,
+                    updated_at=now,
+                    published_at=now,
+                )
+            )
+        await session.commit()
+
+
+async def with_role(app: FastAPI, client: AsyncClient, email: str, role: str) -> dict[str, Any]:
+    """Conta nova com um perfil do painel (o perfil vale a partir do banco, já no próximo pedido)."""
+    auth = await signup(client, email=email, name=role.title())
+    async with app.state.sessionmaker() as session:
+        await session.execute(update(User).where(User.email == email).values(role=role))
+        await session.commit()
+    return auth

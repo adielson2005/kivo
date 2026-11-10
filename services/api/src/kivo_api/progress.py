@@ -7,6 +7,9 @@ Progresso: registra eventos de aprendizagem e calcula o XP no servidor.
   melhor resultado; desafio rápido, termo e profissão só valem na primeira vez.
 - A sequência de dias usa o dia LOCAL de quem estudou (o fuso vem no horário do evento).
   Relógio adiantado não antecipa a sequência: evento "no futuro" vale como agora.
+- XP só para conteúdo publicado no catálogo (catalog.py): aula, fase, termo, profissão ou
+  desafio que não existe é registrado, mas vale 0 XP. O XP-base e o número de perguntas
+  de uma fase vêm do catálogo, não do app.
 """
 
 import uuid
@@ -16,10 +19,12 @@ from typing import Any
 from sqlalchemy import and_, distinct, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from . import catalog
 from .db import as_utc
 from .models import ProgressEvent, User
 from .rules import (
     LIGHTNING_GAME_ID,
+    MAX_GAME_LEVEL_BASE_XP,
     XP_FIRST_PROFESSION_VIEW,
     XP_FIRST_TERM_VIEW,
     XP_LESSON_COMPLETED,
@@ -71,36 +76,56 @@ async def _previous(
     return [dict(d or {}) for d in rows]
 
 
+UNKNOWN = {"unknown": True}
+
+#: Tipo de evento → tipos do catálogo que contam como "existe e está publicado".
+CATALOG_KINDS: dict[str, tuple[str, ...]] = {
+    "lesson_completed": ("lesson", "assessment"),
+    "game_level_completed": ("game_level",),
+    "quick_challenge": ("quick_challenge",),
+    "term_viewed": ("term",),
+    "profession_viewed": ("profession",),
+}
+
+
 async def _score(
     session: AsyncSession, user_id: uuid.UUID, event: EventIn, day: date
 ) -> tuple[int, dict[str, Any]]:
     data: dict[str, Any] = {"day": day.isoformat()}
+    if event.type in ("quick_challenge", "answer"):
+        data["correct"] = bool(event.correct)
+    if event.type == "answer":
+        return 0, data  # respostas alimentam a revisão; não dão XP
+
+    content = await catalog.published(session, CATALOG_KINDS[event.type], event.ref_id)
+    if content is None:
+        # Aula, fase ou termo que não existe (ou não foi publicado): fica registrado, sem XP.
+        return 0, data | UNKNOWN
     previous = await _previous(session, user_id, event.type, event.ref_id)
 
     match event.type:
         case "lesson_completed":
             return (XP_LESSON_REPLAY if previous else XP_LESSON_COMPLETED), data
         case "game_level_completed":
-            if event.base_xp is None or event.mistakes is None:  # já barrado por event_error
-                return 0, data
+            mistakes = event.mistakes or 0
             game_id = event.ref_id.split(":", 1)[0]
-            earned = level_xp(game_id, event.base_xp, event.mistakes, event.total)
+            # XP-base e perguntas da fase vêm do catálogo: o app não decide quanto vale.
+            base = min(int(content.get("xp", 0)), MAX_GAME_LEVEL_BASE_XP)
+            questions = content.get("questions")
+            total = len(questions) if game_id == LIGHTNING_GAME_ID and isinstance(questions, list) else None
+            earned = level_xp(game_id, base, mistakes, total)
             best = max((int(p.get("level_xp", 0)) for p in previous), default=0)
-            data |= {"base_xp": event.base_xp, "mistakes": event.mistakes, "level_xp": earned}
-            if event.total is not None:
-                data["total"] = event.total
+            data |= {"base_xp": base, "mistakes": mistakes, "level_xp": earned}
+            if total is not None:
+                data["total"] = total
             return max(0, earned - best), data
         case "quick_challenge":
-            data["correct"] = bool(event.correct)
             already = any(p.get("correct") for p in previous)
             return (XP_QUICK_CHALLENGE_CORRECT if event.correct and not already else 0), data
         case "term_viewed":
             return (0 if previous else XP_FIRST_TERM_VIEW), data
         case "profession_viewed":
             return (0 if previous else XP_FIRST_PROFESSION_VIEW), data
-        case "answer":
-            data["correct"] = bool(event.correct)
-            return 0, data
     return 0, data  # pragma: no cover — os tipos são validados pelo schema
 
 

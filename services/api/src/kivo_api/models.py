@@ -7,7 +7,6 @@ from typing import Any
 from sqlalchemy import (
     JSON,
     CheckConstraint,
-    DateTime,
     ForeignKey,
     Index,
     Integer,
@@ -19,10 +18,20 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from .db import Base
+from .db import Base, UtcDateTime, utcnow
 
-ROLES = ("student", "guardian", "editor", "admin")
+#: Perfis da especificação: aluno, responsável, professor, editor, revisor técnico,
+#: moderador, suporte e administrador. O que cada um pode fazer: permissions.py.
+ROLES = ("student", "guardian", "teacher", "editor", "reviewer", "moderator", "support", "admin")
 AGE_GROUPS = ("kids", "teens", "adults")
+CONTENT_KINDS = ("lesson", "assessment", "game_level", "term", "profession", "quick_challenge")
+CONTENT_STATUSES = ("draft", "review", "published", "archived")
+
+
+def _one_of(column: str, values: tuple[str, ...]) -> str:
+    return f"{column} IN ({', '.join(repr(v) for v in values)})"
+
+
 EVENT_TYPES = (
     "lesson_completed",
     "game_level_completed",
@@ -33,12 +42,14 @@ EVENT_TYPES = (
 )
 
 JsonType = JSON().with_variant(JSONB(), "postgresql")
+#: Para colunas que podem não ter valor: None vira NULL do SQL, não o JSON `null`.
+NullableJson = JSON(none_as_null=True).with_variant(JSONB(none_as_null=True), "postgresql")
 
 
 class User(Base):
     __tablename__ = "users"
     __table_args__ = (
-        CheckConstraint("role IN ('student', 'guardian', 'editor', 'admin')", name="role"),
+        CheckConstraint(_one_of("role", ROLES), name="role"),
         CheckConstraint("age_group IS NULL OR age_group IN ('kids', 'teens', 'adults')", name="age_group"),
     )
 
@@ -49,7 +60,7 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(16), default="student")
     age_group: Mapped[str | None] = mapped_column(String(8), default=None)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
 
 
 class RefreshToken(Base):
@@ -62,10 +73,10 @@ class RefreshToken(Base):
     # Todos os tokens de uma mesma sessão compartilham a família: reuso derruba a família inteira.
     family_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
-    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    expires_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    used_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
+    revoked_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
 
 
 class ProgressEvent(Base):
@@ -83,7 +94,65 @@ class ProgressEvent(Base):
     client_event_id: Mapped[uuid.UUID] = mapped_column(Uuid)
     type: Mapped[str] = mapped_column(String(32))
     ref_id: Mapped[str] = mapped_column(String(128))
-    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    occurred_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    received_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
     xp: Mapped[int] = mapped_column(Integer, default=0)
     data: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+
+
+class ContentItem(Base):
+    """
+    Conteúdo editado no painel: aulas, provas, fases dos jogos, termos, profissões e desafios.
+
+    `draft_data` é a cópia de trabalho; `published_data`, o que está no ar. Editar algo já
+    publicado não tira a versão publicada do ar: ela só muda quando a revisão aprova.
+    """
+
+    __tablename__ = "content_items"
+    __table_args__ = (
+        UniqueConstraint("kind", "ref", name="uq_content_items_kind_ref"),
+        CheckConstraint(_one_of("kind", CONTENT_KINDS), name="kind"),
+        CheckConstraint(_one_of("status", CONTENT_STATUSES), name="status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    kind: Mapped[str] = mapped_column(String(32))
+    #: Id usado pelo app e pelos eventos de progresso (ex.: "algoritmos", "bug-hunt:3").
+    ref: Mapped[str] = mapped_column(String(128))
+    title: Mapped[str] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(16), default="draft")
+    draft_data: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    published_data: Mapped[dict[str, Any] | None] = mapped_column(NullableJson, default=None)
+    #: Título da versão no ar (o `title` acompanha o rascunho).
+    published_title: Mapped[str | None] = mapped_column(String(200), default=None)
+    #: Sobe a cada edição: quem salva com uma versão antiga recebe 409 em vez de apagar o trabalho alheio.
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    review_note: Mapped[str | None] = mapped_column(String(1000), default=None)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+    #: Quem fez a última edição (a revisão precisa ser de outra pessoa).
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), default=None
+    )
+    published_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
+    published_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), default=None
+    )
+
+
+class AuditEntry(Base):
+    """Registro das alterações administrativas: quem fez, o quê, em quê e quando."""
+
+    __tablename__ = "audit_log"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow, index=True)
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), default=None, index=True
+    )
+    #: E-mail de quem fez, guardado na hora (a conta pode deixar de existir depois).
+    actor_email: Mapped[str | None] = mapped_column(String(254), default=None)
+    action: Mapped[str] = mapped_column(String(48))
+    target_type: Mapped[str] = mapped_column(String(32))
+    target_id: Mapped[str] = mapped_column(String(160))
+    details: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)

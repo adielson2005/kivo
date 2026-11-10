@@ -6,20 +6,43 @@ Aplicação FastAPI. Para rodar:
 A documentação interativa fica em /docs.
 """
 
+import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from . import __version__
+from . import __version__, catalog
 from .config import Settings, get_settings
 from .db import make_engine, make_sessionmaker
 from .ratelimit import LoginLimiter
-from .routers import admin, auth, health, me, progress
+from .routers import admin, auth, content, health, me, progress
 from .security import Passwords
 
 API_PREFIX = "/api/v1"
+
+logger = logging.getLogger("kivo_api")
+
+
+async def warn_if_catalog_is_empty(sessionmaker: async_sessionmaker[AsyncSession]) -> None:
+    """
+    Só conteúdo publicado dá XP. Com o catálogo vazio, toda ação valeria 0 XP sem ninguém
+    entender por quê — então a API avisa alto ao subir.
+    """
+    try:
+        async with sessionmaker() as session:
+            published = await catalog.published_count(session)
+    except SQLAlchemyError:
+        logger.warning("Não deu para ler o catálogo. As migrações rodaram? (alembic upgrade head)")
+        return
+    if published == 0:
+        logger.warning(
+            "Catálogo vazio: nenhum conteúdo publicado, então nenhuma ação dá XP. "
+            "Importe o conteúdo do app com: python -m kivo_api.seed"
+        )
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -27,7 +50,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     engine = make_engine(config.database_url)
 
     @asynccontextmanager
-    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        await warn_if_catalog_is_empty(app.state.sessionmaker)
         yield
         await engine.dispose()
 
@@ -65,6 +89,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     app.include_router(health.router)
-    for module in (auth, me, progress, admin):
+    for module in (auth, me, progress, content, admin):
         app.include_router(module.router, prefix=API_PREFIX)
     return app
