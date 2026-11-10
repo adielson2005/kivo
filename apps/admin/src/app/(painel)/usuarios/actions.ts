@@ -4,12 +4,14 @@ import { revalidatePath } from 'next/cache';
 
 import { ApiError } from '@/lib/api-core';
 import { ROLE_LABELS } from '@/lib/labels';
+import { isId } from '@/lib/schemas';
 import { api } from '@/lib/session';
 import type { ActionState, Role } from '@/lib/types';
 
 const ROLES = Object.keys(ROLE_LABELS) as Role[];
 
 export async function changeRole(userId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  if (!isId(userId)) return { message: 'Pedido inválido. Recarregue a página e tente de novo.' };
   const role = form.get('role');
   if (typeof role !== 'string' || !ROLES.includes(role as Role)) return { message: 'Escolha um perfil.' };
   try {

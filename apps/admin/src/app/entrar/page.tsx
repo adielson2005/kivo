@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { Alert } from '@/components/ui';
+import { one } from '@/lib/schemas';
 
 import { LoginForm } from './LoginForm';
 
@@ -11,8 +12,8 @@ const REASONS: Record<string, string> = {
   'sem-acesso': 'Sua conta não tem acesso ao painel. Peça um perfil a um administrador.',
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ motivo?: string }> }) {
-  const { motivo } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ motivo?: string | string[] }> }) {
+  const motivo = one((await searchParams).motivo);
   const reason = motivo ? REASONS[motivo] : undefined;
 
   return (

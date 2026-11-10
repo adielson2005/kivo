@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { RoleForm } from '@/components/RoleForm';
 import { Card, EmptyState, inputClass, PageHeader } from '@/components/ui';
 import { formatDate, ROLE_HINTS, ROLE_LABELS } from '@/lib/labels';
+import { one } from '@/lib/schemas';
 import { api, can, requirePermission } from '@/lib/session';
 import type { AdminUser, Page, Role } from '@/lib/types';
 
@@ -12,9 +13,13 @@ export const metadata: Metadata = { title: 'Usuários e perfis' };
 
 const ROLES = Object.keys(ROLE_LABELS) as Role[];
 
-export default async function UsersPage({ searchParams }: { searchParams: Promise<{ q?: string; perfil?: string }> }) {
+type Search = Record<'q' | 'perfil', string | string[] | undefined>;
+
+export default async function UsersPage({ searchParams }: { searchParams: Promise<Search> }) {
   const me = await requirePermission('users.read');
-  const { q, perfil } = await searchParams;
+  const search = await searchParams;
+  const q = one(search.q);
+  const perfil = one(search.perfil);
   const role = ROLES.includes(perfil as Role) ? (perfil as Role) : undefined;
   const users = await api<Page<AdminUser>>('/api/v1/admin/users', {
     query: { q: q?.trim().slice(0, 100) || undefined, role, limit: 100 },

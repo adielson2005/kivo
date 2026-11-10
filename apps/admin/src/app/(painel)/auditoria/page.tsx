@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { EmptyState, PageHeader } from '@/components/ui';
 import { auditLabel, formatDate, ROLE_LABELS } from '@/lib/labels';
+import { one } from '@/lib/schemas';
 import { api, requirePermission } from '@/lib/session';
 import type { AuditEntry, Page, Role } from '@/lib/types';
 
@@ -21,9 +22,9 @@ function describe(entry: AuditEntry): string {
   return '';
 }
 
-export default async function AuditPage({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
+export default async function AuditPage({ searchParams }: { searchParams: Promise<{ pagina?: string | string[] }> }) {
   await requirePermission('audit.read');
-  const page = Math.max(1, Number((await searchParams).pagina) || 1);
+  const page = Math.max(1, Math.floor(Number(one((await searchParams).pagina))) || 1);
   const log = await api<Page<AuditEntry>>('/api/v1/admin/audit', {
     query: { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
   });

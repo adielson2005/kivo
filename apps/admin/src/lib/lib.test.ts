@@ -3,8 +3,39 @@ import { describe, expect, it } from 'vitest';
 import { toApiError } from './api-core';
 import { KIND_LABELS, ROLE_HINTS, ROLE_LABELS, STATUS_LABELS } from './labels';
 import { navFor } from './navigation';
-import { issuesToErrors, KINDS, loginSchema, newContentSchema, parseJsonObject, templateFor } from './schemas';
+import {
+  isId,
+  issuesToErrors,
+  isVersion,
+  KINDS,
+  loginSchema,
+  newContentSchema,
+  one,
+  parseJsonObject,
+  templateFor,
+} from './schemas';
 import type { Perm } from './types';
+
+describe('o que chega do navegador', () => {
+  it('só um UUID segue para a API como id', () => {
+    expect(isId('7b7334b3-3bac-42b2-8a87-a51f2b2b1c84')).toBe(true);
+    for (const bad of ['../../users/x', '7b7334b3', '', 12, null, undefined, ['7b7334b3-3bac-42b2-8a87-a51f2b2b1c84']]) {
+      expect(isId(bad)).toBe(false);
+    }
+  });
+
+  it('a versão é um número inteiro a partir de 1', () => {
+    expect(isVersion(3)).toBe(true);
+    for (const bad of [0, -1, 1.5, '2', Number.NaN, null]) expect(isVersion(bad)).toBe(false);
+  });
+
+  it('parâmetro repetido na URL vale o primeiro', () => {
+    expect(one(['a', 'b'])).toBe('a');
+    expect(one('a')).toBe('a');
+    expect(one(undefined)).toBeUndefined();
+    expect(one([])).toBeUndefined();
+  });
+});
 
 describe('formulários', () => {
   it('entrar: e-mail e senha obrigatórios, com mensagens em português', () => {

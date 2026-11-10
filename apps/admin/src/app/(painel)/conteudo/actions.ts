@@ -10,9 +10,22 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { ApiError } from '@/lib/api-core';
-import { contentSchema, issuesToErrors, newContentSchema, parseJsonObject, reviewNoteSchema } from '@/lib/schemas';
+import {
+  contentSchema,
+  isId,
+  issuesToErrors,
+  isVersion,
+  newContentSchema,
+  parseJsonObject,
+  reviewNoteSchema,
+} from '@/lib/schemas';
 import { api } from '@/lib/session';
 import type { ActionState, ContentDetail } from '@/lib/types';
+
+const STEPS = ['submit', 'archive', 'restore'] as const;
+
+/** Id, versão ou passo que não vieram como o painel manda: alguém mexeu no pedido. */
+const INVALID: ActionState = { message: 'Pedido inválido. Recarregue a página e tente de novo.' };
 
 const failed = (error: unknown): ActionState => {
   if (error instanceof ApiError) return { message: error.message, errors: error.fields };
@@ -43,6 +56,7 @@ export async function createContent(_prev: ActionState, form: FormData): Promise
 }
 
 export async function saveContent(id: string, version: number, _prev: ActionState, form: FormData): Promise<ActionState> {
+  if (!isId(id) || !isVersion(version)) return INVALID;
   const parsed = contentSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { message: 'Confira os campos.', errors: issuesToErrors(parsed.error) };
   const data = parseJsonObject(parsed.data.data);
@@ -58,7 +72,8 @@ export async function saveContent(id: string, version: number, _prev: ActionStat
   done(id, 'salvo');
 }
 
-export async function moveContent(id: string, step: 'submit' | 'archive' | 'restore'): Promise<ActionState> {
+export async function moveContent(id: string, step: (typeof STEPS)[number]): Promise<ActionState> {
+  if (!isId(id) || !STEPS.includes(step)) return INVALID;
   try {
     await api(`/api/v1/admin/content/${id}/${step}`, { method: 'POST' });
   } catch (error) {
@@ -69,6 +84,7 @@ export async function moveContent(id: string, step: 'submit' | 'archive' | 'rest
 
 /** Aprovar vale para a versão que a pessoa leu: se o texto mudou depois, a API recusa. */
 export async function approveContent(id: string, version: number): Promise<ActionState> {
+  if (!isId(id) || !isVersion(version)) return INVALID;
   try {
     await api(`/api/v1/admin/content/${id}/approve`, { method: 'POST', body: { version } });
   } catch (error) {
@@ -78,6 +94,7 @@ export async function approveContent(id: string, version: number): Promise<Actio
 }
 
 export async function rejectContent(id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  if (!isId(id)) return INVALID;
   const parsed = reviewNoteSchema.safeParse({ note: form.get('note') });
   if (!parsed.success) return { errors: issuesToErrors(parsed.error) };
   try {

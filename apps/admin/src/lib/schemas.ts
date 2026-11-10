@@ -59,6 +59,21 @@ export const reviewNoteSchema = z.object({
 
 export const prettyJson = (value: unknown) => JSON.stringify(value, null, 2);
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * As ações do servidor são endereços públicos: os argumentos (inclusive os presos com .bind)
+ * vêm do navegador e podem ter sido trocados. Um id só segue para a API se for um UUID.
+ */
+export const isId = (value: unknown): value is string => typeof value === 'string' && UUID.test(value);
+
+export const isVersion = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1;
+
+/** Parâmetro repetido na URL (?q=a&q=b) chega como lista: vale o primeiro. */
+export const one = (value: string | string[] | undefined): string | undefined =>
+  Array.isArray(value) ? value[0] : value;
+
 /** Erros do Zod no mesmo formato dos erros por campo da API ({ campo: mensagem }). */
 export function issuesToErrors(error: z.ZodError): Record<string, string> {
   const errors: Record<string, string> = {};

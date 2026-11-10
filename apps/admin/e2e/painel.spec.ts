@@ -122,6 +122,19 @@ test('dados fora do formato não viram rascunho: a API diz o que falta', async (
   await expect(page).toHaveURL(/\/conteudo\/novo/);
 });
 
+test('endereço mexido à mão não derruba a página', async ({ page }) => {
+  await signIn(page, EDITOR);
+
+  // Parâmetros repetidos ou sem sentido: a lista abre com o que der para aproveitar.
+  await page.goto('/conteudo?tipo=term&tipo=lesson&q=api&q=x&pagina=abc&situacao=nada');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Conteúdo');
+  await expect(page.getByLabel('Tipo')).toHaveValue('term');
+
+  // Item que não existe: página de "não encontramos", não um erro.
+  await page.goto('/conteudo/nao-e-um-id');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Não encontramos esta página');
+});
+
 test('conta sem perfil do painel não entra', async ({ page, request }) => {
   const email = `aluna-${Date.now()}@kivo.test`;
   const signup = await request.post(`${API}/api/v1/auth/signup`, { data: { name: 'Aluna', email, password: PASSWORD } });

@@ -133,6 +133,7 @@ e2e/                    Playwright
 - O navegador **nunca vê os tokens** nem fala direto com a API: eles ficam em cookies `HttpOnly`, `SameSite=Lax`, e as chamadas saem do servidor do painel.
 - O token de acesso dura 15 min; o `proxy.ts` renova sozinho com o de renovação. Se a API recusar, a pessoa volta para a tela de entrada.
 - Esconder um botão não é segurança: cada rota da API confere a permissão do perfil no banco, a cada pedido.
+- O que chega do navegador nas ações (id do item, versão, passo do fluxo) é conferido no servidor do painel antes de virar uma chamada à API.
 
 ## Produção (quando houver deploy)
 

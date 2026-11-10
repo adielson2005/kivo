@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import { ButtonLink, EmptyState, inputClass, PageHeader, StatusBadge } from '@/components/ui';
 import { formatDate, KIND_LABELS, STATUS_LABELS } from '@/lib/labels';
-import { KINDS } from '@/lib/schemas';
+import { KINDS, one } from '@/lib/schemas';
 import { api, can, requirePermission } from '@/lib/session';
 import type { ContentStatus, ContentSummary, Page } from '@/lib/types';
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Conteúdo' };
 const PAGE_SIZE = 25;
 const STATUSES: ContentStatus[] = ['draft', 'review', 'published', 'archived'];
 
-type Search = { tipo?: string; situacao?: string; q?: string; pagina?: string };
+type Search = Record<'tipo' | 'situacao' | 'q' | 'pagina', string | string[] | undefined>;
 
 const pick = <T extends string>(value: string | undefined, allowed: readonly T[]) =>
   allowed.includes(value as T) ? (value as T) : undefined;
@@ -20,10 +20,10 @@ const pick = <T extends string>(value: string | undefined, allowed: readonly T[]
 export default async function ContentListPage({ searchParams }: { searchParams: Promise<Search> }) {
   const me = await requirePermission('content.read');
   const search = await searchParams;
-  const kind = pick(search.tipo, KINDS);
-  const status = pick(search.situacao, STATUSES);
-  const q = search.q?.trim().slice(0, 100) || undefined;
-  const page = Math.max(1, Number(search.pagina) || 1);
+  const kind = pick(one(search.tipo), KINDS);
+  const status = pick(one(search.situacao), STATUSES);
+  const q = one(search.q)?.trim().slice(0, 100) || undefined;
+  const page = Math.max(1, Math.floor(Number(one(search.pagina))) || 1);
 
   const data = await api<Page<ContentSummary>>('/api/v1/admin/content', {
     query: { kind, status, q, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },

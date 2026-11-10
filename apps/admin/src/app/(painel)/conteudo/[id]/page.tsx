@@ -7,7 +7,7 @@ import { RejectForm, StepButton } from '@/components/content/Workflow';
 import { Alert, Card, PageHeader, StatusBadge } from '@/components/ui';
 import { ApiError } from '@/lib/api-core';
 import { formatDate, KIND_LABELS } from '@/lib/labels';
-import { prettyJson } from '@/lib/schemas';
+import { one, prettyJson } from '@/lib/schemas';
 import { api, requirePermission } from '@/lib/session';
 import type { ContentDetail } from '@/lib/types';
 
@@ -39,11 +39,11 @@ export default async function ContentDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ feito?: string }>;
+  searchParams: Promise<{ feito?: string | string[] }>;
 }) {
   await requirePermission('content.read');
   const { id } = await params;
-  const { feito } = await searchParams;
+  const feito = one((await searchParams).feito);
   const item = await load(id);
   const has = (action: ContentDetail['actions'][number]) => item.actions.includes(action);
   const done = feito ? DONE[feito] : undefined;
