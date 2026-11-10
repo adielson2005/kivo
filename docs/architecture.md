@@ -14,12 +14,12 @@
 
 - **Mobile** (TypeScript): experiência, conteúdo em cache, estado local de UI. Nunca decide XP, plano ou permissão no produto final.
 - **API** (Python/FastAPI): regras de negócio, autorização em toda rota, progresso, missões, conquistas, pagamentos e IA.
-- **Admin** (Next.js): consome a mesma API; nada de acesso direto ao banco.
+- **Admin** (Next.js): consome a mesma API; nada de acesso direto ao banco. O navegador fala só com o servidor do painel, que guarda a sessão em cookies `HttpOnly` e chama a API.
 - **Runner**: execução de código em ambiente isolado (microVM/container com limites), fora do servidor da API.
 
 ## O que existe hoje
 
-`apps/mobile` e o começo de `services/api` (contas, sessões e progresso — ver abaixo). Com `EXPO_PUBLIC_API_URL`, o app usa contas da API e sincroniza o progresso; sem ela (APK de prévia), tudo fica no aparelho (ADR 0011). No app, as regras que o servidor repete estão em módulos puros e testados:
+`apps/mobile`, `services/api` (contas, sessões, progresso e catálogo de conteúdo — ver abaixo) e o começo de `apps/admin` (painel: conteúdo com revisão, perfis e auditoria). Com `EXPO_PUBLIC_API_URL`, o app usa contas da API e sincroniza o progresso; sem ela (APK de prévia), tudo fica no aparelho (ADR 0011). No app, as regras que o servidor repete estão em módulos puros e testados:
 
 | Camada | Pasta | Papel |
 |---|---|---|
@@ -51,15 +51,17 @@ O app responde na hora e funciona offline; o servidor recebe o resultado bruto (
 
 | Módulo | Papel |
 |---|---|
-| `routers/` | Rotas em `/api/v1`: `auth`, `me`, `progress`, `admin`; `/health` fora do prefixo |
-| `deps.py` | Usuário autenticado (JWT), permissões por papel (`require_roles`), limite de tentativas |
+| `routers/` | Rotas em `/api/v1`: `auth`, `me`, `progress`, `content` (publicado, aberto), `admin` (catálogo, usuários, auditoria); `/health` fora do prefixo |
+| `deps.py`, `permissions.py` | Usuário autenticado (JWT) e permissões por perfil (`require(Perm.…)`), com o perfil lido do banco a cada pedido; limite de tentativas |
+| `catalog.py`, `seed.py` | Catálogo de conteúdo: validação por tipo, rascunho → revisão → publicado, versões, auditoria; importação do conteúdo do app (`catalog.json`) |
 | `security.py`, `sessions.py` | Argon2id; token de acesso JWT (15 min); token de renovação opaco com rotação e detecção de reuso |
-| `progress.py`, `rules.py` | Eventos → XP (porte 1:1 de `domain/levels.ts` e `services/rewards.ts`), resumo e sequência de dias |
-| `models.py`, `migrations/` | `users`, `refresh_tokens`, `progress_events` (PostgreSQL; SQLite no desenvolvimento) |
+| `progress.py`, `rules.py` | Eventos → XP (porte 1:1 de `domain/levels.ts` e `services/rewards.ts`), só para conteúdo publicado no catálogo; resumo e sequência de dias |
+| `models.py`, `migrations/` | `users`, `refresh_tokens`, `progress_events`, `content_items`, `audit_log` (PostgreSQL; SQLite no desenvolvimento) |
 
 ```
 App → POST /api/v1/progress/events   { id, type, ref_id, occurred_at, ... }   (sem XP)
       ├─ evento já recebido? → "duplicate" (não conta de novo)
+      ├─ o ref_id está publicado no catálogo? senão: guardado, com 0 XP
       ├─ rules.py: XP pelas regras do app (aula refeita, melhora na fase, 1ª vez, Relâmpago)
       └─ resposta: XP de cada evento + resumo (XP, nível, sequência no dia local)
 
@@ -67,6 +69,28 @@ App → GET /api/v1/progress/events?cursor=…   histórico em ordem, paginado (
 ```
 
 Ver [ADR 0010](adr/0010-api-contas-e-progresso.md).
+
+### Painel (`apps/admin`) e catálogo
+
+```
+Navegador ──▶ apps/admin (Next.js: Server Components + Server Actions)
+                ├─ proxy.ts: sem sessão → /entrar; token vencido → renova (cookies HttpOnly)
+                └─ lib/api-core.ts ──▶ API /api/v1/admin/*   (Bearer; a API confere a permissão)
+
+Conteúdo:  rascunho ──enviar──▶ em revisão ──aprovar (outra pessoa, versão lida)──▶ publicado
+              ▲                      │                                               │
+              └──── devolver (com comentário) ◀──┘            arquivar ◀────────────┘
+                                                            (restaurar volta ao rascunho)
+```
+
+| Pasta do painel | Papel |
+|---|---|
+| `src/proxy.ts` | Checagem rápida de sessão e renovação do token antes de cada página |
+| `src/app/entrar`, `src/app/(painel)` | Telas: entrada, início, conteúdo, revisão, usuários e perfis, auditoria. Cada página lê da API no servidor |
+| `src/app/**/actions.ts` | Server Actions: repassam à API e mostram o erro que ela devolver |
+| `src/lib` | `api-core.ts` (HTTP), `session.ts` (cookies e permissões), `schemas.ts` (Zod), `labels.ts` |
+
+O catálogo nasce do conteúdo do app: `apps/mobile/src/content/catalog.ts` gera `services/api/src/kivo_api/catalog.json` (um teste do app falha se ficarem diferentes) e `python -m kivo_api.seed` importa como publicado. **O app ainda usa o conteúdo instalado nele**; `GET /api/v1/content` já entrega o publicado para quando ele passar a ler do servidor. Ver [ADR 0012](adr/0012-painel-e-catalogo-com-revisao.md).
 
 ## Navegação
 

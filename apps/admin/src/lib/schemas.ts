@@ -1,0 +1,107 @@
+/**
+ * Validação dos formulários do painel (React Hook Form + Zod). Só o formato: as regras de
+ * negócio (o que uma aula precisa ter, quem pode aprovar) ficam na API, que responde por campo.
+ */
+import { z } from 'zod';
+
+import type { ContentKind } from './types';
+
+export const KINDS = ['lesson', 'assessment', 'game_level', 'term', 'profession', 'quick_challenge'] as const;
+
+/** Mesmo formato de id que a API aceita (ex.: "variaveis", "bug-hunt:3"). */
+export const REF_PATTERN = /^[a-z0-9][a-z0-9_-]*(:[a-z0-9][a-z0-9_-]*)?$/;
+
+export const loginSchema = z.object({
+  email: z.string().trim().min(1, 'Digite seu e-mail.').pipe(z.email('Confira o e-mail.')),
+  password: z.string().min(1, 'Digite sua senha.'),
+});
+export type LoginValues = z.infer<typeof loginSchema>;
+
+/** Converte o texto do editor em objeto JSON, com uma mensagem clara quando não dá. */
+export function parseJsonObject(text: string): { ok: true; value: Record<string, unknown> } | { ok: false; message: string } {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch (error) {
+    return { ok: false, message: `JSON inválido: ${(error as Error).message}` };
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return { ok: false, message: 'Os dados precisam ser um objeto JSON: { ... }.' };
+  }
+  return { ok: true, value: value as Record<string, unknown> };
+}
+
+const jsonObject = z.string().superRefine((text, ctx) => {
+  const parsed = parseJsonObject(text);
+  if (!parsed.ok) ctx.addIssue({ code: 'custom', message: parsed.message });
+});
+
+export const contentSchema = z.object({
+  title: z.string().trim().min(1, 'Dê um título.').max(200, 'Use até 200 caracteres.'),
+  data: jsonObject,
+});
+export type ContentValues = z.infer<typeof contentSchema>;
+
+export const newContentSchema = contentSchema.extend({
+  kind: z.enum(KINDS, 'Escolha o tipo.'),
+  ref: z
+    .string()
+    .trim()
+    .min(1, 'Dê um id.')
+    .max(128, 'Use até 128 caracteres.')
+    .regex(REF_PATTERN, 'Use minúsculas, números e hífens (fases: jogo:fase, ex.: bug-hunt:7).'),
+});
+export type NewContentValues = z.infer<typeof newContentSchema>;
+
+export const reviewNoteSchema = z.object({
+  note: z.string().trim().min(1, 'Diga o que precisa mudar.').max(1000, 'Use até 1000 caracteres.'),
+});
+
+export const prettyJson = (value: unknown) => JSON.stringify(value, null, 2);
+
+/** Erros do Zod no mesmo formato dos erros por campo da API ({ campo: mensagem }). */
+export function issuesToErrors(error: z.ZodError): Record<string, string> {
+  const errors: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.join('.') || 'form';
+    errors[key] ??= issue.message;
+  }
+  return errors;
+}
+
+/** Ponto de partida para um item novo de cada tipo (o mesmo formato do app). */
+export function templateFor(kind: ContentKind, ref: string): Record<string, unknown> {
+  const id = ref.includes(':') ? ref.split(':')[1] : ref;
+  switch (kind) {
+    case 'lesson':
+    case 'assessment':
+      return {
+        id,
+        title: '',
+        subtitle: '',
+        minutes: 4,
+        level: 'Básico',
+        kind,
+        ...(kind === 'assessment' ? { passRatio: 0.7 } : {}),
+        steps: [{ kind: 'intro', objective: '', outline: [] }],
+      };
+    case 'game_level':
+      return { id, title: '', xp: 20 };
+    case 'term':
+      return { id, name: '', category: 'Programação', simple: '', technical: '', example: '', professions: [], related: [] };
+    case 'profession':
+      return { id, name: '', area: 'dev', oneLiner: '' };
+    case 'quick_challenge':
+      return {
+        id,
+        question: '',
+        options: [
+          { id: 'a', text: '' },
+          { id: 'b', text: '' },
+        ],
+        correct: 'a',
+        explanation: '',
+        conceptId: '',
+      };
+  }
+}

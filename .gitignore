@@ -13,6 +13,11 @@ coverage/
 .env.*
 !.env.example
 .DS_Store
+# Painel (Next.js) e testes de ponta a ponta
+.next/
+next-env.d.ts
+playwright-report/
+test-results/
 # Python (services/*)
 __pycache__/
 .venv/

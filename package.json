@@ -9,6 +9,7 @@
   "scripts": {
     "mobile": "pnpm --filter @kivo/mobile start",
     "mobile:web": "pnpm --filter @kivo/mobile web",
+    "admin": "pnpm --filter @kivo/admin dev",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",

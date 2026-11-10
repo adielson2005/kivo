@@ -1,0 +1,137 @@
+import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
+
+/**
+ * O fluxo que o painel existe para garantir: quem escreve não publica sozinho.
+ * Contas de teste criadas antes (README / CI), todas com a senha E2E_PASSWORD:
+ * editor@kivo.test (editor) e revisor@kivo.test (revisor técnico).
+ */
+const API = process.env.KIVO_API_URL ?? 'http://127.0.0.1:8000';
+const PASSWORD = process.env.E2E_PASSWORD ?? 'painel-e2e-123';
+const EDITOR = 'editor@kivo.test';
+const REVIEWER = 'revisor@kivo.test';
+
+async function fillLogin(page: Page, email: string) {
+  await page.goto('/entrar');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Entrar no painel' }).click();
+}
+
+async function signIn(page: Page, email: string) {
+  await fillLogin(page, email);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Olá');
+}
+
+async function signOut(page: Page) {
+  await page.getByRole('button', { name: 'Sair', exact: true }).click();
+  await expect(page).toHaveURL(/\/entrar/);
+}
+
+/** Cria um rascunho pelo formulário e devolve o endereço da página do item. */
+async function createDraft(page: Page, kind: string, ref: string, title: string, data: object) {
+  await page.goto('/conteudo/novo');
+  await page.getByLabel('Tipo').selectOption(kind);
+  await page.getByLabel('Id', { exact: true }).fill(ref);
+  await page.getByLabel('Título').fill(title);
+  await page.getByLabel(/^Dados/).fill(JSON.stringify(data, null, 2));
+  await page.getByRole('button', { name: 'Criar rascunho' }).click();
+  await expect(page.getByText('Rascunho criado.')).toBeVisible();
+  return new URL(page.url()).pathname;
+}
+
+async function publishedRefs(request: APIRequestContext, kind: string) {
+  const response = await request.get(`${API}/api/v1/content`, { params: { kind } });
+  expect(response.ok()).toBe(true);
+  return ((await response.json()) as { ref: string }[]).map((item) => item.ref);
+}
+
+test('editor escreve, revisor aprova e só então o conteúdo é publicado', async ({ page, request }) => {
+  const ref = `e2e-aula-${Date.now()}`;
+  const title = 'Aula feita no teste';
+
+  await signIn(page, EDITOR);
+  await page.getByRole('link', { name: 'Conteúdo', exact: true }).click();
+  await page.getByRole('link', { name: 'Novo conteúdo' }).click();
+  await expect(page).toHaveURL(/\/conteudo\/novo/);
+  await createDraft(page, 'lesson', ref, title, {
+    id: ref,
+    title,
+    subtitle: 'Criada pelo Playwright',
+    minutes: 3,
+    level: 'Básico',
+    kind: 'lesson',
+    steps: [{ kind: 'summary', points: ['Um ponto'], whereToUse: 'Em qualquer lugar' }],
+  });
+
+  // Quem escreve não publica: o editor só consegue enviar para revisão.
+  await expect(page.getByRole('button', { name: 'Aprovar e publicar' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Enviar para revisão' }).click();
+  await expect(page.getByText('Enviado para revisão.')).toBeVisible();
+  expect(await publishedRefs(request, 'lesson')).not.toContain(ref);
+  await signOut(page);
+
+  await signIn(page, REVIEWER);
+  await page.getByRole('link', { name: 'Revisão', exact: true }).click();
+  await page.getByRole('link', { name: new RegExp(ref) }).click();
+  await page.getByRole('button', { name: 'Aprovar e publicar' }).click();
+  await expect(page.getByText('Aprovado e publicado.')).toBeVisible();
+
+  expect(await publishedRefs(request, 'lesson')).toContain(ref);
+});
+
+test('revisor devolve com um comentário, e quem editou vê o que mudar', async ({ page }) => {
+  const ref = `e2e-termo-${Date.now()}`;
+
+  await signIn(page, EDITOR);
+  const itemPath = await createDraft(page, 'term', ref, 'Termo de teste', {
+    id: ref,
+    name: 'Termo de teste',
+    simple: 'Uma explicação simples.',
+  });
+  await page.getByRole('button', { name: 'Enviar para revisão' }).click();
+  await expect(page.getByText('Enviado para revisão.')).toBeVisible();
+  await signOut(page);
+
+  await signIn(page, REVIEWER);
+  await page.goto(itemPath);
+  // Sem comentário não devolve: quem editou precisa saber o que mudar.
+  await page.getByRole('button', { name: 'Devolver para ajustes' }).click();
+  await expect(page.getByText('Diga o que precisa mudar.')).toBeVisible();
+  await page.getByLabel('O que precisa mudar?').fill('Faltou um exemplo do dia a dia.');
+  await page.getByRole('button', { name: 'Devolver para ajustes' }).click();
+  await expect(page.getByText('Devolvido para ajustes, com o seu comentário.')).toBeVisible();
+  await signOut(page);
+
+  await signIn(page, EDITOR);
+  await page.goto(itemPath);
+  await expect(page.getByText('Faltou um exemplo do dia a dia.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enviar para revisão' })).toBeVisible();
+});
+
+test('dados fora do formato não viram rascunho: a API diz o que falta', async ({ page }) => {
+  const ref = `e2e-invalida-${Date.now()}`;
+
+  await signIn(page, EDITOR);
+  await page.goto('/conteudo/novo');
+  await page.getByLabel('Id', { exact: true }).fill(ref);
+  await page.getByLabel('Título').fill('Aula sem etapas');
+  await page.getByLabel(/^Dados/).fill(JSON.stringify({ id: ref, title: 'Aula sem etapas', steps: [] }));
+  await page.getByRole('button', { name: 'Criar rascunho' }).click();
+
+  await expect(page.getByRole('alert').filter({ hasText: 'data.steps' })).toBeVisible();
+  await expect(page).toHaveURL(/\/conteudo\/novo/);
+});
+
+test('conta sem perfil do painel não entra', async ({ page, request }) => {
+  const email = `aluna-${Date.now()}@kivo.test`;
+  const signup = await request.post(`${API}/api/v1/auth/signup`, { data: { name: 'Aluna', email, password: PASSWORD } });
+  expect(signup.ok()).toBe(true);
+
+  await fillLogin(page, email);
+  await expect(page.getByText('Sua conta não tem acesso ao painel.')).toBeVisible();
+  await expect(page).toHaveURL(/\/entrar/);
+
+  // Sem sessão, as páginas do painel mandam para a entrada.
+  await page.goto('/conteudo');
+  await expect(page).toHaveURL(/\/entrar/);
+});

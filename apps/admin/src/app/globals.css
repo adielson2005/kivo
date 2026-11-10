@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+/*
+ * Tokens do design system Kivo Lab (os mesmos de apps/mobile/src/theme/tokens.ts).
+ * Telas usam estas cores pelo nome: bg-ivory-100, text-navy-900, bg-orange-500...
+ */
+@theme {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'JetBrains Mono', Consolas, monospace;
+
+  --color-navy-950: #060c22;
+  --color-navy-900: #0b1533;
+  --color-navy-800: #13214a;
+  --color-navy-700: #1e3063;
+  --color-navy-600: #2c4382;
+
+  --color-blue-600: #2457e6;
+  --color-blue-500: #2f6bff;
+  --color-blue-400: #7fa2ff;
+  --color-blue-100: #e4ecff;
+
+  --color-ivory-50: #fbf9f4;
+  --color-ivory-100: #f7f4ec;
+  --color-ivory-200: #efeadf;
+  --color-ivory-300: #e3ddd0;
+  --color-ivory-400: #cfc7b6;
+
+  --color-orange-600: #f06a22;
+  --color-orange-500: #ff7a2f;
+  --color-orange-100: #ffe9dc;
+
+  --color-teal-700: #0b7a6c;
+  --color-teal-100: #d7f4ee;
+
+  --color-graphite-900: #1a1f2c;
+  --color-graphite-700: #3a4152;
+  --color-graphite-500: #5a6273;
+  --color-graphite-400: #7c8396;
+
+  --color-red-600: #c9353b;
+  --color-red-100: #fce3e2;
+
+  --color-amber-700: #9a6410;
+  --color-amber-100: #fcf0d4;
+}
+
+@layer base {
+  html {
+    background: var(--color-ivory-100);
+    color: var(--color-graphite-900);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-blue-500);
+    outline-offset: 2px;
+  }
+}

@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["apps/mobile/node_modules/expo/bin/cli", "start", "apps/mobile", "--web", "--port", "8081"],
       "port": 8081
+    },
+    {
+      "name": "kivo-admin",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["apps/admin/node_modules/next/dist/bin/next", "dev", "apps/admin", "--port", "3000"],
+      "port": 3000
     }
   ]
 }

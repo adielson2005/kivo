@@ -28,7 +28,7 @@
 ## Verificado
 
 - `tsc --noEmit` (strict) sem erros; `eslint` sem problemas.
-- **169 testes passando** no app: sincronização com a API e contas (contra uma API falsa com as mesmas respostas da real), regras de domínio, integridade de todo o conteúdo (inclui: toda explicação tem fala do mascote e outro jeito de explicar; toda questão de aula tem dica; provas numeradas e com nota de corte coerente), motores dos 5 jogos, leitura em voz alta, ajustes de leitura, serviço de recompensas, planos, tela de entrada (inclui: a senha nunca é guardada), mascote e fluxos de tela da aula, das provas e dos 5 jogos.
+- **171 testes passando** no app: catálogo exportado para o servidor igual ao conteúdo do app, sincronização com a API e contas (contra uma API falsa com as mesmas respostas da real), regras de domínio, integridade de todo o conteúdo (inclui: toda explicação tem fala do mascote e outro jeito de explicar; toda questão de aula tem dica; provas numeradas e com nota de corte coerente), motores dos 5 jogos, leitura em voz alta, ajustes de leitura, serviço de recompensas, planos, tela de entrada (inclui: a senha nunca é guardada), mascote e fluxos de tela da aula, das provas e dos 5 jogos.
 - Revisão visual no **Expo Web** em viewport de celular (390×844), temas claro e escuro: onboarding completo, Início, aula com glossário, os dois jogos (acerto, erro e dica), roadmap, Explorar, profissão, dicionário e Perfil. Ajustes feitos durante a revisão: anel de progresso na web, ícone das medalhas na web, título espremido em Explorar, pergunta do diagnóstico.
 
 ### Rodada de ajuste visual (seção 29)
@@ -68,6 +68,16 @@ Com `EXPO_PUBLIC_API_URL` definido, o app usa contas da API (ADR 0011): entrar, 
 - **Testes:** 16 novos no app (fila, envio sem conexão, evento recusado, progresso de visitante levado para a conta, restauração sem avisos, contas que não se misturam, renovação única do token, sessão encerrada com aviso, sair com ações pendentes, excluir conta, tela de entrada com a API, regra do Relâmpago) e 3 na API (79 no total).
 - **Verificado no navegador, de ponta a ponta, com a API rodando:** criar conta pela tela; faixa etária do onboarding enviada para a conta; desafio rápido virando evento no servidor (5 XP, calculado lá); Perfil com "Tudo salvo na sua conta"; sair (progresso e token apagados do navegador, sessão encerrada no servidor); entrar de novo (progresso de volta, com o mesmo id do evento no servidor); excluir a conta (senha errada recusada no campo; a certa apaga tudo e a tela de entrada avisa).
 
+### Painel administrativo e catálogo com revisão
+
+`apps/admin` (Next.js 16) e o catálogo de conteúdo na API (ADR 0012). O conteúdo do app foi importado para o servidor (130 itens: aulas, provas, fases, termos, profissões e desafios) e passa a seguir *rascunho → em revisão → publicado*: quem aprova é outra pessoa, a aprovação vale para a versão lida, a versão publicada continua no ar enquanto um rascunho novo é revisado, e arquivar tira do catálogo publicado. Perfis da especificação (aluno, responsável, professor, editor, revisor técnico, moderador, suporte, administrador) com permissões conferidas pela API; toda alteração administrativa entra na auditoria. **A API só dá XP para conteúdo publicado** (fecha o furo do ADR 0010), e o XP-base de cada fase vem do catálogo.
+
+- **Testes:** 99 na API, no **SQLite** e no **PostgreSQL 16** (20 novos: perfis, revisão, ninguém aprova a própria edição, aprovação da versão lida, edição simultânea, devolução com comentário, arquivo, auditoria, importação do catálogo, aviso de catálogo vazio, datas com fuso, tolerância na renovação do token); 171 no app (2 novos: o catálogo exportado está igual ao conteúdo do app); 8 unitários no painel. `ruff`, `mypy --strict`, `tsc` e `eslint` sem problemas; `next build` passa.
+- **Ponta a ponta (Playwright), com o painel de produção (`next start`) e a API de verdade — 4 cenários passando:** editor escreve e envia, revisor aprova e só então o item aparece em `GET /api/v1/content`; revisor devolve com comentário (obrigatório) e o editor vê o que mudar; dados fora do formato não viram rascunho; conta sem perfil do painel não entra.
+- **Conferido à mão no navegador (desktop 1280×800 e celular 375×812):** entrar e sair com cada perfil; criar rascunho (o modelo de dados muda com o tipo; erros da API aparecem por campo); enviar para revisão; aprovação recusada quando o texto mudou enquanto a revisora lia; aprovar; arquivar (sai do catálogo publicado) e restaurar; trocar perfil de uma conta; auditoria com tudo isso; API fora do ar (aviso em português e "Tentar de novo" funcionando).
+- **Achados do teste no navegador, já corrigidos:** com SQLite a API devolvia datas sem fuso e o painel mostrava 3 horas a mais; a aprovação não conferia a versão lida; com a API fora do ar aparecia a página de erro genérica do Next, em inglês; depois de trocar um perfil, o campo voltava a mostrar o perfil antigo.
+- **CI:** novo job do painel (tipos, lint, testes, build e o Playwright contra a API).
+
 ## Não verificado
 
 - **Android e iOS nativos**: esta máquina não tem Android SDK, Java ou Xcode. Nada foi executado em emulador ou aparelho. Próximo passo: `pnpm mobile` com Expo Go ou um development build.
@@ -77,6 +87,7 @@ Com `EXPO_PUBLIC_API_URL` definido, o app usa contas da API (ADR 0011): entrar, 
 - **O APK não foi instalado em aparelho nem emulador.** Conferido: o build no GitHub Actions, a assinatura (apksigner) e o conteúdo do pacote (manifesto, bundle JS, bibliotecas arm64). As animações foram conferidas no navegador, não no Android.
 - Desempenho em aparelho de entrada.
 - **A API não tem deploy**: rodou nesta máquina e no CI. O app com a API foi conferido só no navegador (Expo Web), não em Android/iOS. Não há recuperação de senha por e-mail.
+- **O painel não tem deploy**: rodou nesta máquina (Chrome) e no CI, com SQLite. Não foi conferido em Firefox nem Safari, nem com leitor de tela. Em produção ele precisa de HTTPS (cookies `Secure`), o que só dá para conferir com um servidor de verdade.
 
 ## Conhecido / limitações honestas
 
@@ -84,12 +95,14 @@ Com `EXPO_PUBLIC_API_URL` definido, o app usa contas da API (ADR 0011): entrar, 
 - Conteúdo além dos Fundamentos aparece como "em produção" no roadmap (nunca como bloqueado por plano).
 - 5 dos 10 mini-jogos estão "em desenvolvimento" (aparecem no catálogo com a mecânica descrita).
 - Sem `EXPO_PUBLIC_API_URL` (como no APK de prévia), conta e progresso ficam só no aparelho (ADR 0009). Com a API, o progresso de outro aparelho chega ao entrar; com os dois abertos ao mesmo tempo, um ainda não vê o outro (ADR 0011).
+- **O app ainda não lê o catálogo do servidor**: publicar no painel muda o que a API entrega e o que vale XP, não o que aparece na tela do app. Arquivar um item no painel deixa o item no app, mas sem XP (ADR 0012).
+- No painel, os dados de cada item são editados em JSON (sem editor visual), e a API confere só o mínimo de cada tipo. Moderador e suporte só leem.
 - Contas de crianças ainda não pedem o consentimento dos responsáveis (LGPD) — necessário antes de abrir contas para menores.
 
 ## Próximas fases
 
-1. **Backend:** ✅ começou — `services/api` com contas, sessões, RBAC e progresso com XP no servidor (ADR 0010). Falta: catálogo de conteúdo no servidor, missões e conquistas, recuperação de senha, deploy.
+1. **Backend:** ✅ `services/api` com contas, sessões, perfis, progresso com XP no servidor (ADR 0010) e catálogo de conteúdo com revisão e auditoria (ADR 0012). Falta: missões e conquistas, recuperação de senha, deploy.
 2. **Mobile ligado à API:** ✅ contas, tokens no SecureStore e progresso sincronizado com fila offline (ADR 0011). Falta: recuperação de senha, consentimento dos responsáveis, deploy da API.
-3. **Painel administrativo** (Next.js) com editor de aulas e fases no formato de `src/content`.
+3. **Painel administrativo:** ✅ começou — conteúdo com revisão, perfis e auditoria (ADR 0012). Falta: **o app ler o catálogo do servidor** (o próximo passo natural), editor visual de aulas e fases, comparação entre rascunho e versão publicada, deploy.
 4. Execução em emulador Android/iOS e ajustes nativos.
 5. Mais mini-jogos (Complete o Código e Memória Tecnológica são os próximos naturais), i18n da interface.

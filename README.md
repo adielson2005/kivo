@@ -4,19 +4,20 @@
 
 Aplicativo de educação tecnológica, interativo e gamificado, para Android e iOS — do absoluto zero ao nível profissional.
 
-> Status: **protótipo mobile funcional** — identidade visual, design system, onboarding, navegação, roadmap interativo, aulas, mini-jogos, provas, dicionário, biblioteca, missões e conquistas — e **começo da API** (contas, sessões, progresso e XP calculado no servidor), já ligada ao app quando configurada. O painel administrativo é uma próxima fase. Veja [`docs/status.md`](docs/status.md).
+> Status: **protótipo mobile funcional** — identidade visual, design system, onboarding, navegação, roadmap interativo, aulas, mini-jogos, provas, dicionário, biblioteca, missões e conquistas — **API** (contas, sessões, progresso e XP calculado no servidor, catálogo de conteúdo), já ligada ao app quando configurada, e **começo do painel administrativo** (conteúdo com revisão antes de publicar, perfis e auditoria). Veja [`docs/status.md`](docs/status.md).
 
 ## Estrutura do repositório
 
 ```
 apps/mobile        App React Native + Expo (SDK 58, Expo Router, TypeScript strict)
-services/api       API (Python, FastAPI, PostgreSQL, Alembic): contas, sessões, progresso e XP
+apps/admin         Painel administrativo (Next.js 16): conteúdo com revisão, perfis e auditoria
+services/api       API (Python, FastAPI, PostgreSQL, Alembic): contas, sessões, progresso, XP e catálogo
 brand/             Gerador da marca (SVG/PNG) e logotipos em todas as versões
 docs/              Arquitetura, design system, ADRs e status
 .github/workflows  CI (lint, tipos e testes)
 ```
 
-Pastas previstas e ainda não criadas (só quando houver código real): `apps/admin` (Next.js), `services/runner` (execução isolada), `packages/*`, `infra/`. Ver [`docs/architecture.md`](docs/architecture.md).
+Pastas previstas e ainda não criadas (só quando houver código real): `services/runner` (execução isolada), `packages/*`, `infra/`. Ver [`docs/architecture.md`](docs/architecture.md).
 
 ## Requisitos
 
@@ -52,18 +53,32 @@ cd services/api && python -m venv .venv
 Com o ambiente ativado:
 
 ```bash
-pip install -e ".[dev]" && alembic upgrade head
+pip install -e ".[dev]" && alembic upgrade head && python -m kivo_api.seed
 ```
 
 ```bash
 uvicorn kivo_api.main:create_app --factory --reload
 ```
 
-A documentação interativa fica em http://127.0.0.1:8000/docs.
+A documentação interativa fica em http://127.0.0.1:8000/docs. O `python -m kivo_api.seed` importa o conteúdo do app para o catálogo do servidor — sem ele, nenhuma ação dá XP.
 
 ### App usando a API
 
 Sem configuração, o app funciona só no aparelho (conta local, como no APK de prévia). Para usar contas reais e sincronizar o progresso, copie [`apps/mobile/.env.example`](apps/mobile/.env.example) para `apps/mobile/.env.local` (o endereço já aponta para a API local) e reinicie o `pnpm mobile:web`. No emulador Android, use `http://10.0.2.2:8000`; num celular, o IP do computador. Como funciona: [ADR 0011](docs/adr/0011-app-ligado-a-api.md).
+
+## Painel administrativo
+
+Com a API no ar, dê o perfil de administrador a uma conta (em `services/api`) e abra o painel:
+
+```bash
+python -m kivo_api.manage set-role voce@exemplo.com admin
+```
+
+```bash
+pnpm admin
+```
+
+Abre em http://localhost:3000. Lá a equipe edita o conteúdo, que só é publicado depois de revisado por **outra pessoa**; um administrador cuida dos perfis e vê a auditoria. O app ainda usa o conteúdo instalado nele — ler o catálogo do servidor é o próximo passo. Detalhes: [`apps/admin/README.md`](apps/admin/README.md) e [ADR 0012](docs/adr/0012-painel-e-catalogo-com-revisao.md).
 
 ## APK para Android
 
