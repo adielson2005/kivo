@@ -18,7 +18,6 @@ import { termById } from '@/content/dictionary';
 import { memoryLevels } from '@/content/memoryLevels';
 import { shuffleBlocks } from '@/domain/games/algorithm';
 import { allMatched, isMatch } from '@/domain/games/memory';
-import { gameLevelXp } from '@/domain/levels';
 import { useReading } from '@/hooks/useReading';
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
@@ -97,7 +96,7 @@ export default function MemoryGame() {
       setSelected(null);
       setWrong(null);
       if (allMatched(level, next)) {
-        const got = rewards.gameLevelCompleted('memory', level.id, gameLevelXp(level.xp, mistakes), mistakes);
+        const got = rewards.gameLevelCompleted('memory', level.id, { base: level.xp, mistakes });
         rewards.answer(level.conceptId, mistakes === 0);
         setGained(got);
         setSession((s) => ({ xp: s.xp + got, levels: s.levels + 1, mistakes: s.mistakes + mistakes }));

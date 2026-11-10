@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowRight, Compass, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react-native';
+import { ArrowRight, Compass, Eye, EyeOff, Info, LockKeyhole, Mail, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, type TextInputInstance, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -36,6 +36,7 @@ import { useLayout } from '@/hooks/useLayout';
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
 import { auth } from '@/services/auth';
+import { apiEnabled } from '@/services/config';
 import { useProfile } from '@/store/profile';
 import { type Session, useSession } from '@/store/session';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -79,6 +80,10 @@ export default function LoginScreen() {
   const [leaving, setLeaving] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [resetOpen, setResetOpen] = useState(false);
+  /** Erro que não é de um campo (senha errada, sem conexão, muitas tentativas). */
+  const [formError, setFormError] = useState<string | null>(null);
+  const sessionNotice = useSession((s) => s.notice);
+  const remote = apiEnabled();
 
   const nameRef = useRef<TextInputInstance>(null);
   const emailRef = useRef<TextInputInstance>(null);
@@ -110,7 +115,7 @@ export default function LoginScreen() {
 
   const signup = mode === 'signup';
   const firstError = firstErrorField(mode, errors);
-  const mood = loginMood({ mode, focus, showPassword, status, error: firstError ? errors[firstError] : null, name: greetName });
+  const mood = loginMood({ mode, focus, showPassword, status, error: firstError ? errors[firstError] : formError, name: greetName });
 
   // Entre um campo e outro o foco "pisca"; o atraso evita o mascote trocar de pose à toa.
   const focusField = (f: Field) => {
@@ -130,6 +135,7 @@ export default function LoginScreen() {
 
   const edit = (f: Field, set: (v: string) => void) => (value: string) => {
     set(value);
+    if (formError) setFormError(null);
     if (errors[f]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -142,6 +148,7 @@ export default function LoginScreen() {
   const switchMode = (m: AuthMode) => {
     setMode(m);
     setErrors({});
+    setFormError(null);
   };
 
   const finish = (next: Session) => {
@@ -162,13 +169,18 @@ export default function LoginScreen() {
       return;
     }
     setErrors({});
+    setFormError(null);
+    useSession.getState().clearNotice();
     setStatus('loading');
     Keyboard.dismiss();
     const result = signup ? await auth.signUp({ name, email, password }) : await auth.signIn({ email, password });
     if (!result.ok) {
       setStatus('idle');
       setErrors(result.errors);
+      setFormError(result.message ?? null);
       haptic.error();
+      const f = firstErrorField(mode, result.errors);
+      if (f) refFor(f).current?.focus();
       return;
     }
     haptic.success();
@@ -223,6 +235,19 @@ export default function LoginScreen() {
 
   const form = (
     <View style={styles.form}>
+      {sessionNotice ? (
+        <View
+          style={[styles.notice, { backgroundColor: c.primarySoft, borderColor: c.border }]}
+          accessibilityRole="alert"
+          testID="login-session-notice">
+          <View style={[styles.noticeIcon, { backgroundColor: c.surface }]}>
+            <Info size={14} color={c.primary} strokeWidth={2.4} />
+          </View>
+          <Text variant="small" style={styles.flex}>
+            {sessionNotice}
+          </Text>
+        </View>
+      ) : null}
       <Animated.View entering={reveal(0)}>
         <AuthTabs value={mode} onChange={switchMode} />
       </Animated.View>
@@ -323,7 +348,12 @@ export default function LoginScreen() {
         )}
       </Animated.View>
 
-      <Animated.View entering={reveal(4)}>
+      <Animated.View entering={reveal(4)} style={styles.submit}>
+        {formError ? (
+          <Text variant="small" color="danger" accessibilityRole="alert" testID="login-form-error">
+            {formError}
+          </Text>
+        ) : null}
         <GlowButton
           label={signup ? 'Criar conta grátis' : 'Entrar'}
           icon={ArrowRight}
@@ -358,12 +388,17 @@ export default function LoginScreen() {
         ) : null}
       </Animated.View>
 
-      <Animated.View entering={reveal(7)} style={[styles.notice, { backgroundColor: c.surfaceMuted, borderColor: c.border }]} testID="login-prototype-notice">
+      <Animated.View
+        entering={reveal(7)}
+        style={[styles.notice, { backgroundColor: c.surfaceMuted, borderColor: c.border }]}
+        testID={remote ? 'login-secure-notice' : 'login-prototype-notice'}>
         <View style={[styles.noticeIcon, { backgroundColor: c.successSoft }]}>
           <ShieldCheck size={14} color={c.success} strokeWidth={2.4} />
         </View>
         <Text variant="small" color="textMuted" style={styles.flex}>
-          Protótipo: ainda não há servidor. A conta fica só neste aparelho e a senha não é guardada.
+          {remote
+            ? 'A senha fica protegida no servidor e nunca é guardada neste aparelho. Seu progresso fica salvo na sua conta.'
+            : 'Protótipo: ainda não há servidor. A conta fica só neste aparelho e a senha não é guardada.'}
         </Text>
       </Animated.View>
     </View>
@@ -532,7 +567,11 @@ function ResetSheet({ visible, initialEmail, onClose }: { visible: boolean; init
       {state === 'done' ? (
         <MascotTip
           face="wink"
-          text="Pronto! Neste protótipo **nenhum e-mail é enviado**: as contas chegam junto com o servidor da Kivo Lab."
+          text={
+            apiEnabled()
+              ? 'Ainda não dá para redefinir a senha pelo app: o envio de e-mails da Kivo Lab **ainda não está ativo**, então nenhum e-mail foi enviado.'
+              : 'Pronto! Neste protótipo **nenhum e-mail é enviado**: as contas chegam junto com o servidor da Kivo Lab.'
+          }
           testID="reset-done"
         />
       ) : null}
@@ -567,6 +606,7 @@ const styles = StyleSheet.create({
   or: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   line: { flex: 1, height: StyleSheet.hairlineWidth },
   guestBlock: { gap: space.sm },
+  submit: { gap: space.sm },
   notice: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, borderWidth: 1 },
   noticeIcon: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   split: { flex: 1, flexDirection: 'row' },

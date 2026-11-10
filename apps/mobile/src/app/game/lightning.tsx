@@ -96,7 +96,7 @@ export default function LightningGame() {
       return;
     }
     const score = roundScore(round, all);
-    const got = score.passed ? rewards.gameLevelCompleted('lightning', round.id, score.xp, score.total - score.correct) : 0;
+    const got = score.passed ? rewards.gameLevelCompleted('lightning', round.id, { base: round.xp, mistakes: score.total - score.correct, total: score.total }) : 0;
     setGained(got);
     setPhase('result');
   };

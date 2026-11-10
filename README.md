@@ -4,7 +4,7 @@
 
 Aplicativo de educação tecnológica, interativo e gamificado, para Android e iOS — do absoluto zero ao nível profissional.
 
-> Status: **protótipo mobile funcional** — identidade visual, design system, onboarding, navegação, roadmap interativo, aulas, mini-jogos, provas, dicionário, biblioteca, missões e conquistas — e **começo da API** (contas, sessões, progresso e XP calculado no servidor). O app ainda não está ligado à API; o painel administrativo é uma próxima fase. Veja [`docs/status.md`](docs/status.md).
+> Status: **protótipo mobile funcional** — identidade visual, design system, onboarding, navegação, roadmap interativo, aulas, mini-jogos, provas, dicionário, biblioteca, missões e conquistas — e **começo da API** (contas, sessões, progresso e XP calculado no servidor), já ligada ao app quando configurada. O painel administrativo é uma próxima fase. Veja [`docs/status.md`](docs/status.md).
 
 ## Estrutura do repositório
 
@@ -60,6 +60,10 @@ uvicorn kivo_api.main:create_app --factory --reload
 ```
 
 A documentação interativa fica em http://127.0.0.1:8000/docs.
+
+### App usando a API
+
+Sem configuração, o app funciona só no aparelho (conta local, como no APK de prévia). Para usar contas reais e sincronizar o progresso, copie [`apps/mobile/.env.example`](apps/mobile/.env.example) para `apps/mobile/.env.local` (o endereço já aponta para a API local) e reinicie o `pnpm mobile:web`. No emulador Android, use `http://10.0.2.2:8000`; num celular, o IP do computador. Como funciona: [ADR 0011](docs/adr/0011-app-ligado-a-api.md).
 
 ## APK para Android
 

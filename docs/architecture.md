@@ -19,7 +19,7 @@
 
 ## O que existe hoje
 
-`apps/mobile` (protótipo completo, com estado local) e o começo de `services/api` (contas, sessões e progresso — ver abaixo). O app ainda não chama a API. No app, as regras que são do backend estão isoladas em módulos puros e testados:
+`apps/mobile` e o começo de `services/api` (contas, sessões e progresso — ver abaixo). Com `EXPO_PUBLIC_API_URL`, o app usa contas da API e sincroniza o progresso; sem ela (APK de prévia), tudo fica no aparelho (ADR 0011). No app, as regras que o servidor repete estão em módulos puros e testados:
 
 | Camada | Pasta | Papel |
 |---|---|---|
@@ -28,8 +28,8 @@
 | Tema | `src/theme` | Tokens, tema claro/escuro, fontes |
 | Domínio | `src/domain` | Funções puras: níveis, sequência, missões, conquistas, busca, motores dos jogos, recomendação |
 | Conteúdo | `src/content` | Aulas, fases, dicionário, profissões e roadmaps **como dados** (o formato que o painel vai editar) |
-| Serviços | `src/services` | `rewards.ts`: única porta de entrada para registrar aprendizagem. Hoje local, depois API. |
-| Estado | `src/store` | Zustand + persistência local (preferências, perfil, progresso, biblioteca) |
+| Serviços | `src/services` | `rewards.ts`: única porta de entrada para registrar aprendizagem. `auth.ts` (contas), `api.ts` (HTTP e renovação de token), `tokens.ts` (SecureStore), `sync.ts` (fila e restauração) |
+| Estado | `src/store` | Zustand + persistência local (preferências, perfil, progresso, biblioteca, sessão, fila de sincronização) |
 
 ### Fluxo de uma ação de aprendizagem
 
@@ -39,10 +39,13 @@ Tela (ex.: jogo) → services/rewards.gameLevelCompleted()
                     ├─ content/roadmaps   (conclui nós ligados à fase)
                     ├─ domain/missions    (recompensa uma vez por período)
                     ├─ domain/achievements(desbloqueios)
-                    └─ store/toasts       (aviso discreto)
+                    ├─ store/toasts       (aviso discreto)
+                    └─ store/sync         (com conta da API: evento com UUID na fila)
+                                            └─ services/sync → POST /api/v1/progress/events
+                                               (em lotes; sem conexão, tenta de novo depois)
 ```
 
-Próximo passo: o corpo de `rewards.ts` passa a chamar `POST /api/v1/progress/events` (já existe: idempotente, com id do evento) e a usar o XP e o resumo oficiais que a API devolve.
+O app responde na hora e funciona offline; o servidor recebe o resultado bruto (sem XP), recalcula com as mesmas regras e guarda o histórico oficial. Ao entrar, `services/sync` baixa esse histórico (`GET /api/v1/progress/events`) e `rewards.replayEvents` reconstrói o progresso com os mesmos ids. Ver [ADR 0011](adr/0011-app-ligado-a-api.md).
 
 ### API (`services/api`)
 
@@ -57,8 +60,10 @@ Próximo passo: o corpo de `rewards.ts` passa a chamar `POST /api/v1/progress/ev
 ```
 App → POST /api/v1/progress/events   { id, type, ref_id, occurred_at, ... }   (sem XP)
       ├─ evento já recebido? → "duplicate" (não conta de novo)
-      ├─ rules.py: XP pelas regras do app (aula refeita, melhora na fase, 1ª vez)
+      ├─ rules.py: XP pelas regras do app (aula refeita, melhora na fase, 1ª vez, Relâmpago)
       └─ resposta: XP de cada evento + resumo (XP, nível, sequência no dia local)
+
+App → GET /api/v1/progress/events?cursor=…   histórico em ordem, paginado (restaurar ao entrar)
 ```
 
 Ver [ADR 0010](adr/0010-api-contas-e-progresso.md).

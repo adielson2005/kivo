@@ -28,7 +28,7 @@
 ## Verificado
 
 - `tsc --noEmit` (strict) sem erros; `eslint` sem problemas.
-- **153 testes passando** no app: regras de domínio, integridade de todo o conteúdo (inclui: toda explicação tem fala do mascote e outro jeito de explicar; toda questão de aula tem dica; provas numeradas e com nota de corte coerente), motores dos 5 jogos, leitura em voz alta, ajustes de leitura, serviço de recompensas, planos, tela de entrada (inclui: a senha nunca é guardada), mascote e fluxos de tela da aula, das provas e dos 5 jogos.
+- **169 testes passando** no app: sincronização com a API e contas (contra uma API falsa com as mesmas respostas da real), regras de domínio, integridade de todo o conteúdo (inclui: toda explicação tem fala do mascote e outro jeito de explicar; toda questão de aula tem dica; provas numeradas e com nota de corte coerente), motores dos 5 jogos, leitura em voz alta, ajustes de leitura, serviço de recompensas, planos, tela de entrada (inclui: a senha nunca é guardada), mascote e fluxos de tela da aula, das provas e dos 5 jogos.
 - Revisão visual no **Expo Web** em viewport de celular (390×844), temas claro e escuro: onboarding completo, Início, aula com glossário, os dois jogos (acerto, erro e dica), roadmap, Explorar, profissão, dicionário e Perfil. Ajustes feitos durante a revisão: anel de progresso na web, ícone das medalhas na web, título espremido em Explorar, pergunta do diagnóstico.
 
 ### Rodada de ajuste visual (seção 29)
@@ -59,7 +59,14 @@ Revisado no Expo Web em celular (390×844) e desktop (1280×800): abertura da au
 - **76 testes** passando no **SQLite** e no **PostgreSQL 16** (rodado localmente), inclusive a migração comparada com os modelos. `ruff` e `mypy --strict` sem problemas.
 - Teste de fumaça com `alembic upgrade head` + `uvicorn` e o Argon2 em força de produção: cadastro, login, evento de aula (30 XP) e resumo.
 - CI: novo job da API, com um serviço PostgreSQL 16.
-- **Correção no CI do app:** o passo de testes rodava `jest -- --ci`, e o Jest entendia `--ci` como filtro de arquivo — **nenhum teste do app rodava no CI** ("No tests found", e o job ficava verde). Rodando de verdade no Linux, a suíte quebrava ao carregar o Reanimated: o resolver oficial do Jest procura `react-native-worklets` em qualquer parte do caminho, e no Linux o pnpm põe esse nome na pasta do próprio Reanimated (no Windows o nome é encurtado). `apps/mobile/jest.resolver.js` faz o mesmo olhando só a pasta do pacote. O limite por teste subiu para 30 s: no CI o cache do Jest está sempre frio, e o primeiro teste de cada tela compila muita coisa. Agora o CI roda os 153 testes.
+- **Correção no CI do app:** o passo de testes rodava `jest -- --ci`, e o Jest entendia `--ci` como filtro de arquivo — **nenhum teste do app rodava no CI** ("No tests found", e o job ficava verde). Rodando de verdade no Linux, a suíte quebrava ao carregar o Reanimated: o resolver oficial do Jest procura `react-native-worklets` em qualquer parte do caminho, e no Linux o pnpm põe esse nome na pasta do próprio Reanimated (no Windows o nome é encurtado). `apps/mobile/jest.resolver.js` faz o mesmo olhando só a pasta do pacote. O limite por teste subiu para 30 s: no CI o cache do Jest está sempre frio, e o primeiro teste de cada tela compila muita coisa. Agora o CI roda a suíte inteira do app.
+
+### App ligado à API
+
+Com `EXPO_PUBLIC_API_URL` definido, o app usa contas da API (ADR 0011): entrar, criar conta, sair e excluir a conta falam com o servidor; o token de renovação fica no SecureStore; cada ação de aprendizagem vira um evento com UUID numa fila offline, enviada em lotes; ao entrar, o histórico da conta é restaurado com os mesmos ids. Sem a variável (como no APK de prévia), tudo continua no aparelho. A API ganhou a regra própria do Desafio Relâmpago e o histórico paginado (`GET /api/v1/progress/events`).
+
+- **Testes:** 16 novos no app (fila, envio sem conexão, evento recusado, progresso de visitante levado para a conta, restauração sem avisos, contas que não se misturam, renovação única do token, sessão encerrada com aviso, sair com ações pendentes, excluir conta, tela de entrada com a API, regra do Relâmpago) e 3 na API (79 no total).
+- **Verificado no navegador, de ponta a ponta, com a API rodando:** criar conta pela tela; faixa etária do onboarding enviada para a conta; desafio rápido virando evento no servidor (5 XP, calculado lá); Perfil com "Tudo salvo na sua conta"; sair (progresso e token apagados do navegador, sessão encerrada no servidor); entrar de novo (progresso de volta, com o mesmo id do evento no servidor); excluir a conta (senha errada recusada no campo; a certa apaga tudo e a tela de entrada avisa).
 
 ## Não verificado
 
@@ -69,19 +76,20 @@ Revisado no Expo Web em celular (390×844) e desktop (1280×800): abertura da au
 - Teste com pessoas com dislexia, TDAH ou outras dificuldades de aprendizagem (ADR 0008).
 - **O APK não foi instalado em aparelho nem emulador.** Conferido: o build no GitHub Actions, a assinatura (apksigner) e o conteúdo do pacote (manifesto, bundle JS, bibliotecas arm64). As animações foram conferidas no navegador, não no Android.
 - Desempenho em aparelho de entrada.
-- **A API não tem deploy**: rodou nesta máquina e no CI. O app ainda não está ligado a ela, e não há recuperação de senha por e-mail.
+- **A API não tem deploy**: rodou nesta máquina e no CI. O app com a API foi conferido só no navegador (Expo Web), não em Android/iOS. Não há recuperação de senha por e-mail.
 
 ## Conhecido / limitações honestas
 
 - Idiomas da interface: só português. Inglês, espanhol, francês e mandarim aparecem como "em breve" (o dicionário já traduz os termos).
 - Conteúdo além dos Fundamentos aparece como "em produção" no roadmap (nunca como bloqueado por plano).
 - 5 dos 10 mini-jogos estão "em desenvolvimento" (aparecem no catálogo com a mecânica descrita).
-- Progresso salvo só no aparelho (ver ADR 0003). A API de contas e progresso existe, mas o app ainda não a usa: a conta da tela de entrada continua só local (ADR 0009).
+- Sem `EXPO_PUBLIC_API_URL` (como no APK de prévia), conta e progresso ficam só no aparelho (ADR 0009). Com a API, o progresso de outro aparelho chega ao entrar; com os dois abertos ao mesmo tempo, um ainda não vê o outro (ADR 0011).
+- Contas de crianças ainda não pedem o consentimento dos responsáveis (LGPD) — necessário antes de abrir contas para menores.
 
 ## Próximas fases
 
 1. **Backend:** ✅ começou — `services/api` com contas, sessões, RBAC e progresso com XP no servidor (ADR 0010). Falta: catálogo de conteúdo no servidor, missões e conquistas, recuperação de senha, deploy.
-2. **Mobile ligado à API:** TanStack Query, SecureStore, cadastro/login/recuperação de senha.
+2. **Mobile ligado à API:** ✅ contas, tokens no SecureStore e progresso sincronizado com fila offline (ADR 0011). Falta: recuperação de senha, consentimento dos responsáveis, deploy da API.
 3. **Painel administrativo** (Next.js) com editor de aulas e fases no formato de `src/content`.
 4. Execução em emulador Android/iOS e ajustes nativos.
 5. Mais mini-jogos (Complete o Código e Memória Tecnológica são os próximos naturais), i18n da interface.

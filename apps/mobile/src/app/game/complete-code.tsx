@@ -16,7 +16,6 @@ import { completeCodeLevels } from '@/content/completeCodeLevels';
 import { shuffleBlocks } from '@/domain/games/algorithm';
 import { type BlankCheck, checkBlanks, nextEmpty, splitLine } from '@/domain/games/completeCode';
 import { tokenize, type TokenKind } from '@/domain/highlight';
-import { gameLevelXp } from '@/domain/levels';
 import { useReading } from '@/hooks/useReading';
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
@@ -101,7 +100,7 @@ export default function CompleteCodeGame() {
     setResult(r);
     if (r.correct) {
       haptic.success();
-      const got = rewards.gameLevelCompleted('complete-code', level.id, gameLevelXp(level.xp, mistakes), mistakes);
+      const got = rewards.gameLevelCompleted('complete-code', level.id, { base: level.xp, mistakes });
       rewards.answer(level.conceptId, mistakes === 0);
       setGained(got);
       setSession((s) => ({ xp: s.xp + got, levels: s.levels + 1, mistakes: s.mistakes + mistakes }));

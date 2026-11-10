@@ -1,8 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
+import { setApiUrl } from '@/services/config';
+import { forgetAccountProgress } from '@/services/sync';
+import { tokens } from '@/services/tokens';
 import { useProfile } from '@/store/profile';
 import { useSession } from '@/store/session';
+import { createFakeApi, type FakeApi } from '@/testing/fakeApi';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 
 import LoginScreen from '@/app/login';
@@ -117,5 +121,69 @@ describe('Tela de entrada', () => {
     await fireEvent.press(screen.getByTestId('reset-send'));
     await advance(800);
     expect(screen.getByTestId('reset-done')).toHaveTextContent(/nenhum e-mail é enviado/);
+  });
+});
+
+describe('Tela de entrada com a API', () => {
+  const realFetch = globalThis.fetch;
+  let api: FakeApi;
+
+  /** Deixa as chamadas à API (promessas) terminarem. */
+  const settle = () =>
+    act(async () => {
+      await Promise.resolve();
+    });
+
+  beforeEach(async () => {
+    api = createFakeApi();
+    globalThis.fetch = api.handle;
+    setApiUrl('http://api.test');
+    forgetAccountProgress();
+    useSession.setState({ session: null, notice: null });
+    await tokens.clear();
+  });
+
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+    setApiUrl(null);
+    forgetAccountProgress();
+  });
+
+  it('o aviso fala da conta de verdade, e a senha errada aparece para a pessoa', async () => {
+    await wrap();
+    expect(screen.getByTestId('login-secure-notice')).toHaveTextContent(/nunca é guardada neste aparelho/);
+    expect(screen.queryByTestId('login-prototype-notice')).toBeNull();
+
+    await fireEvent.changeText(screen.getByTestId('login-email'), 'ana@exemplo.com');
+    await fireEvent.changeText(screen.getByTestId('login-password'), 'segredo123');
+    await fireEvent.press(screen.getByTestId('login-submit'));
+    for (let i = 0; i < 5; i++) await settle();
+
+    expect(screen.getByTestId('login-form-error')).toHaveTextContent('E-mail ou senha incorretos.');
+    expect(line()).toHaveTextContent('Quase! E-mail ou senha incorretos.');
+    expect(useSession.getState().session).toBeNull();
+
+    // Ao corrigir, o erro some.
+    await fireEvent.changeText(screen.getByTestId('login-password'), 'segredo1234');
+    expect(screen.queryByTestId('login-form-error')).toBeNull();
+  });
+
+  it('entra com a conta do servidor e mostra o aviso de sessão encerrada antes', async () => {
+    api.seed({ id: 'u-ana', name: 'Ana', email: 'ana@exemplo.com', password: 'segredo123' });
+    useSession.setState({ notice: 'Sua sessão terminou. Entre de novo.' });
+    await wrap();
+    expect(screen.getByTestId('login-session-notice')).toHaveTextContent('Sua sessão terminou. Entre de novo.');
+
+    await fireEvent.changeText(screen.getByTestId('login-email'), 'Ana@Exemplo.com');
+    await fireEvent.changeText(screen.getByTestId('login-password'), 'segredo123');
+    await fireEvent.press(screen.getByTestId('login-submit'));
+    expect(screen.queryByTestId('login-session-notice')).toBeNull();
+    for (let i = 0; i < 10; i++) await settle();
+    await advance(1200);
+
+    const session = useSession.getState().session;
+    expect(session).toMatchObject({ kind: 'account', local: false, userId: 'u-ana', email: 'ana@exemplo.com' });
+    expect(JSON.stringify(session)).not.toContain('segredo123');
+    expect(mockRouter.replace).toHaveBeenCalledWith('/onboarding');
   });
 });

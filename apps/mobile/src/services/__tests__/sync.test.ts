@@ -1,0 +1,221 @@
+import { isUuid, uuid, uuidFrom } from '@/lib/id';
+import { isoLocal } from '@/lib/time';
+import { useLibrary } from '@/store/library';
+import { useProfile } from '@/store/profile';
+import { useProgress } from '@/store/progress';
+import { useSession } from '@/store/session';
+import { useSync } from '@/store/sync';
+import { useToasts } from '@/store/toasts';
+import { createFakeApi, type FakeApi } from '@/testing/fakeApi';
+
+import { authed, SessionExpiredError } from '../api';
+import { auth } from '../auth';
+import { setApiUrl } from '../config';
+import { rewards } from '../rewards';
+import { flush, forgetAccountProgress } from '../sync';
+import { tokens } from '../tokens';
+
+const now = new Date(2026, 10, 6, 10);
+const ANA = { name: 'Ana', email: 'ana@exemplo.com', password: 'segredo123' };
+const realFetch = globalThis.fetch;
+let api: FakeApi;
+
+/** Cria a conta da Ana e começa a sessão, como a tela de entrada faz. */
+async function signUpAna() {
+  const result = await auth.signUp(ANA);
+  if (!result.ok) throw new Error(result.message);
+  useSession.getState().start(result.session);
+  return result.session;
+}
+
+beforeEach(async () => {
+  api = createFakeApi();
+  globalThis.fetch = api.handle;
+  setApiUrl('http://api.test');
+  forgetAccountProgress();
+  useLibrary.getState().reset();
+  useProfile.getState().reset();
+  useSession.setState({ session: null, notice: null });
+  useToasts.setState({ queue: [] });
+  await tokens.clear();
+});
+
+afterEach(() => forgetAccountProgress());
+
+afterAll(() => {
+  globalThis.fetch = realFetch;
+  setApiUrl(null);
+});
+
+describe('sincronização do progresso', () => {
+  it('sem conta da API, nada vai para a fila', () => {
+    rewards.lessonCompleted('algoritmos', now);
+    expect(useSync.getState().pending).toHaveLength(0);
+  });
+
+  it('criar conta leva o progresso de visitante, inclusive ids antigos', async () => {
+    rewards.lessonCompleted('algoritmos', new Date(2026, 10, 5, 10));
+    // Atividade gravada por uma versão antiga do app (id fora do formato UUID).
+    useProgress.setState((s) => ({
+      activities: s.activities.map((a) => (a.type === 'lesson_completed' ? { ...a, id: 'mf1x-abc123' } : a)),
+    }));
+
+    await signUpAna();
+    expect(api.events.map((e) => [e.type, e.id])).toEqual([['lesson_completed', uuidFrom('mf1x-abc123')]]);
+    expect(useSync.getState().pending).toHaveLength(0);
+  });
+
+  it('com a conta, cada ação vira um evento com UUID e o fuso do aparelho', async () => {
+    await signUpAna();
+    rewards.quickChallenge('q-ordem', 'sequencia', true, now);
+    rewards.gameLevelCompleted('lightning', 'logica', { base: 20, mistakes: 2, total: 5 }, now);
+
+    const [quick, round] = useSync.getState().pending;
+    expect(quick).toMatchObject({ type: 'quick_challenge', ref_id: 'q-ordem', correct: true, occurred_at: isoLocal(now) });
+    expect(isUuid(quick.id)).toBe(true);
+    expect(round).toMatchObject({ ref_id: 'lightning:logica', base_xp: 20, mistakes: 2, total: 5 });
+    expect(round).not.toHaveProperty('xp'); // o XP é do servidor
+
+    expect(await flush()).toBe('done');
+    expect(api.events).toHaveLength(2);
+    expect(useSync.getState()).toMatchObject({ pending: [], status: 'idle' });
+  });
+
+  it('sem conexão, a fila espera; com conexão, envia', async () => {
+    await signUpAna();
+    api.setOnline(false);
+    rewards.termViewed('api', now);
+    expect(await flush()).toBe('offline');
+    expect(useSync.getState()).toMatchObject({ status: 'offline' });
+    expect(useSync.getState().pending).toHaveLength(1);
+
+    api.setOnline(true);
+    expect(await flush()).toBe('done');
+    expect(useSync.getState().pending).toHaveLength(0);
+    expect(api.events.map((e) => e.ref_id)).toEqual(['api']);
+  });
+
+  it('evento recusado pelo servidor sai da fila sem travar os outros', async () => {
+    await signUpAna();
+    const at = isoLocal(now);
+    useSync.getState().enqueue([
+      { id: uuid(), type: 'lesson_completed', ref_id: 'invalido', occurred_at: at },
+      { id: uuid(), type: 'term_viewed', ref_id: 'api', occurred_at: at },
+    ]);
+    expect(await flush()).toBe('done');
+    expect(useSync.getState().pending).toHaveLength(0);
+    expect(api.events.map((e) => e.ref_id)).toEqual(['api']);
+  });
+
+  it('ao entrar, o histórico da conta é restaurado — mesmos ids, sem avisos', async () => {
+    const ids = [uuid(), uuid(), uuid(), uuid()];
+    api.seed({ id: 'u-ana', ...ANA }, [
+      { id: ids[0], type: 'lesson_completed', ref_id: 'algoritmos', occurred_at: '2026-11-05T10:00:00.000-03:00' },
+      { id: ids[1], type: 'game_level_completed', ref_id: 'algorithm:cafe', occurred_at: '2026-11-05T10:05:00.000-03:00', base_xp: 25, mistakes: 1 },
+      { id: ids[2], type: 'quick_challenge', ref_id: 'q-ordem', occurred_at: '2026-11-05T10:06:00.000-03:00', correct: true },
+      { id: ids[3], type: 'answer', ref_id: 'condicional', occurred_at: '2026-11-05T10:07:00.000-03:00', correct: false },
+    ]);
+
+    const result = await auth.signIn({ email: ANA.email, password: ANA.password });
+    expect(result).toMatchObject({ ok: true, session: { kind: 'account', local: false, userId: 'u-ana' } });
+
+    const p = useProgress.getState();
+    expect(p.completedLessons.algoritmos).toBeDefined();
+    expect(p.gameLevels.algorithm.cafe.xp).toBe(20);
+    expect(p.concepts.sequencia).toMatchObject({ correct: 1 });
+    expect(p.concepts.condicional).toMatchObject({ wrong: 1 });
+    expect(p.activities.map((a) => a.id)).toEqual(expect.arrayContaining(ids.slice(0, 3)));
+    expect(p.xp).toBeGreaterThanOrEqual(30 + 20 + 5);
+    expect(useToasts.getState().queue).toHaveLength(0); // restaurar não comemora de novo
+    expect(useSync.getState().pending).toHaveLength(0); // nem reenvia
+  });
+
+  it('o progresso de outra conta não se mistura com o desta', async () => {
+    // A Bia usou este aparelho; a sessão dela expirou com progresso guardado aqui.
+    useSync.getState().setOwner('u-bia');
+    rewards.lessonCompleted('variaveis', now);
+    api.seed({ id: 'u-ana', ...ANA });
+
+    await auth.signIn({ email: ANA.email, password: ANA.password });
+    expect(useProgress.getState().completedLessons.variaveis).toBeUndefined();
+    expect(api.events).toHaveLength(0);
+    expect(useSync.getState().ownerId).toBe('u-ana');
+  });
+});
+
+describe('sessão com a API', () => {
+  it('erros do servidor viram mensagens da tela', async () => {
+    expect(await auth.signIn({ email: 'ninguem@exemplo.com', password: 'segredo123' })).toEqual({
+      ok: false,
+      errors: {},
+      message: 'E-mail ou senha incorretos.',
+    });
+    await signUpAna();
+    expect(await auth.signUp({ name: 'Outra', email: ANA.email, password: 'outra1234' })).toMatchObject({
+      ok: false,
+      errors: { email: 'Este e-mail já tem conta. Que tal entrar?' },
+    });
+    api.setOnline(false);
+    expect(await auth.signIn({ email: ANA.email, password: ANA.password })).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/^Sem conexão/),
+    });
+  });
+
+  it('a senha nunca fica guardada no aparelho', async () => {
+    const session = await signUpAna();
+    expect(JSON.stringify(session)).not.toContain(ANA.password);
+    expect(JSON.stringify(useSync.getState())).not.toContain(ANA.password);
+    expect(await tokens.refreshToken()).toMatch(/^refresh-/);
+  });
+
+  it('token de acesso vencido é renovado uma vez só, mesmo com chamadas simultâneas', async () => {
+    await signUpAna();
+    tokens.forgetAccess();
+    const renewals = () => api.calls.filter((c) => c.path === '/api/v1/auth/refresh').length;
+    await Promise.all([
+      authed('/api/v1/progress/events', { query: { limit: '1' } }),
+      authed('/api/v1/progress/events', { query: { limit: '1' } }),
+    ]);
+    expect(renewals()).toBe(1);
+  });
+
+  it('renovação recusada encerra a sessão com aviso, sem apagar o progresso', async () => {
+    await signUpAna();
+    rewards.lessonCompleted('algoritmos', now);
+    api.revokeSessions();
+    tokens.forgetAccess();
+
+    await expect(authed('/api/v1/progress/events')).rejects.toBeInstanceOf(SessionExpiredError);
+    expect(useSession.getState()).toMatchObject({ session: null, notice: 'Sua sessão terminou. Entre de novo.' });
+    expect(useProgress.getState().completedLessons.algoritmos).toBeDefined();
+  });
+
+  it('sair salva o que falta; sem conexão, avisa antes de perder', async () => {
+    await signUpAna();
+    api.setOnline(false);
+    rewards.termViewed('api', now);
+
+    expect(await auth.signOut()).toEqual({ ok: false, pending: 1 });
+    expect(useSession.getState().session).not.toBeNull();
+
+    expect(await auth.signOut({ force: true })).toEqual({ ok: true });
+    expect(useSession.getState().session).toBeNull();
+    expect(useProgress.getState().activities).toHaveLength(0);
+    expect(await tokens.refreshToken()).toBeNull();
+  });
+
+  it('excluir a conta pede a senha e apaga tudo, no servidor e aqui', async () => {
+    await signUpAna();
+    rewards.lessonCompleted('algoritmos', now);
+    await flush();
+
+    expect(await auth.deleteAccount('errada123')).toEqual({ ok: false, message: 'Senha incorreta.', wrongPassword: true });
+    expect(await auth.deleteAccount(ANA.password)).toEqual({ ok: true });
+    expect(api.accounts.size).toBe(0);
+    expect(api.events).toHaveLength(0);
+    expect(useSession.getState()).toMatchObject({ session: null, notice: expect.stringContaining('excluída') });
+    expect(useProgress.getState().xp).toBe(0);
+    expect(await tokens.refreshToken()).toBeNull();
+  });
+});

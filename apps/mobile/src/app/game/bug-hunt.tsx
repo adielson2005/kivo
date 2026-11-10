@@ -16,7 +16,7 @@ import { Tag } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { TopBar } from '@/components/ui/TopBar';
 import { bugHuntLevels } from '@/content/bugHuntLevels';
-import { applyFix, bugLevelXp, checkFix, checkLine } from '@/domain/games/bugHunt';
+import { applyFix, checkFix, checkLine } from '@/domain/games/bugHunt';
 import { haptic } from '@/lib/haptics';
 import { rewards } from '@/services/rewards';
 import { useProgress } from '@/store/progress';
@@ -79,8 +79,7 @@ export default function BugHuntGame() {
     setFixFeedback(r);
     if (r.correct) {
       haptic.success();
-      const xp = bugLevelXp(level, wrongLines.length, wrongFixes);
-      const got = rewards.gameLevelCompleted('bug-hunt', level.id, xp, wrongLines.length + wrongFixes);
+      const got = rewards.gameLevelCompleted('bug-hunt', level.id, { base: level.xp, mistakes: wrongLines.length + wrongFixes });
       rewards.answer(level.conceptId, wrongLines.length + wrongFixes === 0);
       setGained(got);
       setSession((s) => ({ xp: s.xp + got, levels: s.levels + 1, attempts: s.attempts + wrongLines.length + wrongFixes }));

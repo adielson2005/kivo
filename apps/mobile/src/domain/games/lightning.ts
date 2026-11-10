@@ -32,15 +32,21 @@ export const ROUND_PASS = 0.6;
 
 export type RoundScore = { correct: number; total: number; passed: boolean; xp: number; bestStreak: number };
 
+/** XP de uma rodada: proporcional aos acertos; abaixo de 60% não vale. O servidor usa a mesma regra. */
+export function roundXp(base: number, correct: number, total: number): number {
+  return total > 0 && correct / total >= ROUND_PASS ? Math.round((base * correct) / total) : 0;
+}
+
 export function roundScore(round: LightningRound, results: boolean[]): RoundScore {
   const correct = results.filter(Boolean).length;
   const total = round.questions.length;
   const passed = total > 0 && correct / total >= ROUND_PASS;
+  const xp = roundXp(round.xp, correct, total);
   let streak = 0;
   let bestStreak = 0;
   for (const r of results) {
     streak = r ? streak + 1 : 0;
     bestStreak = Math.max(bestStreak, streak);
   }
-  return { correct, total, passed, xp: passed ? Math.round((round.xp * correct) / total) : 0, bestStreak };
+  return { correct, total, passed, xp, bestStreak };
 }

@@ -17,7 +17,6 @@ import { Text } from '@/components/ui/Text';
 import { TopBar } from '@/components/ui/TopBar';
 import { algorithmLevels } from '@/content/algorithmLevels';
 import { type CheckResult, checkAlgorithm, shuffleBlocks } from '@/domain/games/algorithm';
-import { gameLevelXp } from '@/domain/levels';
 import { haptic } from '@/lib/haptics';
 import { rewards } from '@/services/rewards';
 import { useProgress } from '@/store/progress';
@@ -66,8 +65,7 @@ export default function AlgorithmGame() {
     setAdjusting(false);
     if (r.correct) {
       haptic.success();
-      const xp = gameLevelXp(level.xp, mistakes);
-      const got = rewards.gameLevelCompleted('algorithm', level.id, xp, mistakes);
+      const got = rewards.gameLevelCompleted('algorithm', level.id, { base: level.xp, mistakes });
       rewards.answer(level.conceptId, mistakes === 0);
       setGained(got);
       setSession((s) => ({ xp: s.xp + got, levels: s.levels + 1, mistakes: s.mistakes + mistakes }));

@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
-import { Crown, LogIn, LogOut, ShieldCheck, Target, Trash2, Trophy, UserRound } from 'lucide-react-native';
+import { Cloud, CloudOff, Crown, LockKeyhole, LogIn, LogOut, ShieldCheck, Target, Trash2, Trophy, UserRound, UserX } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Badge } from '@/components/art/Badge';
+import { AuthField } from '@/components/auth/AuthField';
 import { ReadingControls } from '@/components/learning/ReadingSheet';
 import { MascotHead } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
@@ -18,13 +19,38 @@ import { Text } from '@/components/ui/Text';
 import { achievements } from '@/domain/achievements';
 import { ageGroups } from '@/domain/profile';
 import { useStats } from '@/hooks/useTrack';
+import { auth } from '@/services/auth';
+import { flush } from '@/services/sync';
 import { useLibrary } from '@/store/library';
 import { type TermLanguage, type ThemePreference, usePreferences } from '@/store/preferences';
 import { useProfile } from '@/store/profile';
 import { useProgress } from '@/store/progress';
-import { useSession } from '@/store/session';
+import { isRemoteAccount, useSession } from '@/store/session';
+import { type SyncStatus, useSync } from '@/store/sync';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
+
+const actions = (n: number) => (n === 1 ? '1 ação' : `${n} ações`);
+
+/** O que dizer sobre a sincronização com a conta. */
+function syncInfo(pending: number, status: SyncStatus, lastSyncAt: string | null) {
+  if (status === 'syncing') return { ok: true, title: 'Salvando seu progresso…', subtitle: 'Enviando para a sua conta.' };
+  if (pending === 0) {
+    const when = lastSyncAt ? new Date(lastSyncAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : null;
+    return {
+      ok: true,
+      title: 'Tudo salvo na sua conta',
+      subtitle: when ? `Última sincronização às ${when}.` : 'Cada ação vai para a sua conta assim que acontece.',
+    };
+  }
+  if (status === 'offline') {
+    return { ok: false, title: `${actions(pending)} esperando conexão`, subtitle: 'Tudo é enviado quando a internet voltar. Toque para tentar agora.' };
+  }
+  if (status === 'error') {
+    return { ok: false, title: `${actions(pending)} para salvar`, subtitle: 'O servidor não respondeu. Toque para tentar de novo.' };
+  }
+  return { ok: true, title: `${actions(pending)} para salvar`, subtitle: 'Salvando em instantes…' };
+}
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -35,7 +61,19 @@ export default function ProfileScreen() {
   const stats = useStats();
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  /** Ações ainda sem salvar na conta ao tentar sair (sem conexão). null: ainda não perguntou. */
+  const [unsaved, setUnsaved] = useState<number | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const session = useSession((s) => s.session);
+  const remote = isRemoteAccount(session);
+  const pending = useSync((s) => s.pending.length);
+  const syncStatus = useSync((s) => s.status);
+  const lastSyncAt = useSync((s) => s.lastSyncAt);
+  const sync = syncInfo(pending, syncStatus, lastSyncAt);
   const kids = profile.ageGroup === 'kids';
   const age = ageGroups.find((g) => g.id === profile.ageGroup);
   const initial = (profile.nickname.trim()[0] ?? 'K').toUpperCase();
@@ -48,6 +86,38 @@ export default function ProfileScreen() {
     useProfile.getState().reset();
     // Recomeçar de verdade: volta para a tela de entrada.
     useSession.getState().signOut();
+  };
+
+  const askSignOut = () => {
+    setUnsaved(null);
+    setConfirmSignOut(true);
+  };
+
+  const signOut = async () => {
+    setSigningOut(true);
+    // Na segunda vez (já avisado do que não foi salvo), sai mesmo assim.
+    const result = await auth.signOut({ force: unsaved !== null });
+    setSigningOut(false);
+    if (result.ok) setConfirmSignOut(false);
+    else setUnsaved(result.pending);
+  };
+
+  const askDelete = () => {
+    setDeletePassword('');
+    setDeleteError(null);
+    setConfirmDelete(true);
+  };
+
+  const deleteAccount = async () => {
+    if (!deletePassword) {
+      setDeleteError('Digite sua senha.');
+      return;
+    }
+    setDeleting(true);
+    const result = await auth.deleteAccount(deletePassword);
+    setDeleting(false);
+    if (result.ok) setConfirmDelete(false);
+    else setDeleteError(result.message);
   };
 
   return (
@@ -229,7 +299,11 @@ export default function ProfileScreen() {
                   <>
                     <ListRow
                       title={session.name || 'Sua conta'}
-                      subtitle={`${session.email} · conta só neste aparelho (protótipo)`}
+                      subtitle={
+                        remote
+                          ? `${session.email} · progresso salvo na sua conta`
+                          : `${session.email} · conta só neste aparelho (protótipo)`
+                      }
                       leading={
                         <IconTile bg={c.primarySoft}>
                           <UserRound size={18} color={c.primary} />
@@ -237,17 +311,43 @@ export default function ProfileScreen() {
                       }
                       testID="profile-account"
                     />
+                    {remote ? (
+                      <ListRow
+                        title={sync.title}
+                        subtitle={sync.subtitle}
+                        leading={
+                          <IconTile bg={sync.ok ? c.successSoft : c.surfaceMuted}>
+                            {sync.ok ? <Cloud size={18} color={c.success} /> : <CloudOff size={18} color={c.textMuted} />}
+                          </IconTile>
+                        }
+                        onPress={() => void flush()}
+                        testID="profile-sync"
+                      />
+                    ) : null}
                     <ListRow
                       title="Sair da conta"
-                      subtitle="Seu progresso continua salvo neste aparelho."
+                      subtitle={remote ? 'Seu progresso continua salvo na sua conta.' : 'Seu progresso continua salvo neste aparelho.'}
                       leading={
                         <IconTile bg={c.surfaceMuted}>
                           <LogOut size={18} color={c.textMuted} />
                         </IconTile>
                       }
-                      onPress={() => setConfirmSignOut(true)}
+                      onPress={askSignOut}
                       testID="profile-signout"
                     />
+                    {remote ? (
+                      <ListRow
+                        title="Excluir conta"
+                        subtitle="Apaga a conta e todo o progresso, para sempre."
+                        leading={
+                          <IconTile bg={c.dangerSoft}>
+                            <UserX size={18} color={c.danger} />
+                          </IconTile>
+                        }
+                        onPress={askDelete}
+                        testID="profile-delete-account"
+                      />
+                    ) : null}
                   </>
                 ) : (
                   <ListRow
@@ -286,15 +386,18 @@ export default function ProfileScreen() {
               </ListGroup>
             </Section>
 
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setConfirmReset(true)}
-              style={({ pressed }) => [styles.danger, { borderColor: c.border, backgroundColor: pressed ? c.dangerSoft : 'transparent' }]}>
-              <Trash2 size={18} color={c.danger} />
-              <Text variant="bodyStrong" color="danger">
-                Apagar progresso e recomeçar
-              </Text>
-            </Pressable>
+            {/* Com conta da API, o progresso está no servidor: para apagar tudo, exclua a conta. */}
+            {remote ? null : (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setConfirmReset(true)}
+                style={({ pressed }) => [styles.danger, { borderColor: c.border, backgroundColor: pressed ? c.dangerSoft : 'transparent' }]}>
+                <Trash2 size={18} color={c.danger} />
+                <Text variant="bodyStrong" color="danger">
+                  Apagar progresso e recomeçar
+                </Text>
+              </Pressable>
+            )}
           </>
         }
       />
@@ -303,19 +406,56 @@ export default function ProfileScreen() {
         <MascotHead size={56} face="curious" />
         <Text variant="title">Sair da conta?</Text>
         <Text variant="body" color="textMuted">
-          Você volta para a tela de entrada. Seu progresso, suas conquistas e sua biblioteca continuam salvos neste aparelho.
+          {remote
+            ? 'Seu progresso está salvo na sua conta e volta quando você entrar de novo. Deste aparelho, ele sai junto com você.'
+            : 'Você volta para a tela de entrada. Seu progresso, suas conquistas e sua biblioteca continuam salvos neste aparelho.'}
         </Text>
+        {unsaved !== null ? (
+          <Text variant="body" color="danger" accessibilityRole="alert" testID="signout-unsaved">
+            {`${actions(unsaved)} ainda sem salvar na sua conta, por falta de conexão. Se sair agora, ${unsaved === 1 ? 'ela se perde' : 'elas se perdem'}.`}
+          </Text>
+        ) : null}
         <Button
-          label="Sair"
+          label={unsaved !== null ? 'Sair mesmo assim' : 'Sair'}
           variant="secondary"
           leadingIcon={LogOut}
-          onPress={() => {
-            setConfirmSignOut(false);
-            useSession.getState().signOut();
-          }}
+          loading={signingOut}
+          onPress={signOut}
           testID="confirm-signout"
         />
         <Button label="Cancelar" variant="outline" onPress={() => setConfirmSignOut(false)} />
+      </Sheet>
+
+      <Sheet visible={confirmDelete} onClose={() => setConfirmDelete(false)} label="Confirmar excluir conta">
+        <Text variant="title">Excluir sua conta?</Text>
+        <Text variant="body" color="textMuted">
+          Apaga a conta, o progresso, as conquistas e a biblioteca — no servidor e neste aparelho. Não dá para desfazer.
+        </Text>
+        <AuthField
+          label="Sua senha, para confirmar"
+          icon={LockKeyhole}
+          value={deletePassword}
+          onChangeText={(v) => {
+            setDeletePassword(v);
+            setDeleteError(null);
+          }}
+          error={deleteError}
+          secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="current-password"
+          textContentType="password"
+          testID="delete-password"
+        />
+        <Button
+          label="Excluir conta para sempre"
+          variant="secondary"
+          leadingIcon={Trash2}
+          loading={deleting}
+          onPress={deleteAccount}
+          testID="confirm-delete-account"
+        />
+        <Button label="Cancelar" variant="outline" onPress={() => setConfirmDelete(false)} />
       </Sheet>
 
       <Sheet visible={confirmReset} onClose={() => setConfirmReset(false)} label="Confirmar apagar progresso">

@@ -37,16 +37,23 @@ describe('serviço de recompensas', () => {
   });
 
   it('XP de jogo só soma a melhora sobre o melhor resultado (sem farm)', () => {
-    expect(rewards.gameLevelCompleted('algorithm', 'cafe', 15, 2, now)).toBe(15);
-    expect(rewards.gameLevelCompleted('algorithm', 'cafe', 15, 2, now)).toBe(0);
-    expect(rewards.gameLevelCompleted('algorithm', 'cafe', 20, 0, now)).toBe(5);
+    // XP-base 25: 2 erros = 15; 1 erro = 20.
+    expect(rewards.gameLevelCompleted('algorithm', 'cafe', { base: 25, mistakes: 2 }, now)).toBe(15);
+    expect(rewards.gameLevelCompleted('algorithm', 'cafe', { base: 25, mistakes: 2 }, now)).toBe(0);
+    expect(rewards.gameLevelCompleted('algorithm', 'cafe', { base: 25, mistakes: 1 }, now)).toBe(5);
     expect(useProgress.getState().gameLevels.algorithm.cafe.xp).toBe(20);
   });
 
+  it('o Relâmpago tem regra própria: XP proporcional aos acertos', () => {
+    // Mesma regra do servidor (services/api/src/kivo_api/rules.py): 3 de 5 = 60% de 20 XP.
+    expect(rewards.gameLevelCompleted('lightning', 'logica', { base: 20, mistakes: 2, total: 5 }, now)).toBe(12);
+    expect(rewards.gameLevelCompleted('lightning', 'logica', { base: 20, mistakes: 0, total: 5 }, now)).toBe(8);
+  });
+
   it('nó de jogo só conclui quando todas as fases dele foram vencidas', () => {
-    rewards.gameLevelCompleted('algorithm', 'cafe', 20, 0, now);
+    rewards.gameLevelCompleted('algorithm', 'cafe', { base: 20, mistakes: 0 }, now);
     expect(useProgress.getState().completedNodes['f-sequencia']).toBeUndefined();
-    rewards.gameLevelCompleted('algorithm', 'planta', 25, 0, now);
+    rewards.gameLevelCompleted('algorithm', 'planta', { base: 25, mistakes: 0 }, now);
     expect(useProgress.getState().completedNodes['f-sequencia']).toBeDefined();
   });
 

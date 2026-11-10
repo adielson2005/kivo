@@ -21,7 +21,7 @@
 
 ## Consequências
 
-- O app **ainda não usa** a API. A próxima fase troca o corpo de `services/auth.ts` e `services/rewards.ts` por chamadas (TanStack Query, tokens no SecureStore, fila offline de eventos).
+- O app passou a usar a API no [ADR 0011](0011-app-ligado-a-api.md) (tokens no SecureStore, fila offline de eventos, restauração ao entrar).
 - Enquanto o conteúdo (aulas, fases, termos) só existir no app, a API não sabe se um `ref_id` existe: um app adulterado consegue XP inventando aulas. Isso fecha quando o catálogo vier para o servidor (painel administrativo). Até lá, XP não deve valer prêmio nem ranking público.
 - O token de acesso continua valendo até expirar (no máximo 15 min) depois de sair ou de um reuso detectado — é o preço de não consultar uma lista de bloqueio a cada pedido.
 - O app precisa ter **uma renovação em andamento por vez**: duas renovações com o mesmo token contam como reuso e encerram a sessão.

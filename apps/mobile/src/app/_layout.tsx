@@ -9,17 +9,19 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { BrandSplash } from '@/components/brand/BrandSplash';
 import { ToastHost } from '@/components/ui/ToastHost';
+import { startSync } from '@/services/sync';
 import { useLibrary } from '@/store/library';
 import { usePreferences } from '@/store/preferences';
 import { useProfile } from '@/store/profile';
 import { useProgress } from '@/store/progress';
 import { useSession } from '@/store/session';
+import { useSync } from '@/store/sync';
 import { kivoFonts } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 void SplashScreen.preventAutoHideAsync();
 
-const persisted = [usePreferences, useProfile, useProgress, useLibrary, useSession];
+const persisted = [usePreferences, useProfile, useProgress, useLibrary, useSession, useSync];
 
 /** Espera todas as stores persistidas carregarem do armazenamento local. */
 function useHydrated() {
@@ -42,6 +44,9 @@ export default function RootLayout() {
   const [splashDone, setSplashDone] = useState(false);
   const ready = (fontsLoaded || !!fontError) && hydrated;
   const finishSplash = useCallback(() => setSplashDone(true), []);
+
+  // Com a API configurada, envia a fila de progresso e acompanha a volta ao app (sem API, não faz nada).
+  useEffect(() => (hydrated ? startSync() : undefined), [hydrated]);
 
   return (
     <GestureHandlerRootView style={styles.root}>

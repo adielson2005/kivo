@@ -1,44 +1,133 @@
 /**
- * Contas — fronteira com o futuro servidor.
+ * Contas.
  *
- * AINDA NÃO HÁ SERVIDOR (Fase 5: FastAPI, senha com Argon2id, tokens com
- * rotação guardados no Expo SecureStore). Até lá, "entrar" e "criar conta"
- * validam os campos e criam uma sessão só neste aparelho:
- *  - a senha é usada apenas para validar o formato e é descartada — nunca é guardada;
- *  - nenhum dado sai do aparelho e nenhum e-mail é enviado;
- *  - a tela de entrada avisa isso com todas as letras.
- * Quando a API existir, só este arquivo muda: a tela já trata erros por campo.
+ * - **Com a API** (`EXPO_PUBLIC_API_URL` definido): entrar, criar conta, sair e excluir a
+ *   conta falam com o servidor. A senha vai só para a API (HTTPS em produção) e nunca é
+ *   guardada no aparelho; os tokens ficam no SecureStore (services/tokens). Ao entrar, o
+ *   progresso é sincronizado (services/sync).
+ * - **Sem a API** (protótipo, APK de prévia): "entrar" e "criar conta" validam os campos e
+ *   criam uma sessão só neste aparelho; a senha é descartada e nada sai do aparelho.
+ *
+ * A tela trata os dois do mesmo jeito: erros por campo (`errors`) ou uma mensagem geral (`message`).
  */
-import { type FieldErrors, nameFromEmail, normalizeEmail, validateAuth } from '@/domain/auth';
-import type { Session } from '@/store/session';
+import { type AuthField, type FieldErrors, nameFromEmail, normalizeEmail, validateAuth } from '@/domain/auth';
+import { useLibrary } from '@/store/library';
+import { useProfile } from '@/store/profile';
+import { isRemoteAccount, type Session, useSession } from '@/store/session';
+import { useSync } from '@/store/sync';
 
-export type AuthResult = { ok: true; session: Session } | { ok: false; errors: FieldErrors };
+import { ApiError, authed, messageOf, request } from './api';
+import { apiEnabled } from './config';
+import { connect, flush, forgetAccountProgress } from './sync';
+import { type TokenPair, tokens } from './tokens';
 
-/** Simula o tempo de resposta de uma rede, para a interface mostrar o "conferindo". */
+export type AuthResult = { ok: true; session: Session } | { ok: false; errors: FieldErrors; message?: string };
+
+type UserOut = { id: string; name: string; email: string };
+type AuthOut = { user: UserOut; tokens: TokenPair };
+
+/** Simula o tempo de resposta de uma rede no modo protótipo, para a interface mostrar o "conferindo". */
 const LATENCY_MS = 700;
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const now = () => new Date().toISOString();
+
+const FIELDS: AuthField[] = ['name', 'email', 'password'];
+
+function failure(error: unknown): AuthResult {
+  if (error instanceof ApiError) {
+    const errors: FieldErrors = {};
+    for (const f of FIELDS) if (error.fields[f]) errors[f] = error.fields[f];
+    return { ok: false, errors, message: Object.keys(errors).length ? undefined : error.message };
+  }
+  return { ok: false, errors: {}, message: messageOf(error) };
+}
+
+const remoteSession = (user: UserOut): Session => ({
+  kind: 'account',
+  name: user.name,
+  email: user.email,
+  since: now(),
+  local: false,
+  userId: user.id,
+});
+
+async function open(path: string, body: object, newAccount: boolean): Promise<AuthResult> {
+  try {
+    const out = await request<AuthOut>(path, { method: 'POST', body });
+    await tokens.save(out.tokens);
+    await connect(out.user.id, { newAccount });
+    return { ok: true, session: remoteSession(out.user) };
+  } catch (error) {
+    return failure(error);
+  }
+}
 
 export const auth = {
   async signIn(input: { email: string; password: string }): Promise<AuthResult> {
     const errors = validateAuth('signin', input);
     if (Object.keys(errors).length) return { ok: false, errors };
-    await wait(LATENCY_MS);
     const email = normalizeEmail(input.email);
+    if (apiEnabled()) return open('/api/v1/auth/login', { email, password: input.password }, false);
+
+    await wait(LATENCY_MS);
     return { ok: true, session: { kind: 'account', name: nameFromEmail(email), email, since: now(), local: true } };
   },
 
   async signUp(input: { name: string; email: string; password: string }): Promise<AuthResult> {
     const errors = validateAuth('signup', input);
     if (Object.keys(errors).length) return { ok: false, errors };
+    const name = input.name.trim();
+    const email = normalizeEmail(input.email);
+    if (apiEnabled()) {
+      const ageGroup = useProfile.getState().ageGroup;
+      return open('/api/v1/auth/signup', { name, email, password: input.password, age_group: ageGroup }, true);
+    }
+
     await wait(LATENCY_MS);
-    return {
-      ok: true,
-      session: { kind: 'account', name: input.name.trim(), email: normalizeEmail(input.email), since: now(), local: true },
-    };
+    return { ok: true, session: { kind: 'account', name, email, since: now(), local: true } };
   },
 
-  /** No app final, envia um e-mail com link de redefinição. Aqui, nada é enviado. */
+  /**
+   * Sair. Com a API, tenta salvar o que falta na conta antes; se ainda sobrar algo sem
+   * conexão, devolve quantas ações se perderiam e só sai com `force`. O progresso da conta
+   * sai deste aparelho (continua no servidor e volta ao entrar de novo).
+   */
+  async signOut({ force = false }: { force?: boolean } = {}): Promise<{ ok: true } | { ok: false; pending: number }> {
+    if (!isRemoteAccount(useSession.getState().session)) {
+      useSession.getState().signOut();
+      return { ok: true };
+    }
+    await flush();
+    const pending = useSync.getState().pending.length;
+    if (pending > 0 && !force) return { ok: false, pending };
+
+    const refreshToken = await tokens.refreshToken();
+    if (refreshToken) {
+      await request('/api/v1/auth/logout', { method: 'POST', body: { refresh_token: refreshToken } }).catch(() => undefined);
+    }
+    await tokens.clear();
+    forgetAccountProgress();
+    useSession.getState().signOut();
+    return { ok: true };
+  },
+
+  /** Exclui a conta e todo o progresso, no servidor e neste aparelho. Pede a senha de novo. */
+  async deleteAccount(password: string): Promise<{ ok: true } | { ok: false; message: string; wrongPassword: boolean }> {
+    try {
+      await authed('/api/v1/me', { method: 'DELETE', body: { password } });
+    } catch (error) {
+      const wrongPassword = error instanceof ApiError && error.status === 403;
+      return { ok: false, message: messageOf(error), wrongPassword };
+    }
+    await tokens.clear();
+    forgetAccountProgress();
+    useLibrary.getState().reset();
+    useProfile.getState().reset();
+    useSession.getState().end('Sua conta foi excluída, com todo o progresso.');
+    return { ok: true };
+  },
+
+  /** No app final, envia um e-mail com link de redefinição. Ainda não há envio de e-mails. */
   async requestPasswordReset(email: string): Promise<{ ok: boolean; sent: false }> {
     await wait(LATENCY_MS);
     return { ok: !!normalizeEmail(email), sent: false };

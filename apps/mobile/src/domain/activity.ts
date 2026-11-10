@@ -1,3 +1,5 @@
+import { uuid } from '@/lib/id';
+
 import type { Streak } from './streak';
 
 export type ActivityType =
@@ -18,6 +20,10 @@ export type Activity = {
   xp: number;
   gameId?: string;
   correct?: boolean;
+  /** Fase de jogo: XP-base da fase, erros e (Relâmpago) total de perguntas — o servidor recalcula com eles. */
+  baseXp?: number;
+  mistakes?: number;
+  total?: number;
 };
 
 export type ConceptStat = { correct: number; wrong: number; lastWrongAt: string | null };
@@ -72,6 +78,7 @@ export function countActivities(activities: Activity[], type: ActivityType, game
   ).length;
 }
 
+/** Id de uma atividade: UUID, o mesmo que vai para o servidor (envio idempotente). */
 export function newId(): string {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  return uuid();
 }

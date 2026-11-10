@@ -20,13 +20,17 @@ export type ActivityInput = {
   xp: number;
   gameId?: string;
   correct?: boolean;
+  baseXp?: number;
+  mistakes?: number;
+  total?: number;
 };
 
 type ProgressState = ProgressSnapshot & {
   claimedMissions: Record<string, string>;
   /** Índice do próximo desafio rápido exibido no Início. */
   quickIndex: number;
-  log: (input: ActivityInput, now?: Date) => Activity;
+  /** Registra uma atividade. `id`: o mesmo do evento no servidor (ao restaurar o histórico). */
+  log: (input: ActivityInput, now?: Date, id?: string) => Activity;
   addXp: (xp: number) => void;
   markLesson: (lessonId: string, now?: Date) => void;
   markNode: (nodeId: string, now?: Date) => void;
@@ -45,8 +49,8 @@ export const useProgress = create<ProgressState>()(
       claimedMissions: {},
       quickIndex: 0,
 
-      log: (input, now = new Date()) => {
-        const activity: Activity = { id: newId(), at: now.toISOString(), ...input };
+      log: (input, now = new Date(), id = newId()) => {
+        const activity: Activity = { id, at: now.toISOString(), ...input };
         set((s) => ({
           xp: s.xp + Math.max(0, input.xp),
           activities: [activity, ...s.activities].slice(0, ACTIVITY_LIMIT),

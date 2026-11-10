@@ -2,7 +2,7 @@
 
 FastAPI + SQLAlchemy 2 (assíncrono) + Alembic. Contas, sessões, progresso e XP — **o servidor é a fonte de verdade do XP**: o app conta o que a pessoa fez, e a API decide quanto vale.
 
-> O app ainda não está ligado a esta API (é a próxima fase). Decisões e limites conhecidos: [ADR 0010](../../docs/adr/0010-api-contas-e-progresso.md).
+> Decisões e limites conhecidos: [ADR 0010](../../docs/adr/0010-api-contas-e-progresso.md). Como o app usa esta API (fila offline, restauração ao entrar): [ADR 0011](../../docs/adr/0011-app-ligado-a-api.md).
 
 ## Rodando
 
@@ -52,6 +52,7 @@ KIVO_TEST_DATABASE_URL=postgresql+asyncpg://kivo:kivo@localhost:5432/kivo_test p
 | `GET` / `PATCH /me` | Perfil (nome e faixa etária) |
 | `DELETE /me` | Exclui a conta e todo o progresso; pede a senha de novo |
 | `POST /progress/events` | Eventos de aprendizagem em lote, idempotentes; devolve o XP de cada um e o resumo |
+| `GET /progress/events` | Histórico em ordem cronológica, paginado (`?cursor=`, `?limit=` até 1000): o app restaura o progresso com ele |
 | `GET /progress/summary` | XP, nível, aulas, fases e sequência de dias (`?today=AAAA-MM-DD`, o dia local do app) |
 | `GET /admin/stats` | Só para o papel `admin` |
 | `GET /health`, `GET /health/db` | Saúde do serviço e do banco (fora do prefixo) |
@@ -74,6 +75,8 @@ Exemplo de evento (o XP **não** vai no corpo; se for, é ignorado):
   ]
 }
 ```
+
+No Desafio Relâmpago (`ref_id` `lightning:<rodada>`), o evento também leva `total` (perguntas da rodada): o XP é proporcional aos acertos e zero abaixo de 60%, como no app.
 
 ## Estrutura
 
