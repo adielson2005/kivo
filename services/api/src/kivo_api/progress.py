@@ -10,25 +10,26 @@ Progresso: registra eventos de aprendizagem e calcula o XP no servidor.
 """
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import distinct, func, select
+from sqlalchemy import and_, distinct, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .db import as_utc
 from .models import ProgressEvent, User
 from .rules import (
+    LIGHTNING_GAME_ID,
     XP_FIRST_PROFESSION_VIEW,
     XP_FIRST_TERM_VIEW,
     XP_LESSON_COMPLETED,
     XP_LESSON_REPLAY,
     XP_QUICK_CHALLENGE_CORRECT,
-    game_level_xp,
     level_info,
+    level_xp,
     visible_streak,
 )
-from .schemas import EventIn, EventResult, LevelOut, SummaryOut
+from .schemas import EventIn, EventOut, EventResult, EventsPage, LevelOut, SummaryOut
 
 
 def local_day(moment: datetime) -> date:
@@ -49,6 +50,11 @@ def event_error(event: EventIn) -> str | None:
             return "Fase de jogo precisa de base_xp e mistakes."
         if ":" not in event.ref_id:
             return "ref_id de fase precisa ser 'jogo:fase'."
+        if event.ref_id.split(":", 1)[0] == LIGHTNING_GAME_ID:
+            if event.total is None:
+                return "Rodada do Relâmpago precisa de total (perguntas da rodada)."
+            if event.mistakes > event.total:
+                return "mistakes não pode passar de total."
     if event.type in ("quick_challenge", "answer") and event.correct is None:
         return "Informe se a resposta estava correta (correct)."
     return None
@@ -77,10 +83,13 @@ async def _score(
         case "game_level_completed":
             if event.base_xp is None or event.mistakes is None:  # já barrado por event_error
                 return 0, data
-            level_xp = game_level_xp(event.base_xp, event.mistakes)
+            game_id = event.ref_id.split(":", 1)[0]
+            earned = level_xp(game_id, event.base_xp, event.mistakes, event.total)
             best = max((int(p.get("level_xp", 0)) for p in previous), default=0)
-            data |= {"base_xp": event.base_xp, "mistakes": event.mistakes, "level_xp": level_xp}
-            return max(0, level_xp - best), data
+            data |= {"base_xp": event.base_xp, "mistakes": event.mistakes, "level_xp": earned}
+            if event.total is not None:
+                data["total"] = event.total
+            return max(0, earned - best), data
         case "quick_challenge":
             data["correct"] = bool(event.correct)
             already = any(p.get("correct") for p in previous)
@@ -133,6 +142,65 @@ async def record_events(
         awarded += xp
     await session.commit()
     return results, awarded
+
+
+# ── Histórico (restaurar o progresso em outro aparelho) ─────────────
+
+EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+MICROSECOND = timedelta(microseconds=1)
+
+
+def encode_cursor(occurred_at: datetime, event_id: uuid.UUID) -> str:
+    return f"{(as_utc(occurred_at) - EPOCH) // MICROSECOND}.{event_id.hex}"
+
+
+def decode_cursor(cursor: str) -> tuple[datetime, uuid.UUID]:
+    """Lança ValueError se o cursor não veio desta API."""
+    micros, _, ident = cursor.partition(".")
+    return EPOCH + timedelta(microseconds=int(micros)), uuid.UUID(hex=ident)
+
+
+def _event_out(row: ProgressEvent) -> EventOut:
+    data = row.data or {}
+    return EventOut.model_validate(
+        {
+            "id": row.client_event_id,
+            "type": row.type,
+            "ref_id": row.ref_id,
+            "occurred_at": as_utc(row.occurred_at),
+            "xp": row.xp,
+            "correct": data.get("correct"),
+            "mistakes": data.get("mistakes"),
+            "base_xp": data.get("base_xp"),
+            "total": data.get("total"),
+        }
+    )
+
+
+async def list_events(
+    session: AsyncSession, user_id: uuid.UUID, cursor: str | None, limit: int
+) -> EventsPage:
+    """Eventos em ordem cronológica, paginados por cursor (estável mesmo com eventos novos chegando)."""
+    query = select(ProgressEvent).where(ProgressEvent.user_id == user_id)
+    if cursor:
+        moment, last_id = decode_cursor(cursor)
+        query = query.where(
+            or_(
+                ProgressEvent.occurred_at > moment,
+                and_(ProgressEvent.occurred_at == moment, ProgressEvent.client_event_id > last_id),
+            )
+        )
+    rows = list(
+        await session.scalars(
+            query.order_by(ProgressEvent.occurred_at, ProgressEvent.client_event_id).limit(limit + 1)
+        )
+    )
+    page = rows[:limit]
+    more = len(rows) > limit
+    return EventsPage(
+        events=[_event_out(r) for r in page],
+        next_cursor=encode_cursor(page[-1].occurred_at, page[-1].client_event_id) if more else None,
+    )
 
 
 async def build_summary(session: AsyncSession, user_id: uuid.UUID, today: date) -> SummaryOut:

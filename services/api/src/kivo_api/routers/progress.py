@@ -2,12 +2,12 @@
 
 from datetime import date
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, status
 
 from ..db import utcnow
 from ..deps import CurrentUser, SessionDep, SettingsDep
-from ..progress import build_summary, clamp_to_now, event_error, local_day, record_events
-from ..schemas import EventsIn, EventsOut, SummaryOut
+from ..progress import build_summary, clamp_to_now, event_error, list_events, local_day, record_events
+from ..schemas import EventsIn, EventsOut, EventsPage, SummaryOut
 
 router = APIRouter(prefix="/progress", tags=["progresso"])
 
@@ -36,6 +36,22 @@ async def post_events(
     results, awarded = await record_events(session, user.id, body.events, now)
     day = today or local_day(clamp_to_now(body.events[-1].occurred_at, now))
     return EventsOut(results=results, xp_awarded=awarded, summary=await build_summary(session, user.id, day))
+
+
+@router.get("/events", response_model=EventsPage)
+async def get_events(
+    user: CurrentUser,
+    session: SessionDep,
+    cursor: str | None = Query(default=None, max_length=80),
+    limit: int = Query(default=500, ge=1, le=1000),
+) -> EventsPage:
+    """Histórico de eventos em ordem cronológica, para o app restaurar o progresso ao entrar."""
+    try:
+        return await list_events(session, user.id, cursor, limit)
+    except ValueError:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, detail={"message": "Cursor inválido."}
+        ) from None
 
 
 @router.get("/summary", response_model=SummaryOut)

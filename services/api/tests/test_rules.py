@@ -72,3 +72,12 @@ def test_xp_values_match_the_app_code() -> None:
     assert _number(xp_rules, r"firstProfessionView:\s*(\d+)") == rules.XP_FIRST_PROFESSION_VIEW
     replay = rewards.read_text(encoding="utf-8")
     assert _number(replay, r"REPLAY_LESSON_XP\s*=\s*(\d+)") == rules.XP_LESSON_REPLAY
+
+
+def test_lightning_round_matches_the_app() -> None:
+    # Mesmos casos de apps/mobile/src/domain/__tests__/learning.test.ts (rodada de 5 perguntas, 20 XP).
+    assert rules.lightning_round_xp(20, 3, 5) == 12  # 60%: vale, XP proporcional
+    assert rules.lightning_round_xp(20, 2, 5) == 0  # abaixo de 60%
+    assert rules.lightning_round_xp(20, 5, 5) == 20  # perfeita
+    assert rules.level_xp("lightning", 20, mistakes=2, total=5) == 12
+    assert rules.level_xp("algorithm", 25, mistakes=2) == 15

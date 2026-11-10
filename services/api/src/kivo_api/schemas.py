@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .rules import MAX_GAME_LEVEL_BASE_XP
+from .rules import MAX_GAME_LEVEL_BASE_XP, MAX_LIGHTNING_QUESTIONS
 
 AgeGroup = Literal["kids", "teens", "adults"]
 Role = Literal["student", "guardian", "editor", "admin"]
@@ -89,6 +89,9 @@ class EventIn(BaseModel):
     base_xp: int | None = Field(
         default=None, ge=1, le=MAX_GAME_LEVEL_BASE_XP, description="XP-base da fase de jogo."
     )
+    total: int | None = Field(
+        default=None, ge=1, le=MAX_LIGHTNING_QUESTIONS, description="Desafio Relâmpago: perguntas da rodada."
+    )
 
 
 class EventsIn(BaseModel):
@@ -122,6 +125,26 @@ class EventsOut(BaseModel):
     results: list[EventResult]
     xp_awarded: int
     summary: SummaryOut
+
+
+class EventOut(BaseModel):
+    """Evento já registrado, com o XP que o servidor deu. Serve para restaurar o progresso no app."""
+
+    id: uuid.UUID
+    type: EventType
+    ref_id: str
+    occurred_at: datetime
+    xp: int
+    correct: bool | None = None
+    mistakes: int | None = None
+    base_xp: int | None = None
+    total: int | None = None
+
+
+class EventsPage(BaseModel):
+    events: list[EventOut]
+    #: Passe em `cursor` para buscar a próxima página; `null` quando acabou.
+    next_cursor: str | None
 
 
 class AdminStatsOut(BaseModel):

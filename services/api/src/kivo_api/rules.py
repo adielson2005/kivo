@@ -18,6 +18,12 @@ XP_FIRST_PROFESSION_VIEW = 2
 # da fase e o servidor limita o valor — evita que um app adulterado "invente" XP.
 MAX_GAME_LEVEL_BASE_XP = 50
 
+# Desafio Relâmpago (apps/mobile/src/domain/games/lightning.ts): a rodada vale se acertar 60%,
+# e o XP é proporcional aos acertos — não segue a regra das outras fases.
+LIGHTNING_GAME_ID = "lightning"
+LIGHTNING_PASS = 0.6
+MAX_LIGHTNING_QUESTIONS = 50
+
 
 def js_round(value: float) -> int:
     """Math.round do JavaScript (meio para cima). O round() do Python arredonda para o par."""
@@ -61,6 +67,21 @@ def game_level_xp(base: int, mistakes: int) -> int:
     """XP de uma fase: recompensa o acerto, reduz com erros, mas nunca zera (piso de 40%)."""
     floor = js_round(base * 0.4)
     return max(floor, base - max(0, mistakes) * 5)
+
+
+def lightning_round_xp(base: int, correct: int, total: int) -> int:
+    """XP de uma rodada do Relâmpago: proporcional aos acertos, zero abaixo de 60%."""
+    if total <= 0 or correct / total < LIGHTNING_PASS:
+        return 0
+    return js_round(base * correct / total)
+
+
+def level_xp(game_id: str, base: int, mistakes: int, total: int | None = None) -> int:
+    """XP de uma fase de qualquer jogo (o Relâmpago tem regra própria)."""
+    if game_id == LIGHTNING_GAME_ID:
+        questions = total or 0
+        return lightning_round_xp(base, max(0, questions - mistakes), questions)
+    return game_level_xp(base, mistakes)
 
 
 def visible_streak(days: set[date], today: date) -> int:

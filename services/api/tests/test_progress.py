@@ -182,3 +182,59 @@ async def test_each_person_sees_only_their_progress(client: AsyncClient) -> None
     assert body["results"][0]["status"] == "accepted"
     assert body["summary"]["xp"] == 30
     assert (await summary(client, ana))["xp"] == 30
+
+
+async def test_lightning_round_uses_its_own_rule(client: AsyncClient) -> None:
+    ana = await signup(client)
+
+    def round_(mistakes: int, **extra: object) -> dict[str, object]:
+        return event("game_level_completed", "lightning:logica", base_xp=20, mistakes=mistakes, **extra)
+
+    assert (await send(client, ana, round_(2))).status_code == 422  # falta total
+    assert (await send(client, ana, round_(6, total=5))).status_code == 422
+    assert (await send(client, ana, round_(2, total=5))).json()["xp_awarded"] == 12
+    assert (await send(client, ana, round_(0, total=5))).json()["xp_awarded"] == 8  # melhorou: 20 - 12
+
+
+async def test_history_is_paginated_in_order(client: AsyncClient) -> None:
+    ana = await signup(client)
+    bia = await signup(client, email="bia@exemplo.com", name="Bia")
+    sent = [
+        event("lesson_completed", "aula-1", occurred_at="2026-11-05T10:00:00-03:00"),
+        event("answer", "variavel", occurred_at="2026-11-05T10:01:00-03:00", correct=False),
+        event(
+            "game_level_completed",
+            "bug-hunt:1",
+            occurred_at="2026-11-05T10:02:00-03:00",
+            base_xp=25,
+            mistakes=1,
+        ),
+    ]
+    await send(client, ana, *reversed(sent))
+    await send(client, bia, event("lesson_completed", "outra"))
+    headers = {"Authorization": f"Bearer {ana['tokens']['access_token']}"}
+
+    first = (await client.get(f"{API}/progress/events", params={"limit": 2}, headers=headers)).json()
+    assert [e["id"] for e in first["events"]] == [sent[0]["id"], sent[1]["id"]]
+    assert first["events"][1]["correct"] is False
+    rest = (
+        await client.get(
+            f"{API}/progress/events", params={"limit": 2, "cursor": first["next_cursor"]}, headers=headers
+        )
+    ).json()
+    assert [e["id"] for e in rest["events"]] == [sent[2]["id"]]
+    assert rest["events"][0] | {"occurred_at": None} == {
+        "id": sent[2]["id"],
+        "type": "game_level_completed",
+        "ref_id": "bug-hunt:1",
+        "occurred_at": None,
+        "xp": 20,
+        "correct": None,
+        "mistakes": 1,
+        "base_xp": 25,
+        "total": None,
+    }
+    assert rest["next_cursor"] is None
+
+    bad = await client.get(f"{API}/progress/events", params={"cursor": "nada"}, headers=headers)
+    assert bad.status_code == 422
