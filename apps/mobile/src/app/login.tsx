@@ -1,17 +1,20 @@
 import { useRouter } from 'expo-router';
-import { ArrowRight, Compass, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, UserRound, X } from 'lucide-react-native';
+import { ArrowRight, Compass, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, type TextInputInstance, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Defs, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { AuthField } from '@/components/auth/AuthField';
+import { AuthTabs } from '@/components/auth/AuthTabs';
+import { Aurora, AURORA_BASE } from '@/components/auth/Aurora';
+import { GlowButton } from '@/components/auth/GlowButton';
 import { LoginStage } from '@/components/auth/LoginStage';
 import { PasswordMeter } from '@/components/auth/PasswordMeter';
 import { KivoTile, KivoWordmark } from '@/components/brand/Logo';
 import { MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
-import { Segmented } from '@/components/ui/Choice';
 import { IconButton } from '@/components/ui/IconButton';
 import { TextLink } from '@/components/ui/Section';
 import { Sheet } from '@/components/ui/Sheet';
@@ -114,10 +117,16 @@ export default function LoginScreen() {
     if (blurTimer.current) clearTimeout(blurTimer.current);
     setFocus(f);
   };
-  const blurField = () => {
-    blurTimer.current = setTimeout(() => setFocus(null), 160);
-  };
   const refFor = (f: Field) => (f === 'name' ? nameRef : f === 'email' ? emailRef : passwordRef);
+  // Depois de perder o foco, pergunta aos campos qual está focado de verdade: o estado
+  // se corrige sozinho mesmo se o navegador entregar os eventos fora de ordem.
+  const blurField = () => {
+    if (blurTimer.current) clearTimeout(blurTimer.current);
+    blurTimer.current = setTimeout(() => {
+      const fields: Field[] = ['name', 'email', 'password'];
+      setFocus(fields.find((f) => refFor(f).current?.isFocused?.()) ?? null);
+    }, 160);
+  };
 
   const edit = (f: Field, set: (v: string) => void) => (value: string) => {
     set(value);
@@ -186,6 +195,9 @@ export default function LoginScreen() {
     passwordRef.current?.focus();
   };
 
+  /** Entrada em sequência: cada bloco do formulário chega um pouco depois do anterior. */
+  const reveal = (i: number) => FadeInDown.delay(200 + i * 70).duration(420);
+
   const brand = (
     <View style={styles.brand} accessible accessibilityRole="header" accessibilityLabel="Kivo Lab">
       <KivoTile size={desktop ? 40 : 34} bg={palette.navy700} />
@@ -211,137 +223,149 @@ export default function LoginScreen() {
 
   const form = (
     <View style={styles.form}>
-      <Segmented<AuthMode>
-        label="Entrar ou criar conta"
-        value={mode}
-        onChange={switchMode}
-        options={[
-          { value: 'signin', label: 'Entrar' },
-          { value: 'signup', label: 'Criar conta' },
-        ]}
-      />
-      <View style={styles.heading}>
-        <Text variant="title" accessibilityRole="header">
+      <Animated.View entering={reveal(0)}>
+        <AuthTabs value={mode} onChange={switchMode} />
+      </Animated.View>
+
+      <Animated.View entering={reveal(1)} style={styles.heading}>
+        {/* O ponto final laranja é o mesmo ponto da marca (o pingo do i do logo). */}
+        <Text variant={desktop ? 'display' : 'title'} accessibilityRole="header">
           {signup ? 'Comece sua jornada' : guest ? 'Entre na sua conta' : 'Bem-vindo de volta'}
+          <Text variant={desktop ? 'display' : 'title'} color="accent">
+            .
+          </Text>
         </Text>
         <Text variant="callout" color="textMuted">
           {signup ? 'O essencial é grátis para sempre. Leva menos de um minuto.' : 'Seu caminho, suas conquistas e sua revisão te esperam.'}
         </Text>
-      </View>
+      </Animated.View>
 
       {signup ? (
-        <AuthField
-          label="Como podemos te chamar?"
-          icon={UserRound}
-          inputRef={nameRef}
-          value={name}
-          onChangeText={edit('name', setName)}
-          onFocus={() => focusField('name')}
-          onBlur={blurField}
-          error={errors.name}
-          placeholder="Seu nome ou apelido"
-          autoComplete="name"
-          textContentType="nickname"
-          returnKeyType="next"
-          onSubmitEditing={() => emailRef.current?.focus()}
-          maxLength={24}
-          testID="login-name"
-        />
-      ) : null}
-      <AuthField
-        label="E-mail"
-        icon={Mail}
-        inputRef={emailRef}
-        value={email}
-        onChangeText={edit('email', setEmail)}
-        onFocus={() => focusField('email')}
-        onBlur={blurField}
-        error={errors.email}
-        placeholder="voce@email.com"
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="email"
-        textContentType="emailAddress"
-        returnKeyType="next"
-        onSubmitEditing={() => passwordRef.current?.focus()}
-        testID="login-email"
-      />
-      <AuthField
-        label="Senha"
-        icon={LockKeyhole}
-        inputRef={passwordRef}
-        value={password}
-        onChangeText={edit('password', setPassword)}
-        onFocus={() => focusField('password')}
-        onBlur={blurField}
-        error={errors.password}
-        placeholder={signup ? 'Pelo menos 8 caracteres' : 'Sua senha'}
-        secureTextEntry={!showPassword}
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete={signup ? 'new-password' : 'current-password'}
-        textContentType={signup ? 'newPassword' : 'password'}
-        returnKeyType="go"
-        onSubmitEditing={submit}
-        trailing={eye}
-        testID="login-password"
-      />
-      {signup && password ? <PasswordMeter strength={passwordStrength(password)} /> : null}
-
-      {signup ? (
-        <Text variant="small" color="textMuted">
-          Tem menos de 13 anos? Crie a conta junto com um responsável.
-        </Text>
-      ) : (
-        <View style={styles.forgot}>
-          <TextLink
-            label="Esqueci minha senha"
-            onPress={() => {
-              setResetKey(resetKey + 1);
-              setResetOpen(true);
-            }}
+        <Animated.View entering={FadeInDown.duration(320)}>
+          <AuthField
+            label="Como podemos te chamar?"
+            icon={UserRound}
+            inputRef={nameRef}
+            value={name}
+            onChangeText={edit('name', setName)}
+            onFocus={() => focusField('name')}
+            onBlur={blurField}
+            error={errors.name}
+            placeholder="Seu nome ou apelido"
+            autoComplete="name"
+            textContentType="nickname"
+            returnKeyType="next"
+            onSubmitEditing={() => emailRef.current?.focus()}
+            maxLength={24}
+            testID="login-name"
           />
-        </View>
-      )}
+        </Animated.View>
+      ) : null}
 
-      <Button
-        label={signup ? 'Criar conta grátis' : 'Entrar'}
-        icon={ArrowRight}
-        loading={status === 'loading'}
-        disabled={status === 'success'}
-        onPress={submit}
-        testID="login-submit"
-      />
+      <Animated.View entering={reveal(2)}>
+        <AuthField
+          label="E-mail"
+          icon={Mail}
+          inputRef={emailRef}
+          value={email}
+          onChangeText={edit('email', setEmail)}
+          onFocus={() => focusField('email')}
+          onBlur={blurField}
+          error={errors.email}
+          placeholder="voce@email.com"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          textContentType="emailAddress"
+          returnKeyType="next"
+          onSubmitEditing={() => passwordRef.current?.focus()}
+          testID="login-email"
+        />
+      </Animated.View>
 
-      <View style={styles.or}>
+      <Animated.View entering={reveal(3)} style={styles.passwordGroup}>
+        <AuthField
+          label="Senha"
+          icon={LockKeyhole}
+          inputRef={passwordRef}
+          value={password}
+          onChangeText={edit('password', setPassword)}
+          onFocus={() => focusField('password')}
+          onBlur={blurField}
+          error={errors.password}
+          placeholder={signup ? 'Pelo menos 8 caracteres' : 'Sua senha'}
+          secureTextEntry={!showPassword}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete={signup ? 'new-password' : 'current-password'}
+          textContentType={signup ? 'newPassword' : 'password'}
+          returnKeyType="go"
+          onSubmitEditing={submit}
+          trailing={eye}
+          testID="login-password"
+        />
+        {signup && password ? <PasswordMeter strength={passwordStrength(password)} /> : null}
+        {signup ? (
+          <Text variant="small" color="textMuted">
+            Tem menos de 13 anos? Crie a conta junto com um responsável.
+          </Text>
+        ) : (
+          <View style={styles.forgot}>
+            <TextLink
+              label="Esqueci minha senha"
+              onPress={() => {
+                setResetKey(resetKey + 1);
+                setResetOpen(true);
+              }}
+            />
+          </View>
+        )}
+      </Animated.View>
+
+      <Animated.View entering={reveal(4)}>
+        <GlowButton
+          label={signup ? 'Criar conta grátis' : 'Entrar'}
+          icon={ArrowRight}
+          loading={status === 'loading'}
+          disabled={status === 'success'}
+          onPress={submit}
+          testID="login-submit"
+        />
+      </Animated.View>
+
+      <Animated.View entering={reveal(5)} style={styles.or}>
         <View style={[styles.line, { backgroundColor: c.border }]} />
         <Text variant="small" color="textSubtle">
           ou
         </Text>
         <View style={[styles.line, { backgroundColor: c.border }]} />
-      </View>
+      </Animated.View>
 
-      <Button
-        label={guest ? 'Voltar sem entrar' : 'Explorar sem conta'}
-        variant="outline"
-        leadingIcon={Compass}
-        onPress={continueAsGuest}
-        disabled={status !== 'idle'}
-        testID="login-guest"
-      />
-      {!guest ? (
-        <Text variant="small" color="textSubtle" align="center">
-          Sem conta, seu progresso fica salvo neste aparelho.
-        </Text>
-      ) : null}
+      <Animated.View entering={reveal(6)} style={styles.guestBlock}>
+        <Button
+          label={guest ? 'Voltar sem entrar' : 'Explorar sem conta'}
+          variant="outline"
+          leadingIcon={Compass}
+          onPress={continueAsGuest}
+          disabled={status !== 'idle'}
+          testID="login-guest"
+        />
+        {!guest ? (
+          <Text variant="small" color="textSubtle" align="center">
+            Sem conta, seu progresso fica salvo neste aparelho.
+          </Text>
+        ) : null}
+      </Animated.View>
 
-      <View style={[styles.notice, { backgroundColor: c.surfaceMuted }]} testID="login-prototype-notice">
-        <ShieldCheck size={16} color={c.textMuted} />
+      <Animated.View entering={reveal(7)} style={[styles.notice, { backgroundColor: c.surfaceMuted, borderColor: c.border }]} testID="login-prototype-notice">
+        <View style={[styles.noticeIcon, { backgroundColor: c.successSoft }]}>
+          <ShieldCheck size={14} color={c.success} strokeWidth={2.4} />
+        </View>
         <Text variant="small" color="textMuted" style={styles.flex}>
           Protótipo: ainda não há servidor. A conta fica só neste aparelho e a senha não é guardada.
         </Text>
-      </View>
+      </Animated.View>
     </View>
   );
 
@@ -352,20 +376,30 @@ export default function LoginScreen() {
   if (desktop) {
     return (
       <View style={[styles.split, { backgroundColor: c.bg }]} testID="login">
-        <View style={[styles.side, { backgroundColor: c.hero }]}>
-          <View style={styles.heroTop}>
+        <View style={styles.side}>
+          <Aurora />
+          <Animated.View entering={FadeIn.duration(500)} style={styles.heroTop}>
             {brand}
             {close}
-          </View>
+          </Animated.View>
           <View style={styles.sideStage}>
-            <LoginStage mood={mood} mascotSize={230} height={Math.min(480, Math.max(380, height * 0.52))} />
+            <LoginStage mood={mood} mascotSize={250} height={Math.min(520, Math.max(400, height * 0.56))} />
           </View>
-          <View style={styles.pitch}>
-            <Text variant="eyebrow" color={c.onHeroMuted}>
-              Aulas · jogos · provas
-            </Text>
+          <Animated.View entering={FadeInDown.delay(300).duration(600)} style={styles.pitch}>
+            <View style={styles.badge}>
+              <Sparkles size={14} color={palette.orange400} strokeWidth={2.4} />
+              <Text variant="caption" color={palette.ivory100}>
+                Grátis no essencial, para sempre
+              </Text>
+            </View>
             <Text variant="display" color={c.onHero}>
-              Tecnologia se aprende fazendo.
+              Tecnologia se aprende fazendo
+              <Text variant="display" color="accent">
+                .
+              </Text>
+            </Text>
+            <Text variant="body" color={c.onHeroMuted} style={styles.pitchBody}>
+              Aulas curtas, mini-jogos e provas sem tempo, com um mascote que te acompanha em cada passo.
             </Text>
             <View style={styles.facts}>
               {facts.map((f) => (
@@ -379,39 +413,71 @@ export default function LoginScreen() {
                 </View>
               ))}
             </View>
-          </View>
+          </Animated.View>
         </View>
-        <ScrollView style={styles.flex} contentContainerStyle={styles.deskForm} keyboardShouldPersistTaps="handled">
-          <View style={styles.formDesk}>{form}</View>
-        </ScrollView>
+        <View style={styles.formSide}>
+          <FormBackdrop />
+          <ScrollView style={styles.flex} contentContainerStyle={styles.deskForm} keyboardShouldPersistTaps="handled">
+            <Animated.View entering={FadeInDown.delay(150).duration(520)} style={[styles.card, { backgroundColor: c.surface, borderColor: c.border }]}>
+              {form}
+            </Animated.View>
+          </ScrollView>
+        </View>
         {resetSheet}
       </View>
     );
   }
 
   return (
-    <KeyboardAvoidingView style={[styles.flex, { backgroundColor: c.hero }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined} testID="login">
+    <KeyboardAvoidingView style={[styles.flex, { backgroundColor: AURORA_BASE }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined} testID="login">
       {/* Palco fixo no topo: só o formulário rola, então o mascote nunca some. */}
-      <View style={[styles.hero, { backgroundColor: c.hero, paddingTop: insets.top + space.sm }]}>
-        <View style={[styles.heroTop, wide && styles.narrow]}>
+      <View style={[styles.hero, { paddingTop: insets.top + space.sm }]}>
+        <Aurora />
+        <Animated.View entering={FadeIn.duration(500)} style={[styles.heroTop, wide && styles.narrow]}>
           {brand}
           {close}
-        </View>
+        </Animated.View>
         <Animated.View style={[styles.stageBox, stageStyle]}>
           <LoginStage mood={mood} mascotSize={typing ? 96 : compact ? 116 : 140} compact={typing || compact} />
         </Animated.View>
       </View>
-      <ScrollView
-        style={[styles.flex, styles.overlap]}
-        contentContainerStyle={styles.grow}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
-        <View style={[styles.sheet, { backgroundColor: c.bg, paddingBottom: Math.max(insets.bottom, space.xl) }]}>
+      <ScrollView style={[styles.flex, styles.overlap]} contentContainerStyle={styles.grow} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Animated.View
+          entering={FadeInDown.delay(120).duration(520)}
+          style={[styles.sheet, { backgroundColor: c.bg, paddingBottom: Math.max(insets.bottom, space.xl) }]}>
+          <View style={[styles.grabber, { backgroundColor: c.borderStrong }]} />
           <View style={[styles.formMobile, wide && styles.narrow]}>{form}</View>
-        </View>
+        </Animated.View>
       </ScrollView>
       {resetSheet}
     </KeyboardAvoidingView>
+  );
+}
+
+/** Fundo do lado do formulário (desktop): pontos discretos e duas luzes suaves, azul e laranja. */
+function FormBackdrop() {
+  const { c } = useTheme();
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <Pattern id="form-dots" width={22} height={22} patternUnits="userSpaceOnUse">
+            <Circle cx={2} cy={2} r={1} fill={c.textSubtle} opacity={0.18} />
+          </Pattern>
+          <RadialGradient id="form-blue" cx="100%" cy="0%" r="70%">
+            <Stop offset="0" stopColor={palette.blue500} stopOpacity={0.12} />
+            <Stop offset="1" stopColor={palette.blue500} stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id="form-orange" cx="0%" cy="100%" r="60%">
+            <Stop offset="0" stopColor={palette.orange500} stopOpacity={0.1} />
+            <Stop offset="1" stopColor={palette.orange500} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#form-dots)" />
+        <Rect width="100%" height="100%" fill="url(#form-blue)" />
+        <Rect width="100%" height="100%" fill="url(#form-orange)" />
+      </Svg>
+    </View>
   );
 }
 
@@ -478,7 +544,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   grow: { flexGrow: 1 },
   narrow: { width: '100%', maxWidth: 480, alignSelf: 'center' },
-  hero: { paddingBottom: space['2xl'], overflow: 'hidden' },
+  hero: { paddingBottom: space['2xl'], overflow: 'hidden', backgroundColor: AURORA_BASE },
   stageBox: { overflow: 'hidden' },
   overlap: { marginTop: -space['2xl'] },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: gutter, minHeight: 48 },
@@ -487,23 +553,59 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
-    paddingTop: space.xl,
+    paddingTop: space.md,
     paddingHorizontal: gutter,
+    boxShadow: '0px -14px 36px rgba(6, 12, 34, 0.35)',
   },
+  grabber: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: space.lg, opacity: 0.8 },
   formMobile: { width: '100%' },
   form: { gap: space.lg },
   heading: { gap: space.xs },
+  passwordGroup: { gap: space.sm },
   eye: { width: 44, height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  forgot: { alignItems: 'flex-end', marginTop: -space.sm },
+  forgot: { alignItems: 'flex-end' },
   or: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   line: { flex: 1, height: StyleSheet.hairlineWidth },
-  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, padding: space.md, borderRadius: radius.md },
+  guestBlock: { gap: space.sm },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, borderWidth: 1 },
+  noticeIcon: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   split: { flex: 1, flexDirection: 'row' },
-  side: { flex: 1.1, paddingTop: space['2xl'], paddingBottom: space['3xl'], overflow: 'hidden', justifyContent: 'space-between' },
+  side: { flex: 1.15, paddingTop: space['2xl'], paddingBottom: space['3xl'], overflow: 'hidden', justifyContent: 'space-between', backgroundColor: AURORA_BASE },
   sideStage: { flex: 1, justifyContent: 'center' },
-  pitch: { paddingHorizontal: space['3xl'], gap: space.sm },
-  facts: { flexDirection: 'row', gap: space['2xl'], marginTop: space.md },
-  fact: { gap: 2 },
+  pitch: { paddingHorizontal: space['3xl'] + space.sm, gap: space.md },
+  pitchBody: { maxWidth: 520 },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: space.xs + 2,
+    paddingHorizontal: space.md,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 148, 87, 0.45)',
+    backgroundColor: 'rgba(255, 122, 47, 0.12)',
+  },
+  facts: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
+  fact: {
+    flex: 1,
+    maxWidth: 190,
+    gap: 2,
+    paddingVertical: space.md,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  formSide: { flex: 1, overflow: 'hidden' },
   deskForm: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: space['3xl'] },
-  formDesk: { width: '100%', maxWidth: 420 },
+  card: {
+    width: '100%',
+    maxWidth: 460,
+    padding: space['3xl'] + space.xs,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    boxShadow: '0px 28px 64px rgba(11, 21, 51, 0.14)',
+  },
 });

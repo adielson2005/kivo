@@ -28,12 +28,14 @@ export function AuthField({ label, icon: Icon, error, trailing, inputRef, onFocu
       <Text variant="caption" color={error ? 'danger' : 'textMuted'}>
         {label}
       </Text>
-      <View
-        style={[
-          styles.box,
-          { backgroundColor: c.surface, borderColor: border },
-          focused && !error ? { shadowColor: c.focus, shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } } : null,
-        ]}>
+      <View style={[styles.box, { backgroundColor: c.surface, borderColor: border }]}>
+        {/* Anel suave em volta da caixa: foco (azul) ou erro (vermelho). */}
+        {focused || error ? (
+          <View
+            pointerEvents="none"
+            style={[styles.ring, { borderColor: error ? 'rgba(201, 53, 59, 0.18)' : 'rgba(47, 107, 255, 0.2)' }]}
+          />
+        ) : null}
         <Icon size={20} color={error ? c.danger : focused ? c.primary : c.textSubtle} />
         <TextInput
           ref={inputRef}
@@ -72,7 +74,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   field: { gap: space.xs + 2 },
   box: {
-    minHeight: size.touch + 6,
+    minHeight: size.touch + 8,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm + 2,
@@ -82,5 +84,6 @@ const styles = StyleSheet.create({
     paddingRight: space.xs,
   },
   input: { flex: 1, minHeight: size.touch, paddingVertical: space.sm },
+  ring: { position: 'absolute', left: -5, right: -5, top: -5, bottom: -5, borderRadius: radius.md + 5, borderWidth: 4 },
   error: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });
