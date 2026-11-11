@@ -207,7 +207,7 @@ async def test_archived_content_leaves_the_app_and_gives_no_xp(app: FastAPI, cli
 async def test_list_filters_and_search(app: FastAPI, client: AsyncClient) -> None:
     editor = await with_role(app, client, "editor@exemplo.com", "editor")
     await create(client, editor)
-    await create(client, editor, ref="lacos", title="Laços de repetição")
+    await create(client, editor, ref="lacos", data=NEW["data"] | {"title": "Laços de repetição"})
     headers = bearer(editor)
 
     found = (await client.get(f"{API}/admin/content", params={"q": "laço"}, headers=headers)).json()
@@ -275,3 +275,109 @@ async def test_dates_always_say_they_are_utc(app: FastAPI, client: AsyncClient) 
 
     for moment in (item["updated_at"], listed["updated_at"], me["created_at"]):
         assert datetime.fromisoformat(moment).utcoffset() == timedelta(0), moment
+
+
+async def app_catalog(client: AsyncClient, have: str | None = None) -> dict[str, Any]:
+    response = await client.get(f"{API}/content/catalog", params={"have": have} if have else None)
+    assert response.status_code == 200, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+async def test_app_catalog_says_what_is_live_and_what_left(app: FastAPI, client: AsyncClient) -> None:
+    editor = await with_role(app, client, "editor@exemplo.com", "editor")
+    reviewer = await with_role(app, client, "revisor@exemplo.com", "reviewer")
+    admin = await with_role(app, client, "admin@exemplo.com", "admin")
+    empty = await app_catalog(client)
+    assert empty["changed"] is True
+    assert empty["items"] == [] and empty["withdrawn"] == []
+
+    # Rascunho que nunca foi ao ar não aparece em lugar nenhum — nem como retirado.
+    item = await create(client, editor)
+    await act(client, editor, item["id"], "submit")
+    assert await app_catalog(client) == empty
+
+    await approve(client, reviewer, item["id"])
+    live = await app_catalog(client, have=empty["version"])
+    assert live["changed"] is True
+    assert [(i["kind"], i["ref"], i["title"]) for i in live["items"]] == [("lesson", "funcoes", "Funções")]
+    assert live["items"][0]["data"] == NEW["data"]
+    assert live["withdrawn"] == []
+    assert live["version"] != empty["version"]
+
+    # O app manda a versão que já tem: nada mudou, nada é baixado.
+    unchanged = {"version": live["version"], "changed": False, "items": [], "withdrawn": []}
+    assert await app_catalog(client, have=live["version"]) == unchanged
+
+    # Um rascunho novo em cima do item publicado não muda o que está no ar.
+    edit = await client.patch(
+        f"{API}/admin/content/{item['id']}",
+        json={"title": "Funções 2", "data": LESSON | {"title": "Funções 2"}, "version": 1},
+        headers=bearer(editor),
+    )
+    assert edit.status_code == 200
+    assert await app_catalog(client, have=live["version"]) == unchanged
+
+    await act(client, admin, item["id"], "archive")
+    archived = await app_catalog(client, have=live["version"])
+    assert archived["changed"] is True
+    assert archived["items"] == []
+    assert archived["withdrawn"] == [{"kind": "lesson", "ref": "funcoes"}]
+
+    # Restaurado volta a ser rascunho: continua fora do ar até uma nova aprovação.
+    restored = (await act(client, admin, item["id"], "restore")).json()
+    assert (await app_catalog(client, have=archived["version"]))["changed"] is False
+    await act(client, admin, item["id"], "submit")
+    assert (await approve(client, reviewer, item["id"], version=restored["version"])).status_code == 200
+    back = await app_catalog(client, have=archived["version"])
+    assert [(i["ref"], i["title"]) for i in back["items"]] == [("funcoes", "Funções 2")]
+    assert back["withdrawn"] == []
+    assert back["version"] not in {live["version"], archived["version"]}
+
+
+async def test_content_that_the_app_cannot_show_is_refused_with_the_field(
+    app: FastAPI, client: AsyncClient
+) -> None:
+    """A API confere o formato inteiro (as mesmas regras do app), não só o mínimo."""
+    editor = await with_role(app, client, "editor@exemplo.com", "editor")
+    broken = LESSON | {
+        "steps": [{"kind": "choice", "question": "Qual?", "options": [{"id": "a", "text": "Só uma"}]}]
+    }
+    response = await client.post(f"{API}/admin/content", json=NEW | {"data": broken}, headers=bearer(editor))
+    assert response.status_code == 422
+    errors = response.json()["detail"]["errors"]
+    assert "data.steps.0.options" in errors
+    assert "data.steps.0.conceptId" in errors
+
+    # O id dentro dos dados, se vier, precisa ser o do item.
+    other = await client.post(
+        f"{API}/admin/content",
+        json=NEW | {"data": NEW["data"] | {"id": "outra-aula"}},
+        headers=bearer(editor),
+    )
+    assert set(other.json()["detail"]["errors"]) == {"data.id"}
+    assert (await create(client, editor, data=NEW["data"] | {"id": "funcoes"}))["status"] == "draft"
+
+
+async def test_item_name_is_the_one_inside_the_data(app: FastAPI, client: AsyncClient) -> None:
+    """O nome no painel é o que o app mostra: vem dos dados, não de um título à parte."""
+    editor = await with_role(app, client, "editor@exemplo.com", "editor")
+    item = await create(client, editor, title="Um título à parte, ignorado")
+    assert item["title"] == "Funções"
+
+    renamed = await client.patch(
+        f"{API}/admin/content/{item['id']}",
+        json={"data": NEW["data"] | {"title": "Funções e parâmetros"}, "version": 1},
+        headers=bearer(editor),
+    )
+    assert renamed.json()["title"] == "Funções e parâmetros"
+
+    question = {
+        "question": "O que um laço faz?",
+        "options": [{"id": "a", "text": "Repete"}, {"id": "b", "text": "Apaga"}],
+        "correct": "a",
+        "explanation": "",
+        "conceptId": "repeticao",
+    }
+    quick = await create(client, editor, kind="quick_challenge", ref="q-laco", data=question)
+    assert quick["title"] == "O que um laço faz?"

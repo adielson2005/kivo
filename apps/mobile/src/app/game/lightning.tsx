@@ -17,7 +17,7 @@ import { ListGroup, SwitchRow } from '@/components/ui/List';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { lightningRounds } from '@/content/lightningRounds';
+import { content } from '@/content/live';
 import { roundScore, SECONDS_PER_QUESTION } from '@/domain/games/lightning';
 import { useReading } from '@/hooks/useReading';
 import { haptic } from '@/lib/haptics';
@@ -28,7 +28,6 @@ import { radius, space } from '@/theme/tokens';
 
 type Phase = 'intro' | 'play' | 'result';
 const EMPTY: Record<string, unknown> = {};
-const rounds = lightningRounds;
 const TICK = 250;
 
 /**
@@ -36,6 +35,8 @@ const TICK = 250;
  * desligado — dá para jogar no próprio ritmo. Cada resposta mostra o porquê.
  */
 export default function LightningGame() {
+  // As rodadas de quando a tela abriu: o catálogo pode mudar, a partida não.
+  const [rounds] = useState(() => content().levels.lightning);
   const { level: levelParam } = useLocalSearchParams<{ level?: string }>();
   const router = useRouter();
   const { c, tone } = useTheme();

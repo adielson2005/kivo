@@ -9,7 +9,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { BrandSplash } from '@/components/brand/BrandSplash';
 import { ToastHost } from '@/components/ui/ToastHost';
+import { startCatalogSync } from '@/services/catalog';
 import { startSync } from '@/services/sync';
+import { useCatalog } from '@/store/catalog';
 import { useLibrary } from '@/store/library';
 import { usePreferences } from '@/store/preferences';
 import { useProfile } from '@/store/profile';
@@ -21,7 +23,7 @@ import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 void SplashScreen.preventAutoHideAsync();
 
-const persisted = [usePreferences, useProfile, useProgress, useLibrary, useSession, useSync];
+const persisted = [usePreferences, useProfile, useProgress, useLibrary, useSession, useSync, useCatalog];
 
 /** Espera todas as stores persistidas carregarem do armazenamento local. */
 function useHydrated() {
@@ -47,6 +49,8 @@ export default function RootLayout() {
 
   // Com a API configurada, envia a fila de progresso e acompanha a volta ao app (sem API, não faz nada).
   useEffect(() => (hydrated ? startSync() : undefined), [hydrated]);
+  // E confere se o painel publicou conteúdo novo (o guardado já valeu ao abrir).
+  useEffect(() => (hydrated ? startCatalogSync() : undefined), [hydrated]);
 
   return (
     <GestureHandlerRootView style={styles.root}>

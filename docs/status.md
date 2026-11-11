@@ -78,6 +78,16 @@ Com `EXPO_PUBLIC_API_URL` definido, o app usa contas da API (ADR 0011): entrar, 
 - **Achados do teste no navegador, já corrigidos:** com SQLite a API devolvia datas sem fuso e o painel mostrava 3 horas a mais; a aprovação não conferia a versão lida; com a API fora do ar aparecia a página de erro genérica do Next, em inglês; depois de trocar um perfil, o campo voltava a mostrar o perfil antigo.
 - **CI:** novo job do painel (tipos, lint, testes, build e o Playwright contra a API).
 
+### O app lê o catálogo do servidor
+
+Com a API configurada, o que é publicado no painel aparece no app (ADR 0013): o conteúdo instalado é a base e o publicado vem por cima — item editado substitui, item novo entra (aulas novas numa lista própria em Aprender), item arquivado some. O app baixa só quando a versão do catálogo muda, guarda só a diferença para o conteúdo instalado e funciona sem internet com o que já recebeu. Aula aberta e partida em andamento não mudam no meio.
+
+- **Uma regra de formato, igual no app e na API**, com os mesmos casos de teste nos dois lados (`services/api/tests/content_cases.json`): a API recusa, campo por campo, o que o app não conseguiria mostrar, e o app ignora o que chegar fora do formato. Antes, a API conferia só o mínimo de cada tipo.
+- O nome do item no painel vem de dentro dos dados (o mesmo que o app mostra): o campo "Título" à parte saiu.
+- A importação (`python -m kivo_api.seed`) passou a atualizar o que veio do app e ninguém editou no painel.
+- **Testes:** 210 na API (rota do catálogo com versão, validação completa, importação que acompanha o app, nome vindo dos dados); 317 no app (mesclagem, sincronização, offline, telas com conteúdo publicado, aula em andamento que não muda); 12 unitários e 5 cenários de ponta a ponta no painel.
+- **Conferido no navegador (Expo Web, celular 375×812) com a API e os dados reais:** aula publicada no painel aparece em Aprender e abre; termo editado e aprovado aparece no Dicionário com o texto novo; termo arquivado some; com a API desligada, o app reaberto continua mostrando o que tinha recebido.
+
 ## Não verificado
 
 - **Android e iOS nativos**: esta máquina não tem Android SDK, Java ou Xcode. Nada foi executado em emulador ou aparelho. Próximo passo: `pnpm mobile` com Expo Go ou um development build.
@@ -95,14 +105,15 @@ Com `EXPO_PUBLIC_API_URL` definido, o app usa contas da API (ADR 0011): entrar, 
 - Conteúdo além dos Fundamentos aparece como "em produção" no roadmap (nunca como bloqueado por plano).
 - 5 dos 10 mini-jogos estão "em desenvolvimento" (aparecem no catálogo com a mecânica descrita).
 - Sem `EXPO_PUBLIC_API_URL` (como no APK de prévia), conta e progresso ficam só no aparelho (ADR 0009). Com a API, o progresso de outro aparelho chega ao entrar; com os dois abertos ao mesmo tempo, um ainda não vê o outro (ADR 0011).
-- **O app ainda não lê o catálogo do servidor**: publicar no painel muda o que a API entrega e o que vale XP, não o que aparece na tela do app. Arquivar um item no painel deixa o item no app, mas sem XP (ADR 0012).
-- No painel, os dados de cada item são editados em JSON (sem editor visual), e a API confere só o mínimo de cada tipo. Moderador e suporte só leem.
+- Aula nova publicada no painel não entra na trilha: o roadmap (ordem das etapas) ainda é dado do app. O mesmo vale para os dados dos jogos, cursos, conceitos e planos (ADR 0013).
+- O conteúdo publicado chega quando o app é aberto ou volta a ficar ativo; não há aviso em tempo real.
+- No painel, os dados de cada item são editados em JSON (sem editor visual). Moderador e suporte só leem.
 - Contas de crianças ainda não pedem o consentimento dos responsáveis (LGPD) — necessário antes de abrir contas para menores.
 
 ## Próximas fases
 
 1. **Backend:** ✅ `services/api` com contas, sessões, perfis, progresso com XP no servidor (ADR 0010) e catálogo de conteúdo com revisão e auditoria (ADR 0012). Falta: missões e conquistas, recuperação de senha, deploy.
 2. **Mobile ligado à API:** ✅ contas, tokens no SecureStore e progresso sincronizado com fila offline (ADR 0011). Falta: recuperação de senha, consentimento dos responsáveis, deploy da API.
-3. **Painel administrativo:** ✅ começou — conteúdo com revisão, perfis e auditoria (ADR 0012). Falta: **o app ler o catálogo do servidor** (o próximo passo natural), editor visual de aulas e fases, comparação entre rascunho e versão publicada, deploy.
+3. **Painel administrativo:** ✅ começou — conteúdo com revisão, perfis e auditoria (ADR 0012). O app lê o que é publicado (ADR 0013). Falta: trilhas no catálogo (para aulas novas entrarem no roadmap), editor visual de aulas e fases, comparação entre rascunho e versão publicada, deploy.
 4. Execução em emulador Android/iOS e ajustes nativos.
 5. Mais mini-jogos (Complete o Código e Memória Tecnológica são os próximos naturais), i18n da interface.

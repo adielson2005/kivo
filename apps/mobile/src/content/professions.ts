@@ -371,5 +371,4 @@ export const professions: Profession[] = [
   { id: 'solutions-architect', name: 'Arquiteto de Soluções', area: 'other', oneLiner: 'Desenha soluções técnicas completas para problemas de negócio.' },
 ];
 
-export const professionById = (id: string) => professions.find((p) => p.id === id);
 export const areaById = (id: AreaId) => areas.find((a) => a.id === id)!;

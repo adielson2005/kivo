@@ -486,5 +486,3 @@ export const terms: Term[] = [
     pronunciation: 'iú-écs',
   },
 ];
-
-export const termById = (id: string): Term | undefined => terms.find((t) => t.id === id);

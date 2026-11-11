@@ -23,7 +23,9 @@ O painel **só conversa com a API** (`services/api`): não tem banco próprio e 
 | Suporte | Lê o conteúdo e consulta usuários |
 | Administrador | Tudo, inclusive perfis, arquivo e auditoria |
 
-> **O app ainda não lê o catálogo do servidor.** Ele usa o conteúdo que vem instalado nele (`apps/mobile/src/content`). O que é publicado aqui já é o que a API entrega em `GET /api/v1/content` e o que vale XP; aparecer na tela do app é o próximo passo (ver ADR 0012).
+> **Publicado aqui, aparece no app** (com a API configurada) na próxima vez que ele for aberto: item editado substitui o que veio com o app, item novo entra, item arquivado some. Aulas novas aparecem numa lista própria em Aprender — a trilha ainda é dado do app ([ADR 0013](../../docs/adr/0013-app-le-o-catalogo-do-servidor.md)).
+>
+> O nome de cada item vem dos dados (`title`; `name` em termos e profissões; `question` nos desafios). A API confere se o app consegue mostrar o item, com as mesmas regras do app, e aponta o campo que faltar.
 
 ## Rodando
 
@@ -143,7 +145,7 @@ e2e/                    Playwright
 
 ## Ainda não tem
 
-- O app lendo o catálogo do servidor (hoje ele usa o conteúdo instalado nele).
-- Editor visual: os dados de cada item são editados em JSON, no mesmo formato do app, com a API conferindo o mínimo de cada tipo.
+- Trilhas no catálogo: aula nova não entra no roadmap do app (aparece em "Mais para aprender").
+- Editor visual: os dados de cada item são editados em JSON, no mesmo formato do app.
 - Comparação lado a lado entre o rascunho e a versão publicada (hoje as duas aparecem na página do item).
 - Moderação de comunidade e atendimento: os perfis Moderador e Suporte já existem, mas só leem.

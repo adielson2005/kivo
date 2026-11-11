@@ -15,7 +15,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Tag } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { TopBar } from '@/components/ui/TopBar';
-import { bugHuntLevels } from '@/content/bugHuntLevels';
+import { content } from '@/content/live';
 import { applyFix, checkFix, checkLine } from '@/domain/games/bugHunt';
 import { haptic } from '@/lib/haptics';
 import { rewards } from '@/services/rewards';
@@ -27,6 +27,8 @@ type Phase = 'intro' | 'find' | 'fix' | 'solved' | 'summary';
 const EMPTY: Record<string, unknown> = {};
 
 export default function BugHuntGame() {
+  // As fases de quando a tela abriu: o catálogo pode mudar, a partida não.
+  const [bugHuntLevels] = useState(() => content().levels['bug-hunt']);
   const { level: levelParam } = useLocalSearchParams<{ level?: string }>();
   const router = useRouter();
   const { c, tone } = useTheme();

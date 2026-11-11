@@ -43,7 +43,7 @@ export default async function ContentListPage({ searchParams }: { searchParams: 
     <>
       <PageHeader
         title="Conteúdo"
-        description="O catálogo do Kivo Lab. Editar cria um rascunho; só é publicado depois de aprovado por outra pessoa."
+        description="O que o app mostra. Editar cria um rascunho; só vai para o app depois de aprovado por outra pessoa."
         actions={can(me, 'content.edit') ? <ButtonLink href="/conteudo/novo" tone="accent">Novo conteúdo</ButtonLink> : null}
       />
 

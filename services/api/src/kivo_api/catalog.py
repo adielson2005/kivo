@@ -10,6 +10,7 @@ Fluxo: rascunho → em revisão → publicado (ou devolvido ao rascunho com um c
 - Toda alteração entra no registro de auditoria.
 """
 
+import hashlib
 import uuid
 from collections.abc import Iterable
 from datetime import datetime
@@ -18,14 +19,11 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .content_schema import content_problems
 from .db import utcnow
 from .models import AuditEntry, ContentItem, User
 from .permissions import Perm, can
-from .rules import LIGHTNING_GAME_ID, MAX_GAME_LEVEL_BASE_XP, MAX_LIGHTNING_QUESTIONS
 from .schemas import ContentAction, ContentOut, ContentSummaryOut
-
-#: Jogos do app (apps/mobile/src/content/games.ts) com fases jogáveis.
-GAME_IDS = ("algorithm", "bug-hunt", "complete-code", "memory", LIGHTNING_GAME_ID)
 
 
 class CatalogError(Exception):
@@ -36,67 +34,25 @@ class CatalogError(Exception):
         self.errors = errors or {}
 
 
-# ── Validação dos dados de cada tipo ────────────────────────────────
+#: Campo dos dados que dá nome ao item: é o texto que o app mostra.
+TITLE_FIELD = {"term": "name", "profession": "name", "quick_challenge": "question"}
 
 
-def _text(data: dict[str, Any], key: str) -> bool:
-    value = data.get(key)
-    return isinstance(value, str) and bool(value.strip())
-
-
-def _list(data: dict[str, Any], key: str) -> list[Any]:
-    value = data.get(key)
-    return value if isinstance(value, list) else []
+def display_title(kind: str, data: dict[str, Any]) -> str:
+    """
+    O nome do item no painel é o mesmo que o app mostra: vem de dentro dos dados
+    (`title`; `name` em termos e profissões; `question` nos desafios). Um título à
+    parte poderia ser editado sem que nada mudasse no app.
+    """
+    return str(data.get(TITLE_FIELD.get(kind, "title"), "")).strip()[:200]
 
 
 def validate_data(kind: str, ref: str, data: dict[str, Any]) -> dict[str, str]:
-    """O mínimo para o app conseguir mostrar o item. Mensagens prontas para o painel."""
-    errors: dict[str, str] = {}
-    match kind:
-        case "lesson" | "assessment":
-            if not _text(data, "title"):
-                errors["data.title"] = "A aula precisa de um título."
-            if not _list(data, "steps"):
-                errors["data.steps"] = "A aula precisa de pelo menos uma etapa."
-            ratio = data.get("passRatio")
-            if kind == "assessment" and not (isinstance(ratio, int | float) and 0 < ratio <= 1):
-                errors["data.passRatio"] = "A prova precisa de nota de corte entre 0 e 1."
-        case "game_level":
-            game, _, level = ref.partition(":")
-            if game not in GAME_IDS or not level:
-                errors["ref"] = f"Fase precisa ser 'jogo:fase', com o jogo entre: {', '.join(GAME_IDS)}."
-            xp = data.get("xp")
-            if not isinstance(xp, int) or isinstance(xp, bool) or not 1 <= xp <= MAX_GAME_LEVEL_BASE_XP:
-                errors["data.xp"] = f"O XP da fase precisa ser um número de 1 a {MAX_GAME_LEVEL_BASE_XP}."
-            if not _text(data, "title"):
-                errors["data.title"] = "A fase precisa de um título."
-            if (
-                game == LIGHTNING_GAME_ID
-                and not 1 <= len(_list(data, "questions")) <= MAX_LIGHTNING_QUESTIONS
-            ):
-                errors["data.questions"] = f"A rodada precisa de 1 a {MAX_LIGHTNING_QUESTIONS} perguntas."
-        case "term":
-            if not _text(data, "name"):
-                errors["data.name"] = "O termo precisa de um nome."
-            if not _text(data, "simple"):
-                errors["data.simple"] = "Explique o termo de um jeito simples."
-        case "profession":
-            if not _text(data, "name"):
-                errors["data.name"] = "A profissão precisa de um nome."
-            if not _text(data, "area"):
-                errors["data.area"] = "Escolha a área da profissão."
-        case "quick_challenge":
-            if not _text(data, "question"):
-                errors["data.question"] = "O desafio precisa de uma pergunta."
-            options = _list(data, "options")
-            ids = {o.get("id") for o in options if isinstance(o, dict)}
-            if len(ids) < 2:
-                errors["data.options"] = "O desafio precisa de pelo menos duas alternativas."
-            elif data.get("correct") not in ids:
-                errors["data.correct"] = "A resposta certa precisa ser uma das alternativas."
-            if not _text(data, "conceptId"):
-                errors["data.conceptId"] = "Diga qual conceito o desafio revisa (conceptId)."
-    return errors
+    """
+    O formato que o app precisa para mostrar o item (content_schema.py, as mesmas regras do
+    app). Devolve campo → mensagem, pronto para o painel; vazio = tudo certo.
+    """
+    return content_problems(kind, ref, data)
 
 
 # ── Auditoria ───────────────────────────────────────────────────────
@@ -225,6 +181,37 @@ async def published(session: AsyncSession, kinds: tuple[str, ...], ref: str) -> 
     return data
 
 
+async def catalog_version(session: AsyncSession) -> str:
+    """
+    Impressão digital do que está no ar e do que saiu: muda quando algo é publicado, arquivado
+    ou restaurado. O app manda a versão que já tem e só baixa o catálogo se ela mudou.
+    """
+    rows = await session.execute(
+        select(ContentItem.kind, ContentItem.ref, ContentItem.status, ContentItem.published_at)
+        .where(ContentItem.published_data.is_not(None))
+        .order_by(ContentItem.kind, ContentItem.ref)
+    )
+    digest = hashlib.sha256()
+    for kind, ref, status, published_at in rows:
+        # No ar = aprovado e não arquivado; o que saiu do ar conta sem data.
+        stamp = published_at.isoformat() if status != "archived" and published_at is not None else "-"
+        digest.update(f"{kind}:{ref}:{stamp}\n".encode())
+    return digest.hexdigest()[:32]
+
+
+async def withdrawn_refs(session: AsyncSession) -> list[tuple[str, str]]:
+    """Itens que já estiveram no ar e saíram (arquivados, ou restaurados e ainda sem nova aprovação)."""
+    rows = await session.execute(
+        select(ContentItem.kind, ContentItem.ref)
+        .where(
+            ContentItem.published_data.is_not(None),
+            or_(ContentItem.status == "archived", ContentItem.published_at.is_(None)),
+        )
+        .order_by(ContentItem.kind, ContentItem.ref)
+    )
+    return [(kind, ref) for kind, ref in rows]
+
+
 async def public_items(session: AsyncSession, kind: str | None) -> list[ContentItem]:
     query = select(ContentItem).where(ContentItem.status != "archived", ContentItem.published_at.is_not(None))
     if kind:
@@ -266,7 +253,7 @@ def _touch(item: ContentItem, actor: User, now: datetime) -> None:
 
 
 async def create_item(
-    session: AsyncSession, actor: User, kind: str, ref: str, title: str, data: dict[str, Any]
+    session: AsyncSession, actor: User, kind: str, ref: str, data: dict[str, Any]
 ) -> ContentItem:
     _check(kind, ref, data)
     exists = await session.scalar(
@@ -280,7 +267,7 @@ async def create_item(
     item = ContentItem(
         kind=kind,
         ref=ref,
-        title=title.strip(),
+        title=display_title(kind, data),
         status="draft",
         draft_data=data,
         created_at=now,
@@ -295,7 +282,7 @@ async def create_item(
 
 
 async def update_item(
-    session: AsyncSession, actor: User, item: ContentItem, title: str, data: dict[str, Any], version: int
+    session: AsyncSession, actor: User, item: ContentItem, data: dict[str, Any], version: int
 ) -> ContentItem:
     if item.status == "archived":
         raise CatalogError(409, "Este item está arquivado. Restaure antes de editar.")
@@ -305,7 +292,7 @@ async def update_item(
         )
     _check(item.kind, item.ref, data)
     previous = item.status
-    item.title = title.strip()
+    item.title = display_title(item.kind, data)
     item.draft_data = data
     item.status = "draft"
     _touch(item, actor, utcnow())

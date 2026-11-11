@@ -1,11 +1,14 @@
 /**
  * API falsa para os testes do app: responde como a API do Kivo Lab (services/api), em
- * memória e com as mesmas mensagens. Só o que o app usa: contas, tokens, eventos e histórico.
+ * memória e com as mesmas mensagens. Só o que o app usa: contas, tokens, eventos, histórico
+ * e o catálogo publicado.
  * Os testes trocam `global.fetch` por `api.handle`.
  */
 import type { ServerEvent } from '@/store/sync';
 
 type Account = { id: string; name: string; email: string; password: string; ageGroup: string | null };
+type Published = { kind: string; ref: string; data: unknown };
+type Catalog = { version: string; items: Published[]; withdrawn: { kind: string; ref: string }[] };
 export type StoredEvent = ServerEvent & { userId: string };
 
 const OK_TYPES = new Set(['lesson_completed', 'game_level_completed', 'quick_challenge', 'term_viewed', 'profession_viewed', 'answer']);
@@ -29,6 +32,7 @@ export function createFakeApi() {
   const calls: { method: string; path: string; body: unknown }[] = [];
   let online = true;
   let seq = 0;
+  let catalog: Catalog = { version: 'v0', items: [], withdrawn: [] };
 
   const issue = (userId: string) => {
     seq += 1;
@@ -68,6 +72,16 @@ export function createFakeApi() {
         if (!token || token.used || !byId(token.userId)) return detail(401, 'Sessão expirada. Entre de novo.');
         token.used = true;
         return respond(200, issue(token.userId));
+      }
+      case 'GET /api/v1/content/catalog': {
+        // Aberto, como na API: o app manda a versão que já tem e só recebe o catálogo se mudou.
+        const changed = searchParams.get('have') !== catalog.version;
+        return respond(200, {
+          version: catalog.version,
+          changed,
+          items: changed ? catalog.items.map((item) => ({ ...item, title: '', published_at: null })) : [],
+          withdrawn: changed ? catalog.withdrawn : [],
+        });
       }
       case 'POST /api/v1/auth/logout': {
         const token = refresh.get(body.refresh_token);
@@ -130,6 +144,10 @@ export function createFakeApi() {
     calls,
     setOnline(value: boolean) {
       online = value;
+    },
+    /** O que o painel publicou (cada publicação muda a versão). */
+    publish(version: string, items: Published[], withdrawn: Catalog['withdrawn'] = []) {
+      catalog = { version, items, withdrawn };
     },
     /** Conta já existente no servidor, com eventos de outro aparelho. */
     seed(account: Omit<Account, 'ageGroup'>, history: ServerEvent[] = []) {

@@ -37,7 +37,7 @@
 
 ## Consequências
 
-- **O app ainda não lê o catálogo do servidor.** Ele continua usando o conteúdo instalado nele. Hoje, publicar no painel muda o que a API entrega (`GET /api/v1/content`) e o que vale XP, **não** o que aparece na tela do app. Levar o catálogo para o app é o próximo passo, e pede decidir onde um item novo entra (trilhas e ordem das aulas ainda são dados do app).
+- *(Atualização — [ADR 0013](0013-app-le-o-catalogo-do-servidor.md): o app passou a ler o catálogo; o que vem abaixo valia até lá.)* **O app ainda não lê o catálogo do servidor.** Ele continua usando o conteúdo instalado nele. Hoje, publicar no painel muda o que a API entrega (`GET /api/v1/content`) e o que vale XP, **não** o que aparece na tela do app. Levar o catálogo para o app é o próximo passo, e pede decidir onde um item novo entra (trilhas e ordem das aulas ainda são dados do app).
   - Até lá, **arquivar um item no painel faz o app continuar mostrando o item, mas sem dar XP por ele.** Arquive só o que também sair do app.
   - Conteúdo novo do app precisa ser exportado e importado (`UPDATE_CATALOG=1` + `python -m kivo_api.seed`); o teste do app avisa quando o arquivo exportado ficou para trás.
 - **Sem catálogo publicado, nenhuma ação dá XP.** Depois de `alembic upgrade head`, é preciso rodar `python -m kivo_api.seed`. A API avisa no registro, ao subir, quando o catálogo está vazio.

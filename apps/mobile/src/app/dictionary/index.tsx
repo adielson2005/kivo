@@ -12,7 +12,8 @@ import { Section, TextLink } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { SearchField } from '@/components/ui/TextField';
 import { TopBar } from '@/components/ui/TopBar';
-import { type TermCategory, termById, termCategories, terms } from '@/content/dictionary';
+import { type TermCategory, termCategories } from '@/content/dictionary';
+import { useContent } from '@/content/live';
 import { searchTerms } from '@/domain/search';
 import { useLibrary } from '@/store/library';
 import { usePreferences } from '@/store/preferences';
@@ -29,7 +30,9 @@ export default function DictionaryScreen() {
   const clearHistory = useLibrary((s) => s.clearTermHistory);
   const lang = usePreferences((s) => s.termLanguage);
 
-  const results = useMemo(() => searchTerms(terms, query, category), [query, category]);
+  const { terms } = useContent();
+
+  const results = useMemo(() => searchTerms(terms, query, category), [terms, query, category]);
   const browsing = !query && !category;
 
   const open = (id: string) => router.push({ pathname: '/dictionary/[id]', params: { id } });
@@ -64,7 +67,7 @@ export default function DictionaryScreen() {
         <Section eyebrow="Consultados recentemente" action={{ label: 'Limpar', onPress: clearHistory }}>
           <View style={styles.recent}>
             {history.slice(0, 8).map((id) => {
-              const t = termById(id);
+              const t = terms.find((x) => x.id === id);
               return t ? <Chip key={id} label={t.name} onPress={() => open(id)} /> : null;
             })}
           </View>

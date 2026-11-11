@@ -7,7 +7,7 @@ import { RichText } from '@/components/learning/RichText';
 import { MascotHead } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
-import { quickChallenges } from '@/content/quickChallenges';
+import { useContent } from '@/content/live';
 import { haptic } from '@/lib/haptics';
 import { rewards } from '@/services/rewards';
 import { useProgress } from '@/store/progress';
@@ -19,6 +19,7 @@ export function QuickChallengeCard() {
   const { c } = useTheme();
   const index = useProgress((s) => s.quickIndex);
   const advance = useProgress((s) => s.advanceQuick);
+  const { quickChallenges } = useContent();
   const q = quickChallenges[index % quickChallenges.length];
   const [chosen, setChosen] = useState<string | null>(null);
   const [xp, setXp] = useState(0);

@@ -1,4 +1,4 @@
-import { termById } from '@/content/dictionary';
+import { termById } from '@/content/live';
 
 export type Segment = { text: string; termId?: string; code?: boolean; strong?: boolean };
 

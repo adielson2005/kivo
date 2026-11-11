@@ -18,7 +18,10 @@ function describe(entry: AuditEntry): string {
     return `${ROLE_LABELS[details.from as Role] ?? details.from} → ${ROLE_LABELS[details.to as Role] ?? details.to}`;
   }
   if (typeof details.note === 'string') return `“${details.note}”`;
-  if (typeof details.added === 'number') return `${details.added} itens`;
+  if (typeof details.added === 'number') {
+    const updated = typeof details.updated === 'number' && details.updated > 0 ? `, ${details.updated} atualizados` : '';
+    return `${details.added} novos${updated}`;
+  }
   return '';
 }
 

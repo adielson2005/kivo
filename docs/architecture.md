@@ -28,7 +28,7 @@
 | Tema | `src/theme` | Tokens, tema claro/escuro, fontes |
 | Domínio | `src/domain` | Funções puras: níveis, sequência, missões, conquistas, busca, motores dos jogos, recomendação |
 | Conteúdo | `src/content` | Aulas, fases, dicionário, profissões e roadmaps **como dados** (o formato que o painel vai editar) |
-| Serviços | `src/services` | `rewards.ts`: única porta de entrada para registrar aprendizagem. `auth.ts` (contas), `api.ts` (HTTP e renovação de token), `tokens.ts` (SecureStore), `sync.ts` (fila e restauração) |
+| Serviços | `src/services` | `rewards.ts`: única porta de entrada para registrar aprendizagem. `auth.ts` (contas), `api.ts` (HTTP e renovação de token), `tokens.ts` (SecureStore), `sync.ts` (fila e restauração), `catalog.ts` (conteúdo publicado no painel) |
 | Estado | `src/store` | Zustand + persistência local (preferências, perfil, progresso, biblioteca, sessão, fila de sincronização) |
 
 ### Fluxo de uma ação de aprendizagem
@@ -90,7 +90,19 @@ Conteúdo:  rascunho ──enviar──▶ em revisão ──aprovar (outra pess
 | `src/app/**/actions.ts` | Server Actions: repassam à API e mostram o erro que ela devolver |
 | `src/lib` | `api-core.ts` (HTTP), `session.ts` (cookies e permissões), `schemas.ts` (Zod), `labels.ts` |
 
-O catálogo nasce do conteúdo do app: `apps/mobile/src/content/catalog.ts` gera `services/api/src/kivo_api/catalog.json` (um teste do app falha se ficarem diferentes) e `python -m kivo_api.seed` importa como publicado. **O app ainda usa o conteúdo instalado nele**; `GET /api/v1/content` já entrega o publicado para quando ele passar a ler do servidor. Ver [ADR 0012](adr/0012-painel-e-catalogo-com-revisao.md).
+O catálogo nasce do conteúdo do app: `apps/mobile/src/content/catalog.ts` gera `services/api/src/kivo_api/catalog.json` (um teste do app falha se ficarem diferentes) e `python -m kivo_api.seed` importa como publicado. Ver [ADR 0012](adr/0012-painel-e-catalogo-com-revisao.md).
+
+### Conteúdo no app: instalado + publicado
+
+```
+content/*.ts (instalado) ─┐
+                          ├─ content/live.ts ── useContent() ──▶ telas
+GET /api/v1/content/      │    (item editado substitui, novo entra,
+  catalog?have=<versão> ──┘     retirado some; fora do formato é ignorado)
+  └─ services/catalog.ts: ao abrir e ao voltar ao app; store/catalog guarda a diferença (offline)
+```
+
+As regras de formato (`content/schema.ts` no app, `content_schema.py` na API) são as mesmas e passam pelos mesmos casos de teste. Ver [ADR 0013](adr/0013-app-le-o-catalogo-do-servidor.md).
 
 ## Navegação
 

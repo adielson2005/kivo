@@ -7,7 +7,7 @@ import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
 import { Section } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { fundamentalsRoadmap } from '@/content/roadmaps';
-import { professionById } from '@/content/professions';
+import { professionById } from '@/content/live';
 import { recommend } from '@/domain/recommendation';
 import { useProfile } from '@/store/profile';
 import { useTheme } from '@/theme/ThemeProvider';

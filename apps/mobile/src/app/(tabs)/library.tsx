@@ -10,10 +10,8 @@ import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
 import { Screen } from '@/components/ui/Screen';
 import { Section } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
-import { termById } from '@/content/dictionary';
 import { gameById, type GameId } from '@/content/games';
-import { lessonById } from '@/content/lessons';
-import { professionById } from '@/content/professions';
+import { type Content, useContent } from '@/content/live';
 import type { Activity } from '@/domain/activity';
 import { useLibrary } from '@/store/library';
 import { useProgress } from '@/store/progress';
@@ -43,12 +41,13 @@ function Empty({ icon: Icon, title, body, action }: { icon: LucideIcon; title: s
   );
 }
 
-function describe(a: Activity): { title: string; subtitle: string; icon: LucideIcon; href?: Href } | null {
+/** O conteúdo vem por parâmetro (o de agora, lido com useContent): a lista acompanha o catálogo. */
+function describe(a: Activity, all: Content): { title: string; subtitle: string; icon: LucideIcon; href?: Href } | null {
   const when = new Date(a.at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
   const xp = a.xp > 0 ? ` · +${a.xp} XP` : '';
   switch (a.type) {
     case 'lesson_completed': {
-      const l = lessonById(a.refId);
+      const l = all.lessons.find((x) => x.id === a.refId);
       return l ? { title: l.title, subtitle: `Aula concluída · ${when}${xp}`, icon: BookOpen, href: { pathname: '/lesson/[id]', params: { id: l.id } } } : null;
     }
     case 'game_level_completed': {
@@ -57,11 +56,11 @@ function describe(a: Activity): { title: string; subtitle: string; icon: LucideI
       return g ? { title: g.title, subtitle: `Fase concluída · ${when}${xp}`, icon: Gamepad2, href: g.href } : null;
     }
     case 'term_viewed': {
-      const t = termById(a.refId);
+      const t = all.terms.find((x) => x.id === a.refId);
       return t ? { title: t.name, subtitle: `Termo consultado · ${when}`, icon: BookA, href: { pathname: '/dictionary/[id]', params: { id: t.id } } } : null;
     }
     case 'profession_viewed': {
-      const p = professionById(a.refId);
+      const p = all.professions.find((x) => x.id === a.refId);
       return p ? { title: p.name, subtitle: `Profissão vista · ${when}`, icon: Compass, href: { pathname: '/career/[id]', params: { id: p.id } } } : null;
     }
     default:
@@ -77,9 +76,10 @@ export default function LibraryScreen() {
   const favoriteLessons = useLibrary((s) => s.favoriteLessons);
   const favoriteTerms = useLibrary((s) => s.favoriteTerms);
   const activities = useProgress((s) => s.activities);
+  const all = useContent();
 
   const history = activities
-    .map((a) => ({ a, d: describe(a) }))
+    .map((a) => ({ a, d: describe(a, all) }))
     .filter((x): x is { a: Activity; d: NonNullable<ReturnType<typeof describe>> } => !!x.d)
     .slice(0, 25);
 
@@ -118,7 +118,7 @@ export default function LibraryScreen() {
           <Section eyebrow={`Profissões · ${savedProfessions.length}`}>
             <ListGroup>
               {savedProfessions.map((id) => {
-                const p = professionById(id);
+                const p = all.professions.find((x) => x.id === id);
                 if (!p) return null;
                 return (
                   <ListRow
@@ -153,7 +153,7 @@ export default function LibraryScreen() {
               <Section eyebrow={`Aulas · ${favoriteLessons.length}`}>
                 <ListGroup>
                   {favoriteLessons.map((id) => {
-                    const l = lessonById(id);
+                    const l = all.lessons.find((x) => x.id === id);
                     return l ? (
                       <ListRow
                         key={id}
@@ -175,7 +175,7 @@ export default function LibraryScreen() {
               <Section eyebrow={`Termos · ${favoriteTerms.length}`}>
                 <ListGroup>
                   {favoriteTerms.map((id) => {
-                    const t = termById(id);
+                    const t = all.terms.find((x) => x.id === id);
                     return t ? (
                       <ListRow
                         key={id}

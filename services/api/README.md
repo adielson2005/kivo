@@ -60,7 +60,8 @@ KIVO_TEST_DATABASE_URL=postgresql+asyncpg://kivo:kivo@localhost:5432/kivo_test p
 | `POST /progress/events` | Eventos de aprendizagem em lote, idempotentes; devolve o XP de cada um e o resumo |
 | `GET /progress/events` | Histórico em ordem cronológica, paginado (`?cursor=`, `?limit=` até 1000): o app restaura o progresso com ele |
 | `GET /progress/summary` | XP, nível, aulas, fases e sequência de dias (`?today=AAAA-MM-DD`, o dia local do app) |
-| `GET /content` | Conteúdo **publicado** (`?kind=lesson`, `term`…), aberto: é o que o app vai consumir |
+| `GET /content` | Conteúdo **publicado** (`?kind=lesson`, `term`…), aberto |
+| `GET /content/catalog` | O que o app baixa: o que está no ar, o que saiu do ar e a versão. Com `?have=<versão>` igual à atual, volta `changed: false` e nada mais |
 | `GET /admin/stats` | Números do painel (qualquer perfil do painel) |
 | `GET` / `POST /admin/content`, `GET` / `PATCH /admin/content/{id}` | Catálogo: listar (`?kind=`, `?status=`, `?q=`), criar rascunho, ler e editar (com a `version` que você abriu) |
 | `POST /admin/content/{id}/submit` · `approve` · `reject` · `archive` · `restore` | Fluxo de revisão. `approve` leva a `version` revisada e é recusado para quem fez a última edição; `reject` leva o comentário |

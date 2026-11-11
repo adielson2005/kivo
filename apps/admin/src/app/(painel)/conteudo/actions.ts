@@ -47,7 +47,7 @@ export async function createContent(_prev: ActionState, form: FormData): Promise
   try {
     item = await api<ContentDetail>('/api/v1/admin/content', {
       method: 'POST',
-      body: { kind: parsed.data.kind, ref: parsed.data.ref, title: parsed.data.title, data: data.value },
+      body: { kind: parsed.data.kind, ref: parsed.data.ref, data: data.value },
     });
   } catch (error) {
     return failed(error);
@@ -64,7 +64,7 @@ export async function saveContent(id: string, version: number, _prev: ActionStat
   try {
     await api(`/api/v1/admin/content/${id}`, {
       method: 'PATCH',
-      body: { title: parsed.data.title, data: data.value, version },
+      body: { data: data.value, version },
     });
   } catch (error) {
     return failed(error);

@@ -42,7 +42,7 @@ export default async function HomePage() {
           label="Publicados"
           value={stats.content.published}
           href="/conteudo?situacao=published"
-          hint="O que a API entrega e o que dá XP"
+          hint="O que aparece no app e dá XP"
         />
         <Stat label="Rascunhos" value={stats.content.draft} href="/conteudo?situacao=draft" />
         <Stat label="Arquivados" value={stats.content.archived} href="/conteudo?situacao=archived" />

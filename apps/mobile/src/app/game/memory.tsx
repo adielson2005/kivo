@@ -14,8 +14,7 @@ import { OptionCard } from '@/components/ui/Choice';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { termById } from '@/content/dictionary';
-import { memoryLevels } from '@/content/memoryLevels';
+import { content, termById } from '@/content/live';
 import { shuffleBlocks } from '@/domain/games/algorithm';
 import { allMatched, isMatch } from '@/domain/games/memory';
 import { useReading } from '@/hooks/useReading';
@@ -29,7 +28,6 @@ import { radius, space } from '@/theme/tokens';
 type Phase = 'intro' | 'play' | 'summary';
 type Message = { text: string; face: MascotFace };
 const EMPTY: Record<string, unknown> = {};
-const levels = memoryLevels;
 const START: Message = { text: 'Escolha uma **palavra** e depois toque no **significado** dela.', face: 'happy' };
 
 /**
@@ -37,6 +35,8 @@ const START: Message = { text: 'Escolha uma **palavra** e depois toque no **sign
  * tempo — o desafio é entender o vocabulário, não decorar posições.
  */
 export default function MemoryGame() {
+  // As fases de quando a tela abriu: o catálogo pode mudar, a partida não.
+  const [levels] = useState(() => content().levels.memory);
   const { level: levelParam } = useLocalSearchParams<{ level?: string }>();
   const router = useRouter();
   const { c } = useTheme();

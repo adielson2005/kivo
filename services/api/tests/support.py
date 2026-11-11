@@ -77,7 +77,16 @@ async def summary(client: AsyncClient, auth: dict[str, Any], today: str | None =
 
 # ── Catálogo e perfis ───────────────────────────────────────────────
 
-LESSON = {"title": "Aula", "steps": [{"kind": "summary", "points": ["x"], "whereToUse": "y"}]}
+# A aula passa pela API (que confere o formato inteiro). Os outros entram direto no banco
+# com `seed_content`: basta o que o cálculo de XP lê.
+LESSON = {
+    "title": "Aula",
+    "subtitle": "",
+    "minutes": 3,
+    "level": "Básico",
+    "kind": "lesson",
+    "steps": [{"kind": "summary", "points": ["x"], "whereToUse": "y"}],
+}
 TERM = {"name": "Termo", "simple": "Explicação simples."}
 PROFESSION = {"name": "Profissão", "area": "dev"}
 QUICK = {"question": "Pergunta?", "options": [{"id": "a"}, {"id": "b"}], "correct": "a", "conceptId": "c"}

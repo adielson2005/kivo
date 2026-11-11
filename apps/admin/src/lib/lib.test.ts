@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+// As regras de formato do app (sem dependências): o que o painel oferece como modelo tem de passar nelas.
+import { contentProblems } from '../../../mobile/src/content/schema';
+
 import { toApiError } from './api-core';
 import { KIND_LABELS, ROLE_HINTS, ROLE_LABELS, STATUS_LABELS } from './labels';
 import { navFor } from './navigation';
@@ -65,6 +68,27 @@ describe('formulários', () => {
       expect(parseJsonObject(JSON.stringify(template)).ok).toBe(true);
     }
     expect(templateFor('game_level', 'memory:nova')).toMatchObject({ id: 'nova', xp: 20 });
+  });
+
+  it('os modelos têm todos os campos que o app lê: preenchidos os textos, passam nas regras dele', () => {
+    /** Como alguém preenchendo o modelo: todo texto em branco ganha conteúdo. */
+    const filled = (value: unknown): unknown =>
+      value === ''
+        ? 'texto'
+        : Array.isArray(value)
+          ? value.map(filled)
+          : value && typeof value === 'object'
+            ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === 'id' ? v : filled(v)]))
+            : value;
+    const refs = [
+      ...KINDS.filter((kind) => kind !== 'game_level').map((kind) => [kind, 'novo'] as const),
+      ...['algorithm', 'bug-hunt', 'complete-code', 'memory', 'lightning'].map((game) => ['game_level', `${game}:nova`] as const),
+    ];
+    for (const [kind, ref] of refs) {
+      expect({ ref, problems: contentProblems(kind, ref, filled(templateFor(kind, ref))) }).toEqual({ ref, problems: [] });
+    }
+    // Em branco, o modelo ainda não passa: a API diz o que falta.
+    expect(contentProblems('term', 'novo', templateFor('term', 'novo'))).toEqual(['data.name', 'data.simple']);
   });
 });
 

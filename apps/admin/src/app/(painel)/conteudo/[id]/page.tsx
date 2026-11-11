@@ -19,10 +19,10 @@ const DONE: Record<string, string> = {
   criado: 'Rascunho criado. Quando estiver pronto, envie para revisão.',
   salvo: 'Rascunho salvo.',
   submit: 'Enviado para revisão. Agora outra pessoa precisa aprovar.',
-  approve: 'Aprovado e publicado.',
+  approve: 'Aprovado e publicado. O app recebe na próxima vez que for aberto.',
   reject: 'Devolvido para ajustes, com o seu comentário.',
-  archive: 'Arquivado: saiu do catálogo publicado.',
-  restore: 'Restaurado como rascunho. Para ser publicado de novo, passa pela revisão.',
+  archive: 'Arquivado: sai do app na próxima vez que ele for aberto.',
+  restore: 'Restaurado como rascunho. Para voltar ao app, passa pela revisão de novo.',
 };
 
 async function load(id: string): Promise<ContentDetail> {
@@ -103,11 +103,11 @@ export default async function ContentDetailPage({
               {has('archive') ? (
                 <StepButton
                   action={moveContent.bind(null, item.id, 'archive')}
-                  label={live ? 'Arquivar (despublicar)' : 'Arquivar'}
+                  label={live ? 'Arquivar (tirar do app)' : 'Arquivar'}
                   tone="danger"
                   confirmText={
                     live
-                      ? 'Arquivar tira este item do catálogo publicado. Para voltar, ele passa pela revisão de novo. Continuar?'
+                      ? 'Arquivar tira este item do app. Para voltar, ele passa pela revisão de novo. Continuar?'
                       : 'Arquivar este item? Dá para restaurar depois.'
                   }
                 />
@@ -128,7 +128,7 @@ export default async function ContentDetailPage({
                 {formatDate(item.updated_at)}
                 {item.updated_by_email ? <span className="block text-xs text-graphite-500">{item.updated_by_email}</span> : null}
               </dd>
-              <dt className="text-graphite-500">Publicado desde</dt>
+              <dt className="text-graphite-500">No app desde</dt>
               <dd>{formatDate(item.published_at)}</dd>
             </dl>
           </Card>
@@ -137,7 +137,7 @@ export default async function ContentDetailPage({
             <Card>
               <details>
                 <summary className="cursor-pointer font-bold text-navy-900">
-                  {live ? 'Versão publicada' : 'Última versão publicada (hoje fora do ar)'}
+                  {live ? 'Versão no app' : 'Última versão publicada (hoje fora do app)'}
                 </summary>
                 <p className="mt-2 text-sm text-graphite-500">{item.published_title ?? item.title}</p>
                 <pre className="mt-2 max-h-96 overflow-auto rounded-xl bg-ivory-50 p-3 font-mono text-xs leading-5 break-words whitespace-pre-wrap">

@@ -1,0 +1,167 @@
+[
+  {
+    "kind": "lesson",
+    "ref": "algoritmos",
+    "cases": [
+      {"name": "sem título", "path": ["title"], "remove": true, "error": "data.title"},
+      {"name": "título só com espaços", "path": ["title"], "value": "   ", "error": "data.title"},
+      {"name": "minutos zero", "path": ["minutes"], "value": 0, "error": "data.minutes"},
+      {"name": "nível desconhecido", "path": ["level"], "value": "Expert", "error": "data.level"},
+      {"name": "tipo diferente do catálogo", "path": ["kind"], "value": "assessment", "error": "data.kind"},
+      {"name": "id diferente do catálogo", "path": ["id"], "value": "outra", "error": "data.id"},
+      {"name": "id pode ficar de fora", "path": ["id"], "remove": true},
+      {"name": "sem etapas", "path": ["steps"], "value": [], "error": "data.steps"},
+      {"name": "etapa de tipo desconhecido", "path": ["steps", 0, "kind"], "value": "video", "error": "data.steps.0.kind"},
+      {"name": "fala do mascote é opcional", "path": ["steps", 0, "say"], "remove": true},
+      {"name": "fala do mascote precisa ser texto", "path": ["steps", 0, "say"], "value": 5, "error": "data.steps.0.say"},
+      {"name": "abertura sem objetivo", "path": ["steps", 0, "objective"], "remove": true, "error": "data.steps.0.objective"},
+      {"name": "ilustração que o app não tem", "path": ["steps", 0, "art"], "value": "foguete", "error": "data.steps.0.art"},
+      {"name": "ilustração é opcional", "path": ["steps", 0, "art"], "remove": true},
+      {"name": "explicação sem texto", "path": ["steps", 1, "body"], "value": "", "error": "data.steps.1.body"},
+      {"name": "explicação técnica é opcional", "path": ["steps", 1, "technical"], "remove": true},
+      {"name": "passo a passo vazio", "path": ["steps", 3, "steps"], "value": [], "error": "data.steps.3.steps"},
+      {"name": "código em linguagem desconhecida", "path": ["steps", 4, "lang"], "value": "cobol", "error": "data.steps.4.lang"},
+      {"name": "código sem linhas", "path": ["steps", 4, "lines"], "value": [], "error": "data.steps.4.lines"},
+      {"name": "pergunta com uma alternativa só", "path": ["steps", 5, "options"], "value": [{"id": "b", "text": "Única"}], "error": "data.steps.5.options"},
+      {"name": "resposta certa fora das alternativas", "path": ["steps", 5, "correct"], "value": "zzz", "error": "data.steps.5.correct"},
+      {"name": "alternativa sem texto", "path": ["steps", 5, "options", 0, "text"], "value": "", "error": "data.steps.5.options.0.text"},
+      {"name": "alternativas com o mesmo id", "path": ["steps", 5, "options", 1, "id"], "value": "a", "error": "data.steps.5.options.1.id"},
+      {"name": "dica é opcional", "path": ["steps", 5, "hint"], "remove": true},
+      {"name": "pergunta sem conceito", "path": ["steps", 5, "conceptId"], "remove": true, "error": "data.steps.5.conceptId"},
+      {"name": "ordenar: resposta sem um dos itens", "path": ["steps", 6, "solution", 0], "remove": true, "error": "data.steps.6.solution"},
+      {"name": "ordenar: resposta com item repetido", "path": ["steps", 6, "solution", 0], "value": "abrir", "error": "data.steps.6.solution"},
+      {"name": "ordenar: recuo inválido", "path": ["steps", 6, "items", 0, "indent"], "value": 3, "error": "data.steps.6.items.0.indent"},
+      {"name": "verdadeiro ou falso sem resposta lógica", "path": ["steps", 7, "answer"], "value": "sim", "error": "data.steps.7.answer"},
+      {"name": "resumo sem pontos", "path": ["steps", 8, "points"], "remove": true, "error": "data.steps.8.points"},
+      {"name": "continuar para uma tela que não existe", "path": ["next", "href"], "value": "/admin", "error": "data.next.href"},
+      {"name": "continuar para outra aula", "path": ["next", "href"], "value": {"pathname": "/lesson/[id]", "params": {"id": "variaveis"}}},
+      {"name": "continuar para rota sem id", "path": ["next", "href"], "value": {"pathname": "/lesson/[id]", "params": {}}, "error": "data.next.href"},
+      {"name": "continuar sem rótulo", "path": ["next", "label"], "value": "", "error": "data.next.label"},
+      {"name": "botão de continuar é opcional", "path": ["next"], "remove": true},
+      {"name": "nota de corte inválida numa aula", "path": ["passRatio"], "value": 2, "error": "data.passRatio"},
+      {"name": "nota de corte válida numa aula", "path": ["passRatio"], "value": 0.8},
+      {"name": "minutos como verdadeiro/falso", "path": ["minutes"], "value": true, "error": "data.minutes"},
+      {"name": "ordenar: recuo como verdadeiro/falso", "path": ["steps", 6, "items", 0, "indent"], "value": true, "error": "data.steps.6.items.0.indent"}
+    ]
+  },
+  {
+    "kind": "assessment",
+    "ref": "checkpoint-logica",
+    "cases": [
+      {"name": "prova sem nota de corte", "path": ["passRatio"], "remove": true, "error": "data.passRatio"},
+      {"name": "nota de corte acima de 1", "path": ["passRatio"], "value": 1.5, "error": "data.passRatio"},
+      {"name": "nota de corte zero", "path": ["passRatio"], "value": 0, "error": "data.passRatio"},
+      {"name": "nota de corte 1 (tudo certo)", "path": ["passRatio"], "value": 1},
+      {"name": "tipo diferente do catálogo", "path": ["kind"], "value": "lesson", "error": "data.kind"},
+      {"name": "nota de corte como verdadeiro/falso", "path": ["passRatio"], "value": true, "error": "data.passRatio"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "algorithm:cafe",
+    "cases": [
+      {"name": "XP acima do teto", "path": ["xp"], "value": 80, "error": "data.xp"},
+      {"name": "XP com casas decimais", "path": ["xp"], "value": 10.5, "error": "data.xp"},
+      {"name": "XP como texto", "path": ["xp"], "value": "20", "error": "data.xp"},
+      {"name": "XP no teto", "path": ["xp"], "value": 50},
+      {"name": "sem título", "path": ["title"], "remove": true, "error": "data.title"},
+      {"name": "id da fase diferente do catálogo", "path": ["id"], "value": "outra", "error": "data.id"},
+      {"name": "linguagem desconhecida", "path": ["lang"], "value": "cobol", "error": "data.lang"},
+      {"name": "solução sem um bloco", "path": ["solution", 0], "remove": true, "error": "data.solution"},
+      {"name": "solução com bloco que não existe", "path": ["solution", 0], "value": "nada", "error": "data.solution"},
+      {"name": "bloco de distração dentro da solução", "path": ["blocks", 0, "distractor"], "value": true, "error": "data.solution"},
+      {"name": "blocos com o mesmo id", "path": ["blocks", 1, "id"], "value": "xicara", "error": "data.blocks.1.id"},
+      {"name": "bloco sem dica", "path": ["blocks", 0, "hint"], "remove": true, "error": "data.blocks.0.hint"},
+      {"name": "regra com bloco que não existe", "path": ["rules", 0, "before"], "value": "nada", "error": "data.rules.0.before"},
+      {"name": "sem regras: vale a ordem exata", "path": ["rules"], "remove": true},
+      {"name": "XP como verdadeiro/falso", "path": ["xp"], "value": true, "error": "data.xp"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "bug-hunt:dois-pontos",
+    "cases": [
+      {"name": "linha do erro fora do código", "path": ["bugLine"], "value": 9, "error": "data.bugLine"},
+      {"name": "linha do erro negativa", "path": ["bugLine"], "value": -1, "error": "data.bugLine"},
+      {"name": "nenhuma correção certa", "path": ["fixes", 1, "correct"], "remove": true, "error": "data.fixes"},
+      {"name": "duas correções certas", "path": ["fixes", 0, "correct"], "value": true, "error": "data.fixes"},
+      {"name": "sem dicas", "path": ["hints"], "value": [], "error": "data.hints"},
+      {"name": "tipo de erro desconhecido", "path": ["kind"], "value": "Mágica", "error": "data.kind"},
+      {"name": "correção sem explicação", "path": ["fixes", 0, "why"], "remove": true, "error": "data.fixes.0.why"},
+      {"name": "marca de código de IA é opcional", "path": ["aiGenerated"], "value": true},
+      {"name": "linha do erro como verdadeiro/falso", "path": ["bugLine"], "value": true, "error": "data.bugLine"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "complete-code:mensagem",
+    "cases": [
+      {"name": "lacuna sem resposta", "path": ["answers", 1], "remove": true, "error": "data.lines"},
+      {"name": "lacuna repetida", "path": ["lines", 1], "value": "{{0}}(mensagem)", "error": "data.lines"},
+      {"name": "resposta que não está no banco de peças", "path": ["bank"], "value": ["print", "input", "x"], "error": "data.bank"},
+      {"name": "sem dica", "path": ["hint"], "remove": true, "error": "data.hint"},
+      {"name": "resposta vazia", "path": ["answers", 0], "value": "", "error": "data.answers"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "memory:computador",
+    "cases": [
+      {"name": "um par só", "path": ["pairs"], "value": [{"id": "cpu", "term": "CPU", "meaning": "Faz as contas"}], "error": "data.pairs"},
+      {"name": "par sem significado", "path": ["pairs", 0, "meaning"], "value": "", "error": "data.pairs.0.meaning"},
+      {"name": "pares com o mesmo id", "path": ["pairs", 1, "id"], "value": "hardware", "error": "data.pairs.1.id"},
+      {"name": "termo do dicionário é opcional", "path": ["pairs", 0, "termId"], "remove": true}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "lightning:logica",
+    "cases": [
+      {"name": "rodada sem perguntas", "path": ["questions"], "value": [], "error": "data.questions"},
+      {"name": "resposta certa fora das alternativas", "path": ["questions", 0, "correct"], "value": "zzz", "error": "data.questions.0.correct"},
+      {"name": "pergunta sem enunciado", "path": ["questions", 0, "prompt"], "remove": true, "error": "data.questions.0.prompt"},
+      {"name": "perguntas com o mesmo id", "path": ["questions", 1, "id"], "value": "l1", "error": "data.questions.1.id"},
+      {"name": "código com linguagem desconhecida", "path": ["questions", 0, "code"], "value": {"lang": "cobol", "lines": ["x"]}, "error": "data.questions.0.code.lang"},
+      {"name": "pergunta com código", "path": ["questions", 0, "code"], "value": {"lang": "python", "lines": ["print(1)"]}}
+    ]
+  },
+  {
+    "kind": "term",
+    "ref": "algoritmo",
+    "cases": [
+      {"name": "sem nome", "path": ["name"], "remove": true, "error": "data.name"},
+      {"name": "categoria desconhecida", "path": ["category"], "value": "Culinária", "error": "data.category"},
+      {"name": "sem explicação simples", "path": ["simple"], "value": "", "error": "data.simple"},
+      {"name": "sem traduções", "path": ["translations"], "remove": true, "error": "data.translations"},
+      {"name": "tradução em chinês incompleta", "path": ["translations", "zh"], "value": {"hanzi": "算法"}, "error": "data.translations.zh.pinyin"},
+      {"name": "tradução ainda em branco", "path": ["translations", "fr"], "value": ""},
+      {"name": "explicação técnica em branco", "path": ["technical"], "value": ""},
+      {"name": "pronúncia é opcional", "path": ["pronunciation"], "value": "al-go-RÍT-mo"},
+      {"name": "profissões precisam ser uma lista", "path": ["professions"], "value": "backend", "error": "data.professions"},
+      {"name": "id diferente do catálogo", "path": ["id"], "value": "outro", "error": "data.id"}
+    ]
+  },
+  {
+    "kind": "profession",
+    "ref": "frontend",
+    "cases": [
+      {"name": "área desconhecida", "path": ["area"], "value": "marketing", "error": "data.area"},
+      {"name": "sem nome", "path": ["name"], "value": "", "error": "data.name"},
+      {"name": "perfil completo é opcional", "path": ["detail"], "remove": true},
+      {"name": "perfil completo precisa ser um objeto", "path": ["detail"], "value": "em breve", "error": "data.detail"},
+      {"name": "módulo com nível desconhecido", "path": ["detail", "modules", 0, "level"], "value": "Mestre", "error": "data.detail.modules.0.level"},
+      {"name": "ferramentas precisam ser uma lista", "path": ["detail", "tools"], "value": "VS Code", "error": "data.detail.tools"}
+    ]
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-ordem",
+    "cases": [
+      {"name": "sem pergunta", "path": ["question"], "remove": true, "error": "data.question"},
+      {"name": "uma alternativa só", "path": ["options"], "value": [{"id": "a", "text": "Única"}], "error": "data.options"},
+      {"name": "resposta certa fora das alternativas", "path": ["correct"], "value": "z", "error": "data.correct"},
+      {"name": "sem conceito", "path": ["conceptId"], "value": "", "error": "data.conceptId"},
+      {"name": "explicação em branco", "path": ["explanation"], "value": ""}
+    ]
+  }
+]

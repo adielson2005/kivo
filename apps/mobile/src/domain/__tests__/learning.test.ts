@@ -1,5 +1,5 @@
 import { completeCodeLevels } from '@/content/completeCodeLevels';
-import { lessonById } from '@/content/lessons';
+import { lessonById } from '@/content/live';
 import { lightningRounds } from '@/content/lightningRounds';
 import { memoryLevels } from '@/content/memoryLevels';
 import { readingStyle } from '@/hooks/useReading';

@@ -91,7 +91,7 @@ async def list_content(
 @router.post("/content", status_code=status.HTTP_201_CREATED, response_model=ContentOut)
 async def create_content(body: ContentCreateIn, session: SessionDep, user: Editor) -> ContentOut:
     try:
-        item = await catalog.create_item(session, user, body.kind, body.ref, body.title, body.data)
+        item = await catalog.create_item(session, user, body.kind, body.ref, body.data)
     except CatalogError as error:
         raise _http(error) from None
     return await catalog.detail(session, item, user)
@@ -108,7 +108,7 @@ async def update_content(
 ) -> ContentOut:
     item = await _item(session, item_id)
     try:
-        await catalog.update_item(session, user, item, body.title, body.data, body.version)
+        await catalog.update_item(session, user, item, body.data, body.version)
     except CatalogError as error:
         raise _http(error) from None
     return await catalog.detail(session, item, user)

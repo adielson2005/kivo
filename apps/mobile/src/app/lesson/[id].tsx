@@ -15,7 +15,7 @@ import {
   Type,
   Volume2,
 } from 'lucide-react-native';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
@@ -38,7 +38,8 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { TopBar } from '@/components/ui/TopBar';
 import { concepts } from '@/content/concepts';
-import { gradedSteps, type LessonStep, lessonById, passMark } from '@/content/lessons';
+import { gradedSteps, type LessonStep, passMark } from '@/content/lessons';
+import { lessonById } from '@/content/live';
 import { speechFor } from '@/domain/lessonSpeech';
 import { useReading } from '@/hooks/useReading';
 import { haptic } from '@/lib/haptics';
@@ -84,7 +85,8 @@ export default function LessonScreen() {
   const router = useRouter();
   const { c } = useTheme();
   const { read, prose } = useReading();
-  const lesson = lessonById(id);
+  // A aula fica como estava ao abrir: o catálogo pode mudar, a aula em andamento não.
+  const lesson = useMemo(() => lessonById(id), [id]);
   const saved = useIsSaved('lesson', id);
   const toggle = useLibrary((s) => s.toggle);
 
@@ -173,7 +175,7 @@ export default function LessonScreen() {
             {finished.passed && lesson.next ? (
               <Button label={lesson.next.label} icon={ArrowRight} onPress={() => router.replace(lesson.next!.href)} testID="lesson-next" />
             ) : null}
-            {finished.passed && lesson.assessmentId ? (
+            {finished.passed && lesson.assessmentId && lessonById(lesson.assessmentId) ? (
               <Button
                 label="Fazer a prova desta aula"
                 variant="outline"

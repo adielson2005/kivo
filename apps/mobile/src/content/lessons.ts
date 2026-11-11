@@ -388,12 +388,8 @@ const microLessons: Lesson[] = [
   },
 ];
 
+/** As aulas e provas que vêm com o app. Para ler o conteúdo de agora, use content/live. */
 export const lessons: Lesson[] = [...microLessons, ...assessments];
-
-export const lessonById = (id: string) => lessons.find((l) => l.id === id);
-
-/** Provas e checkpoints, na ordem em que aparecem em Aprender. */
-export const assessmentList = lessons.filter((l) => l.kind === 'assessment');
 
 /** Número de questões avaliadas de uma aula. */
 export function gradedSteps(lesson: Lesson) {

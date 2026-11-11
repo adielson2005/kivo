@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { professionById } from '@/content/professions';
+import { useContent } from '@/content/live';
 import { allNodes, fundamentalsRoadmap, nextNode, nodeStatuses, roadmapProgress } from '@/content/roadmaps';
 import { achievementProgress, nextAchievement } from '@/domain/achievements';
 import { levelInfo } from '@/domain/levels';
@@ -14,6 +14,8 @@ import { useProgress } from '@/store/progress';
 export function useTrack() {
   const profile = useProfile();
   const completedNodes = useProgress((s) => s.completedNodes);
+  // O estado dos nós depende do conteúdo de agora (aula retirada no painel volta a "em produção").
+  const all = useContent();
   return useMemo(() => {
     const rec = recommend(profile);
     const roadmap = fundamentalsRoadmap;
@@ -22,7 +24,7 @@ export function useTrack() {
     return {
       rec,
       roadmap,
-      profession: professionById(rec.professionId),
+      profession: all.professions.find((p) => p.id === rec.professionId),
       next: nextNode(roadmap, completedNodes, start),
       statuses,
       progress: roadmapProgress(roadmap, completedNodes),
@@ -30,7 +32,7 @@ export function useTrack() {
       nodes: allNodes(roadmap),
       startAt: start,
     };
-  }, [profile, completedNodes]);
+  }, [profile, completedNodes, all]);
 }
 
 /** Números do aluno para cabeçalhos e perfil. */

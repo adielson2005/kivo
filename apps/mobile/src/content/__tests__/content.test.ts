@@ -4,14 +4,17 @@ import { algorithmLevels } from '../algorithmLevels';
 import { bugHuntLevels } from '../bugHuntLevels';
 import { completeCodeLevels } from '../completeCodeLevels';
 import { concepts } from '../concepts';
-import { termById, terms } from '../dictionary';
+import { terms } from '../dictionary';
 import { games } from '../games';
-import { assessmentList, gradedSteps, lessonById, lessons, passMark } from '../lessons';
+import { gradedSteps, lessons, passMark } from '../lessons';
 import { lightningRounds } from '../lightningRounds';
+import { assessmentsOf, bundled, lessonById, professionById, termById } from '../live';
 import { memoryLevels } from '../memoryLevels';
-import { professionById, professions } from '../professions';
+import { professions } from '../professions';
 import { quickChallenges } from '../quickChallenges';
 import { allNodes, fundamentalsRoadmap, nodeStatuses, roadmapFor } from '../roadmaps';
+
+const assessmentList = assessmentsOf(bundled);
 
 /**
  * Integridade do conteúdo: a mesma validação que o painel administrativo fará

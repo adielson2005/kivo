@@ -8,7 +8,7 @@
  * a partir desse histórico — mesmos ids, sem avisos e sem reenviar nada.
  */
 import type { GameId } from '@/content/games';
-import { quickChallenges } from '@/content/quickChallenges';
+import { content } from '@/content/live';
 import { nodesCompletedByGame, nodesForLesson } from '@/content/roadmaps';
 import { newlyUnlocked } from '@/domain/achievements';
 import { roundXp } from '@/domain/games/lightning';
@@ -212,8 +212,6 @@ export type HistoryEvent = Pick<ServerEvent, 'id' | 'type' | 'ref_id' | 'occurre
   total?: number | null;
 };
 
-const conceptOfQuestion = new Map(quickChallenges.map((q) => [q.id, q.conceptId]));
-
 /**
  * Reconstrói o progresso a partir do histórico do servidor, em ordem cronológica, com as
  * mesmas regras de sempre (missões e conquistas incluídas). Não avisa nada na tela e não
@@ -221,6 +219,7 @@ const conceptOfQuestion = new Map(quickChallenges.map((q) => [q.id, q.conceptId]
  */
 export function replayEvents(events: HistoryEvent[]) {
   const ordered = [...events].sort((a, b) => Date.parse(a.occurred_at) - Date.parse(b.occurred_at));
+  const conceptOfQuestion = new Map(content().quickChallenges.map((q) => [q.id, q.conceptId]));
   replaying = true;
   try {
     for (const e of ordered) {

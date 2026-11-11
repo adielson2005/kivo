@@ -1,5 +1,5 @@
 import { type Href, useRouter } from 'expo-router';
-import { ArrowRight, Check, ClipboardCheck, Code2, RotateCcw } from 'lucide-react-native';
+import { ArrowRight, BookOpen, Check, ClipboardCheck, Code2, RotateCcw } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -18,7 +18,8 @@ import { Text } from '@/components/ui/Text';
 import { concepts } from '@/content/concepts';
 import { type Course, courses } from '@/content/courses';
 import { games } from '@/content/games';
-import { assessmentList, gradedSteps, passMark } from '@/content/lessons';
+import { gradedSteps, passMark } from '@/content/lessons';
+import { assessmentsOf, useContent } from '@/content/live';
 import { useLayout } from '@/hooks/useLayout';
 import { useTrack } from '@/hooks/useTrack';
 import { useProgress } from '@/store/progress';
@@ -40,6 +41,11 @@ export default function LearnScreen() {
   const [reading, setReading] = useState(false);
   const [course, setCourse] = useState<Course | null>(null);
   const { desktop } = useLayout();
+  const all = useContent();
+  const assessmentList = assessmentsOf(all);
+  // Aulas publicadas no painel que ainda não têm lugar na trilha aparecem numa lista própria.
+  const inTrail = new Set(track.nodes.map((n) => (n.target?.type === 'lesson' ? n.target.id : '')));
+  const extraLessons = all.lessons.filter((l) => l.kind === 'lesson' && !inTrail.has(l.id));
 
   // Revisão inteligente: conceitos com erros, mais erros primeiro — sem repetir o curso inteiro.
   const review = Object.entries(conceptStats)
@@ -150,6 +156,32 @@ export default function LearnScreen() {
     </Section>
   );
 
+  const lessonsSec =
+    extraLessons.length > 0 ? (
+      <Section eyebrow="Aulas" title="Mais para aprender">
+        <ListGroup>
+          {extraLessons.map((l) => {
+            const done = !!completedLessons[l.id];
+            return (
+              <ListRow
+                key={l.id}
+                testID={`aula-${l.id}`}
+                title={l.title}
+                subtitle={`${l.subtitle ? `${l.subtitle} · ` : ''}${l.minutes} min · ${l.level}`}
+                leading={
+                  <IconTile bg={done ? c.successSoft : c.primarySoft}>
+                    {done ? <Check size={18} color={c.success} strokeWidth={3} /> : <BookOpen size={18} color={c.primary} />}
+                  </IconTile>
+                }
+                meta={done ? <Tag label="Concluída" bg={c.successSoft} fg={c.success} style={styles.tag} /> : null}
+                onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: l.id } })}
+              />
+            );
+          })}
+        </ListGroup>
+      </Section>
+    ) : null;
+
   const provasSec = (
     <Section eyebrow="Provas" title="Mostre o que você sabe">
       <Text variant="callout" color="textMuted">
@@ -239,6 +271,7 @@ export default function LearnScreen() {
             <>
               {trail}
               {reviewSec}
+              {lessonsSec}
               {provasSec}
               {coursesSec}
             </>
@@ -250,6 +283,7 @@ export default function LearnScreen() {
           {trail}
           {reviewSec}
           {gamesSec}
+          {lessonsSec}
           {provasSec}
           {coursesSec}
         </>

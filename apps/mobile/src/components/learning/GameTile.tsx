@@ -4,24 +4,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { GameArt } from '@/components/art/GameArt';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Text } from '@/components/ui/Text';
-import { algorithmLevels } from '@/content/algorithmLevels';
-import { bugHuntLevels } from '@/content/bugHuntLevels';
-import { completeCodeLevels } from '@/content/completeCodeLevels';
 import type { GameInfo } from '@/content/games';
-import { lightningRounds } from '@/content/lightningRounds';
-import { memoryLevels } from '@/content/memoryLevels';
+import { levelsOf, useContent } from '@/content/live';
 import { isHovered } from '@/lib/interaction';
 import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
-
-const totalLevels: Partial<Record<string, number>> = {
-  algorithm: algorithmLevels.length,
-  'bug-hunt': bugHuntLevels.length,
-  'complete-code': completeCodeLevels.length,
-  memory: memoryLevels.length,
-  lightning: lightningRounds.length,
-};
 
 type Props = {
   game: GameInfo;
@@ -36,7 +24,7 @@ export function GameTile({ game, width, layout = 'card' }: Props) {
   const { tone } = useTheme();
   const t = tone(game.category);
   const done = useProgress((s) => Object.keys(s.gameLevels[game.id] ?? {}).length);
-  const total = totalLevels[game.id] ?? 0;
+  const total = levelsOf(useContent(), game.id)?.length ?? 0;
   const row = layout === 'row';
 
   const progress = (

@@ -12,7 +12,7 @@ from kivo_api.catalog import validate_data
 from kivo_api.main import warn_if_catalog_is_empty
 from kivo_api.models import AuditEntry, ContentItem
 from kivo_api.seed import import_catalog, load_catalog
-from support import API, event, send, signup
+from support import API, bearer, event, send, signup, with_role
 
 
 def test_every_item_of_the_app_is_valid_for_the_server() -> None:
@@ -26,8 +26,8 @@ def test_every_item_of_the_app_is_valid_for_the_server() -> None:
 async def test_import_publishes_once_and_keeps_panel_edits(app: FastAPI, client: AsyncClient) -> None:
     items = load_catalog()
     async with app.state.sessionmaker() as session:
-        assert await import_catalog(session, items) == len(items)
-        assert await import_catalog(session, items) == 0  # de novo: nada muda
+        assert await import_catalog(session, items) == (len(items), 0)
+        assert await import_catalog(session, items) == (0, 0)  # de novo: nada muda
         published = await session.scalar(
             select(func.count()).select_from(ContentItem).where(ContentItem.status == "published")
         )
@@ -58,3 +58,54 @@ async def test_api_warns_at_startup_while_nothing_is_published(
     with caplog.at_level(logging.WARNING, logger="kivo_api"):
         await warn_if_catalog_is_empty(app.state.sessionmaker)
     assert caplog.text == ""
+
+
+async def test_import_follows_the_app_until_someone_edits_in_the_panel(
+    app: FastAPI, client: AsyncClient
+) -> None:
+    """Texto mudou no app: muda no servidor — menos no que alguém já editou ou arquivou no painel."""
+    items = load_catalog()
+    refs = [i["ref"] for i in items if i["kind"] == "term"][:3]
+    untouched, edited_ref, archived_ref = refs
+    async with app.state.sessionmaker() as session:
+        await import_catalog(session, items)
+
+    editor = await with_role(app, client, "editor@exemplo.com", "editor")
+    admin = await with_role(app, client, "admin@exemplo.com", "admin")
+    listed = (
+        await client.get(
+            f"{API}/admin/content", params={"kind": "term", "limit": 200}, headers=bearer(editor)
+        )
+    ).json()
+    ids = {i["ref"]: i["id"] for i in listed["items"]}
+    mine = next(i for i in items if i["kind"] == "term" and i["ref"] == edited_ref)
+    panel_text = mine["data"] | {"simple": "Texto escrito no painel."}
+    saved = await client.patch(
+        f"{API}/admin/content/{ids[edited_ref]}",
+        json={"title": mine["title"], "data": panel_text, "version": 1},
+        headers=bearer(editor),
+    )
+    assert saved.status_code == 200, saved.text
+    archive = await client.post(f"{API}/admin/content/{ids[archived_ref]}/archive", headers=bearer(admin))
+    assert archive.status_code == 200
+
+    # Uma versão nova do app chega com os três termos reescritos.
+    newer = [
+        i | {"data": i["data"] | {"simple": "Texto novo do app."}}
+        if i["kind"] == "term" and i["ref"] in refs
+        else i
+        for i in items
+    ]
+    before = (await client.get(f"{API}/content/catalog")).json()["version"]
+    async with app.state.sessionmaker() as session:
+        assert await import_catalog(session, newer) == (0, 1)
+
+    catalog = (await client.get(f"{API}/content/catalog", params={"have": before})).json()
+    assert catalog["changed"] is True  # o app fica sabendo que tem novidade
+    live = {i["ref"]: i["data"] for i in catalog["items"] if i["kind"] == "term"}
+    assert live[untouched]["simple"] == "Texto novo do app."
+    # O que está no ar do termo editado continua sendo a versão antiga (o rascunho do painel espera revisão).
+    assert live[edited_ref]["simple"] == mine["data"]["simple"]
+    assert archived_ref not in live
+    draft = (await client.get(f"{API}/admin/content/{ids[edited_ref]}", headers=bearer(editor))).json()
+    assert draft["draft_data"]["simple"] == "Texto escrito no painel."

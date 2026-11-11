@@ -35,7 +35,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             Conteúdo bom passa por revisão<span className="text-orange-500">.</span>
           </h1>
           <p className="mt-4 text-ivory-300">
-            Aqui a equipe escreve, revisa e publica as aulas, as fases e o dicionário do Kivo Lab. Nada é publicado
+            Aqui a equipe escreve, revisa e publica as aulas, as fases e o dicionário do Kivo Lab. Nada vai para o app
             sem que outra pessoa aprove.
           </p>
         </div>

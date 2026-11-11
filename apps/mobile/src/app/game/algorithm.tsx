@@ -15,7 +15,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Tag } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { TopBar } from '@/components/ui/TopBar';
-import { algorithmLevels } from '@/content/algorithmLevels';
+import { content } from '@/content/live';
 import { type CheckResult, checkAlgorithm, shuffleBlocks } from '@/domain/games/algorithm';
 import { haptic } from '@/lib/haptics';
 import { rewards } from '@/services/rewards';
@@ -27,6 +27,8 @@ type Phase = 'intro' | 'play' | 'summary';
 const EMPTY: Record<string, unknown> = {};
 
 export default function AlgorithmGame() {
+  // As fases de quando a tela abriu: o catálogo pode mudar, a partida não.
+  const [algorithmLevels] = useState(() => content().levels.algorithm);
   const { level: levelParam } = useLocalSearchParams<{ level?: string }>();
   const router = useRouter();
   const { tone } = useTheme();

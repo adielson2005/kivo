@@ -78,7 +78,7 @@ python -m kivo_api.manage set-role voce@exemplo.com admin
 pnpm admin
 ```
 
-Abre em http://localhost:3000. Lá a equipe edita o conteúdo, que só é publicado depois de revisado por **outra pessoa**; um administrador cuida dos perfis e vê a auditoria. O app ainda usa o conteúdo instalado nele — ler o catálogo do servidor é o próximo passo. Detalhes: [`apps/admin/README.md`](apps/admin/README.md) e [ADR 0012](docs/adr/0012-painel-e-catalogo-com-revisao.md).
+Abre em http://localhost:3000. Lá a equipe edita o conteúdo, que só é publicado depois de revisado por **outra pessoa**; um administrador cuida dos perfis e vê a auditoria. Com a API configurada, o que é publicado chega ao app na próxima vez que ele for aberto (e continua lá sem internet). Detalhes: [`apps/admin/README.md`](apps/admin/README.md), [ADR 0012](docs/adr/0012-painel-e-catalogo-com-revisao.md) e [ADR 0013](docs/adr/0013-app-le-o-catalogo-do-servidor.md).
 
 ## APK para Android
 

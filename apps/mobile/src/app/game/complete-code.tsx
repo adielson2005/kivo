@@ -12,7 +12,7 @@ import { MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { completeCodeLevels } from '@/content/completeCodeLevels';
+import { content } from '@/content/live';
 import { shuffleBlocks } from '@/domain/games/algorithm';
 import { type BlankCheck, checkBlanks, nextEmpty, splitLine } from '@/domain/games/completeCode';
 import { tokenize, type TokenKind } from '@/domain/highlight';
@@ -26,14 +26,15 @@ import { radius, space, typography } from '@/theme/tokens';
 
 type Phase = 'intro' | 'play' | 'summary';
 const EMPTY: Record<string, unknown> = {};
-const levels = completeCodeLevels;
-const emptyFor = (i: number) => levels[i].answers.map(() => null as string | null);
 
 /**
  * Complete o Código: toque numa lacuna e depois na peça certa.
  * Sem digitar (funciona com uma mão e leitor de tela) e sem tempo.
  */
 export default function CompleteCodeGame() {
+  // As fases de quando a tela abriu: o catálogo pode mudar, a partida não.
+  const [levels] = useState(() => content().levels['complete-code']);
+  const emptyFor = (i: number) => levels[i].answers.map(() => null as string | null);
   const { level: levelParam } = useLocalSearchParams<{ level?: string }>();
   const router = useRouter();
   const { c } = useTheme();

@@ -10,11 +10,7 @@
  */
 import { AppState } from 'react-native';
 
-import { algorithmLevels } from '@/content/algorithmLevels';
-import { bugHuntLevels } from '@/content/bugHuntLevels';
-import { completeCodeLevels } from '@/content/completeCodeLevels';
-import { lightningRounds } from '@/content/lightningRounds';
-import { memoryLevels } from '@/content/memoryLevels';
+import { content, levelsOf } from '@/content/live';
 import { isUuid, uuidFrom } from '@/lib/id';
 import { isoLocal } from '@/lib/time';
 import { useProfile } from '@/store/profile';
@@ -32,7 +28,7 @@ const RETRY_MIN_MS = 15_000;
 const RETRY_MAX_MS = 5 * 60_000;
 /** Junta ações seguidas (ex.: as respostas de uma aula) num envio só. */
 const DEBOUNCE_MS = 1500;
-/** O servidor limita o XP-base de uma fase (sem o catálogo de fases, ele não confere o valor). */
+/** Teto do XP-base aceito pela API. Quem decide o valor é o catálogo do servidor; este número só vai junto. */
 const MAX_BASE_XP = 50;
 
 export type FlushResult = 'done' | 'offline' | 'expired' | 'error';
@@ -101,14 +97,6 @@ export function flush(): Promise<FlushResult> {
   return flushing;
 }
 
-const LEVELS: Record<string, readonly { id: string; xp: number }[]> = {
-  algorithm: algorithmLevels,
-  'bug-hunt': bugHuntLevels,
-  'complete-code': completeCodeLevels,
-  memory: memoryLevels,
-  lightning: lightningRounds,
-};
-
 /**
  * O progresso guardado neste aparelho, como eventos para o servidor. Atividades antigas
  * (de antes dos UUIDs) ganham um UUID estável; fases antigas, que não guardavam o XP-base
@@ -131,9 +119,9 @@ export function eventsFromActivities(): ServerEvent[] {
         break;
       case 'game_level_completed': {
         const [gameId = '', levelId = ''] = a.refId.split(':');
-        const base = a.baseXp ?? LEVELS[gameId]?.find((l) => l.id === levelId)?.xp;
+        const base = a.baseXp ?? levelsOf(content(), gameId)?.find((l) => l.id === levelId)?.xp;
         if (!base) break;
-        const round = gameId === 'lightning' ? lightningRounds.find((r) => r.id === levelId) : undefined;
+        const round = gameId === 'lightning' ? content().levels.lightning.find((r) => r.id === levelId) : undefined;
         const total = a.total ?? round?.questions.length;
         events.push({
           id,

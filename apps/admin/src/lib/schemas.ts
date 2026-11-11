@@ -36,10 +36,8 @@ const jsonObject = z.string().superRefine((text, ctx) => {
   if (!parsed.ok) ctx.addIssue({ code: 'custom', message: parsed.message });
 });
 
-export const contentSchema = z.object({
-  title: z.string().trim().min(1, 'Dê um título.').max(200, 'Use até 200 caracteres.'),
-  data: jsonObject,
-});
+/** O nome do item não é um campo à parte: vem de dentro dos dados, como o app mostra. */
+export const contentSchema = z.object({ data: jsonObject });
 export type ContentValues = z.infer<typeof contentSchema>;
 
 export const newContentSchema = contentSchema.extend({
@@ -84,9 +82,78 @@ export function issuesToErrors(error: z.ZodError): Record<string, string> {
   return errors;
 }
 
-/** Ponto de partida para um item novo de cada tipo (o mesmo formato do app). */
+const question = (id: string) => ({
+  id,
+  options: [
+    { id: 'a', text: '' },
+    { id: 'b', text: '' },
+  ],
+  correct: 'a',
+  explanation: '',
+  conceptId: '',
+});
+
+/** Fase de jogo: cada jogo tem as suas peças (o jogo vem antes dos dois-pontos no id). */
+function levelTemplate(game: string, id: string): Record<string, unknown> {
+  const head = { id, title: '', xp: 20 };
+  const about = { concept: '', conceptId: '', story: '' };
+  switch (game) {
+    case 'algorithm':
+      return {
+        ...head,
+        ...about,
+        lang: 'pseudo',
+        blocks: [
+          { id: 'a', text: '', hint: '' },
+          { id: 'b', text: '', hint: '' },
+        ],
+        solution: ['a', 'b'],
+        success: '',
+      };
+    case 'bug-hunt':
+      return {
+        ...head,
+        lang: 'python',
+        goal: '',
+        lines: [''],
+        bugLine: 0,
+        hints: [''],
+        fixes: [
+          { id: 'a', line: '', correct: true, why: '' },
+          { id: 'b', line: '', why: '' },
+        ],
+        concept: '',
+        conceptId: '',
+        kind: 'Sintaxe',
+        explanation: '',
+      };
+    case 'complete-code':
+      return { ...head, ...about, lang: 'python', lines: ['{{0}}'], answers: [''], bank: [''], hint: '', success: '' };
+    case 'memory':
+      return {
+        ...head,
+        ...about,
+        pairs: [
+          { id: 'a', term: '', meaning: '' },
+          { id: 'b', term: '', meaning: '' },
+        ],
+        success: '',
+      };
+    case 'lightning':
+      return { ...head, concept: '', story: '', questions: [{ ...question('p1'), prompt: '' }] };
+    default:
+      // Ainda sem o jogo no id: o resto do modelo aparece quando o id for "jogo:fase".
+      return head;
+  }
+}
+
+/**
+ * Ponto de partida para um item novo de cada tipo, no formato do app: todos os campos que
+ * ele lê já estão aqui, em branco. (Um teste confere estes modelos com as regras do app.)
+ */
 export function templateFor(kind: ContentKind, ref: string): Record<string, unknown> {
-  const id = ref.includes(':') ? ref.split(':')[1] : ref;
+  const [game, level] = ref.includes(':') ? ref.split(':') : ['', ref];
+  const id = level ?? '';
   switch (kind) {
     case 'lesson':
     case 'assessment':
@@ -101,22 +168,22 @@ export function templateFor(kind: ContentKind, ref: string): Record<string, unkn
         steps: [{ kind: 'intro', objective: '', outline: [] }],
       };
     case 'game_level':
-      return { id, title: '', xp: 20 };
+      return levelTemplate(game ?? '', id);
     case 'term':
-      return { id, name: '', category: 'Programação', simple: '', technical: '', example: '', professions: [], related: [] };
+      return {
+        id,
+        name: '',
+        category: 'Programação',
+        simple: '',
+        technical: '',
+        example: '',
+        professions: [],
+        related: [],
+        translations: { en: '', es: '', fr: '', zh: { hanzi: '', pinyin: '' } },
+      };
     case 'profession':
       return { id, name: '', area: 'dev', oneLiner: '' };
     case 'quick_challenge':
-      return {
-        id,
-        question: '',
-        options: [
-          { id: 'a', text: '' },
-          { id: 'b', text: '' },
-        ],
-        correct: 'a',
-        explanation: '',
-        conceptId: '',
-      };
+      return { ...question(id), question: '' };
   }
 }

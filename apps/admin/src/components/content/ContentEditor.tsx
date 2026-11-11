@@ -39,12 +39,11 @@ export function ContentEditor({
     formState: { errors, isDirty },
   } = useForm<ContentValues>({
     resolver: zodResolver(contentSchema),
-    defaultValues: { title: item.title, data: prettyJson(item.draft_data) },
+    defaultValues: { data: prettyJson(item.draft_data) },
   });
 
   const onSubmit = handleSubmit((values) => {
     const form = new FormData();
-    form.set('title', values.title);
     form.set('data', values.data);
     startTransition(() => action(form));
   });
@@ -60,14 +59,11 @@ export function ContentEditor({
       {item.status === 'review' ? (
         <Alert>Este item está em revisão. Salvar uma mudança tira da fila e volta para rascunho.</Alert>
       ) : null}
-      <Field label="Título" htmlFor="title" error={errors.title?.message ?? state.errors?.title}>
-        <input id="title" className={inputClass(!!errors.title)} aria-invalid={!!errors.title} {...register('title')} />
-      </Field>
       <Field
         label="Dados (JSON, no mesmo formato do app)"
         htmlFor="data"
         error={errors.data?.message}
-        hint="A API confere o mínimo de cada tipo (ex.: uma aula precisa de etapas) e avisa o que faltar.">
+        hint="O nome que aparece no app e nas listas vem dos dados: title (name em termos e profissões; question nos desafios). A API confere se o app consegue mostrar o item e aponta o campo que faltar.">
         <textarea
           id="data"
           spellCheck={false}

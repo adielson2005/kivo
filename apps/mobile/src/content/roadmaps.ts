@@ -1,5 +1,6 @@
 import { type GameId, gamePaths } from './games';
-import { areaModules, type Level, type ModuleKind, professionById } from './professions';
+import { content, lessonById, levelsOf, professionById } from './live';
+import { areaModules, type Level, type ModuleKind } from './professions';
 
 export type NodeTarget =
   | { type: 'lesson'; id: string }
@@ -232,19 +233,33 @@ export function allNodes(roadmap: Roadmap): RoadmapNode[] {
   return roadmap.stages.flatMap((s) => s.nodes);
 }
 
+type GameTarget = Extract<NodeTarget, { type: 'game' }>;
+
+/** Fases do alvo que existem no conteúdo de agora. */
+function availableLevels(target: GameTarget): string[] {
+  const levels = levelsOf(content(), target.id) ?? [];
+  return target.levels.filter((id) => levels.some((level) => level.id === id));
+}
+
+/** O alvo do nó existe no conteúdo de agora? (Aula ou fase retirada no painel volta a "em produção".) */
+export function targetAvailable(node: RoadmapNode): boolean {
+  if (!node.target) return false;
+  if (node.target.type === 'lesson') return lessonById(node.target.id) !== undefined;
+  return availableLevels(node.target).length > 0;
+}
+
 /** Nós (de Fundamentos) cujo alvo é esta aula. */
 export function nodesForLesson(lessonId: string): RoadmapNode[] {
   return allNodes(fundamentalsRoadmap).filter((n) => n.target?.type === 'lesson' && n.target.id === lessonId);
 }
 
-/** Nós de jogo concluídos quando TODAS as fases listadas foram vencidas. */
+/** Nós de jogo concluídos quando TODAS as fases listadas (e ainda existentes) foram vencidas. */
 export function nodesCompletedByGame(gameId: GameId, completedLevels: string[]): RoadmapNode[] {
-  return allNodes(fundamentalsRoadmap).filter(
-    (n) =>
-      n.target?.type === 'game' &&
-      n.target.id === gameId &&
-      n.target.levels.every((l) => completedLevels.includes(l)),
-  );
+  return allNodes(fundamentalsRoadmap).filter((n) => {
+    if (n.target?.type !== 'game' || n.target.id !== gameId) return false;
+    const levels = availableLevels(n.target);
+    return levels.length > 0 && levels.every((l) => completedLevels.includes(l));
+  });
 }
 
 export type NodeStatus = 'done' | 'current' | 'available' | 'soon';
@@ -262,7 +277,7 @@ export function nodeStatuses(
   let currentAssigned = false;
   nodes.forEach((node, i) => {
     if (completed[node.id]) out[node.id] = 'done';
-    else if (!node.target) out[node.id] = 'soon';
+    else if (!targetAvailable(node)) out[node.id] = 'soon';
     else if (!currentAssigned && i >= startIndex) {
       out[node.id] = 'current';
       currentAssigned = true;
@@ -281,9 +296,10 @@ export function nextNode(
 }
 
 export function hrefForNode(node: RoadmapNode, completedLevels: Record<string, unknown> = {}) {
-  if (!node.target) return null;
+  if (!node.target || !targetAvailable(node)) return null;
   if (node.target.type === 'lesson') return { pathname: '/lesson/[id]' as const, params: { id: node.target.id } };
-  const level = node.target.levels.find((l) => !completedLevels[l]) ?? node.target.levels[0];
+  const levels = availableLevels(node.target);
+  const level = levels.find((l) => !completedLevels[l]) ?? levels[0];
   const pathname = gamePaths[node.target.id as keyof typeof gamePaths];
   if (!pathname) return null;
   return { pathname, params: { level } };

@@ -21,7 +21,7 @@ export default async function NewContentPage() {
       </nav>
       <PageHeader
         title="Novo conteúdo"
-        description="Começa como rascunho. Só é publicado depois que outra pessoa revisar e aprovar."
+        description="Começa como rascunho. Só aparece no app depois que outra pessoa revisar e aprovar."
       />
       <Card className="max-w-4xl">
         <NewContentForm create={createContent} />

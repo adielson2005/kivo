@@ -170,14 +170,14 @@ class AdminStatsOut(BaseModel):
 
 
 class ContentCreateIn(BaseModel):
+    """O nome do item vem de dentro dos dados (`title`, `name` ou `question`): é o que o app mostra."""
+
     kind: ContentKind
     ref: str = Field(min_length=1, max_length=128, pattern=REF_PATTERN)
-    title: str = Field(min_length=1, max_length=200)
     data: dict[str, Any]
 
 
 class ContentUpdateIn(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
     data: dict[str, Any]
     version: int = Field(
         ge=1, description="Versão que você abriu. Se alguém salvou depois, a API responde 409."
@@ -228,6 +228,23 @@ class PublicContentOut(BaseModel):
     title: str
     data: dict[str, Any]
     published_at: datetime | None
+
+
+class ContentRefOut(BaseModel):
+    kind: ContentKind
+    ref: str
+
+
+class AppCatalogOut(BaseModel):
+    """Tudo o que o app precisa para ficar igual ao que foi publicado no painel."""
+
+    #: Muda quando algo é publicado, arquivado ou restaurado.
+    version: str
+    #: Falso quando o app já tem esta versão (`?have=`): as listas vêm vazias e nada é baixado.
+    changed: bool
+    items: list[PublicContentOut]
+    #: Já estiveram no ar e saíram: o app esconde, mesmo que venham instalados nele.
+    withdrawn: list[ContentRefOut]
 
 
 class AdminUserOut(BaseModel):

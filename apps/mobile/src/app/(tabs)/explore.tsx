@@ -10,8 +10,8 @@ import { Screen } from '@/components/ui/Screen';
 import { Section, Tag } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { SearchField } from '@/components/ui/TextField';
-import { terms } from '@/content/dictionary';
-import { type AreaId, areas, professions } from '@/content/professions';
+import { useContent } from '@/content/live';
+import { type AreaId, areas } from '@/content/professions';
 import { normalize } from '@/domain/search';
 import { useLayout } from '@/hooks/useLayout';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -37,6 +37,7 @@ export default function ExploreScreen() {
   const [query, setQuery] = useState('');
   const [area, setArea] = useState<AreaId | null>(null);
   const { desktop } = useLayout();
+  const { professions, terms } = useContent();
 
   const filtered = useMemo(() => {
     const q = normalize(query);
@@ -45,7 +46,7 @@ export default function ExploreScreen() {
         (!area || p.area === area) &&
         (!q || normalize(p.name).includes(q) || normalize(p.oneLiner).includes(q)),
     );
-  }, [query, area]);
+  }, [professions, query, area]);
 
   const groups = areas
     .map((a) => ({ area: a, list: filtered.filter((p) => p.area === a.id) }))

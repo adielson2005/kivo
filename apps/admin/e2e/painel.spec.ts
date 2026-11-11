@@ -27,15 +27,25 @@ async function signOut(page: Page) {
   await expect(page).toHaveURL(/\/entrar/);
 }
 
+/** Ao sair do campo Id, o modelo dos dados ganha o id: só depois disso os dados são preenchidos. */
+async function fillId(page: Page, ref: string) {
+  const id = page.getByLabel('Id', { exact: true });
+  await id.fill(ref);
+  await id.blur();
+  await expect(page.getByLabel(/^Dados/)).toHaveValue(new RegExp(`"id": "${ref}"`));
+}
+
 /** Cria um rascunho pelo formulário e devolve o endereço da página do item. */
-async function createDraft(page: Page, kind: string, ref: string, title: string, data: object) {
+async function createDraft(page: Page, kind: string, ref: string, data: object) {
   await page.goto('/conteudo/novo');
   await page.getByLabel('Tipo').selectOption(kind);
-  await page.getByLabel('Id', { exact: true }).fill(ref);
-  await page.getByLabel('Título').fill(title);
+  await fillId(page, ref);
   await page.getByLabel(/^Dados/).fill(JSON.stringify(data, null, 2));
   await page.getByRole('button', { name: 'Criar rascunho' }).click();
   await expect(page.getByText('Rascunho criado.')).toBeVisible();
+  // O nome do item é o que está nos dados — o mesmo que o app mostra.
+  const name = (data as { title?: string; name?: string }).title ?? (data as { name?: string }).name ?? '';
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(name);
   return new URL(page.url()).pathname;
 }
 
@@ -53,7 +63,7 @@ test('editor escreve, revisor aprova e só então o conteúdo é publicado', asy
   await page.getByRole('link', { name: 'Conteúdo', exact: true }).click();
   await page.getByRole('link', { name: 'Novo conteúdo' }).click();
   await expect(page).toHaveURL(/\/conteudo\/novo/);
-  await createDraft(page, 'lesson', ref, title, {
+  await createDraft(page, 'lesson', ref, {
     id: ref,
     title,
     subtitle: 'Criada pelo Playwright',
@@ -76,6 +86,15 @@ test('editor escreve, revisor aprova e só então o conteúdo é publicado', asy
   await page.getByRole('button', { name: 'Aprovar e publicar' }).click();
   await expect(page.getByText('Aprovado e publicado.')).toBeVisible();
 
+  // O catálogo que o app baixa já traz a aula — e muda de versão a cada publicação.
+  const catalog = (await (await request.get(`${API}/api/v1/content/catalog`)).json()) as {
+    version: string;
+    items: { kind: string; ref: string }[];
+  };
+  expect(catalog.items.some((item) => item.kind === 'lesson' && item.ref === ref)).toBe(true);
+  const again = await request.get(`${API}/api/v1/content/catalog`, { params: { have: catalog.version } });
+  expect(((await again.json()) as { changed: boolean }).changed).toBe(false);
+
   expect(await publishedRefs(request, 'lesson')).toContain(ref);
 });
 
@@ -83,10 +102,16 @@ test('revisor devolve com um comentário, e quem editou vê o que mudar', async 
   const ref = `e2e-termo-${Date.now()}`;
 
   await signIn(page, EDITOR);
-  const itemPath = await createDraft(page, 'term', ref, 'Termo de teste', {
+  const itemPath = await createDraft(page, 'term', ref, {
     id: ref,
     name: 'Termo de teste',
+    category: 'Programação',
     simple: 'Uma explicação simples.',
+    technical: '',
+    example: '',
+    professions: [],
+    related: [],
+    translations: { en: '', es: '', fr: '', zh: { hanzi: '', pinyin: '' } },
   });
   await page.getByRole('button', { name: 'Enviar para revisão' }).click();
   await expect(page.getByText('Enviado para revisão.')).toBeVisible();
@@ -113,8 +138,7 @@ test('dados fora do formato não viram rascunho: a API diz o que falta', async (
 
   await signIn(page, EDITOR);
   await page.goto('/conteudo/novo');
-  await page.getByLabel('Id', { exact: true }).fill(ref);
-  await page.getByLabel('Título').fill('Aula sem etapas');
+  await fillId(page, ref);
   await page.getByLabel(/^Dados/).fill(JSON.stringify({ id: ref, title: 'Aula sem etapas', steps: [] }));
   await page.getByRole('button', { name: 'Criar rascunho' }).click();
 

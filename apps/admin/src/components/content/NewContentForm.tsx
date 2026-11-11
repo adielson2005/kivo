@@ -21,7 +21,7 @@ export function NewContentForm({ create }: { create: (prev: ActionState, form: F
     formState: { errors, dirtyFields },
   } = useForm<NewContentValues>({
     resolver: zodResolver(newContentSchema),
-    defaultValues: { kind: 'lesson', ref: '', title: '', data: prettyJson(templateFor('lesson', '')) },
+    defaultValues: { kind: 'lesson', ref: '', data: prettyJson(templateFor('lesson', '')) },
   });
 
   // Trocar o tipo (ou o id) atualiza o modelo dos dados, enquanto ninguém mexeu neles.
@@ -64,10 +64,11 @@ export function NewContentForm({ create }: { create: (prev: ActionState, form: F
           />
         </Field>
       </div>
-      <Field label="Título" htmlFor="title" error={errors.title?.message ?? serverError('title')}>
-        <input id="title" className={inputClass(!!errors.title)} aria-invalid={!!errors.title} {...register('title')} />
-      </Field>
-      <Field label="Dados (JSON, no mesmo formato do app)" htmlFor="data" error={errors.data?.message}>
+      <Field
+        label="Dados (JSON, no mesmo formato do app)"
+        htmlFor="data"
+        error={errors.data?.message}
+        hint="O nome que aparece no app e nas listas vem dos dados: title (name em termos e profissões; question nos desafios).">
         <textarea
           id="data"
           rows={18}
