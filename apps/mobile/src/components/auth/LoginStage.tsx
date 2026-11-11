@@ -42,7 +42,7 @@ type Props = {
 /**
  * Palco da tela de entrada. O mascote fica num pedestal iluminado por um holofote,
  * com a órbita do ponto laranja girando no chão em 3D — metade passa atrás dele,
- * metade na frente. Em volta, cápsulas de vidro com código e conquistas flutuam.
+ * metade na frente. Em volta, cápsulas sólidas com código e conquistas flutuam.
  * O mascote reage ao formulário e fala num balão. Tudo para com "reduzir movimento".
  */
 export function LoginStage({ mood, mascotSize, height, compact = false }: Props) {
@@ -267,7 +267,7 @@ function OrbitHalf({ part, size, centerY, figW, spin, faint = false }: { part: '
 
 type Chip = { kind: 'code' | 'xp' | 'streak'; text: string; icon?: LucideIcon; at: ViewStyle; delay: number };
 
-/** Cápsula de vidro flutuando: trechos de código e pequenas conquistas. */
+/** Cápsula opaca flutuando: trechos de código e pequenas conquistas. */
 function FloatChip({ chip, live, order }: { chip: Chip; live: boolean; order: number }) {
   const f = useSharedValue(0.5);
   useEffect(() => {
@@ -283,7 +283,7 @@ function FloatChip({ chip, live, order }: { chip: Chip; live: boolean; order: nu
   const Icon = chip.icon;
   return (
     <Animated.View entering={FadeIn.delay(500 + order * 120).duration(500)} style={[styles.chip, chip.at, accent ? styles.chipAccent : null, float]}>
-      {Icon ? <Icon size={13} color={palette.orange400} strokeWidth={2.6} /> : null}
+      {Icon ? <Icon size={13} color={accent ? palette.navy900 : palette.orange400} strokeWidth={2.6} /> : null}
       <RNText style={accent ? styles.chipLabel : [typography.code, styles.chipCode]}>{chip.text}</RNText>
     </Animated.View>
   );
@@ -339,12 +339,11 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    backgroundColor: 'rgba(255, 255, 255, 0.07)',
-    boxShadow: '0px 6px 14px rgba(0, 0, 0, 0.25)',
+    borderColor: palette.navy700,
+    backgroundColor: palette.navy900,
   },
-  chipAccent: { borderColor: 'rgba(255, 148, 87, 0.5)', backgroundColor: 'rgba(255, 122, 47, 0.12)' },
+  chipAccent: { borderColor: palette.orange400, backgroundColor: palette.orange400 },
   chipCode: { fontSize: 12, lineHeight: 16, color: '#D6E3FF' },
-  chipLabel: { fontFamily: typography.caption.fontFamily, fontSize: 12, lineHeight: 16, color: palette.ivory100 },
+  chipLabel: { fontFamily: typography.caption.fontFamily, fontSize: 12, lineHeight: 16, color: palette.navy900 },
   star: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: palette.ivory100 },
 });

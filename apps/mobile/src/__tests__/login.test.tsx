@@ -47,10 +47,13 @@ afterEach(() => {
 });
 
 describe('Tela de entrada', () => {
-  it('o mascote acena e o aviso de protótipo é honesto', async () => {
+  it('o mascote acena e a entrada mantém a jornada em destaque sem avisos técnicos', async () => {
     await wrap();
     expect(line()).toHaveTextContent('Oi! Que bom te ver por aqui.');
-    expect(screen.getByTestId('login-prototype-notice')).toHaveTextContent(/a senha não é guardada/);
+    expect(screen.getByText('SUA JORNADA COMEÇA AQUI')).toBeTruthy();
+    expect(screen.queryByTestId('login-prototype-notice')).toBeNull();
+    expect(screen.queryByTestId('login-secure-notice')).toBeNull();
+    expect(screen.queryByText(/Sem conta, seu progresso fica salvo neste aparelho/)).toBeNull();
   });
 
   it('erros aparecem no campo e o mascote ajuda', async () => {
@@ -149,9 +152,9 @@ describe('Tela de entrada com a API', () => {
     forgetAccountProgress();
   });
 
-  it('o aviso fala da conta de verdade, e a senha errada aparece para a pessoa', async () => {
+  it('não mostra avisos técnicos, e a senha errada aparece para a pessoa', async () => {
     await wrap();
-    expect(screen.getByTestId('login-secure-notice')).toHaveTextContent(/nunca é guardada neste aparelho/);
+    expect(screen.queryByTestId('login-secure-notice')).toBeNull();
     expect(screen.queryByTestId('login-prototype-notice')).toBeNull();
 
     await fireEvent.changeText(screen.getByTestId('login-email'), 'ana@exemplo.com');

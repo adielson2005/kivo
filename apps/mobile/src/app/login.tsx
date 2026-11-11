@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowRight, Compass, Eye, EyeOff, Info, LockKeyhole, Mail, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react-native';
+import { ArrowRight, Compass, Eye, EyeOff, Info, LockKeyhole, Mail, Sparkles, UserRound, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, type TextInputInstance, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -19,9 +19,6 @@ import { IconButton } from '@/components/ui/IconButton';
 import { TextLink } from '@/components/ui/Section';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
-import { games } from '@/content/games';
-import { assessmentList } from '@/content/lessons';
-import { professions } from '@/content/professions';
 import {
   type AuthField as Field,
   type AuthMode,
@@ -46,12 +43,6 @@ import { gutter, palette, radius, space } from '@/theme/tokens';
 const CELEBRATE_MS = 1100;
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-const facts = [
-  { n: String(professions.length), label: 'carreiras com roadmap' },
-  { n: String(games.filter((g) => g.status === 'available').length), label: 'mini-jogos' },
-  { n: String(assessmentList.length), label: 'provas sem tempo' },
-];
-
 /**
  * Porta de entrada do app: entrar, criar conta ou explorar sem conta.
  * O mascote acompanha o formulário — acena, anota o e-mail, tampa os olhos na
@@ -62,7 +53,7 @@ export default function LoginScreen() {
   const router = useRouter();
   const { c, reduceMotion } = useTheme();
   const insets = useSafeAreaInsets();
-  const { desktop, wide, compact, height } = useLayout();
+  const { desktop, wide, compact, width, height } = useLayout();
   const session = useSession((s) => s.session);
   const start = useSession((s) => s.start);
   const onboarded = useProfile((s) => s.onboarded);
@@ -83,8 +74,6 @@ export default function LoginScreen() {
   /** Erro que não é de um campo (senha errada, sem conexão, muitas tentativas). */
   const [formError, setFormError] = useState<string | null>(null);
   const sessionNotice = useSession((s) => s.notice);
-  const remote = apiEnabled();
-
   const nameRef = useRef<TextInputInstance>(null);
   const emailRef = useRef<TextInputInstance>(null);
   const passwordRef = useRef<TextInputInstance>(null);
@@ -104,18 +93,22 @@ export default function LoginScreen() {
 
   // Celular: com um campo em foco (teclado aberto), o palco encolhe — o mascote continua à vista.
   const typing = focus !== null;
-  const fullStage = compact ? 214 : Math.min(272, Math.max(228, height * 0.31));
-  const smallStage = 150;
+  const fullStage = compact ? 184 : Math.min(244, Math.max(204, height * 0.29));
+  const smallStage = compact ? 112 : 136;
   const stageH = useSharedValue(fullStage);
   useEffect(() => {
     const target = typing ? smallStage : fullStage;
     stageH.value = reduceMotion ? target : withTiming(target, { duration: 260, easing: Easing.out(Easing.cubic) });
-  }, [typing, fullStage, reduceMotion, stageH]);
+  }, [typing, fullStage, smallStage, reduceMotion, stageH]);
   const stageStyle = useAnimatedStyle(() => ({ height: stageH.value }));
 
   const signup = mode === 'signup';
   const firstError = firstErrorField(mode, errors);
   const mood = loginMood({ mode, focus, showPassword, status, error: firstError ? errors[firstError] : formError, name: greetName });
+  const compactDesktop = desktop && height < 720;
+  const mobileMascotSize = Math.min(compact ? 116 : 140, Math.max(78, width * 0.29));
+  const desktopMascotSize = Math.min(225, Math.max(130, Math.min(width * 0.18, height * 0.24)));
+  const desktopStageHeight = Math.min(420, Math.max(190, height * 0.4));
 
   // Entre um campo e outro o foco "pisca"; o atraso evita o mascote trocar de pose à toa.
   const focusField = (f: Field) => {
@@ -234,7 +227,7 @@ export default function LoginScreen() {
   );
 
   const form = (
-    <View style={styles.form}>
+    <View style={[styles.form, compactDesktop && styles.formCompact]}>
       {sessionNotice ? (
         <View
           style={[styles.notice, { backgroundColor: c.primarySoft, borderColor: c.border }]}
@@ -253,7 +246,12 @@ export default function LoginScreen() {
       </Animated.View>
 
       <Animated.View entering={reveal(1)} style={styles.heading}>
-        {/* O ponto final laranja é o mesmo ponto da marca (o pingo do i do logo). */}
+        <View style={[styles.journeyBadge, { backgroundColor: c.accentSoft }]}>
+          <Sparkles size={14} color={c.accent} strokeWidth={2.5} />
+          <Text variant="caption" color={c.accent}>
+            SUA JORNADA COMEÇA AQUI
+          </Text>
+        </View>
         <Text variant={desktop ? 'display' : 'title'} accessibilityRole="header">
           {signup ? 'Comece sua jornada' : guest ? 'Entre na sua conta' : 'Bem-vindo de volta'}
           <Text variant={desktop ? 'display' : 'title'} color="accent">
@@ -261,7 +259,7 @@ export default function LoginScreen() {
           </Text>
         </Text>
         <Text variant="callout" color="textMuted">
-          {signup ? 'O essencial é grátis para sempre. Leva menos de um minuto.' : 'Seu caminho, suas conquistas e sua revisão te esperam.'}
+          {signup ? 'Seu próximo projeto começa aqui. Criar sua conta é rapidinho.' : 'Que bom ter você de volta! Bora descobrir e criar algo novo?'}
         </Text>
       </Animated.View>
 
@@ -381,25 +379,6 @@ export default function LoginScreen() {
           disabled={status !== 'idle'}
           testID="login-guest"
         />
-        {!guest ? (
-          <Text variant="small" color="textSubtle" align="center">
-            Sem conta, seu progresso fica salvo neste aparelho.
-          </Text>
-        ) : null}
-      </Animated.View>
-
-      <Animated.View
-        entering={reveal(7)}
-        style={[styles.notice, { backgroundColor: c.surfaceMuted, borderColor: c.border }]}
-        testID={remote ? 'login-secure-notice' : 'login-prototype-notice'}>
-        <View style={[styles.noticeIcon, { backgroundColor: c.successSoft }]}>
-          <ShieldCheck size={14} color={c.success} strokeWidth={2.4} />
-        </View>
-        <Text variant="small" color="textMuted" style={styles.flex}>
-          {remote
-            ? 'A senha fica protegida no servidor e nunca é guardada neste aparelho. Seu progresso fica salvo na sua conta.'
-            : 'Protótipo: ainda não há servidor. A conta fica só neste aparelho e a senha não é guardada.'}
-        </Text>
       </Animated.View>
     </View>
   );
@@ -418,7 +397,7 @@ export default function LoginScreen() {
             {close}
           </Animated.View>
           <View style={styles.sideStage}>
-            <LoginStage mood={mood} mascotSize={250} height={Math.min(520, Math.max(400, height * 0.56))} />
+            <LoginStage mood={mood} mascotSize={desktopMascotSize} height={desktopStageHeight} />
           </View>
           <Animated.View entering={FadeInDown.delay(300).duration(600)} style={styles.pitch}>
             <View style={styles.badge}>
@@ -436,24 +415,17 @@ export default function LoginScreen() {
             <Text variant="body" color={c.onHeroMuted} style={styles.pitchBody}>
               Aulas curtas, mini-jogos e provas sem tempo, com um mascote que te acompanha em cada passo.
             </Text>
-            <View style={styles.facts}>
-              {facts.map((f) => (
-                <View key={f.label} style={styles.fact}>
-                  <Text variant="stat" color={c.onHero}>
-                    {f.n}
-                  </Text>
-                  <Text variant="small" color={c.onHeroMuted}>
-                    {f.label}
-                  </Text>
-                </View>
-              ))}
-            </View>
           </Animated.View>
         </View>
         <View style={styles.formSide}>
           <FormBackdrop />
-          <ScrollView style={styles.flex} contentContainerStyle={styles.deskForm} keyboardShouldPersistTaps="handled">
-            <Animated.View entering={FadeInDown.delay(150).duration(520)} style={[styles.card, { backgroundColor: c.surface, borderColor: c.border }]}>
+          <ScrollView
+            style={styles.flex}
+            contentContainerStyle={[styles.deskForm, compactDesktop && styles.deskFormCompact]}
+            keyboardShouldPersistTaps="handled">
+            <Animated.View
+              entering={FadeInDown.delay(150).duration(520)}
+              style={[styles.card, compactDesktop && styles.cardCompact, { backgroundColor: c.surface, borderColor: c.border }]}>
               {form}
             </Animated.View>
           </ScrollView>
@@ -473,7 +445,7 @@ export default function LoginScreen() {
           {close}
         </Animated.View>
         <Animated.View style={[styles.stageBox, stageStyle]}>
-          <LoginStage mood={mood} mascotSize={typing ? 96 : compact ? 116 : 140} compact={typing || compact} />
+          <LoginStage mood={mood} mascotSize={typing ? Math.min(96, width * 0.24) : mobileMascotSize} compact={typing || compact} />
         </Animated.View>
       </View>
       <ScrollView style={[styles.flex, styles.overlap]} contentContainerStyle={styles.grow} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -583,9 +555,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   grow: { flexGrow: 1 },
   narrow: { width: '100%', maxWidth: 480, alignSelf: 'center' },
-  hero: { paddingBottom: space['2xl'], overflow: 'hidden', backgroundColor: AURORA_BASE },
-  stageBox: { overflow: 'hidden' },
-  overlap: { marginTop: -space['2xl'] },
+  hero: { paddingBottom: space.lg, overflow: 'hidden', backgroundColor: AURORA_BASE },
+  stageBox: { minWidth: 0 },
+  overlap: { marginTop: -space.md },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: gutter, minHeight: 48 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   sheet: {
@@ -599,7 +571,17 @@ const styles = StyleSheet.create({
   grabber: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: space.lg, opacity: 0.8 },
   formMobile: { width: '100%' },
   form: { gap: space.lg },
-  heading: { gap: space.xs },
+  formCompact: { gap: space.sm + 4 },
+  heading: { gap: space.sm },
+  journeyBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: space.xs,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.full,
+  },
   passwordGroup: { gap: space.sm },
   eye: { width: 44, height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   forgot: { alignItems: 'flex-end' },
@@ -610,8 +592,8 @@ const styles = StyleSheet.create({
   notice: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, borderWidth: 1 },
   noticeIcon: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   split: { flex: 1, flexDirection: 'row' },
-  side: { flex: 1.15, paddingTop: space['2xl'], paddingBottom: space['3xl'], overflow: 'hidden', justifyContent: 'space-between', backgroundColor: AURORA_BASE },
-  sideStage: { flex: 1, justifyContent: 'center' },
+  side: { flex: 1.15, paddingTop: space['2xl'], paddingBottom: space['2xl'], overflow: 'hidden', justifyContent: 'space-between', backgroundColor: AURORA_BASE },
+  sideStage: { flex: 1, minHeight: 0, justifyContent: 'center' },
   pitch: { paddingHorizontal: space['3xl'] + space.sm, gap: space.md },
   pitchBody: { maxWidth: 520 },
   badge: {
@@ -623,23 +605,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 148, 87, 0.45)',
-    backgroundColor: 'rgba(255, 122, 47, 0.12)',
-  },
-  facts: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
-  fact: {
-    flex: 1,
-    maxWidth: 190,
-    gap: 2,
-    paddingVertical: space.md,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: palette.orange400,
+    backgroundColor: palette.navy900,
   },
   formSide: { flex: 1, overflow: 'hidden' },
   deskForm: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: space['3xl'] },
+  deskFormCompact: { padding: space.lg },
   card: {
     width: '100%',
     maxWidth: 460,
@@ -648,4 +619,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     boxShadow: '0px 28px 64px rgba(11, 21, 51, 0.14)',
   },
+  cardCompact: { padding: space.xl },
 });
