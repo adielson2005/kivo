@@ -59,12 +59,9 @@ export function LoginStage({ mood, mascotSize, height, compact = false }: Props)
   const feetY = top + m * 0.965;
   const figH = feetY + orbit * 0.2;
 
+  // Palco compacto (teclado aberto no celular): menos enfeites, para o balão respirar.
   const chips: Chip[] = compact
-    ? [
-        { kind: 'code', text: '</>', at: { left: '4%', top: '6%' }, delay: 0 },
-        { kind: 'xp', text: '+10 XP', icon: Sparkles, at: { right: '5%', top: '8%' }, delay: 500 },
-        { kind: 'code', text: '{ }', at: { right: '8%', bottom: '6%' }, delay: 900 },
-      ]
+    ? [{ kind: 'code', text: '</>', at: { left: '4%', top: '6%' }, delay: 0 }]
     : [
         { kind: 'code', text: '</>', at: { left: '3%', top: '6%' }, delay: 0 },
         { kind: 'xp', text: '+10 XP', icon: Sparkles, at: { right: '6%', top: '5%' }, delay: 500 },

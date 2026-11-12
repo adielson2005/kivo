@@ -92,4 +92,10 @@ describe('mascote da tela de entrada', () => {
     expect(loginMood({ ...base, status: 'loading' })).toMatchObject({ pose: 'laptop' });
     expect(loginMood({ ...base, status: 'success', name: 'Bia' })).toMatchObject({ pose: 'celebrate', line: 'Tudo certo, Bia! Vamos nessa.' });
   });
+
+  it('explica o destaque tocado, mas o formulário tem prioridade', () => {
+    expect(loginMood({ ...base, tip: 'São 5 mini-jogos.' })).toMatchObject({ pose: 'point', line: 'São 5 mini-jogos.' });
+    expect(loginMood({ ...base, tip: 'São 5 mini-jogos.', focus: 'password' })).toMatchObject({ pose: 'cover' });
+    expect(loginMood({ ...base, tip: 'São 5 mini-jogos.', error: 'Digite seu e-mail.' })).toMatchObject({ pose: 'think' });
+  });
 });
