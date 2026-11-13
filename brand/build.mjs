@@ -278,3 +278,25 @@ const mascotSheet = svg(1600, 1080, `
 writeFileSync(join(mascotDir, 'kivo-lab-mascote-folha.svg'), mascotSheet);
 png(mascotSheet, join(here, 'kivo-lab-mascote.png'), 1600);
 console.log('Mascote gerado em', mascotDir);
+
+// ── 8. Foto de perfil (redes sociais) ────────────────────────────
+// 1080×1080, quadrado cheio. Instagram, TikTok, LinkedIn e afins recortam em
+// círculo: o desenho fica no miolo (até ~60% do raio) para sobrar respiro.
+const socialDir = join(here, 'social');
+mkdirSync(socialDir, { recursive: true });
+const S = 1080;
+const avatar = (body, bg) => svg(S, S, `<g transform="translate(${S / 2} ${S / 2})">${body}</g>`, bg);
+const avatarSymbol = (ink, dot) => `<g transform="scale(8.6) translate(-49.5 -50)">${symbol(ink, dot)}</g>`;
+const avatars = [
+  ['kivo-lab-perfil', avatar(avatarSymbol(IVORY, ORANGE), NAVY)],
+  ['kivo-lab-perfil-claro', avatar(avatarSymbol(NAVY, ORANGE), IVORY)],
+  [
+    'kivo-lab-perfil-mascote',
+    avatar(`<g transform="scale(3.9) translate(-100 -76)">${innerSvg(mascotSvg({ headOnly: true, face: 'happy' }))}</g>`, IVORY),
+  ],
+];
+for (const [name, content] of avatars) {
+  writeFileSync(join(socialDir, `${name}.svg`), content);
+  png(content, join(socialDir, `${name}.png`), S);
+}
+console.log('Fotos de perfil geradas em', socialDir);

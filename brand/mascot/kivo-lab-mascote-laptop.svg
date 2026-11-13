@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"><ellipse cx="100" cy="232" rx="50" ry="5" fill="#0B1533" opacity="0.14"/>
   <g>
-    <ellipse cx="100" cy="232" rx="50" ry="5" fill="#0B1533" opacity="0.14"/>
     <rect x="72" y="192" width="22" height="22" rx="8" fill="#13214A"/>
     <rect x="106" y="192" width="22" height="22" rx="8" fill="#13214A"/>
     <rect x="56" y="219" width="42" height="10" rx="5" fill="#FFFFFF" stroke="#CFC7B6" stroke-width="1.5"/>
@@ -23,7 +22,7 @@
   <path d="M87 144 L84 161" stroke="#FF7A2F" stroke-width="3.5" stroke-linecap="round"/>
   <path d="M113 144 L116 161" stroke="#FF7A2F" stroke-width="3.5" stroke-linecap="round"/>
   <circle cx="84" cy="163" r="3.5" fill="#F7F4EC"/>
-  <circle cx="116" cy="163" r="3.5" fill="#F7F4EC"/>
+  <circle cx="116" cy="163" r="3.5" fill="#F7F4EC"/><g>
   <g>
     <path d="M50 60 L40 12 Q39 4 47 7 L88 32 Z" fill="#2F6BFF" stroke="#2F6BFF" stroke-width="6" stroke-linejoin="round"/>
     <path d="M150 60 L160 12 Q161 4 153 7 L112 32 Z" fill="#1D4BD1" stroke="#1D4BD1" stroke-width="6" stroke-linejoin="round"/>
@@ -36,8 +35,7 @@
     <path d="M62 86 Q68 68 88 61" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.14"/>
     <circle cx="66" cy="113" r="5" fill="#FF7A2F" opacity="0.85"/>
     <circle cx="134" cy="113" r="5" fill="#FF7A2F" opacity="0.85"/>
-    <path d="M73 96 H91" fill="none" stroke="#2F6BFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/><path d="M73 96 H91" fill="none" stroke="#D6E3FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M109 96 H127" fill="none" stroke="#2F6BFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/><path d="M109 96 H127" fill="none" stroke="#D6E3FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
+  </g><path d="M73 96 H91" fill="none" stroke="#2F6BFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/><path d="M73 96 H91" fill="none" stroke="#D6E3FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M109 96 H127" fill="none" stroke="#2F6BFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/><path d="M109 96 H127" fill="none" stroke="#D6E3FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
   <rect x="56" y="158" width="88" height="52" rx="8" fill="#0B1533" stroke="#1E3063" stroke-width="3"/>
   <g transform="translate(100 184) scale(0.3) translate(-49.5 -50)">
     <g fill="none" stroke="#F7F4EC" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">

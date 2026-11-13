@@ -128,6 +128,6 @@ Os logotipos e ícones do app são gerados a partir de uma única geometria:
 pnpm brand:build
 ```
 
-Saídas em `brand/logo/`, `brand/mascot/` e `apps/mobile/assets/images/`. Folhas: `brand/kivo-lab-brand-sheet.png` (marca) e `brand/kivo-lab-mascote.png` (mascote oficial).
+Saídas em `brand/logo/`, `brand/mascot/`, `brand/social/` (fotos de perfil 1080×1080 para Instagram e outras redes) e `apps/mobile/assets/images/`. Folhas: `brand/kivo-lab-brand-sheet.png` (marca) e `brand/kivo-lab-mascote.png` (mascote oficial).
 
 > **Nome:** o produto se chama **Kivo Lab** (o símbolo "K" é o mesmo da primeira versão). Uma busca preliminar encontrou outros usos de "Kivo" em software — ver [`docs/adr/0005-nome-kivo-lab.md`](docs/adr/0005-nome-kivo-lab.md). Antes do lançamento é preciso fazer a busca no INPI (classes 9, 41 e 42) com um advogado ou agente de propriedade industrial. Isso **não** foi feito.
