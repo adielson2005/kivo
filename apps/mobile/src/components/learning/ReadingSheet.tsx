@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { ListenButton } from '@/components/learning/ListenButton';
 import { MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Choice';
@@ -7,13 +8,14 @@ import { ListGroup, SwitchRow } from '@/components/ui/List';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { useReading } from '@/hooks/useReading';
-import { type ReadingScale, usePreferences } from '@/store/preferences';
+import { type ReadingScale, usePreferences, type VoiceSpeed } from '@/store/preferences';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
 type ScaleKey = '1' | '1.15' | '1.3';
+type SpeedKey = '0.85' | '1' | '1.15';
 
-/** Ajustes de leitura: tamanho do texto e leitura facilitada. Valem para aulas, provas e jogos. */
+/** Ajustes de leitura: tamanho do texto, leitura facilitada e velocidade da voz. Valem para aulas, provas e jogos. */
 export function ReadingSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { c } = useTheme();
   const { scale, easy, prose } = useReading();
@@ -40,6 +42,7 @@ export function ReadingControls({ withTitle = true }: { withTitle?: boolean }) {
   const set = usePreferences((s) => s.set);
   const scale = usePreferences((s) => s.readingScale);
   const easy = usePreferences((s) => s.easyReading);
+  const speed = usePreferences((s) => s.voiceSpeed);
   return (
     <View style={styles.controls}>
       {withTitle ? (
@@ -74,6 +77,24 @@ export function ReadingControls({ withTitle = true }: { withTitle?: boolean }) {
           testID="reading-easy"
         />
       </ListGroup>
+      <Text variant="eyebrow" color="textMuted">
+        Velocidade da voz
+      </Text>
+      <Segmented<SpeedKey>
+        label="Velocidade da voz"
+        value={String(speed) as SpeedKey}
+        onChange={(v) => set({ voiceSpeed: Number(v) as VoiceSpeed })}
+        options={[
+          { value: '0.85', label: 'Devagar' },
+          { value: '1', label: 'Normal' },
+          { value: '1.15', label: 'Rápida' },
+        ]}
+      />
+      <ListenButton
+        label="Ouvir um exemplo"
+        text="Um algoritmo é uma lista de passos, em ordem, para resolver um problema."
+        testID="voice-sample"
+      />
     </View>
   );
 }

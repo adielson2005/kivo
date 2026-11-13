@@ -92,7 +92,7 @@ Com a API configurada, o que é publicado no painel aparece no app (ADR 0013): o
 
 - **Android e iOS nativos**: esta máquina não tem Android SDK, Java ou Xcode. Nada foi executado em emulador ou aparelho. Próximo passo: `pnpm mobile` com Expo Go ou um development build.
 - Leitores de tela reais (TalkBack/VoiceOver). Os rótulos e papéis acessíveis estão no código, mas não foram ouvidos.
-- A voz do botão "Ouvir" em aparelhos reais (depende da voz pt-BR instalada). No navegador a chamada foi feita; o áudio não foi ouvido nesta revisão.
+- A voz do botão "Ouvir" em aparelhos reais (Android/iOS): a escolha da voz foi testada com as listas de vozes típicas de cada sistema, mas não num aparelho. No Chrome (Windows) foi conferida a voz escolhida para cada idioma (as do Google, uma por idioma); o áudio em si não foi ouvido.
 - Teste com pessoas com dislexia, TDAH ou outras dificuldades de aprendizagem (ADR 0008).
 - **O APK não foi instalado em aparelho nem emulador.** Conferido: o build no GitHub Actions, a assinatura (apksigner) e o conteúdo do pacote (manifesto, bundle JS, bibliotecas arm64). As animações foram conferidas no navegador, não no Android.
 - Desempenho em aparelho de entrada.

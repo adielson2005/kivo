@@ -1,12 +1,123 @@
 import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+
+import { usePreferences } from '@/store/preferences';
+
+import { chunks, pickVoice, speakable, type SpeechLang, VOICE_PROFILES } from './voices';
 
 /**
- * Leitura em voz alta (pt-BR) com o leitor do próprio aparelho/navegador.
+ * Leitura em voz alta com o leitor do próprio aparelho/navegador (sem rede e sem custo).
  * Ajuda quem tem dislexia, baixa visão, cansa lendo ou aprende melhor ouvindo.
- * Funciona no Expo Go (Android/iOS) e na web; sem rede e sem custo.
+ *
+ * - Uma voz fixa por idioma (lib/voices): todo o app fala com a mesma voz em português, a
+ *   mesma em inglês, e assim por diante.
+ * - Um trecho por vez; sai da tela ou o app vai para o fundo, a leitura para.
+ * - No iOS, a voz abaixa a música de outro app em vez de cortá-la.
  */
-const OPTIONS = { language: 'pt-BR', rate: 0.92 } as const;
+
+const VOICES_TIMEOUT_MS = 1200;
+let voices: Speech.Voice[] = [];
+const chosen = new Map<SpeechLang, string | null>();
+/** Pedido da lista de vozes em andamento (no navegador, pode demorar ou nunca responder). */
+let loading: Promise<void> | null = null;
+/** Já esperou uma vez sem resposta: dali em diante fala na hora, sem esperar de novo. */
+let waited = false;
+
+function loadVoices(): Promise<void> {
+  loading ??= Speech.getAvailableVoicesAsync()
+    .then((list) => {
+      voices = list;
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      loading = null;
+    });
+  return loading;
+}
+
+/** A voz do idioma neste aparelho. Sem a lista ainda, a escolha fica para a próxima fala. */
+async function voiceFor(lang: SpeechLang): Promise<string | null> {
+  if (chosen.has(lang)) return chosen.get(lang) ?? null;
+  if (!voices.length && waited) {
+    // Já esperou uma vez: continua buscando por trás, mas esta fala sai na hora.
+    void loadVoices();
+  } else if (!voices.length) {
+    // No navegador, a lista espera o evento "voiceschanged", que nunca chega quando não há
+    // vozes instaladas: sem resposta logo, fala com a voz padrão em vez de ficar mudo.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, VOICES_TIMEOUT_MS);
+    });
+    await Promise.race([loadVoices(), timeout]);
+    clearTimeout(timer);
+    if (!voices.length) waited = true;
+  }
+  if (!voices.length) return null;
+  const id = pickVoice(voices, lang);
+  chosen.set(lang, id);
+  return id;
+}
+
+// Já começa a buscar as vozes ao abrir o app: o primeiro "Ouvir" sai sem espera.
+void loadVoices();
+
+/** Só nos testes: esquece as vozes já escolhidas. */
+export function resetVoicesForTests() {
+  voices = [];
+  chosen.clear();
+  loading = null;
+  waited = false;
+}
+
+/** Cada nova fala ganha um número; uma fala interrompida antes de começar não começa mais. */
+let current = 0;
+
+/** Para qualquer leitura em andamento. */
+export function stopSpeaking() {
+  current += 1;
+  void Speech.stop();
+}
+
+/**
+ * Fala o texto no idioma, com a voz e o ritmo dele. `onEnd` é chamado uma vez só: ao
+ * terminar, ao ser interrompido ou se der erro.
+ */
+export async function speak(text: string, lang: SpeechLang, onEnd: () => void = () => undefined) {
+  stopSpeaking();
+  const mine = current;
+  let ended = false;
+  const end = () => {
+    if (ended) return;
+    ended = true;
+    onEnd();
+  };
+
+  const voice = await voiceFor(lang);
+  if (mine !== current) return end(); // outra fala começou enquanto a voz carregava
+
+  const parts = chunks(speakable(text, lang));
+  if (!parts.length) return end();
+  const { rate, pitch } = VOICE_PROFILES[lang];
+  const speed = usePreferences.getState().voiceSpeed;
+  parts.forEach((part, i) => {
+    Speech.speak(part, {
+      language: lang,
+      ...(voice ? { voice } : {}),
+      rate: rate * speed,
+      pitch,
+      volume: 1,
+      useApplicationAudioSession: false,
+      // No navegador, interromper encerra o trecho atual como "terminado": se outra fala já
+      // começou, este também conta como fim.
+      onDone: () => {
+        if (i === parts.length - 1 || mine !== current) end();
+      },
+      onStopped: end,
+      onError: end,
+    });
+  });
+}
 
 /**
  * Um botão "Ouvir" por trecho: alterna entre falar e parar.
@@ -16,29 +127,31 @@ export function useSpeech() {
   const [speaking, setSpeaking] = useState(false);
   const mine = useRef(false);
 
-  useEffect(
-    () => () => {
-      if (mine.current) void Speech.stop();
-    },
-    [],
-  );
+  useEffect(() => {
+    // App foi para o fundo (ligação, outro app): não continua falando sozinho.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' && mine.current) stopSpeaking();
+    });
+    return () => {
+      sub.remove();
+      if (mine.current) stopSpeaking();
+    };
+  }, []);
 
   const done = () => {
     mine.current = false;
     setSpeaking(false);
   };
 
-  const toggle = (text: string) => {
+  const toggle = (text: string, lang: SpeechLang = 'pt-BR') => {
     if (speaking) {
-      void Speech.stop();
+      stopSpeaking();
       done();
       return;
     }
-    // Fala só um trecho por vez: interrompe qualquer outro que esteja tocando.
-    void Speech.stop();
     mine.current = true;
     setSpeaking(true);
-    Speech.speak(text, { ...OPTIONS, onDone: done, onStopped: done, onError: done });
+    void speak(text, lang, done);
   };
 
   return { speaking, toggle };

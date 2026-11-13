@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as Speech from 'expo-speech';
 import type { ReactNode } from 'react';
 
@@ -61,7 +61,13 @@ describe('Aula guiada pelo mascote', () => {
     await wrap(<LessonScreen />);
     await next();
     await fireEvent.press(screen.getByTestId('lesson-listen'));
-    expect(Speech.speak).toHaveBeenCalledWith(expect.stringContaining('Algoritmo é uma receita de passos'), expect.objectContaining({ language: 'pt-BR' }));
+    // Sempre a mesma voz do português, a do aparelho que não depende da internet.
+    await waitFor(() =>
+      expect(Speech.speak).toHaveBeenCalledWith(
+        expect.stringContaining('Algoritmo é uma receita de passos'),
+        expect.objectContaining({ language: 'pt-BR', voice: 'pt-br-x-afs-local' }),
+      ),
+    );
   });
 
   it('dá dica antes de responder e tira do caminho a alternativa já tentada', async () => {

@@ -8,6 +8,14 @@ jest.mock('expo-speech', () => ({
   speak: jest.fn(),
   stop: jest.fn(() => Promise.resolve()),
   isSpeakingAsync: jest.fn(() => Promise.resolve(false)),
+  // Um aparelho com vozes comuns (a escolha da voz é testada em lib/__tests__/voices.test.ts).
+  getAvailableVoicesAsync: jest.fn(() =>
+    Promise.resolve([
+      { identifier: 'pt-br-x-afs-network', name: 'pt-br-x-afs-network', language: 'pt-BR', quality: 'Default' },
+      { identifier: 'pt-br-x-afs-local', name: 'pt-br-x-afs-local', language: 'pt-BR', quality: 'Default' },
+      { identifier: 'en-us-x-sfg-local', name: 'en-us-x-sfg-local', language: 'en-US', quality: 'Default' },
+    ]),
+  ),
 }));
 
 // Cofre do aparelho (tokens): nos testes, um mapa em memória.

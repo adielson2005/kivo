@@ -96,6 +96,7 @@ Fonte única: `src/components/mascot/mascotSvg.ts` (SVG em código; o app e `bra
 ## Leitura e apoio ao aprendizado
 
 - **Ouvir** (`ListenButton`): em toda etapa de aula, prova, feedback, dicionário e jogos. Lê o texto sem marcação.
+- **Vozes** (`lib/voices.ts`, `lib/speech.ts`): uma voz fixa por idioma (português, inglês, espanhol, francês e mandarim), escolhida entre as do aparelho por regras: a voz natural/melhorada da variante certa (pt-BR, não pt-PT; mandarim continental), de preferência da lista de cada idioma, sem vozes de efeito e, no Android, a que funciona sem internet. Ritmo próprio de cada idioma (estrangeiros um pouco mais lentos) vezes a velocidade escolhida em Perfil → Leitura (Devagar, Normal, Rápida). O texto é limpo antes de falar (emojis, símbolos, abreviações) e vai em trechos curtos. Um trecho por vez; a leitura para ao sair da tela ou quando o app vai para o fundo. No iOS, abaixa a música de outro app em vez de cortá-la. No dicionário, cada tradução tem o seu botão, com a voz do idioma.
 - **Ajustes de leitura** (`ReadingSheet`, `hooks/useReading.ts`): texto 1×, 1,15× ou 1,3× e leitura facilitada (entrelinha +20%, letras mais espaçadas). Vale para aulas, provas e jogos; fica no Aa e no Perfil.
 - **Destaque**: `**palavra-chave**` no conteúdo vira negrito — use só para a ideia principal.
 - Regras da aula e das provas: ver ADR 0008.

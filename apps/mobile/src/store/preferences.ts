@@ -7,6 +7,8 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 export type TermLanguage = 'en' | 'es' | 'fr' | 'zh';
 /** Tamanho do texto de estudo (aulas, provas e jogos). */
 export type ReadingScale = 1 | 1.15 | 1.3;
+/** Velocidade da leitura em voz alta (multiplica a velocidade de cada idioma). */
+export type VoiceSpeed = 0.85 | 1 | 1.15;
 
 type PreferencesState = {
   theme: ThemePreference;
@@ -22,6 +24,7 @@ type PreferencesState = {
   readingScale: ReadingScale;
   /** Leitura facilitada: mais espaço entre letras e linhas (ajuda na dislexia). */
   easyReading: boolean;
+  voiceSpeed: VoiceSpeed;
   setTheme: (theme: ThemePreference) => void;
   set: (patch: Partial<Omit<PreferencesState, 'set' | 'setTheme'>>) => void;
 };
@@ -37,6 +40,7 @@ export const usePreferences = create<PreferencesState>()(
       termLanguage: 'en',
       readingScale: 1,
       easyReading: false,
+      voiceSpeed: 1,
       setTheme: (theme) => set({ theme }),
       set: (patch) => set(patch),
     }),

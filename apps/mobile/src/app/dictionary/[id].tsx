@@ -14,6 +14,7 @@ import { Section, Tag } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { TopBar } from '@/components/ui/TopBar';
 import { professionById, termById } from '@/content/live';
+import type { SpeechLang } from '@/lib/voices';
 import { rewards } from '@/services/rewards';
 import { useIsSaved, useLibrary } from '@/store/library';
 import { usePreferences } from '@/store/preferences';
@@ -43,12 +44,19 @@ export default function TermScreen() {
     );
   }
 
-  const translations = [
-    { id: 'pt', label: 'Português', value: term.name },
-    { id: 'en', label: 'Inglês', value: term.translations.en },
-    { id: 'es', label: 'Espanhol', value: term.translations.es },
-    { id: 'fr', label: 'Francês', value: term.translations.fr },
-    { id: 'zh', label: 'Mandarim', value: `${term.translations.zh.hanzi}  ·  ${term.translations.zh.pinyin}` },
+  // `spoken`: o que a voz do idioma lê (no mandarim, os caracteres, não o pinyin).
+  const translations: { id: string; label: string; value: string; lang: SpeechLang; spoken: string }[] = [
+    { id: 'pt', label: 'Português', value: term.name, lang: 'pt-BR', spoken: term.name },
+    { id: 'en', label: 'Inglês', value: term.translations.en, lang: 'en-US', spoken: term.translations.en },
+    { id: 'es', label: 'Espanhol', value: term.translations.es, lang: 'es-ES', spoken: term.translations.es },
+    { id: 'fr', label: 'Francês', value: term.translations.fr, lang: 'fr-FR', spoken: term.translations.fr },
+    {
+      id: 'zh',
+      label: 'Mandarim',
+      value: `${term.translations.zh.hanzi}  ·  ${term.translations.zh.pinyin}`,
+      lang: 'zh-CN',
+      spoken: term.translations.zh.hanzi,
+    },
   ];
 
   return (
@@ -123,7 +131,18 @@ export default function TermScreen() {
               dense
               title={t.value}
               subtitle={t.label}
-              trailing={t.id === preferred ? <Tag label="Seu idioma de consulta" bg={c.primarySoft} fg={c.primary} /> : null}
+              trailing={
+                <View style={styles.trailing}>
+                  {t.id === preferred ? <Tag label="Seu idioma de consulta" bg={c.primarySoft} fg={c.primary} /> : null}
+                  <ListenButton
+                    compact
+                    text={t.spoken}
+                    lang={t.lang}
+                    accessibilityLabel={`Ouvir em ${t.label.toLowerCase()}: ${t.value}`}
+                    testID={`term-listen-${t.id}`}
+                  />
+                </View>
+              }
             />
           ))}
         </ListGroup>
@@ -159,6 +178,7 @@ export default function TermScreen() {
 }
 
 const styles = StyleSheet.create({
+  trailing: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   head: { gap: space.sm, paddingTop: space.sm },
   block: { gap: space.lg },
   def: { fontSize: 17, lineHeight: 27 },

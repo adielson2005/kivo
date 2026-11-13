@@ -1,0 +1,165 @@
+/**
+ * Vozes da leitura em voz alta: uma voz fixa por idioma, escolhida entre as do aparelho.
+ *
+ * O app não grava áudio: usa o leitor do próprio aparelho/navegador (sem rede e sem custo).
+ * Cada aparelho tem vozes diferentes, então a escolha é feita por regras, sempre com o
+ * mesmo resultado: a melhor voz natural do idioma, de preferência uma da lista abaixo, e
+ * nunca vozes de efeito (robô, sussurro, sinos…). Depois de escolhida, é sempre ela.
+ *
+ * Funções puras (sem expo-speech): testadas em lib/__tests__/voices.test.ts.
+ */
+
+export type SpeechLang = 'pt-BR' | 'en-US' | 'es-ES' | 'fr-FR' | 'zh-CN';
+
+/** O que o app precisa de cada voz (é o formato de `Speech.Voice`). */
+export type VoiceInfo = { identifier: string; name: string; language: string; quality?: string };
+
+type Profile = {
+  /** Velocidade base: um pouco mais lenta em idiomas estrangeiros, para dar tempo de entender. */
+  rate: number;
+  pitch: number;
+  /**
+   * Vozes preferidas, da melhor para a pior, pelo nome (iOS, macOS, Windows/Edge, Chrome e
+   * Android). Garante o mesmo "jeito" de voz em aparelhos diferentes, quando existe.
+   */
+  preferred: string[];
+};
+
+export const VOICE_PROFILES: Record<SpeechLang, Profile> = {
+  'pt-BR': {
+    rate: 0.96,
+    pitch: 1,
+    preferred: ['luciana', 'francisca', 'thalita', 'google português do brasil', 'pt-br-x-afs', 'pt-br-x-pte', 'pt-br-language'],
+  },
+  'en-US': {
+    rate: 0.9,
+    pitch: 1,
+    preferred: ['samantha', 'ava', 'jenny', 'aria', 'google us english', 'en-us-x-sfg', 'en-us-x-tpf', 'en-us-language'],
+  },
+  'es-ES': {
+    rate: 0.9,
+    pitch: 1,
+    preferred: ['mónica', 'monica', 'elvira', 'google español', 'es-es-x-eea', 'es-es-x-eee', 'es-es-language'],
+  },
+  'fr-FR': {
+    rate: 0.9,
+    pitch: 1,
+    preferred: ['amélie', 'amelie', 'denise', 'google français', 'fr-fr-x-fra', 'fr-fr-x-frc', 'fr-fr-language'],
+  },
+  'zh-CN': {
+    rate: 0.85,
+    pitch: 1,
+    preferred: ['tingting', 'ting-ting', 'xiaoxiao', 'google 普通话', 'cmn-cn-x-ccc', 'zh-cn-language'],
+  },
+};
+
+/** Vozes de efeito ou de baixa qualidade que só atrapalham quem estuda. */
+const NOVELTY =
+  /eloquence|com\.apple\.speech\.synthesis|\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|pipe organ|junior|ralph|fred|kathy|princess|bruce|agnes|vicki|victoria)\b/;
+
+const normLang = (l: string) => l.replace(/_/g, '-').toLowerCase();
+
+/** Mesma língua? `cmn` (Android) é o mandarim, como `zh`. */
+function sameLanguage(voiceLang: string, lang: SpeechLang): boolean {
+  const base = (l: string) => {
+    const b = l.split('-')[0];
+    return b === 'cmn' ? 'zh' : b;
+  };
+  return base(normLang(voiceLang)) === base(normLang(lang));
+}
+
+/** Pontos de uma voz para um idioma (null: não serve). */
+export function scoreVoice(voice: VoiceInfo, lang: SpeechLang): number | null {
+  if (!sameLanguage(voice.language, lang)) return null;
+  const id = `${voice.name} ${voice.identifier}`.toLowerCase();
+  if (NOVELTY.test(id)) return null;
+
+  let score = 0;
+  // Mesma variante (português do Brasil, não de Portugal; mandarim da China continental).
+  const region = normLang(lang).split('-')[1];
+  if (normLang(voice.language).split('-')[1] === region) score += 30;
+  // Vozes naturais / melhoradas.
+  if (voice.quality === 'Enhanced' || /premium|enhanced|natural|neural/.test(id)) score += 40;
+  if (/premium/.test(id)) score += 10;
+  if (/google/.test(id)) score += 15;
+  // Android: vozes "network" dependem da internet e travam sem conexão.
+  if (/network/.test(id)) score -= 20;
+  if (/-local\b/.test(id)) score += 5;
+
+  const preferred = VOICE_PROFILES[lang].preferred;
+  const rank = preferred.findIndex((p) => id.includes(p));
+  if (rank >= 0) score += 25 - rank;
+  return score;
+}
+
+/** A voz deste idioma neste aparelho (identificador), ou null para deixar o padrão do sistema. */
+export function pickVoice(voices: VoiceInfo[], lang: SpeechLang): string | null {
+  let best: { voice: VoiceInfo; score: number } | null = null;
+  for (const voice of voices) {
+    const score = scoreVoice(voice, lang);
+    if (score === null) continue;
+    // Empate: ordem alfabética, para a escolha nunca mudar entre uma fala e outra.
+    if (!best || score > best.score || (score === best.score && voice.identifier < best.voice.identifier)) {
+      best = { voice, score };
+    }
+  }
+  return best?.voice.identifier ?? null;
+}
+
+const PT_ABBREVIATIONS: [RegExp, string][] = [
+  [/\bex\.:?/gi, 'por exemplo,'],
+  [/\betc\./gi, 'etcétera.'],
+  [/\bvs\./gi, 'versus'],
+  [/\bobs\.:?/gi, 'observação:'],
+  [/\bmin\b/g, 'minutos'],
+];
+
+/**
+ * O texto do jeito que soa bem em voz alta: sem emojis nem símbolos de formatação, setas e
+ * marcadores viram pausas, parênteses viram pausas curtas e abreviações viram palavras.
+ */
+export function speakable(text: string, lang: SpeechLang = 'pt-BR'): string {
+  let t = text
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '')
+    .replace(/[`*_#>|~]/g, '')
+    .replace(/\s*(→|->|=>|⇒|•|·|—|–)\s*/g, ', ')
+    .replace(/…/g, '.')
+    .replace(/\s*[()[\]]\s*/g, ', ');
+  if (lang === 'pt-BR') for (const [re, word] of PT_ABBREVIATIONS) t = t.replace(re, word);
+  return t
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/,(\s*[,.;:!?])+/g, (m) => m.trim().slice(-1))
+    .replace(/^[\s,]+|[\s,]+$/g, '')
+    .trim();
+}
+
+/**
+ * Divide em trechos curtos, nas pausas naturais (fim de frase, depois vírgula). Trechos
+ * longos fazem alguns navegadores cortarem a fala no meio, e o Android tem limite de tamanho.
+ */
+export function chunks(text: string, max = 220): string[] {
+  const sentences = text.match(/[^.!?;:]+[.!?;:]*\s*/g) ?? [];
+  const out: string[] = [];
+  let current = '';
+  const push = (piece: string) => {
+    if ((current + piece).trim().length > max && current.trim()) {
+      out.push(current.trim());
+      current = '';
+    }
+    current += piece;
+  };
+  for (const sentence of sentences) {
+    if (sentence.trim().length <= max) {
+      push(sentence);
+      continue;
+    }
+    // Frase muito longa: quebra nas vírgulas e, se ainda precisar, entre palavras.
+    for (const part of sentence.match(/[^,]+,?\s*/g) ?? []) {
+      if (part.trim().length <= max) push(part);
+      else for (const word of part.trim().split(' ')) push(`${word} `);
+    }
+  }
+  if (current.trim()) out.push(current.trim());
+  return out;
+}
