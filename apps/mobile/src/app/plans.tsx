@@ -95,7 +95,7 @@ export default function PlansScreen() {
       </View>
 
       {/* Comparação lado a lado */}
-      <Section eyebrow="Comparar" title="Lado a lado">
+      <Section title="Comparar planos">
         <View style={[styles.table, { backgroundColor: c.surface, borderColor: c.border }]}>
           <View style={[styles.tr, styles.thead]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <View style={styles.th} />
@@ -129,7 +129,7 @@ export default function PlansScreen() {
 
       <Columns
         main={
-          <Section eyebrow="Gerenciar" title="Sua assinatura">
+          <Section title="Sua assinatura">
             <ListGroup>
               <ListRow
                 title="Plano atual"
@@ -175,7 +175,7 @@ export default function PlansScreen() {
           </Section>
         }
         side={
-          <Section eyebrow="Compromisso" title="O que nunca é pago">
+          <Section title="O que nunca é pago">
             <View style={styles.never}>
               {alwaysFree.map((item) => (
                 <View key={item} style={styles.neverRow}>

@@ -14,8 +14,6 @@ type State = {
   /** Primeiro erro do formulário, se houver. */
   error?: string | null;
   name?: string;
-  /** Destaque que a pessoa tocou (ex.: "5 mini-jogos"): o mascote aponta e explica. */
-  tip?: string | null;
 };
 
 /**
@@ -36,7 +34,6 @@ export function loginMood(s: State): LoginMood {
   }
   if (s.focus === 'email') return { pose: 'laptop', face: 'focus', peek: false, line: 'Anotando… pode digitar com calma.' };
   if (s.focus === 'name') return { pose: 'wave', face: 'joy', peek: false, line: 'Como posso te chamar?' };
-  if (s.tip) return { pose: 'point', face: 'wink', peek: false, line: s.tip };
   return s.mode === 'signup'
     ? { pose: 'thumbsUp', face: 'happy', peek: false, line: 'Bora criar sua conta? É grátis e leva um minutinho.' }
     : { pose: 'wave', face: 'happy', peek: false, line: 'Oi! Que bom te ver por aqui.' };

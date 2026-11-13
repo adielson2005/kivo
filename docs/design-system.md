@@ -4,8 +4,8 @@ Fonte: `apps/mobile/src/theme/tokens.ts`. Telas nunca usam valores soltos.
 
 ## Princípios
 
-1. **Editorial antes de dashboard.** Seções com rótulo técnico em mono (`02 · MISSÃO DO DIA`) e título; listas com divisórias finas em vez de um card por item.
-2. **O ponto laranja tem função:** "você está aqui" (aba ativa, nó atual, passo atual). Não é decoração.
+1. **Cara de produto, não de página de marketing.** Cada seção tem um título só, em texto comum (nada de rótulos numerados, em fonte de código ou em caixa-alta). Dentro do app não há faixas de propaganda: as telas mostram o que a pessoa faz ali. Listas com divisórias finas em vez de um card por item.
+2. **O laranja tem função:** ação principal, "você está aqui" (aba ativa — pílula clara atrás do ícone —, nó atual, passo atual) e XP. Não é decoração; sem degradês, brilhos ou fundos animados.
 3. **Uma ação principal por tela**, no rodapé, ao alcance do polegar.
 4. **Estado nunca só por cor:** acerto e erro sempre têm ícone (✓/✗) e texto.
 5. **Cantos firmes.** Cápsula só em indicadores pequenos (sequência de estudo).
@@ -33,15 +33,15 @@ Manrope (cada peso é uma família) + JetBrains Mono.
 
 | Variante | Tamanho/linha | Uso |
 |---|---|---|
-| `display` | 34/40 ExtraBold | marcos (resultado, nome da profissão) |
-| `title` | 26/32 ExtraBold | título de tela |
-| `heading` | 20/26 Bold | seção |
+| `display` | 30/36 ExtraBold | marcos (resultado, nome da profissão) |
+| `title` | 24/30 Bold | título de tela |
+| `heading` | 19/25 Bold | título de seção |
 | `subheading` | 17/23 Bold | item de lista, opção |
 | `question` | 21/29 Bold | enunciado de questão |
 | `body` | 16/24 Medium | texto |
 | `callout` | 15/22 Medium | texto de apoio |
 | `caption` / `small` | 13/18, 12/16 SemiBold | metadados |
-| `eyebrow` | 11/14 Mono, caixa-alta | rótulo técnico |
+| `eyebrow` | 13/18 SemiBold | rótulo curto acima de um título ou valor ("Nível", "Microaula · 4 min") |
 | `code` | 14/22 Mono | código |
 | `stat` | 22/26 ExtraBold | XP, nível |
 
@@ -52,7 +52,7 @@ Títulos crescem até 1,35× com a fonte do sistema; texto corrido até 1,8×.
 ## Espaço, raio e toque
 
 - Espaço base 4: `4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 56`. Margem lateral 20.
-- Raios: 6 · 10 · 14 (botões) · 20 (blocos) · 28 (hero, painéis).
+- Raios: 6 · 10 · 12 (botões, campos) · 16 (blocos) · 20 (destaques, diálogos).
 - Toque mínimo 48; botões 54 de altura.
 
 ## Telas e navegador (`hooks/useLayout.ts`)

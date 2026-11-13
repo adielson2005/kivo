@@ -156,8 +156,13 @@ function TabButton({ icon: Icon, label, placement, isFocused, onPress, ref: _ref
             ]
           : [styles.tab, s.pressed && { opacity: 0.7 }]
       }>
-      <View style={[side ? styles.sideMarker : styles.marker, { backgroundColor: isFocused ? c.accent : 'transparent' }]} />
-      <Icon size={size.icon} color={side && !isFocused ? c.textMuted : color} strokeWidth={isFocused ? 2.4 : 2} />
+      {side ? (
+        <Icon size={size.icon} color={isFocused ? c.text : c.textMuted} strokeWidth={isFocused ? 2.4 : 2} />
+      ) : (
+        <View style={[styles.indicator, { backgroundColor: isFocused ? c.accentSoft : 'transparent' }]}>
+          <Icon size={size.icon} color={isFocused ? c.text : color} strokeWidth={isFocused ? 2.4 : 2} />
+        </View>
+      )}
       <Text
         variant={side ? 'bodyStrong' : 'small'}
         color={side && !isFocused ? c.textMuted : color}
@@ -180,10 +185,11 @@ const styles = StyleSheet.create({
     minHeight: size.tabBarHeight,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
-    paddingTop: space.xs,
+    gap: 2,
+    paddingTop: space.sm,
+    paddingBottom: space.xs,
   },
-  marker: { width: 6, height: 6, borderRadius: 3, marginBottom: 2 },
+  indicator: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   sidebar: {
     flexDirection: 'column',
     justifyContent: 'flex-start',
@@ -203,7 +209,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     borderRadius: radius.md,
   },
-  sideMarker: { width: 6, height: 6, borderRadius: 3, marginRight: -space.xs },
   sideFooter: { marginTop: 'auto', gap: space.sm },
   sideCard: {
     flexDirection: 'row',

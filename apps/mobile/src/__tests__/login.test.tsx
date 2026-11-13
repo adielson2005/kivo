@@ -50,7 +50,7 @@ describe('Tela de entrada', () => {
   it('o mascote acena e a entrada mantém a jornada em destaque sem avisos técnicos', async () => {
     await wrap();
     expect(line()).toHaveTextContent('Oi! Que bom te ver por aqui.');
-    expect(screen.getByText('SUA JORNADA COMEÇA AQUI')).toBeTruthy();
+    expect(screen.getByText('Bem-vindo de volta')).toBeTruthy();
     expect(screen.queryByTestId('login-prototype-notice')).toBeNull();
     expect(screen.queryByTestId('login-secure-notice')).toBeNull();
     expect(screen.queryByText(/Sem conta, seu progresso fica salvo neste aparelho/)).toBeNull();
@@ -117,22 +117,6 @@ describe('Tela de entrada', () => {
     expect(mockRouter.replace).toHaveBeenCalledWith('/onboarding');
   });
 
-  it('o lema da marca e as pílulas de destaque: tocar uma faz o mascote explicar', async () => {
-    await wrap();
-    expect(screen.getByLabelText('Tecnologia se aprende fazendo.')).toBeTruthy();
-
-    await fireEvent.press(screen.getByTestId('login-feature-jogos'));
-    expect(line()).toHaveTextContent(/mini-jogos para treinar lógica/);
-    expect(screen.getByTestId('login-feature-jogos')).toBeSelected();
-
-    // Some sozinho depois de um tempo — e o formulário sempre tem prioridade.
-    await advance(6100);
-    expect(line()).toHaveTextContent('Oi! Que bom te ver por aqui.');
-    await fireEvent.press(screen.getByTestId('login-feature-gratis'));
-    await fireEvent(screen.getByTestId('login-password'), 'focus');
-    expect(line()).toHaveTextContent('Pode digitar, eu não estou olhando!');
-  });
-
   it('o e-mail certo ganha um "certinho"', async () => {
     await wrap();
     expect(screen.queryByLabelText('E-mail: tudo certo')).toBeNull();
@@ -140,7 +124,6 @@ describe('Tela de entrada', () => {
     expect(screen.queryByLabelText('E-mail: tudo certo')).toBeNull();
     await fireEvent.changeText(screen.getByTestId('login-email'), 'ana@gmail.com');
     expect(screen.getByLabelText('E-mail: tudo certo')).toBeTruthy();
-    expect(screen.getByLabelText('Formulário 50% preenchido')).toBeTruthy();
   });
 
   it('"esqueci minha senha" explica que nenhum e-mail é enviado no protótipo', async () => {

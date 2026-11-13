@@ -1,0 +1,70 @@
+# Render Blueprint: sobe tudo de uma vez (Render → New → Blueprint → este repositório).
+# Passo a passo e alternativas (Vercel, Railway, Neon…): docs/deploy.md
+#
+# Depois do primeiro deploy, preencha as variáveis marcadas com `sync: false` no painel do
+# Render (são os endereços que só existem depois que cada serviço sobe) e faça um novo deploy.
+
+databases:
+  - name: kivo-db
+    databaseName: kivo
+    user: kivo
+    plan: free
+
+services:
+  # API (FastAPI) — contas, progresso, XP e catálogo. Migrações e catálogo rodam a cada deploy.
+  - type: web
+    name: kivo-api
+    runtime: docker
+    rootDir: services/api
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: KIVO_ENV
+        value: prod
+      - key: KIVO_DATABASE_URL
+        fromDatabase:
+          name: kivo-db
+          property: connectionString
+      - key: KIVO_JWT_SECRET
+        generateValue: true
+      # Endereços do app web e do painel, em JSON. Ex.: ["https://kivo-web.onrender.com"]
+      - key: KIVO_CORS_ORIGINS
+        sync: false
+
+  # Painel administrativo (Next.js). Chama a API pelo servidor dele (o navegador nunca fala com a API).
+  - type: web
+    name: kivo-admin
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @kivo/admin build
+    startCommand: pnpm --filter @kivo/admin start
+    healthCheckPath: /entrar
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Endereço da API. Ex.: https://kivo-api.onrender.com
+      - key: KIVO_API_URL
+        sync: false
+
+  # App na web (Expo Web, site estático).
+  - type: web
+    name: kivo-web
+    runtime: static
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build:web
+    staticPublishPath: apps/mobile/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /_expo/static/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Endereço da API, gravado no app na hora do build. Ex.: https://kivo-api.onrender.com
+      - key: EXPO_PUBLIC_API_URL
+        sync: false

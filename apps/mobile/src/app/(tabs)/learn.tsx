@@ -6,7 +6,6 @@ import { StyleSheet, View } from 'react-native';
 import { GameArt } from '@/components/art/GameArt';
 import { GameTile } from '@/components/learning/GameTile';
 import { ReadingSheet } from '@/components/learning/ReadingSheet';
-import { Mascot, MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Columns } from '@/components/ui/Columns';
 import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
@@ -59,7 +58,7 @@ export default function LearnScreen() {
   const upcoming = games.filter((g) => g.status !== 'available');
 
   const trail = (
-    <Section eyebrow="Sua trilha">
+    <Section title="Sua trilha">
       <View style={[styles.track, { backgroundColor: c.surface, borderColor: c.border }]}>
         <Text variant="heading">{track.roadmap.title}</Text>
         <Text variant="callout" color="textMuted">
@@ -93,9 +92,11 @@ export default function LearnScreen() {
   );
 
   const reviewSec = (
-    <Section eyebrow="Revisão inteligente" title="O que vale praticar de novo">
+    <Section title="Para revisar">
       {review.length === 0 ? (
-        <MascotTip text="Nada para revisar agora. Quando você errar algo, a revisão aparece aqui — com o motivo e sem pressa." />
+        <Text variant="callout" color="textMuted">
+          Nada para revisar agora. Quando você errar algo, ele aparece aqui para praticar de novo.
+        </Text>
       ) : (
         <ListGroup>
           {review.map((r) => {
@@ -124,7 +125,7 @@ export default function LearnScreen() {
   );
 
   const gamesSec = (
-    <Section eyebrow="Mini-jogos" title="Prática que ensina">
+    <Section title="Mini-jogos">
       <View style={styles.gameGrid}>
         {available.map((g) => (
           <GameTile key={g.id} game={g} layout="row" />
@@ -158,7 +159,7 @@ export default function LearnScreen() {
 
   const lessonsSec =
     extraLessons.length > 0 ? (
-      <Section eyebrow="Aulas" title="Mais para aprender">
+      <Section title="Mais para aprender">
         <ListGroup>
           {extraLessons.map((l) => {
             const done = !!completedLessons[l.id];
@@ -183,7 +184,7 @@ export default function LearnScreen() {
     ) : null;
 
   const provasSec = (
-    <Section eyebrow="Provas" title="Mostre o que você sabe">
+    <Section title="Provas">
       <Text variant="callout" color="textMuted">
         Sem limite de tempo, com explicação a cada resposta. Dá para refazer quantas vezes quiser — e nenhuma prova depende de plano.
       </Text>
@@ -211,7 +212,7 @@ export default function LearnScreen() {
   );
 
   const coursesSec = (
-    <Section eyebrow="Linguagens" title="Cursos completos">
+    <Section title="Cursos de linguagens">
       <ListGroup>
         {courses.map((co) => (
           <ListRow
@@ -232,37 +233,12 @@ export default function LearnScreen() {
 
   return (
     <Screen gap={space['3xl']} width="wide">
-      <View style={styles.head}>
-        <Text variant="eyebrow" color="textMuted">
+      <View style={styles.headRow}>
+        <Text variant="title" accessibilityRole="header">
           Aprender
         </Text>
-        <Text variant="title" accessibilityRole="header">
-          Sua trilha, jogos e provas
-        </Text>
+        <TextLink label="Ajustar a leitura" onPress={() => setReading(true)} />
       </View>
-
-      <View style={[styles.studyHero, { backgroundColor: c.hero, borderColor: c.border }]}>
-        <View style={styles.studyHeroBody}>
-          <Mascot pose="laptop" face="happy" size={120} />
-          <View style={styles.flex}>
-            <Text variant="eyebrow" color={c.onHeroMuted}>
-              Área de estudo
-            </Text>
-            <Text variant="title" color={c.onHero}>
-              O Kivo te guia em cada passo
-            </Text>
-            <Text variant="callout" color={c.onHeroMuted}>
-              Aulas, revisão e desafio em um só lugar, com o mascote da marca sempre presente.
-            </Text>
-          </View>
-        </View>
-      </View>
-
-      <MascotTip
-        face="wink"
-        text="Escolha no seu ritmo: **aula**, **jogo** ou **prova**. Errar aqui faz parte — o que ficar difícil volta na Revisão, explicado de outro jeito.">
-        <TextLink label="Ajustar a leitura (texto maior)" onPress={() => setReading(true)} />
-      </MascotTip>
 
       {/* Desktop: estudo na coluna principal, jogos ao lado. Celular: a ordem de sempre. */}
       {desktop ? (
@@ -325,8 +301,7 @@ export default function LearnScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { gap: space.xs },
-  studyHero: { borderWidth: 1, borderRadius: radius.xl, padding: space.lg },
-  studyHeroBody: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   track: { borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   empty: { flexDirection: 'row', gap: space.md, padding: space.lg, borderRadius: radius.md, alignItems: 'center' },

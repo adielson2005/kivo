@@ -1,0 +1,87 @@
+# Deploy — colocar o Kivo Lab no ar
+
+São três partes, cada uma num serviço:
+
+| Parte | O que é | Como roda |
+|---|---|---|
+| **API** (`services/api`) | FastAPI + PostgreSQL: contas, progresso, XP, catálogo | Imagem Docker (`services/api/Dockerfile`) |
+| **App na web** (`apps/mobile`) | O app (Expo) exportado como site estático | `pnpm build:web` → pasta `apps/mobile/dist` |
+| **Painel** (`apps/admin`) | Next.js: conteúdo com revisão, perfis, auditoria | `pnpm --filter @kivo/admin build` + `start` |
+
+O app para Android/iOS não é "hospedado": ele vira APK/AAB (ver README) e só precisa saber o endereço da API (`EXPO_PUBLIC_API_URL`, gravado na hora do build).
+
+## Caminho mais curto: Render (tudo num lugar)
+
+O arquivo [`render.yaml`](../render.yaml) descreve banco, API, painel e app web.
+
+1. Suba o repositório para o GitHub (já está em `main`).
+2. No [Render](https://render.com): **New → Blueprint** → escolha o repositório → **Apply**. Ele cria o banco `kivo-db` e os serviços `kivo-api`, `kivo-admin` e `kivo-web`.
+3. Quando os três tiverem endereço (ex.: `https://kivo-api.onrender.com`), preencha as variáveis que ficaram em branco e faça **Manual Deploy** de cada um:
+
+   | Serviço | Variável | Valor |
+   |---|---|---|
+   | `kivo-api` | `KIVO_CORS_ORIGINS` | `["https://kivo-web.onrender.com"]` (endereço do app web, em JSON) |
+   | `kivo-admin` | `KIVO_API_URL` | `https://kivo-api.onrender.com` |
+   | `kivo-web` | `EXPO_PUBLIC_API_URL` | `https://kivo-api.onrender.com` |
+
+4. **Primeiro administrador:** crie uma conta pelo app web e, no Render, abra **kivo-api → Shell**:
+
+   ```bash
+   python -m kivo_api.manage set-role voce@exemplo.com admin
+   ```
+
+   Depois disso, os perfis se mudam pelo painel.
+
+5. Confira: `https://kivo-api.onrender.com/health` responde `{"status":"ok"}` e `/health/db` confirma o banco.
+
+> O plano gratuito do Render "dorme" sem uso (a primeira visita demora ~1 min) e o banco gratuito expira depois de um tempo. Para uso real, troque `plan: free` por um plano pago no `render.yaml`.
+
+## Outras combinações
+
+**App web e painel na Vercel**, API em outro lugar:
+
+- **App web:** New Project → repositório → *Root Directory* `apps/mobile`. O [`vercel.json`](../apps/mobile/vercel.json) já define o build (`pnpm build:web`), a pasta `dist` e o redirecionamento das rotas. Variável: `EXPO_PUBLIC_API_URL`.
+- **Painel:** New Project → *Root Directory* `apps/admin` (a Vercel reconhece o Next.js). Variável: `KIVO_API_URL`.
+
+**Netlify / Cloudflare Pages (app web):** build `pnpm install --frozen-lockfile && pnpm build:web`, pasta `apps/mobile/dist`. O arquivo `apps/mobile/public/_redirects` já manda todas as rotas para o `index.html`.
+
+**API em Railway, Fly.io, Google Cloud Run, AWS…:** qualquer lugar que rode Docker. Aponte para `services/api/Dockerfile` (contexto `services/api`). A imagem roda as migrações e importa o catálogo ao subir, e usa a porta da variável `PORT`.
+
+**Banco:** qualquer PostgreSQL 14+ (Render, Neon, Supabase, Railway, RDS). Cole a URL do provedor em `KIVO_DATABASE_URL` como ela vier — `postgres://…` e `?sslmode=require` são convertidos para o driver da API.
+
+## Variáveis de ambiente
+
+### API
+
+| Variável | Obrigatória | O que é |
+|---|---|---|
+| `KIVO_ENV` | sim | `prod` (a imagem já define). Em produção, a API se recusa a subir com segredo fraco ou com SQLite. |
+| `KIVO_DATABASE_URL` | sim | URL do PostgreSQL. |
+| `KIVO_JWT_SECRET` | sim | Segredo dos tokens, 32+ caracteres. Gere com `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Trocar derruba todas as sessões. |
+| `KIVO_CORS_ORIGINS` | para o app web | Lista JSON dos endereços que chamam a API pelo navegador: o app web. O painel não precisa (chama pelo servidor). |
+| `PORT` | não | Porta (os provedores definem sozinhos; padrão 8000). |
+| `WEB_CONCURRENCY` | não | Processos do uvicorn (padrão 1). Com mais de 1, o limite de tentativas de senha passa a valer por processo — ver `services/api/README.md`. |
+| `FORWARDED_ALLOW_IPS` | não | Em quem confiar para o IP real (`X-Forwarded-For`). Padrão `*`, para quando só o proxy do provedor alcança a API. |
+
+### Painel
+
+| Variável | O que é |
+|---|---|
+| `KIVO_API_URL` | Endereço da API, como o servidor do painel a enxerga. |
+
+O painel precisa de **HTTPS** (os cookies de sessão são `Secure` em produção) — todos os provedores acima já servem com HTTPS.
+
+### App (web e celular)
+
+| Variável | O que é |
+|---|---|
+| `EXPO_PUBLIC_API_URL` | Endereço da API. Gravado no app **na hora do build**: mudou o endereço, gere de novo. Sem ela, o app funciona só no aparelho (conta local). |
+
+## A cada versão
+
+- O deploy da API já roda `alembic upgrade head` (migrações) e `python -m kivo_api.seed` (catálogo do app; só acrescenta o que falta e atualiza o que ninguém editou no painel).
+- Mudou o conteúdo do app? Gere o `catalog.json` de novo (ver `apps/admin/README.md`) antes do commit.
+
+## O que não foi testado
+
+O deploy em si não foi feito: os arquivos foram escritos e conferidos localmente, e o CI constrói a imagem da API e o app web a cada commit. A primeira subida num provedor real pode pedir ajustes (nomes de plano, região, limites do plano gratuito).

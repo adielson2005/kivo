@@ -86,11 +86,8 @@ export default function LibraryScreen() {
   return (
     <Screen gap={space.xl}>
       <View style={styles.head}>
-        <Text variant="eyebrow" color="textMuted">
-          Minha biblioteca
-        </Text>
         <Text variant="title" accessibilityRole="header">
-          Tudo o que você guardou
+          Biblioteca
         </Text>
       </View>
 

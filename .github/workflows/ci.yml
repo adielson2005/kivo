@@ -26,6 +26,11 @@ jobs:
       - run: pnpm --filter @kivo/mobile exec eslint .
       # Sem `--` antes de --ci: com ele o Jest recebia "--ci" como filtro de arquivo e não rodava nenhum teste.
       - run: pnpm --filter @kivo/mobile test --ci
+      # O app na web (o que vai para a Vercel/Render/Netlify) precisa exportar sem erro.
+      - name: Build do app para a web
+        run: pnpm build:web
+        env:
+          EXPO_PUBLIC_API_URL: https://api.exemplo.invalid
 
   api:
     name: API · lint, tipos e testes (SQLite e PostgreSQL)
@@ -66,6 +71,20 @@ jobs:
         env:
           # Banco descartável do serviço acima: os testes apagam e recriam as tabelas.
           KIVO_TEST_DATABASE_URL: postgresql+asyncpg://kivo:kivo@localhost:5432/kivo_test
+      # A imagem que vai para produção: sobe, aplica as migrações, importa o catálogo e responde.
+      - name: Imagem Docker da API sobe num banco novo
+        run: |
+          docker build -t kivo-api .
+          PGPASSWORD=kivo psql -h localhost -U kivo -d kivo_test -c "CREATE DATABASE kivo_smoke"
+          docker run -d --name kivo-api --network host             -e PORT=8099             -e KIVO_JWT_SECRET=ci-segredo-forte-o-bastante-para-producao-0123             -e KIVO_DATABASE_URL=postgres://kivo:kivo@localhost:5432/kivo_smoke             kivo-api
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8099/health/db && break; sleep 2; done
+          curl -fsS http://127.0.0.1:8099/health/db
+          items=$(curl -fsS http://127.0.0.1:8099/api/v1/content/catalog | python -c "import sys, json; print(len(json.load(sys.stdin)['items']))")
+          echo "itens publicados: $items"
+          test "$items" -gt 100
+      - name: Registro da API (se a imagem falhar)
+        if: failure()
+        run: docker logs kivo-api || true
 
   admin:
     name: Painel · tipos, lint, testes, build e ponta a ponta

@@ -80,6 +80,16 @@ pnpm admin
 
 Abre em http://localhost:3000. Lá a equipe edita o conteúdo, que só é publicado depois de revisado por **outra pessoa**; um administrador cuida dos perfis e vê a auditoria. Com a API configurada, o que é publicado chega ao app na próxima vez que ele for aberto (e continua lá sem internet). Detalhes: [`apps/admin/README.md`](apps/admin/README.md), [ADR 0012](docs/adr/0012-painel-e-catalogo-com-revisao.md) e [ADR 0013](docs/adr/0013-app-le-o-catalogo-do-servidor.md).
 
+## Colocar no ar (deploy)
+
+API em Docker, app na web como site estático e painel em Next.js — dá para subir tudo de uma vez no Render com o [`render.yaml`](render.yaml), ou usar Vercel, Netlify, Railway e outros. Passo a passo, variáveis e o primeiro administrador: [`docs/deploy.md`](docs/deploy.md).
+
+```bash
+pnpm build:web
+```
+
+gera o app para a web em `apps/mobile/dist` (com `EXPO_PUBLIC_API_URL` apontando para a API).
+
 ## APK para Android
 
 O APK de prévia é gerado no GitHub Actions (não precisa de Android Studio):

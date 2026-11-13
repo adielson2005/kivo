@@ -207,13 +207,13 @@ export const space = {
 export const gutter = space.xl;
 
 // ── Raios ─────────────────────────────────────────────────────────
-// Cantos firmes. Cápsula (full) só para indicadores pequenos.
+// Cantos firmes e contidos (como apps de produto grandes). Cápsula (full) só para indicadores pequenos.
 export const radius = {
   xs: 6,
   sm: 10,
-  md: 14,
-  lg: 20,
-  xl: 28,
+  md: 12,
+  lg: 16,
+  xl: 20,
   full: 999,
 } as const;
 
@@ -247,11 +247,11 @@ const NO_LIGATURES: TypeStyle['fontVariant'] = ['no-contextual', 'no-common-liga
 
 export const typography = {
   /** Abertura de telas e marcos (ex.: resultado de uma aula). */
-  display: { fontFamily: fontFamily.extrabold, fontSize: 34, lineHeight: 40, letterSpacing: -0.9 },
+  display: { fontFamily: fontFamily.extrabold, fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
   /** Título de tela. */
-  title: { fontFamily: fontFamily.extrabold, fontSize: 26, lineHeight: 32, letterSpacing: -0.5 },
+  title: { fontFamily: fontFamily.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
   /** Título de seção / bloco. */
-  heading: { fontFamily: fontFamily.bold, fontSize: 20, lineHeight: 26, letterSpacing: -0.2 },
+  heading: { fontFamily: fontFamily.bold, fontSize: 19, lineHeight: 25, letterSpacing: -0.2 },
   subheading: { fontFamily: fontFamily.bold, fontSize: 17, lineHeight: 23, letterSpacing: -0.1 },
   /** Enunciado de questões e desafios. */
   question: { fontFamily: fontFamily.bold, fontSize: 21, lineHeight: 29, letterSpacing: -0.3 },
@@ -260,15 +260,9 @@ export const typography = {
   callout: { fontFamily: fontFamily.medium, fontSize: 15, lineHeight: 22 },
   caption: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 18 },
   small: { fontFamily: fontFamily.semibold, fontSize: 12, lineHeight: 16 },
-  /** Rótulo técnico em caixa-alta (assinatura editorial do Kivo Lab). */
-  eyebrow: {
-    fontFamily: fontFamily.monoMedium,
-    fontSize: 11,
-    lineHeight: 14,
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-  },
-  button: { fontFamily: fontFamily.extrabold, fontSize: 16, lineHeight: 20, letterSpacing: 0.1 },
+  /** Rótulo curto acima de um título ou valor (ex.: "Nível", "Microaula · 4 min"). Texto comum, sem caixa-alta. */
+  eyebrow: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 18, letterSpacing: 0.1 },
+  button: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 20, letterSpacing: 0.1 },
   /** Indicadores numéricos (XP, nível, sequência). */
   stat: { fontFamily: fontFamily.extrabold, fontSize: 22, lineHeight: 26, letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
   code: { fontFamily: fontFamily.mono, fontSize: 14, lineHeight: 22, fontVariant: NO_LIGATURES },

@@ -71,11 +71,11 @@ export default function HomeScreen() {
       <Columns
         main={
           <>
-            {/* 01 · Continuar */}
+            {/* Continuar a trilha */}
             <View style={[styles.hero, { backgroundColor: c.hero }]} testID="home-continue">
               <View style={styles.heroTop}>
                 <Text variant="eyebrow" color={c.onHeroMuted}>
-                  {fresh ? '01 · Comece por aqui' : '01 · Continue de onde parou'}
+                  {fresh ? 'Comece por aqui' : 'Continue de onde parou'}
                 </Text>
                 <MascotHead size={40} face={fresh ? 'wink' : 'happy'} />
               </View>
@@ -124,8 +124,7 @@ export default function HomeScreen() {
               </Pressable>
             </View>
 
-            {/* 02 · Missão do dia */}
-            <Section eyebrow="02 · Missão do dia" action={{ label: 'Todas as missões', onPress: () => router.push('/missions') }}>
+            <Section title="Missão do dia" action={{ label: 'Todas as missões', onPress: () => router.push('/missions') }}>
               <Pressable
                 testID="home-mission"
                 accessibilityRole="button"
@@ -149,16 +148,14 @@ export default function HomeScreen() {
               </Pressable>
             </Section>
 
-            {/* 03 · Desafio rápido */}
-            <Section eyebrow="03 · Desafio rápido" title="Um minuto, uma pergunta">
+            <Section title="Desafio rápido">
               <QuickChallengeCard />
             </Section>
           </>
         }
         side={
           <>
-            {/* 04 · Jogos */}
-            <Section eyebrow="04 · Mini-jogos" title="Aprenda jogando" action={{ label: 'Ver todos', onPress: () => router.push('/learn') }}>
+            <Section title="Mini-jogos" action={{ label: 'Ver todos', onPress: () => router.push('/learn') }}>
               {desktop ? (
                 // Coluna lateral: lista vertical, sem rolagem horizontal escondida.
                 <View style={styles.gameList}>
@@ -175,9 +172,8 @@ export default function HomeScreen() {
               )}
             </Section>
 
-            {/* 05 · Próxima conquista */}
             {next ? (
-              <Section eyebrow="05 · Próxima conquista">
+              <Section title="Próxima conquista">
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => router.push({ pathname: '/missions', params: { tab: 'achievements' } })}
@@ -211,7 +207,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: -space.sm },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space.md, height: 40, borderRadius: radius.full },
-  hero: { borderRadius: radius.xl, padding: space.xl, gap: space.md },
+  hero: { borderRadius: radius.xl, padding: space.xl, gap: space.md, borderCurve: 'continuous' },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 20 },
   path: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm },
   pathItem: { flexDirection: 'row', alignItems: 'center', flex: 1 },

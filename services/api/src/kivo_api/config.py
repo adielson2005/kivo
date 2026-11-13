@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Só para desenvolvimento local. Em produção a API se recusa a subir com ele.
@@ -39,6 +39,21 @@ class Settings(BaseSettings):
     login_window_seconds: int = Field(300, ge=1)
 
     max_events_per_request: int = Field(100, ge=1, le=500)
+
+    @field_validator("database_url")
+    @classmethod
+    def _async_driver(cls, url: str) -> str:
+        """
+        Provedores de hospedagem (Render, Railway, Heroku, Neon…) entregam `postgres://…` ou
+        `postgresql://…`. A API usa o driver assíncrono: a URL vira `postgresql+asyncpg://…`.
+        O asyncpg não entende `sslmode=`; ele vira `ssl=` (mesmo significado).
+        """
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                url = "postgresql+asyncpg://" + url.removeprefix(prefix)
+        if url.startswith("postgresql+asyncpg://") and "sslmode=" in url:
+            url = url.replace("sslmode=", "ssl=")
+        return url
 
     @model_validator(mode="after")
     def _safe_in_production(self) -> "Settings":
