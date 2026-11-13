@@ -1,6 +1,7 @@
 import { isUuid, uuid, uuidFrom } from '@/lib/id';
 import { isoLocal } from '@/lib/time';
 import { useLibrary } from '@/store/library';
+import { usePreferences } from '@/store/preferences';
 import { useProfile } from '@/store/profile';
 import { useProgress } from '@/store/progress';
 import { useSession } from '@/store/session';
@@ -10,9 +11,10 @@ import { createFakeApi, type FakeApi } from '@/testing/fakeApi';
 
 import { authed, SessionExpiredError } from '../api';
 import { auth } from '../auth';
+import type { ServerProfile } from '../profile';
 import { setApiUrl } from '../config';
 import { rewards } from '../rewards';
-import { flush, forgetAccountProgress } from '../sync';
+import { flush, forgetAccountProgress, startSync } from '../sync';
 import { tokens } from '../tokens';
 
 const now = new Date(2026, 10, 6, 10);
@@ -217,5 +219,123 @@ describe('sessão com a API', () => {
     expect(useSession.getState()).toMatchObject({ session: null, notice: expect.stringContaining('excluída') });
     expect(useProgress.getState().xp).toBe(0);
     expect(await tokens.refreshToken()).toBeNull();
+  });
+});
+
+/** Responde o onboarding como as telas fazem. */
+function doOnboarding() {
+  const profile = useProfile.getState();
+  profile.update({ ageGroup: 'teens', nickname: 'Aninha', knowledge: 'basic', goal: 'build', dailyMinutes: 15, diagnosisScore: 3 });
+  profile.toggleInterest('web');
+  profile.toggleInterest('games');
+  profile.completeOnboarding();
+}
+
+const ANA_PROFILE: ServerProfile = {
+  nickname: 'Aninha',
+  knowledge: 'basic',
+  goal: 'build',
+  interests: ['web', 'games'],
+  daily_minutes: 15,
+  diagnosis_score: 3,
+};
+
+describe('escolhas do onboarding guardadas na conta', () => {
+  it('terminar o onboarding guarda as escolhas no servidor', async () => {
+    await signUpAna();
+    expect(useProfile.getState().onboarded).toBe(false);
+    const stop = startSync();
+    try {
+      doOnboarding();
+      expect(useSync.getState().profileSynced).toBe(false);
+      expect(await flush()).toBe('done');
+    } finally {
+      stop();
+    }
+    const account = api.accounts.get(ANA.email)!;
+    expect(account.profile).toEqual(ANA_PROFILE);
+    expect(account.ageGroup).toBe('teens');
+    expect(useSync.getState().profileSynced).toBe(true);
+  });
+
+  it('entrar de novo traz as escolhas e pula o onboarding', async () => {
+    api.seed({ id: 'u-ana', ...ANA, ageGroup: 'kids', profile: { ...ANA_PROFILE } });
+    usePreferences.getState().set({ competition: true });
+
+    const result = await auth.signIn({ email: ANA.email, password: ANA.password });
+    expect(result.ok).toBe(true);
+    expect(useProfile.getState()).toMatchObject({
+      onboarded: true,
+      nickname: 'Aninha',
+      ageGroup: 'kids',
+      knowledge: 'basic',
+      goal: 'build',
+      interests: ['web', 'games'],
+      dailyMinutes: 15,
+      diagnosisScore: 3,
+    });
+    // Crianças: competição pública desligada, como no onboarding.
+    expect(usePreferences.getState().competition).toBe(false);
+    // Nada foi reenviado: o que veio da conta já está lá.
+    expect(api.calls.some((c) => c.path === '/api/v1/me/profile')).toBe(false);
+  });
+
+  it('sair e entrar de novo não pede o onboarding outra vez', async () => {
+    await signUpAna();
+    doOnboarding();
+    await flush();
+    expect(await auth.signOut()).toEqual({ ok: true });
+    expect(useProfile.getState().onboarded).toBe(false); // saiu deste aparelho…
+
+    await auth.signIn({ email: ANA.email, password: ANA.password });
+    expect(useProfile.getState()).toMatchObject({ onboarded: true, nickname: 'Aninha', ageGroup: 'teens' }); // …e voltou
+  });
+
+  it('onboarding feito como visitante vai junto ao criar a conta', async () => {
+    doOnboarding();
+    await signUpAna();
+    expect(api.accounts.get(ANA.email)!.profile).toEqual(ANA_PROFILE);
+    expect(useProfile.getState().onboarded).toBe(true);
+  });
+
+  it('conta antiga, sem escolhas no servidor, recebe as deste aparelho', async () => {
+    api.seed({ id: 'u-ana', ...ANA });
+    doOnboarding();
+    await auth.signIn({ email: ANA.email, password: ANA.password });
+    expect(api.accounts.get(ANA.email)!.profile).toEqual(ANA_PROFILE);
+    expect(useProfile.getState().onboarded).toBe(true);
+  });
+
+  it('as escolhas de outra conta não passam para esta', async () => {
+    api.seed({ id: 'u-bia', name: 'Bia', email: 'bia@exemplo.com', password: ANA.password });
+    await signUpAna();
+    doOnboarding();
+    await flush();
+    // A sessão da Ana termina sem sair (ex.: expirou) e a Bia entra neste aparelho.
+    useSession.getState().end('Sua sessão terminou. Entre de novo.');
+
+    await auth.signIn({ email: 'bia@exemplo.com', password: ANA.password });
+    expect(useProfile.getState()).toMatchObject({ onboarded: false, nickname: '' });
+    expect(api.accounts.get('bia@exemplo.com')!.profile).toBeNull();
+  });
+
+  it('mudou o perfil sem conexão: vai quando a conexão volta, e sair avisa', async () => {
+    await signUpAna();
+    doOnboarding();
+    await flush();
+    api.setOnline(false);
+    const stop = startSync();
+    try {
+      useProfile.getState().update({ dailyMinutes: 30 });
+      expect(await flush()).toBe('offline');
+      expect(await auth.signOut()).toEqual({ ok: false, pending: 1 });
+
+      api.setOnline(true);
+      expect(await flush()).toBe('done');
+    } finally {
+      stop();
+    }
+    expect(api.accounts.get(ANA.email)!.profile?.daily_minutes).toBe(30);
+    expect(useSync.getState().profileSynced).toBe(true);
   });
 });

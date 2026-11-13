@@ -1,12 +1,20 @@
 /**
  * API falsa para os testes do app: responde como a API do Kivo Lab (services/api), em
- * memória e com as mesmas mensagens. Só o que o app usa: contas, tokens, eventos, histórico
- * e o catálogo publicado.
+ * memória e com as mesmas mensagens. Só o que o app usa: contas, tokens, perfil de estudo,
+ * eventos, histórico e o catálogo publicado.
  * Os testes trocam `global.fetch` por `api.handle`.
  */
+import type { ServerProfile } from '@/services/profile';
 import type { ServerEvent } from '@/store/sync';
 
-type Account = { id: string; name: string; email: string; password: string; ageGroup: string | null };
+type Account = {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+  ageGroup: string | null;
+  profile: ServerProfile | null;
+};
 type Published = { kind: string; ref: string; data: unknown };
 type Catalog = { version: string; items: Published[]; withdrawn: { kind: string; ref: string }[] };
 export type StoredEvent = ServerEvent & { userId: string };
@@ -41,7 +49,16 @@ export function createFakeApi() {
     refresh.set(pair.refresh_token, { userId, used: false });
     return pair;
   };
-  const userOut = (a: Account) => ({ id: a.id, name: a.name, email: a.email, role: 'student', age_group: a.ageGroup, created_at: '2026-11-01T00:00:00Z' });
+  const userOut = (a: Account) => ({
+    id: a.id,
+    name: a.name,
+    email: a.email,
+    role: 'student',
+    age_group: a.ageGroup,
+    profile: a.profile,
+    onboarded: a.profile !== null,
+    created_at: '2026-11-01T00:00:00Z',
+  });
   const byId = (id: string) => [...accounts.values()].find((a) => a.id === id);
 
   async function handle(url: string, init: RequestInit = {}): Promise<Response> {
@@ -58,7 +75,14 @@ export function createFakeApi() {
         if (accounts.has(body.email)) {
           return detail(409, 'Este e-mail já tem conta.', { email: 'Este e-mail já tem conta. Que tal entrar?' });
         }
-        const account = { id: `u-${accounts.size + 1}`, name: body.name, email: body.email, password: body.password, ageGroup: body.age_group ?? null };
+        const account: Account = {
+          id: `u-${accounts.size + 1}`,
+          name: body.name,
+          email: body.email,
+          password: body.password,
+          ageGroup: body.age_group ?? null,
+          profile: body.profile ?? null,
+        };
         accounts.set(account.email, account);
         return respond(201, { user: userOut(account), tokens: issue(account.id) });
       }
@@ -125,6 +149,12 @@ export function createFakeApi() {
         const next = start + limit < mine.length ? String(start + limit) : null;
         return respond(200, { events: page, next_cursor: next });
       }
+      case 'PUT /api/v1/me/profile': {
+        const { age_group: ageGroup, ...profile } = body as ServerProfile & { age_group: string | null };
+        account.ageGroup = ageGroup ?? null;
+        account.profile = profile;
+        return respond(200, userOut(account));
+      }
       case 'PATCH /api/v1/me':
         account.ageGroup = body.age_group ?? null;
         return respond(200, userOut(account));
@@ -150,8 +180,11 @@ export function createFakeApi() {
       catalog = { version, items, withdrawn };
     },
     /** Conta já existente no servidor, com eventos de outro aparelho. */
-    seed(account: Omit<Account, 'ageGroup'>, history: ServerEvent[] = []) {
-      accounts.set(account.email, { ...account, ageGroup: null });
+    seed(
+      account: Omit<Account, 'ageGroup' | 'profile'> & Partial<Pick<Account, 'ageGroup' | 'profile'>>,
+      history: ServerEvent[] = [],
+    ) {
+      accounts.set(account.email, { ageGroup: null, profile: null, ...account });
       for (const e of history) events.push({ ...e, userId: account.id });
     },
     /** Derruba todas as sessões (ex.: reuso detectado em outro aparelho). */

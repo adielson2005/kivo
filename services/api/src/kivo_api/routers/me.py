@@ -3,8 +3,9 @@
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from starlette.concurrency import run_in_threadpool
 
+from ..db import utcnow
 from ..deps import CurrentUser, LimiterDep, PasswordsDep, SessionDep, attempt_key, too_many_attempts
-from ..schemas import DeleteAccountIn, UserOut, UserUpdateIn
+from ..schemas import DeleteAccountIn, ProfileIn, StudyProfile, UserOut, UserUpdateIn
 from ..validation import name_error
 
 router = APIRouter(prefix="/me", tags=["perfil"])
@@ -26,6 +27,21 @@ async def update_me(body: UserUpdateIn, user: CurrentUser, session: SessionDep) 
         user.name = body.name.strip()
     if "age_group" in body.model_fields_set:
         user.age_group = body.age_group
+    await session.commit()
+    await session.refresh(user)
+    return UserOut.model_validate(user)
+
+
+@router.put("/profile", response_model=UserOut)
+async def save_profile(body: ProfileIn, user: CurrentUser, session: SessionDep) -> UserOut:
+    """
+    Guarda as escolhas do onboarding (e as mudanças feitas depois no app). Substitui o
+    perfil inteiro; a data do primeiro onboarding fica.
+    """
+    user.profile = StudyProfile.model_validate(body.model_dump(exclude={"age_group"})).model_dump()
+    user.age_group = body.age_group
+    if user.onboarded_at is None:
+        user.onboarded_at = utcnow()
     await session.commit()
     await session.refresh(user)
     return UserOut.model_validate(user)

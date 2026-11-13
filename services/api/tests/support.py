@@ -34,11 +34,16 @@ def make_settings(**overrides: Any) -> Settings:
 
 
 async def signup(
-    client: AsyncClient, email: str = "ana@exemplo.com", name: str = "Ana", password: str = PASSWORD
+    client: AsyncClient,
+    email: str = "ana@exemplo.com",
+    name: str = "Ana",
+    password: str = PASSWORD,
+    profile: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    response = await client.post(
-        f"{API}/auth/signup", json={"name": name, "email": email, "password": password}
-    )
+    payload: dict[str, Any] = {"name": name, "email": email, "password": password}
+    if profile is not None:
+        payload["profile"] = profile
+    response = await client.post(f"{API}/auth/signup", json=payload)
     assert response.status_code == 201, response.text
     body: dict[str, Any] = response.json()
     return body

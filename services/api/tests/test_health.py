@@ -35,3 +35,21 @@ async def test_cors_allows_only_the_app(client: AsyncClient) -> None:
 
     other = await client.options(f"{API}/auth/login", headers={"Origin": "https://outro.site", **preflight})
     assert "Access-Control-Allow-Origin" not in other.headers
+
+
+async def test_cors_lets_the_app_use_every_method_it_calls(client: AsyncClient) -> None:
+    """O app web usa estes métodos: o navegador pergunta antes (preflight) e precisa ouvir sim."""
+    origin = {"Origin": "http://localhost:8081"}
+    for method, path in (
+        ("POST", "/progress/events"),
+        ("PUT", "/me/profile"),
+        ("PATCH", "/me"),
+        ("DELETE", "/me"),
+    ):
+        headers = {
+            **origin,
+            "Access-Control-Request-Method": method,
+            "Access-Control-Request-Headers": "authorization,content-type",
+        }
+        response = await client.options(f"{API}{path}", headers=headers)
+        assert response.status_code == 200, (method, path)

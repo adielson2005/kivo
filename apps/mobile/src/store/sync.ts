@@ -41,15 +41,25 @@ type SyncState = {
   lastSyncAt: string | null;
   /** Baixar o histórico da conta ficou para depois (ex.: a conexão caiu logo depois de entrar). */
   restorePending: boolean;
+  /** O perfil de estudo (onboarding) desta conta já está igual no servidor. */
+  profileSynced: boolean;
   enqueue: (events: ServerEvent[]) => void;
   remove: (ids: string[]) => void;
   setOwner: (ownerId: string | null) => void;
   setStatus: (status: SyncStatus, syncedAt?: string) => void;
   setRestorePending: (value: boolean) => void;
+  setProfileSynced: (value: boolean) => void;
   reset: () => void;
 };
 
-const initial = { ownerId: null, pending: [], status: 'idle' as const, lastSyncAt: null, restorePending: false };
+const initial = {
+  ownerId: null,
+  pending: [],
+  status: 'idle' as const,
+  lastSyncAt: null,
+  restorePending: false,
+  profileSynced: false,
+};
 
 export const useSync = create<SyncState>()(
   persist(
@@ -69,6 +79,7 @@ export const useSync = create<SyncState>()(
       setOwner: (ownerId) => set({ ownerId }),
       setStatus: (status, syncedAt) => set(syncedAt ? { status, lastSyncAt: syncedAt } : { status }),
       setRestorePending: (restorePending) => set({ restorePending }),
+      setProfileSynced: (profileSynced) => set({ profileSynced }),
       reset: () => set(initial),
     }),
     {
@@ -80,6 +91,7 @@ export const useSync = create<SyncState>()(
         pending: s.pending,
         lastSyncAt: s.lastSyncAt,
         restorePending: s.restorePending,
+        profileSynced: s.profileSynced,
       }),
     },
   ),

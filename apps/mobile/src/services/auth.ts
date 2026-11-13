@@ -4,7 +4,8 @@
  * - **Com a API** (`EXPO_PUBLIC_API_URL` definido): entrar, criar conta, sair e excluir a
  *   conta falam com o servidor. A senha vai só para a API (HTTPS em produção) e nunca é
  *   guardada no aparelho; os tokens ficam no SecureStore (services/tokens). Ao entrar, o
- *   progresso é sincronizado (services/sync).
+ *   progresso é sincronizado (services/sync), e as escolhas do onboarding ficam na conta
+ *   (services/profile): entrar de novo não pede tudo outra vez.
  * - **Sem a API** (protótipo, APK de prévia): "entrar" e "criar conta" validam os campos e
  *   criam uma sessão só neste aparelho; a senha é descartada e nada sai do aparelho.
  *
@@ -18,13 +19,13 @@ import { useSync } from '@/store/sync';
 
 import { ApiError, authed, messageOf, request } from './api';
 import { apiEnabled } from './config';
+import { profileForServer, type ServerUser } from './profile';
 import { connect, flush, forgetAccountProgress } from './sync';
 import { type TokenPair, tokens } from './tokens';
 
 export type AuthResult = { ok: true; session: Session } | { ok: false; errors: FieldErrors; message?: string };
 
-type UserOut = { id: string; name: string; email: string };
-type AuthOut = { user: UserOut; tokens: TokenPair };
+type AuthOut = { user: ServerUser; tokens: TokenPair };
 
 /** Simula o tempo de resposta de uma rede no modo protótipo, para a interface mostrar o "conferindo". */
 const LATENCY_MS = 700;
@@ -42,7 +43,7 @@ function failure(error: unknown): AuthResult {
   return { ok: false, errors: {}, message: messageOf(error) };
 }
 
-const remoteSession = (user: UserOut): Session => ({
+const remoteSession = (user: ServerUser): Session => ({
   kind: 'account',
   name: user.name,
   email: user.email,
@@ -55,7 +56,7 @@ async function open(path: string, body: object, newAccount: boolean): Promise<Au
   try {
     const out = await request<AuthOut>(path, { method: 'POST', body });
     await tokens.save(out.tokens);
-    await connect(out.user.id, { newAccount });
+    await connect(out.user, { newAccount });
     return { ok: true, session: remoteSession(out.user) };
   } catch (error) {
     return failure(error);
@@ -79,8 +80,10 @@ export const auth = {
     const name = input.name.trim();
     const email = normalizeEmail(input.email);
     if (apiEnabled()) {
-      const ageGroup = useProfile.getState().ageGroup;
-      return open('/api/v1/auth/signup', { name, email, password: input.password, age_group: ageGroup }, true);
+      const { ageGroup, onboarded } = useProfile.getState();
+      // Fez o onboarding como visitante antes de criar a conta: as escolhas já vão junto.
+      const profile = onboarded ? profileForServer() : undefined;
+      return open('/api/v1/auth/signup', { name, email, password: input.password, age_group: ageGroup, profile }, true);
     }
 
     await wait(LATENCY_MS);
@@ -98,7 +101,9 @@ export const auth = {
       return { ok: true };
     }
     await flush();
-    const pending = useSync.getState().pending.length;
+    const sync = useSync.getState();
+    // Ações sem salvar, mais o perfil de estudo, se mudou sem conexão.
+    const pending = sync.pending.length + (useProfile.getState().onboarded && !sync.profileSynced ? 1 : 0);
     if (pending > 0 && !force) return { ok: false, pending };
 
     const refreshToken = await tokens.refreshToken();
@@ -107,6 +112,8 @@ export const auth = {
     }
     await tokens.clear();
     forgetAccountProgress();
+    // As escolhas do onboarding também saem daqui: estão na conta e voltam ao entrar.
+    useProfile.getState().reset();
     useSession.getState().signOut();
     return { ok: true };
   },

@@ -45,7 +45,7 @@ export class SessionExpiredError extends Error {
 export const messageOf = (error: unknown) =>
   error instanceof Error && error.message ? error.message : 'Algo deu errado. Tente de novo.';
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export type RequestOptions = { method?: Method; body?: unknown; query?: Record<string, string> };
 
 const fallback = (status: number) =>

@@ -55,7 +55,8 @@ KIVO_TEST_DATABASE_URL=postgresql+asyncpg://kivo:kivo@localhost:5432/kivo_test p
 | `POST /auth/login` | Entra. Senha errada e e-mail inexistente têm a mesma resposta. 5 erros em 5 min → `429` |
 | `POST /auth/refresh` | Troca o token de renovação por um par novo (rotação; reuso derruba a sessão) |
 | `POST /auth/logout` | Encerra a sessão daquele aparelho |
-| `GET` / `PATCH /me` | Perfil (nome e faixa etária) |
+| `GET` / `PATCH /me` | Perfil (nome e faixa etária). Traz também `profile` e `onboarded` |
+| `PUT /me/profile` | Guarda as escolhas do onboarding (apelido, faixa etária, nível, objetivo, interesses, meta diária, diagnóstico). O login devolve tudo de volta, e o app não pede o onboarding outra vez. O cadastro também aceita `profile`, para quem fez o onboarding como visitante |
 | `DELETE /me` | Exclui a conta e todo o progresso; pede a senha de novo |
 | `POST /progress/events` | Eventos de aprendizagem em lote, idempotentes; devolve o XP de cada um e o resumo |
 | `GET /progress/events` | Histórico em ordem cronológica, paginado (`?cursor=`, `?limit=` até 1000): o app restaura o progresso com ele |

@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 from .permissions import permissions_of
 from .rules import MAX_GAME_LEVEL_BASE_XP, MAX_LIGHTNING_QUESTIONS
@@ -26,7 +26,50 @@ EventType = Literal[
 ]
 
 
+Knowledge = Literal["none", "basic", "some", "pro"]
+Goal = Literal["understand", "build", "first-job", "switch-career", "deepen"]
+Interest = Literal["web", "mobile", "games", "ai", "security", "data", "infra", "design"]
+DailyMinutes = Literal[5, 10, 15, 30]
+
+
 # ── Contas ──────────────────────────────────────────────────────────
+
+
+class StudyProfile(BaseModel):
+    """
+    As escolhas do começo (onboarding): apelido, nível, objetivo, interesses, meta diária
+    e o resultado do diagnóstico. Ficam na conta para não serem pedidas de novo a cada login
+    nem em outro aparelho. Os ids são os mesmos de apps/mobile/src/domain/profile.ts.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    nickname: str = Field(default="", max_length=64)
+    knowledge: Knowledge | None = None
+    goal: Goal | None = None
+    interests: list[Interest] = Field(default_factory=list, max_length=8)
+    daily_minutes: DailyMinutes = 10
+    #: Acertos no diagnóstico inicial (null: pulou).
+    diagnosis_score: int | None = Field(default=None, ge=0, le=20)
+
+    @field_validator("nickname")
+    @classmethod
+    def _nickname(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if len(value) > 24:
+            raise ValueError("Use até 24 caracteres.")
+        return value
+
+    @field_validator("interests")
+    @classmethod
+    def _unique(cls, value: list[str]) -> list[str]:
+        return list(dict.fromkeys(value))
+
+
+class ProfileIn(StudyProfile):
+    """Onboarding concluído: o perfil inteiro de uma vez (substitui o anterior)."""
+
+    age_group: AgeGroup | None = None
 
 
 class SignUpIn(BaseModel):
@@ -34,6 +77,8 @@ class SignUpIn(BaseModel):
     email: str = Field(max_length=254)
     password: str = Field(max_length=256)
     age_group: AgeGroup | None = None
+    #: Quem fez o onboarding antes de criar a conta (como visitante) já manda as escolhas.
+    profile: StudyProfile | None = None
 
 
 class SignInIn(BaseModel):
@@ -53,7 +98,15 @@ class UserOut(BaseModel):
     email: str
     role: Role
     age_group: AgeGroup | None
+    #: Escolhas do onboarding (null: a conta ainda não fez).
+    profile: StudyProfile | None = None
+    onboarded_at: datetime | None = None
     created_at: datetime
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def onboarded(self) -> bool:
+        return self.onboarded_at is not None
 
     @computed_field  # type: ignore[prop-decorator]
     @property

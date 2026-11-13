@@ -267,6 +267,78 @@ async def test_update_profile(client: AsyncClient) -> None:
     assert too_long.json()["detail"]["errors"] == {"name": "Use até 24 caracteres."}
 
 
+PROFILE = {
+    "nickname": "  Ana   Clara ",
+    "knowledge": "basic",
+    "goal": "build",
+    "interests": ["web", "games", "web"],
+    "daily_minutes": 15,
+    "diagnosis_score": 3,
+}
+
+
+async def test_new_account_starts_without_onboarding(client: AsyncClient) -> None:
+    body = await signup(client)
+    assert body["user"]["profile"] is None
+    assert body["user"]["onboarded"] is False
+
+
+async def test_onboarding_is_saved_and_comes_back_on_login(client: AsyncClient) -> None:
+    body = await signup(client)
+    payload = {**PROFILE, "age_group": "teens"}
+    saved = await client.put(f"{API}/me/profile", json=payload, headers=bearer(body))
+    assert saved.status_code == 200
+    user = saved.json()
+    assert user["onboarded"] is True
+    assert user["age_group"] == "teens"
+    assert user["profile"] == {
+        "nickname": "Ana Clara",
+        "knowledge": "basic",
+        "goal": "build",
+        "interests": ["web", "games"],
+        "daily_minutes": 15,
+        "diagnosis_score": 3,
+    }
+
+    # Outro login (outro aparelho, ou depois de sair): as escolhas vêm junto.
+    again = (await login(client)).json()["user"]
+    assert again["onboarded"] is True
+    assert again["profile"] == user["profile"]
+    assert again["onboarded_at"] == user["onboarded_at"]
+
+
+async def test_saving_again_replaces_the_profile_but_keeps_the_first_date(client: AsyncClient) -> None:
+    body = await signup(client)
+    first = (await client.put(f"{API}/me/profile", json=PROFILE, headers=bearer(body))).json()
+    second = await client.put(
+        f"{API}/me/profile", json={"knowledge": "pro", "daily_minutes": 30}, headers=bearer(body)
+    )
+    assert second.json()["profile"]["knowledge"] == "pro"
+    assert second.json()["profile"]["interests"] == []
+    assert second.json()["onboarded_at"] == first["onboarded_at"]
+
+
+async def test_signup_can_bring_the_onboarding_done_as_guest(client: AsyncClient) -> None:
+    body = await signup(client, profile=PROFILE)
+    assert body["user"]["onboarded"] is True
+    assert body["user"]["profile"]["nickname"] == "Ana Clara"
+
+
+async def test_profile_only_accepts_known_choices(client: AsyncClient) -> None:
+    body = await signup(client)
+    for bad in (
+        {"knowledge": "expert"},
+        {"interests": ["cooking"]},
+        {"daily_minutes": 7},
+        {"diagnosis_score": -1},
+        {"nickname": "x" * 25},
+    ):
+        response = await client.put(f"{API}/me/profile", json=bad, headers=bearer(body))
+        assert response.status_code == 422, bad
+    assert (await client.get(f"{API}/me", headers=bearer(body))).json()["onboarded"] is False
+    assert (await client.put(f"{API}/me/profile", json=PROFILE)).status_code == 401
+
+
 async def test_delete_account_needs_the_password_and_erases_everything(
     app: FastAPI, client: AsyncClient
 ) -> None:

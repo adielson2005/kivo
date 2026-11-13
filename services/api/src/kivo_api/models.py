@@ -60,6 +60,9 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(16), default="student")
     age_group: Mapped[str | None] = mapped_column(String(8), default=None)
+    #: Escolhas do onboarding (formato: schemas.StudyProfile). Saem junto com a conta.
+    profile: Mapped[dict[str, Any] | None] = mapped_column(NullableJson, default=None)
+    onboarded_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
 
 

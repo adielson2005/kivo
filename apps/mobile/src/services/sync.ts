@@ -7,6 +7,8 @@
  * - Ao entrar numa conta, o progresso de visitante deste aparelho passa para ela; o de outra
  *   conta é apagado daqui (já está guardado no servidor dela). Depois o histórico da conta é
  *   baixado e reproduzido com as mesmas regras (`replayEvents`), mantendo os mesmos ids.
+ * - O perfil de estudo (escolhas do onboarding) vai junto: guardado na conta ao terminar o
+ *   onboarding e a cada mudança, e trazido de volta ao entrar (services/profile).
  */
 import { AppState } from 'react-native';
 
@@ -21,6 +23,13 @@ import { type ServerEvent, useSync } from '@/store/sync';
 
 import { ApiError, authed, OfflineError, SessionExpiredError } from './api';
 import { apiEnabled } from './config';
+import {
+  applyingServerProfile,
+  profileRequest,
+  profileSnapshot,
+  type ServerUser,
+  settleProfile,
+} from './profile';
 import { type HistoryEvent, replayEvents } from './rewards';
 
 const BATCH = 100;
@@ -55,9 +64,42 @@ function rejected(batch: ServerEvent[], error: ApiError): string[] {
   return [...ids];
 }
 
+/** Falha de rede ou de sessão num envio: marca o estado e agenda outra tentativa. */
+function failed(error: unknown): FlushResult {
+  const sync = useSync.getState();
+  if (error instanceof SessionExpiredError) {
+    sync.setStatus('idle');
+    return 'expired';
+  }
+  const offline = error instanceof OfflineError;
+  sync.setStatus(offline ? 'offline' : 'error');
+  schedule(retryMs);
+  retryMs = Math.min(retryMs * 2, RETRY_MAX_MS);
+  return offline ? 'offline' : 'error';
+}
+
+/** Guarda o perfil de estudo na conta, se mudou desde o último envio. */
+async function sendProfile(): Promise<FlushResult | null> {
+  const sync = () => useSync.getState();
+  if (!useProfile.getState().onboarded || sync().profileSynced) return null;
+  const sent = profileSnapshot();
+  sync().setStatus('syncing');
+  try {
+    await authed('/api/v1/me/profile', { method: 'PUT', body: profileRequest() });
+  } catch (error) {
+    // Recusado pelo servidor nunca vai passar: não fica tentando para sempre.
+    if (!(error instanceof ApiError && error.status === 422)) return failed(error);
+  }
+  // Mudou durante o envio? Fica marcado para ir de novo.
+  sync().setProfileSynced(profileSnapshot() === sent);
+  return null;
+}
+
 async function send(): Promise<FlushResult> {
   const sync = () => useSync.getState();
   if (!apiEnabled() || !sync().ownerId) return 'done';
+  const profile = await sendProfile();
+  if (profile) return profile;
   let sent = false;
   while (sync().pending.length > 0) {
     const batch = sync().pending.slice(0, BATCH);
@@ -73,16 +115,13 @@ async function send(): Promise<FlushResult> {
         sync().remove(bad.length ? bad : batch.map((e) => e.id));
         continue;
       }
-      if (error instanceof SessionExpiredError) {
-        sync().setStatus('idle');
-        return 'expired';
-      }
-      const offline = error instanceof OfflineError;
-      sync().setStatus(offline ? 'offline' : 'error');
-      schedule(retryMs);
-      retryMs = Math.min(retryMs * 2, RETRY_MAX_MS);
-      return offline ? 'offline' : 'error';
+      return failed(error);
     }
+  }
+  if (!useSync.getState().profileSynced && useProfile.getState().onboarded) {
+    // O perfil mudou enquanto os eventos iam: manda de novo.
+    const again = await sendProfile();
+    if (again) return again;
   }
   retryMs = RETRY_MIN_MS;
   sync().setStatus('idle', sent ? new Date().toISOString() : undefined);
@@ -176,7 +215,8 @@ export async function restore(): Promise<boolean> {
  * Logo depois de entrar ou criar a conta (os tokens já estão guardados).
  * Nunca lança: a conta já está aberta, e o que falhar aqui é tentado de novo depois.
  */
-export async function connect(userId: string, { newAccount }: { newAccount: boolean }): Promise<void> {
+export async function connect(user: ServerUser, { newAccount }: { newAccount: boolean }): Promise<void> {
+  const userId = user.id;
   const { ownerId } = useSync.getState();
   if (ownerId && ownerId !== userId) {
     // Progresso de outra conta: já está no servidor dela e não se mistura com esta.
@@ -186,6 +226,8 @@ export async function connect(userId: string, { newAccount }: { newAccount: bool
     // Progresso de visitante neste aparelho: passa a ser desta conta.
     useSync.getState().enqueue(eventsFromActivities());
   }
+  // As escolhas do onboarding: as da conta valem aqui; sem elas, as deste aparelho vão para a conta.
+  settleProfile(user, ownerId);
   useSync.getState().setOwner(userId);
   const result = await flush();
   if (newAccount) return;
@@ -221,10 +263,11 @@ export function startSync(): () => void {
   const stopQueue = useSync.subscribe((s, prev) => {
     if (s.pending.length > prev.pending.length) schedule(DEBOUNCE_MS);
   });
-  const stopProfile = useProfile.subscribe((s, prev) => {
-    if (s.ageGroup !== prev.ageGroup && useSync.getState().ownerId) {
-      authed('/api/v1/me', { method: 'PATCH', body: { age_group: s.ageGroup } }).catch(() => undefined);
-    }
+  // Terminou o onboarding ou mudou o perfil depois: vai para a conta.
+  const stopProfile = useProfile.subscribe((s) => {
+    if (applyingServerProfile() || !s.onboarded || !useSync.getState().ownerId) return;
+    useSync.getState().setProfileSynced(false);
+    schedule(DEBOUNCE_MS);
   });
   const appState = AppState.addEventListener('change', (state) => {
     if (state === 'active') void resume();

@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
+from ..db import utcnow
 from ..deps import (
     LimiterDep,
     PasswordsDep,
@@ -43,6 +44,9 @@ async def signup(
     # Argon2id é pesado de propósito: roda fora do laço de eventos para não travar a API.
     password_hash = await run_in_threadpool(passwords.hash, body.password)
     user = User(email=email, name=body.name.strip(), password_hash=password_hash, age_group=body.age_group)
+    if body.profile is not None:
+        user.profile = body.profile.model_dump()
+        user.onboarded_at = utcnow()
     session.add(user)
     try:
         await session.flush()
