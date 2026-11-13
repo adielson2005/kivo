@@ -82,6 +82,11 @@ jobs:
           items=$(curl -fsS http://127.0.0.1:8099/api/v1/content/catalog | python -c "import sys, json; print(len(json.load(sys.stdin)['items']))")
           echo "itens publicados: $items"
           test "$items" -gt 100
+          # Voz do app: o modelo veio na imagem e fala português (MP3 de verdade).
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8099/api/v1/speech/status | grep -q '"available":true' && break; sleep 2; done
+          curl -fsS http://127.0.0.1:8099/api/v1/speech/status
+          curl -fsS -o fala.mp3 "http://127.0.0.1:8099/api/v1/speech?text=Ol%C3%A1%2C%20eu%20sou%20o%20Kivo."
+          python -c "import sys; d = open('fala.mp3', 'rb').read(); print('mp3:', len(d), 'bytes'); sys.exit(0 if len(d) > 5000 and (d[:3] == b'ID3' or d[0] == 0xFF) else 1)"
       - name: Registro da API (se a imagem falhar)
         if: failure()
         run: docker logs kivo-api || true

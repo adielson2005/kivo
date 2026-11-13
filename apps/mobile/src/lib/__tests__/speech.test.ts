@@ -1,7 +1,9 @@
 import * as Speech from 'expo-speech';
 
+import { setApiUrl } from '@/services/config';
 import { usePreferences } from '@/store/preferences';
 
+import { resetServerVoiceForTests } from '../serverVoice';
 import { resetVoicesForTests, speak, stopSpeaking } from '../speech';
 
 const speakMock = Speech.speak as jest.Mock;
@@ -85,5 +87,114 @@ describe('leitura em voz alta', () => {
     options(0).onStopped();
     expect(first).toHaveBeenCalledTimes(1);
     stopSpeaking();
+  });
+});
+
+describe('voz do servidor (português igual em todos os sistemas)', () => {
+  type FakePlayer = {
+    source: { uri: string };
+    rate: number;
+    play: jest.Mock;
+    remove: jest.Mock;
+    emit: (status: Record<string, unknown>) => void;
+  };
+  const audio = jest.requireMock('expo-audio') as { createAudioPlayer: jest.Mock; __players: FakePlayer[] };
+  const realFetch = globalThis.fetch;
+  let statusCalls = 0;
+  let available = true;
+
+  const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const texts = () => audio.__players.map((p) => new URL(p.source.uri).searchParams.get('text'));
+
+  beforeEach(() => {
+    resetServerVoiceForTests();
+    audio.__players.length = 0;
+    audio.createAudioPlayer.mockClear();
+    statusCalls = 0;
+    available = true;
+    globalThis.fetch = jest.fn(async () => {
+      statusCalls += 1;
+      return { ok: true, json: async () => ({ available, voice: 'pm_alex', max_chars: 300 }) };
+    }) as unknown as typeof fetch;
+    setApiUrl('http://api.test');
+  });
+
+  afterAll(() => {
+    globalThis.fetch = realFetch;
+    setApiUrl(null);
+  });
+
+  it('toca os trechos em ordem, adiantando o próximo, sem usar a voz do aparelho', async () => {
+    const onEnd = jest.fn();
+    usePreferences.setState({ voiceSpeed: 1.15 });
+    await speak('Primeira frase. '.repeat(14) + 'Segunda parte, no fim.', 'pt-BR', onEnd);
+    await flushPromises();
+
+    const [first] = audio.__players;
+    expect(first.source.uri).toMatch(/^http:\/\/api\.test\/api\/v1\/speech\?text=/);
+    expect(first.rate).toBe(1.15);
+    first.emit({ isLoaded: true });
+    expect(first.play).toHaveBeenCalled();
+    expect(audio.__players).toHaveLength(2); // o segundo já está sendo preparado
+
+    const second = audio.__players[1];
+    second.emit({ isLoaded: true }); // pronto antes da hora: espera a vez
+    expect(second.play).not.toHaveBeenCalled();
+    first.emit({ didJustFinish: true });
+    expect(first.remove).toHaveBeenCalled();
+    expect(second.play).toHaveBeenCalled();
+
+    second.emit({ didJustFinish: true });
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(texts().join(' ')).toContain('Segunda parte, no fim.');
+    expect(Speech.speak).not.toHaveBeenCalled();
+  });
+
+  it('outros idiomas continuam com a voz do aparelho', async () => {
+    await speak('Algorithm', 'en-US');
+    expect(audio.createAudioPlayer).not.toHaveBeenCalled();
+    expect(options(0)).toMatchObject({ language: 'en-US', voice: 'en-us-x-sfg-local' });
+  });
+
+  it('voz do servidor desligada: usa a do aparelho, e pergunta uma vez só', async () => {
+    available = false;
+    await speak('Oi.', 'pt-BR');
+    await speak('De novo.', 'pt-BR');
+    expect(audio.createAudioPlayer).not.toHaveBeenCalled();
+    expect(speakMock).toHaveBeenCalledTimes(2);
+    expect(statusCalls).toBe(1);
+  });
+
+  it('o servidor falhou no meio: o resto sai na voz do aparelho, sem silêncio', async () => {
+    const onEnd = jest.fn();
+    await speak('Uma frase. '.repeat(30), 'pt-BR', onEnd);
+    await flushPromises();
+    const [first] = audio.__players;
+    first.emit({ isLoaded: true });
+    first.emit({ didJustFinish: true });
+    audio.__players[1].emit({ error: 'HTTP 500' });
+    await flushPromises();
+
+    expect(speakMock).toHaveBeenCalled();
+    expect(String(speakMock.mock.calls[0][0])).toContain('Uma frase.');
+    // Depois de falhar, o servidor descansa: a próxima fala nem tenta.
+    speakMock.mockClear();
+    await speak('Outra.', 'pt-BR');
+    expect(audio.__players).toHaveLength(2);
+    expect(speakMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('parar (ou outra fala começar) encerra a voz do servidor e libera os players', async () => {
+    const onEnd = jest.fn();
+    await speak('Primeira.', 'pt-BR', onEnd);
+    await flushPromises();
+    const [first] = audio.__players;
+    first.emit({ isLoaded: true });
+
+    stopSpeaking();
+    expect(first.remove).toHaveBeenCalled();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    first.emit({ didJustFinish: true }); // evento atrasado não faz nada
+    expect(onEnd).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,6 +1,7 @@
 """Configuração por variáveis de ambiente (prefixo KIVO_). Ver .env.example."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator, model_validator
@@ -39,6 +40,16 @@ class Settings(BaseSettings):
     login_window_seconds: int = Field(300, ge=1)
 
     max_events_per_request: int = Field(100, ge=1, le=500)
+
+    # Voz do app em português (leitura em voz alta), gerada aqui com o modelo Kokoro.
+    # Sem a pasta do modelo, /speech responde 503 e o app usa a voz do aparelho.
+    tts_model_dir: Path | None = None
+    #: Vozes do Kokoro em português: pm_alex e pm_santa (masculinas), pf_dora (feminina).
+    tts_voice: str = "pm_alex"
+    tts_speed: float = Field(1.0, ge=0.5, le=2.0)
+    tts_max_chars: int = Field(300, ge=20, le=1000)
+    #: Trechos novos (fora do cache) que um mesmo IP pode pedir por minuto.
+    tts_new_per_minute: int = Field(30, ge=1)
 
     @field_validator("database_url")
     @classmethod

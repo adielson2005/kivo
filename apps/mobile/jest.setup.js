@@ -18,6 +18,41 @@ jest.mock('expo-speech', () => ({
   ),
 }));
 
+// Áudio (voz do servidor): players de mentira; os testes disparam os eventos com `emit`.
+jest.mock('expo-audio', () => {
+  const players = [];
+  const createAudioPlayer = jest.fn((source) => {
+    const listeners = [];
+    const player = {
+      source,
+      isLoaded: false,
+      playing: false,
+      rate: 1,
+      addListener: jest.fn((_event, cb) => {
+        listeners.push(cb);
+        return { remove: () => undefined };
+      }),
+      play: jest.fn(() => {
+        player.playing = true;
+      }),
+      pause: jest.fn(() => {
+        player.playing = false;
+      }),
+      remove: jest.fn(),
+      setPlaybackRate: jest.fn((rate) => {
+        player.rate = rate;
+      }),
+      emit: (status) => {
+        if ('isLoaded' in status) player.isLoaded = status.isLoaded;
+        for (const cb of listeners) cb({ didJustFinish: false, error: null, isLoaded: player.isLoaded, ...status });
+      },
+    };
+    players.push(player);
+    return player;
+  });
+  return { createAudioPlayer, setAudioModeAsync: jest.fn(() => Promise.resolve()), __players: players };
+});
+
 // Cofre do aparelho (tokens): nos testes, um mapa em memória.
 jest.mock('expo-secure-store', () => {
   const vault = new Map();

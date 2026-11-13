@@ -6,6 +6,7 @@ Aplicação FastAPI. Para rodar:
 A documentação interativa fica em /docs.
 """
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -19,8 +20,9 @@ from . import __version__, catalog
 from .config import Settings, get_settings
 from .db import make_engine, make_sessionmaker
 from .ratelimit import LoginLimiter
-from .routers import admin, auth, content, health, me, progress
+from .routers import admin, auth, content, health, me, progress, speech
 from .security import Passwords
+from .speech import SpeechService, make_speech_engine
 
 API_PREFIX = "/api/v1"
 
@@ -45,6 +47,19 @@ async def warn_if_catalog_is_empty(sessionmaker: async_sessionmaker[AsyncSession
         )
 
 
+async def load_voice(service: SpeechService) -> None:
+    """Carrega o modelo de voz por trás, ao subir: a primeira fala não espera por ele."""
+    if service.engine is None:
+        logger.info("Voz do servidor desligada (sem KIVO_TTS_MODEL_DIR): o app usa a voz do aparelho.")
+        return
+    try:
+        await asyncio.to_thread(service.engine.load)
+        logger.info("Voz do servidor pronta: %s.", service.engine.voice)
+    except Exception:
+        logger.exception("Não deu para carregar o modelo de voz; o app vai usar a voz do aparelho.")
+        service.engine = None
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or get_settings()
     engine = make_engine(config.database_url)
@@ -52,7 +67,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await warn_if_catalog_is_empty(app.state.sessionmaker)
+        warm = asyncio.create_task(load_voice(app.state.speech))
         yield
+        warm.cancel()
         await engine.dispose()
 
     app = FastAPI(
@@ -66,6 +83,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.sessionmaker = make_sessionmaker(engine)
     app.state.passwords = Passwords(config)
     app.state.login_limiter = LoginLimiter(config.login_max_attempts, config.login_window_seconds)
+    app.state.speech = SpeechService(make_speech_engine(config))
+    app.state.speech_limiter = LoginLimiter(config.tts_new_per_minute, 60)
 
     app.add_middleware(
         CORSMiddleware,
@@ -89,6 +108,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     app.include_router(health.router)
-    for module in (auth, me, progress, content, admin):
+    for module in (auth, me, progress, content, admin, speech):
         app.include_router(module.router, prefix=API_PREFIX)
     return app

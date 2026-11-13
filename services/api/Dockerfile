@@ -9,10 +9,24 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
 
+# Voz do app em português (Kokoro, licença Apache 2.0): o modelo vem na imagem, conferido
+# pelo SHA-256. Para uma imagem sem voz (menor), construa com --build-arg KIVO_TTS=0; o app
+# então usa a voz do aparelho.
+ARG KIVO_TTS=1
+ARG TTS_BASE=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+ARG TTS_MODEL_SHA256=6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb
+ARG TTS_VOICES_SHA256=bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d
+RUN mkdir -p /opt/voice \
+    && if [ "$KIVO_TTS" = "1" ]; then \
+      python -c "import sys, urllib.request as u; [u.urlretrieve(f'{sys.argv[1]}/{n}', f'/opt/voice/{n}') for n in ('kokoro-v1.0.int8.onnx', 'voices-v1.0.bin')]" "$TTS_BASE" \
+      && echo "$TTS_MODEL_SHA256  /opt/voice/kokoro-v1.0.int8.onnx" | sha256sum -c - \
+      && echo "$TTS_VOICES_SHA256  /opt/voice/voices-v1.0.bin" | sha256sum -c - ; \
+    fi
+
 # Dependências primeiro (camada reaproveitada enquanto o pyproject não muda).
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install .
+RUN if [ "$KIVO_TTS" = "1" ]; then pip install ".[tts]"; else pip install .; fi
 
 COPY alembic.ini ./
 COPY migrations ./migrations
@@ -21,8 +35,10 @@ RUN chmod +x docker-entrypoint.sh \
     && useradd --create-home --uid 10001 kivo
 USER kivo
 
+# Sem o modelo (KIVO_TTS=0) a pasta fica vazia: a API sobe com a voz desligada.
 ENV KIVO_ENV=prod \
-    PORT=8000
+    PORT=8000 \
+    KIVO_TTS_MODEL_DIR=/opt/voice
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

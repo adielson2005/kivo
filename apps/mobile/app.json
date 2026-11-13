@@ -39,6 +39,14 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 80
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
       ]
     ],
     "experiments": {

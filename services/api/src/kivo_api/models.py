@@ -10,6 +10,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     UniqueConstraint,
     Uuid,
@@ -159,3 +160,16 @@ class AuditEntry(Base):
     target_type: Mapped[str] = mapped_column(String(32))
     target_id: Mapped[str] = mapped_column(String(160))
     details: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+
+
+class SpeechAudio(Base):
+    """Áudio já gerado da voz do app (speech.py), por voz + velocidade + texto."""
+
+    __tablename__ = "speech_audio"
+
+    #: SHA-256 de voz, velocidade e texto.
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    voice: Mapped[str] = mapped_column(String(32))
+    text: Mapped[str] = mapped_column(String(1000))
+    audio: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())

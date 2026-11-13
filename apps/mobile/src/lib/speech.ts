@@ -4,14 +4,17 @@ import { AppState } from 'react-native';
 
 import { usePreferences } from '@/store/preferences';
 
+import { playServerVoice, type ServerPlayback, serverVoiceReady } from './serverVoice';
 import { chunks, pickVoice, speakable, type SpeechLang, VOICE_PROFILES } from './voices';
 
 /**
- * Leitura em voz alta com o leitor do próprio aparelho/navegador (sem rede e sem custo).
- * Ajuda quem tem dislexia, baixa visão, cansa lendo ou aprende melhor ouvindo.
+ * Leitura em voz alta. Ajuda quem tem dislexia, baixa visão, cansa lendo ou aprende
+ * melhor ouvindo.
  *
- * - Uma voz fixa por idioma (lib/voices): todo o app fala com a mesma voz em português, a
- *   mesma em inglês, e assim por diante.
+ * - Português, com a API: a voz neural do servidor (lib/serverVoice), igual em todos os
+ *   sistemas. Sem API, sem internet ou se o servidor falhar: a voz do aparelho.
+ * - Outros idiomas: o leitor do próprio aparelho/navegador, com uma voz fixa por idioma
+ *   (lib/voices).
  * - Um trecho por vez; sai da tela ou o app vai para o fundo, a leitura para.
  * - No iOS, a voz abaixa a música de outro app em vez de cortá-la.
  */
@@ -73,9 +76,19 @@ export function resetVoicesForTests() {
 /** Cada nova fala ganha um número; uma fala interrompida antes de começar não começa mais. */
 let current = 0;
 
+/** Tamanho dos trechos da voz do servidor (a API aceita até 300 caracteres). */
+const SERVER_CHUNK = 220;
+const SERVER_FIRST_CHUNK = 80;
+
+/** A fala da voz do servidor em andamento, se houver. */
+let playback: ServerPlayback | null = null;
+
 /** Para qualquer leitura em andamento. */
 export function stopSpeaking() {
   current += 1;
+  const active = playback;
+  playback = null;
+  active?.stop();
   void Speech.stop();
 }
 
@@ -93,11 +106,30 @@ export async function speak(text: string, lang: SpeechLang, onEnd: () => void = 
     onEnd();
   };
 
+  const clean = speakable(text, lang);
+  const parts = chunks(clean);
+  if (!parts.length) return end();
+  const speed = usePreferences.getState().voiceSpeed;
+
+  if (lang === 'pt-BR' && (await serverVoiceReady())) {
+    if (mine !== current) return end();
+    // Primeiro trecho curto: fica pronto rápido no servidor e a fala começa logo.
+    const serverParts = chunks(clean, SERVER_CHUNK, SERVER_FIRST_CHUNK);
+    playback = playServerVoice(serverParts, speed, (result) => {
+      playback = null;
+      if (result.kind !== 'failed' || mine !== current) return end();
+      // O servidor falhou no meio: o resto sai com a voz do aparelho, sem silêncio.
+      void speakOnDevice(serverParts.slice(result.failedAt), lang, mine, end);
+    });
+    return;
+  }
+  await speakOnDevice(parts, lang, mine, end);
+}
+
+/** Fala os trechos com o leitor do aparelho, na voz fixa do idioma. */
+async function speakOnDevice(parts: string[], lang: SpeechLang, mine: number, end: () => void) {
   const voice = await voiceFor(lang);
   if (mine !== current) return end(); // outra fala começou enquanto a voz carregava
-
-  const parts = chunks(speakable(text, lang));
-  if (!parts.length) return end();
   const { rate, pitch } = VOICE_PROFILES[lang];
   const speed = usePreferences.getState().voiceSpeed;
   parts.forEach((part, i) => {

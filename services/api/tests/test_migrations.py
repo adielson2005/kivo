@@ -23,7 +23,7 @@ from kivo_api import models  # noqa: F401 — registra as tabelas
 from kivo_api.db import Base, make_engine
 
 API_DIR = Path(__file__).resolve().parents[1]
-TABLES = {"users", "refresh_tokens", "progress_events"}
+TABLES = {"users", "refresh_tokens", "progress_events", "speech_audio"}
 
 
 @pytest.fixture

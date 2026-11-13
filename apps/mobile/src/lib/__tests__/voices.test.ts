@@ -75,3 +75,14 @@ describe('texto para ouvir', () => {
     expect(chunks('')).toEqual([]);
   });
 });
+
+describe('primeiro trecho curto (a voz do servidor começa logo)', () => {
+  it('o primeiro trecho respeita o limite menor; os outros, o normal', () => {
+    const text = 'Variável é uma caixinha com nome, que guarda um valor para usar depois. ' + 'Outra frase longa, com vírgulas e mais palavras para preencher o trecho. '.repeat(5);
+    const parts = chunks(text, 220, 80);
+    expect(parts[0].length).toBeLessThanOrEqual(80);
+    expect(parts.slice(1).every((p) => p.length <= 220)).toBe(true);
+    expect(parts.some((p) => p.length > 80)).toBe(true);
+    expect(parts.join(' ').replace(/\s+/g, ' ')).toBe(text.trim().replace(/\s+/g, ' '));
+  });
+});

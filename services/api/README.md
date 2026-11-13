@@ -56,6 +56,8 @@ KIVO_TEST_DATABASE_URL=postgresql+asyncpg://kivo:kivo@localhost:5432/kivo_test p
 | `POST /auth/refresh` | Troca o token de renovação por um par novo (rotação; reuso derruba a sessão) |
 | `POST /auth/logout` | Encerra a sessão daquele aparelho |
 | `GET` / `PATCH /me` | Perfil (nome e faixa etária). Traz também `profile` e `onboarded` |
+| `GET /speech?text=…` | Voz do app: o trecho em português como MP3 (voz neural Kokoro), igual em todos os sistemas. Aberto, como o conteúdo; gerado uma vez e guardado no banco, depois sai na hora. Limite de trechos novos por IP |
+| `GET /speech/status` | A voz do servidor está ligada? (sem o modelo, o app usa a voz do aparelho) |
 | `PUT /me/profile` | Guarda as escolhas do onboarding (apelido, faixa etária, nível, objetivo, interesses, meta diária, diagnóstico). O login devolve tudo de volta, e o app não pede o onboarding outra vez. O cadastro também aceita `profile`, para quem fez o onboarding como visitante |
 | `DELETE /me` | Exclui a conta e todo o progresso; pede a senha de novo |
 | `POST /progress/events` | Eventos de aprendizagem em lote, idempotentes; devolve o XP de cada um e o resumo |
@@ -92,6 +94,16 @@ Exemplo de evento (o XP **não** vai no corpo; se for, é ignorado):
 No Desafio Relâmpago (`ref_id` `lightning:<rodada>`), o evento também leva `total` (perguntas da rodada): o XP é proporcional aos acertos e zero abaixo de 60%, como no app.
 
 O `ref_id` precisa existir no catálogo e estar publicado; senão o evento fica guardado, mas vale 0 XP. O XP-base da fase e o número de perguntas da rodada vêm do catálogo — os valores enviados pelo app não decidem nada.
+
+## Voz do app
+
+A leitura em voz alta em português usa o modelo [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (licença Apache 2.0) rodando na própria API, pelo [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx): o mesmo áudio no computador, no Android e no iPhone, sem mandar texto para serviços de fora.
+
+- A imagem Docker já baixa o modelo (`kokoro-v1.0.int8.onnx` e `voices-v1.0.bin`, ~115 MB, conferidos pelo SHA-256) e instala o extra `tts`. Para uma imagem sem voz: `docker build --build-arg KIVO_TTS=0 .`
+- Local: `pip install -e ".[tts]"`, baixe os dois arquivos de `https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0` numa pasta e aponte `KIVO_TTS_MODEL_DIR` para ela.
+- Voz: `KIVO_TTS_VOICE` (`pm_alex`, `pm_santa` ou `pf_dora`). Trocar a voz gera áudios novos (o cache é por voz).
+- Custo: ~310 MB de RAM com o modelo carregado. Gerar leva mais ou menos o tempo da própria fala num processador comum; num plano com CPU fraca, a primeira vez de cada trecho demora mais. Tudo o que já foi gerado sai do banco na hora.
+- Teste com o modelo de verdade: `KIVO_TEST_TTS_MODEL_DIR=<pasta> pytest tests/test_speech.py`.
 
 ## Perfis e painel
 

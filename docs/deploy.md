@@ -34,6 +34,8 @@ O arquivo [`render.yaml`](../render.yaml) descreve banco, API, painel e app web.
 
 5. Confira: `https://kivo-api.onrender.com/health` responde `{"status":"ok"}` e `/health/db` confirma o banco.
 
+> **Voz do app:** a imagem traz o modelo de voz (Kokoro) e a API usa ~310 MB de RAM com ele — cabe nos 512 MB do plano gratuito, mas com pouca folga. Na CPU fraca do plano gratuito, a primeira vez de cada trecho demora vários segundos (depois sai do banco na hora); com o servidor lento ou fora, o app usa a voz do aparelho. Para a voz responder rápido, use um plano com mais CPU. Imagem sem voz: `--build-arg KIVO_TTS=0`.
+>
 > O plano gratuito do Render "dorme" sem uso (a primeira visita demora ~1 min) e o banco gratuito expira depois de um tempo. Para uso real, troque `plan: free` por um plano pago no `render.yaml`.
 
 ## Outras combinações
@@ -61,6 +63,7 @@ O arquivo [`render.yaml`](../render.yaml) descreve banco, API, painel e app web.
 | `KIVO_CORS_ORIGINS` | para o app web | Lista JSON dos endereços que chamam a API pelo navegador: o app web. O painel não precisa (chama pelo servidor). |
 | `PORT` | não | Porta (os provedores definem sozinhos; padrão 8000). |
 | `WEB_CONCURRENCY` | não | Processos do uvicorn (padrão 1). Com mais de 1, o limite de tentativas de senha passa a valer por processo — ver `services/api/README.md`. |
+| `KIVO_TTS_VOICE` | não | Voz do app em português: `pm_alex` (padrão), `pm_santa` ou `pf_dora`. O modelo já vem na imagem (`KIVO_TTS_MODEL_DIR=/opt/voice`). |
 | `FORWARDED_ALLOW_IPS` | não | Em quem confiar para o IP real (`X-Forwarded-For`). Padrão `*`, para quando só o proxy do provedor alcança a API. |
 
 ### Painel

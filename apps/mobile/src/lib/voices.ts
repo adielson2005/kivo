@@ -137,26 +137,29 @@ export function speakable(text: string, lang: SpeechLang = 'pt-BR'): string {
 /**
  * Divide em trechos curtos, nas pausas naturais (fim de frase, depois vírgula). Trechos
  * longos fazem alguns navegadores cortarem a fala no meio, e o Android tem limite de tamanho.
+ * `firstMax` deixa o primeiro trecho menor: na voz do servidor, ele fica pronto mais rápido
+ * e a fala começa logo, enquanto o resto é preparado.
  */
-export function chunks(text: string, max = 220): string[] {
+export function chunks(text: string, max = 220, firstMax = max): string[] {
   const sentences = text.match(/[^.!?;:]+[.!?;:]*\s*/g) ?? [];
   const out: string[] = [];
   let current = '';
+  const limit = () => (out.length === 0 ? firstMax : max);
   const push = (piece: string) => {
-    if ((current + piece).trim().length > max && current.trim()) {
+    if ((current + piece).trim().length > limit() && current.trim()) {
       out.push(current.trim());
       current = '';
     }
     current += piece;
   };
   for (const sentence of sentences) {
-    if (sentence.trim().length <= max) {
+    if (sentence.trim().length <= limit()) {
       push(sentence);
       continue;
     }
     // Frase muito longa: quebra nas vírgulas e, se ainda precisar, entre palavras.
     for (const part of sentence.match(/[^,]+,?\s*/g) ?? []) {
-      if (part.trim().length <= max) push(part);
+      if (part.trim().length <= limit()) push(part);
       else for (const word of part.trim().split(' ')) push(`${word} `);
     }
   }
