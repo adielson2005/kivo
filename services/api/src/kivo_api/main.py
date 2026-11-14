@@ -13,6 +13,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -20,7 +22,7 @@ from . import __version__, catalog
 from .config import Settings, get_settings
 from .db import make_engine, make_sessionmaker
 from .ratelimit import LoginLimiter
-from .routers import admin, auth, content, health, me, progress, speech
+from .routers import admin, auth, content, health, me, meta, progress, speech
 from .security import Passwords
 from .speech import SpeechService, make_speech_engine
 
@@ -77,6 +79,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=__version__,
         description="Contas, sessões, progresso e XP do Kivo Lab. O servidor é a fonte de verdade do XP.",
         lifespan=lifespan,
+        # Num servidor de teste ou produção, o mapa da API não fica aberto a qualquer um.
+        docs_url="/docs" if config.show_docs else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if config.show_docs else None,
     )
     app.state.settings = config
     app.state.engine = engine
@@ -98,7 +104,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def security_headers(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
+        # Corpo grande demais é recusado antes de ser lido (proteção contra abuso de memória).
+        length = request.headers.get("content-length")
+        if length is not None and (not length.isdigit() or int(length) > config.max_body_bytes):
+            return JSONResponse({"detail": {"message": "Requisição grande demais."}}, status_code=413)
         response = await call_next(request)
+        if config.deployed:
+            # Só HTTPS daqui em diante (o provedor termina o TLS na frente da API).
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "no-referrer")
         response.headers.setdefault("X-Frame-Options", "DENY")
@@ -107,7 +120,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             response.headers.setdefault("Cache-Control", "no-store")
         return response
 
+    if config.allowed_hosts:
+        # Recusa chamadas com outro Host (proteção contra DNS rebinding e cabeçalho forjado).
+        app.add_middleware(
+            TrustedHostMiddleware, allowed_hosts=[*config.allowed_hosts, "127.0.0.1", "localhost"]
+        )
+
     app.include_router(health.router)
-    for module in (auth, me, progress, content, admin, speech):
+    for module in (auth, me, progress, content, admin, speech, meta):
         app.include_router(module.router, prefix=API_PREFIX)
     return app

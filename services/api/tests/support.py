@@ -10,6 +10,7 @@ from sqlalchemy import update
 
 from kivo_api.config import Settings
 from kivo_api.db import utcnow
+from kivo_api.legal import TERMS_VERSION
 from kivo_api.models import ContentItem, User
 
 API = "/api/v1"
@@ -40,7 +41,13 @@ async def signup(
     password: str = PASSWORD,
     profile: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    payload: dict[str, Any] = {"name": name, "email": email, "password": password}
+    payload: dict[str, Any] = {
+        "name": name,
+        "email": email,
+        "password": password,
+        "accept_terms": True,
+        "terms_version": TERMS_VERSION,
+    }
     if profile is not None:
         payload["profile"] = profile
     response = await client.post(f"{API}/auth/signup", json=payload)

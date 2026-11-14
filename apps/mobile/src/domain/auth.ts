@@ -6,7 +6,11 @@
 
 export type AuthMode = 'signin' | 'signup';
 export type AuthField = 'name' | 'email' | 'password';
-export type FieldErrors = Partial<Record<AuthField, string>>;
+/** `terms`: a caixinha dos Termos e da Política (só no cadastro). */
+export type FieldErrors = Partial<Record<AuthField | 'terms', string>>;
+
+/** A mesma frase da API (services/api/src/kivo_api/routers/auth.py). */
+export const TERMS_REQUIRED = 'Para criar a conta, marque que leu e aceita os Termos de Uso e a Política de Privacidade.';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -84,7 +88,10 @@ export function passwordError(password: string, mode: AuthMode): string | null {
 }
 
 /** Erros por campo; objeto vazio = pode enviar. */
-export function validateAuth(mode: AuthMode, fields: { name?: string; email: string; password: string }): FieldErrors {
+export function validateAuth(
+  mode: AuthMode,
+  fields: { name?: string; email: string; password: string; acceptTerms?: boolean },
+): FieldErrors {
   const errors: FieldErrors = {};
   if (mode === 'signup') {
     const n = nameError(fields.name ?? '');
@@ -94,6 +101,7 @@ export function validateAuth(mode: AuthMode, fields: { name?: string; email: str
   if (e) errors.email = e;
   const p = passwordError(fields.password, mode);
   if (p) errors.password = p;
+  if (mode === 'signup' && !fields.acceptTerms) errors.terms = TERMS_REQUIRED;
   return errors;
 }
 

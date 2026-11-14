@@ -114,7 +114,7 @@ describe('voz do servidor (português igual em todos os sistemas)', () => {
     available = true;
     globalThis.fetch = jest.fn(async () => {
       statusCalls += 1;
-      return { ok: true, json: async () => ({ available, voice: 'pm_alex', max_chars: 300 }) };
+      return { ok: true, json: async () => ({ available, voice: 'pf_dora', max_chars: 300 }) };
     }) as unknown as typeof fetch;
     setApiUrl('http://api.test');
   });

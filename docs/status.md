@@ -92,6 +92,7 @@ Com a API configurada, o que é publicado no painel aparece no app (ADR 0013): o
 
 - **Android e iOS nativos**: esta máquina não tem Android SDK, Java ou Xcode. Nada foi executado em emulador ou aparelho. Próximo passo: `pnpm mobile` com Expo Go ou um development build.
 - Leitores de tela reais (TalkBack/VoiceOver). Os rótulos e papéis acessíveis estão no código, mas não foram ouvidos.
+- LGPD (2026-11-13): caixinha obrigatória dos Termos e da Política no cadastro, autorização do responsável para crianças, área Privacidade e dados com download dos dados, aceite de versão nova. Conferido no site exportado (com CSP) contra a API local: cadastro, onboarding, ajuste e favorito salvos no banco, download sem senha, entrar num navegador limpo traz tudo de volta. Textos jurídicos ainda sem revisão profissional; contato do encarregado a preencher.
 - Voz do servidor (português): conferida no Chrome com a API local — o "Ouvir" toca o MP3 da API em trechos e o botão volta ao fim; num trecho novo, a fala começou em ~6,6 s neste computador; do cache, em ~1,8 s. Não ouvida em Android/iOS (precisa de um APK novo, com `expo-audio`). A imagem Docker com o modelo é construída e testada no CI.
 - A voz do botão "Ouvir" em aparelhos reais (Android/iOS): a escolha da voz foi testada com as listas de vozes típicas de cada sistema, mas não num aparelho. No Chrome (Windows) foi conferida a voz escolhida para cada idioma (as do Google, uma por idioma); o áudio em si não foi ouvido.
 - Teste com pessoas com dislexia, TDAH ou outras dificuldades de aprendizagem (ADR 0008).

@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { BrandSplash } from '@/components/brand/BrandSplash';
+import { ConsentUpdate } from '@/components/legal/ConsentUpdate';
 import { ToastHost } from '@/components/ui/ToastHost';
 import { startCatalogSync } from '@/services/catalog';
 import { startSync } from '@/services/sync';
@@ -96,6 +97,7 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="dictionary/[id]" />
           <Stack.Screen name="missions" />
           <Stack.Screen name="parents" />
+          <Stack.Screen name="privacy" />
           <Stack.Screen name="plans" />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && !onboarded}>
@@ -105,8 +107,11 @@ function AppShell({ ready }: { ready: boolean }) {
         <Stack.Protected guard={!signedIn || session.kind === 'guest'}>
           <Stack.Screen name="login" options={{ animation: 'fade' }} />
         </Stack.Protected>
+        {/* Termos e Política: abertos para todos, inclusive antes de criar a conta. */}
+        <Stack.Screen name="legal/[doc]" />
       </Stack>
       <ToastHost />
+      <ConsentUpdate />
     </NavThemeProvider>
   );
 }

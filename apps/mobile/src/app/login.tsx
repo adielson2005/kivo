@@ -22,6 +22,7 @@ import { PasswordMeter } from '@/components/auth/PasswordMeter';
 import { KivoLogo } from '@/components/brand/Logo';
 import { MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
+import { CheckRow, InlineLink } from '@/components/ui/CheckRow';
 import { IconButton } from '@/components/ui/IconButton';
 import { TextLink } from '@/components/ui/Section';
 import { Sheet } from '@/components/ui/Sheet';
@@ -74,6 +75,8 @@ export default function LoginScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  /** A caixinha do cadastro: leu e aceita os Termos de Uso e a Política de Privacidade. */
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [focus, setFocus] = useState<Field | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -173,7 +176,7 @@ export default function LoginScreen() {
 
   const submit = async () => {
     if (status !== 'idle') return;
-    const found = validateAuth(mode, { name, email, password });
+    const found = validateAuth(mode, { name, email, password, acceptTerms });
     if (Object.keys(found).length) {
       setErrors(found);
       haptic.error();
@@ -187,7 +190,7 @@ export default function LoginScreen() {
     useSession.getState().clearNotice();
     setStatus('loading');
     Keyboard.dismiss();
-    const result = signup ? await auth.signUp({ name, email, password }) : await auth.signIn({ email, password });
+    const result = signup ? await auth.signUp({ name, email, password, acceptTerms }) : await auth.signIn({ email, password });
     if (!result.ok) {
       setStatus('idle');
       setErrors(result.errors);
@@ -360,7 +363,7 @@ export default function LoginScreen() {
               {signup && password ? <PasswordMeter strength={passwordStrength(password)} /> : null}
               {signup ? (
                 <Text variant="small" color="textMuted">
-                  Tem menos de 13 anos? Crie a conta junto com um responsável.
+                  Tem até 12 anos? Crie a conta junto com um responsável.
                 </Text>
               ) : (
                 <View style={styles.forgot}>
@@ -374,6 +377,26 @@ export default function LoginScreen() {
                 </View>
               )}
             </Animated.View>
+
+            {signup ? (
+              <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(260)} layout={flow}>
+                <CheckRow
+                  checked={acceptTerms}
+                  onChange={(v) => {
+                    setAcceptTerms(v);
+                    if (v && errors.terms) setErrors(({ terms: _done, ...rest }) => rest);
+                  }}
+                  accessibilityLabel="Li e aceito os Termos de Uso e a Política de Privacidade"
+                  error={errors.terms}
+                  testID="login-terms">
+                  {'Li e aceito os '}
+                  <InlineLink label="Termos de Uso" onPress={() => router.push('/legal/terms')} testID="login-terms-link" />
+                  {' e a '}
+                  <InlineLink label="Política de Privacidade" onPress={() => router.push('/legal/privacy')} testID="login-privacy-link" />
+                  {', inclusive sobre como meus dados são usados.'}
+                </CheckRow>
+              </Animated.View>
+            ) : null}
 
             <Animated.View layout={flow} style={styles.actions}>
               {formError ? (
@@ -406,9 +429,6 @@ export default function LoginScreen() {
           </View>
         </Animated.View>
 
-        <Text variant="small" color="textSubtle" align="center" style={styles.footnote}>
-          Fundamentos grátis para sempre. A senha fica protegida e nunca é guardada neste aparelho.
-        </Text>
       </ScrollView>
 
       <ResetSheet key={resetKey} visible={resetOpen} initialEmail={email} onClose={() => setResetOpen(false)} />
@@ -498,5 +518,4 @@ const styles = StyleSheet.create({
   or: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   line: { flex: 1, height: StyleSheet.hairlineWidth },
   notice: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md, borderWidth: 1 },
-  footnote: { marginTop: space.xl, maxWidth: 360 },
 });

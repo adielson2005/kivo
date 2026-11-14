@@ -57,13 +57,15 @@ O arquivo [`render.yaml`](../render.yaml) descreve banco, API, painel e app web.
 
 | Variável | Obrigatória | O que é |
 |---|---|---|
-| `KIVO_ENV` | sim | `prod` (a imagem já define). Em produção, a API se recusa a subir com segredo fraco ou com SQLite. |
+| `KIVO_ENV` | sim | `staging` (servidor de teste; o `render.yaml` usa este) ou `prod` (padrão da imagem). Nos dois, a API se recusa a subir com segredo fraco, SQLite, CORS `*` ou origens sem `https://`, fecha o `/docs` e manda HSTS. |
 | `KIVO_DATABASE_URL` | sim | URL do PostgreSQL. |
 | `KIVO_JWT_SECRET` | sim | Segredo dos tokens, 32+ caracteres. Gere com `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Trocar derruba todas as sessões. |
 | `KIVO_CORS_ORIGINS` | para o app web | Lista JSON dos endereços que chamam a API pelo navegador: o app web. O painel não precisa (chama pelo servidor). |
 | `PORT` | não | Porta (os provedores definem sozinhos; padrão 8000). |
 | `WEB_CONCURRENCY` | não | Processos do uvicorn (padrão 1). Com mais de 1, o limite de tentativas de senha passa a valer por processo — ver `services/api/README.md`. |
-| `KIVO_TTS_VOICE` | não | Voz do app em português: `pm_alex` (padrão), `pm_santa` ou `pf_dora`. O modelo já vem na imagem (`KIVO_TTS_MODEL_DIR=/opt/voice`). |
+| `KIVO_ALLOWED_HOSTS` | recomendado | Lista JSON dos endereços da API (ex.: `["kivo-api.onrender.com"]`). Chamadas com outro `Host` são recusadas. |
+| `KIVO_MAX_BODY_BYTES` | não | Tamanho máximo de uma requisição (padrão 1 MB). |
+| `KIVO_TTS_VOICE` | não | Voz do app em português: `pf_dora` (padrão, feminina), `pm_alex` ou `pm_santa` (masculinas). O modelo já vem na imagem (`KIVO_TTS_MODEL_DIR=/opt/voice`). |
 | `FORWARDED_ALLOW_IPS` | não | Em quem confiar para o IP real (`X-Forwarded-For`). Padrão `*`, para quando só o proxy do provedor alcança a API. |
 
 ### Painel
@@ -79,6 +81,18 @@ O painel precisa de **HTTPS** (os cookies de sessão são `Secure` em produção
 | Variável | O que é |
 |---|---|
 | `EXPO_PUBLIC_API_URL` | Endereço da API. Gravado no app **na hora do build**: mudou o endereço, gere de novo. Sem ela, o app funciona só no aparelho (conta local). |
+| `EXPO_PUBLIC_PRIVACY_EMAIL` | E-mail do encarregado de dados (LGPD), mostrado na Política e em Privacidade e dados. **Preencha antes de abrir para o público.** |
+
+## Antes de abrir o servidor de teste (checklist)
+
+- [ ] `KIVO_ENV=staging`, `KIVO_JWT_SECRET` gerado (o Render gera sozinho), banco PostgreSQL.
+- [ ] `KIVO_CORS_ORIGINS` com o endereço **https** do app web; `KIVO_ALLOWED_HOSTS` com o endereço da API.
+- [ ] `EXPO_PUBLIC_API_URL` (https) e `EXPO_PUBLIC_PRIVACY_EMAIL` no build do app web; gere o build de novo depois de mudar.
+- [ ] `https://<api>/health` responde; `https://<api>/docs` dá 404 (fechado); `https://<api>/api/v1/meta` mostra a versão dos Termos.
+- [ ] Crie uma conta pelo site: a caixinha dos Termos é obrigatória; Perfil → Privacidade e dados → "Baixar meus dados" baixa o arquivo.
+- [ ] Os cabeçalhos do site (CSP, HSTS) vêm do `vercel.json` / `render.yaml`; confira no navegador (DevTools → Network → cabeçalhos da página).
+
+O que a LGPD pede e onde está no sistema: [docs/lgpd.md](lgpd.md).
 
 ## A cada versão
 

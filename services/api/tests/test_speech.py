@@ -16,7 +16,7 @@ from support import API, make_settings
 class FakeEngine:
     """Motor de mentira: devolve um "MP3" com o texto e conta as gerações."""
 
-    voice = "pm_alex"
+    voice = "pf_dora"
     speed = 1.0
 
     def __init__(self) -> None:
@@ -47,7 +47,7 @@ async def test_without_the_model_the_app_falls_back(client: AsyncClient) -> None
 
 async def test_status_tells_the_app_the_voice_is_on(client: AsyncClient, engine: FakeEngine) -> None:
     status = await client.get(f"{API}/speech/status")
-    assert status.json() == {"available": True, "voice": "pm_alex", "max_chars": 300}
+    assert status.json() == {"available": True, "voice": "pf_dora", "max_chars": 300}
 
 
 async def test_generates_once_and_then_serves_from_cache(
@@ -107,7 +107,7 @@ MODEL_DIR = os.environ.get("KIVO_TEST_TTS_MODEL_DIR")
 
 @pytest.mark.skipif(not MODEL_DIR, reason="defina KIVO_TEST_TTS_MODEL_DIR com o modelo Kokoro")
 def test_real_voice_speaks_portuguese_as_mp3() -> None:
-    engine = KokoroEngine(Path(str(MODEL_DIR)), "pm_alex", 1.0)
+    engine = KokoroEngine(Path(str(MODEL_DIR)), "pf_dora", 1.0)
     audio = engine.synthesize("Olá! Um algoritmo é uma receita de passos.")
     # MP3: começa com a etiqueta ID3 ou com o sincronismo de quadro (0xFFE).
     assert audio[:3] == b"ID3" or (audio[0] == 0xFF and audio[1] & 0xE0 == 0xE0)

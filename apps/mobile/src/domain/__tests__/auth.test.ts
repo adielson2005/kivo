@@ -5,6 +5,7 @@ import {
   nameFromEmail,
   passwordError,
   passwordStrength,
+  TERMS_REQUIRED,
   validateAuth,
 } from '../auth';
 import { loginMood } from '../loginMascot';
@@ -60,9 +61,16 @@ describe('formulário', () => {
     expect(Object.keys(signin).sort()).toEqual(['email', 'password']);
     expect(firstErrorField('signin', signin)).toBe('email');
 
-    const signup = validateAuth('signup', { name: '', email: 'ana@gmail.com', password: 'curta1' });
+    const signup = validateAuth('signup', { name: '', email: 'ana@gmail.com', password: 'curta1', acceptTerms: true });
     expect(Object.keys(signup).sort()).toEqual(['name', 'password']);
     expect(firstErrorField('signup', signup)).toBe('name');
+  });
+
+  it('no cadastro, a caixinha dos Termos e da Política é obrigatória (na entrada, não)', () => {
+    const fields = { name: 'Ana', email: 'ana@gmail.com', password: 'segredo123' };
+    expect(validateAuth('signup', fields)).toEqual({ terms: TERMS_REQUIRED });
+    expect(validateAuth('signup', { ...fields, acceptTerms: true })).toEqual({});
+    expect(validateAuth('signin', fields)).toEqual({});
   });
 
   it('cria um nome para cumprimentar a partir do e-mail', () => {

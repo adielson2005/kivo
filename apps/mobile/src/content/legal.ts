@@ -1,0 +1,179 @@
+/**
+ * Termos de Uso e Política de Privacidade (LGPD — Lei nº 13.709/2018).
+ *
+ * O texto descreve o que o app e a API fazem de verdade. Mudou algo relevante no tratamento
+ * de dados? Atualize o texto e a versão AQUI e em services/api/src/kivo_api/legal.py (um
+ * teste da API confere que são iguais): quem aceitou a versão anterior aceita de novo.
+ *
+ * Antes de publicar para o público, preencha o contato do controlador e do encarregado
+ * (EXPO_PUBLIC_PRIVACY_EMAIL) e revise com um profissional de direito.
+ */
+
+export const TERMS_VERSION = '2026-11-13';
+/** A mesma data, por extenso, para mostrar nas páginas. */
+export const TERMS_DATE_LABEL = '13 de novembro de 2026';
+
+/** Canal do encarregado de dados (DPO). Sem ele definido, o texto aponta para o canal no app. */
+export const PRIVACY_EMAIL = process.env.EXPO_PUBLIC_PRIVACY_EMAIL?.trim() || null;
+
+export type LegalDoc = 'privacy' | 'terms';
+export type LegalSection = { title: string; paragraphs: string[] };
+
+const contact = PRIVACY_EMAIL
+  ? `pelo e-mail ${PRIVACY_EMAIL}`
+  : 'pelo canal de contato informado na página do app na loja ou no site';
+
+export const legalDocs: Record<LegalDoc, { title: string; intro: string; sections: LegalSection[] }> = {
+  privacy: {
+    title: 'Política de Privacidade',
+    intro:
+      'Esta política explica, em linguagem simples, quais dados o Kivo Lab usa, por quê, por quanto tempo e como você controla tudo isso. Ela segue a Lei Geral de Proteção de Dados (LGPD).',
+    sections: [
+      {
+        title: 'Quem cuida dos seus dados',
+        paragraphs: [
+          `O Kivo Lab é o controlador dos dados tratados no app e no site. Fale com o nosso encarregado de dados ${contact}.`,
+        ],
+      },
+      {
+        title: 'Usar sem conta',
+        paragraphs: [
+          'Você pode estudar como visitante. Nesse caso, seu progresso, suas preferências e seus favoritos ficam só neste aparelho ou navegador. Nada disso vai para o nosso servidor.',
+        ],
+      },
+      {
+        title: 'Quais dados usamos com a sua conta',
+        paragraphs: [
+          'Conta: nome (como você quer ser chamado), e-mail e faixa etária. A senha nunca é guardada: o servidor guarda só um código derivado dela (hash Argon2id), que não permite descobrir a senha. O app também não guarda a senha no aparelho.',
+          'Perfil de estudo: apelido, nível, objetivo, interesses, meta diária e o resultado do diagnóstico inicial — para montar sua trilha.',
+          'Preferências: tema, tamanho do texto, leitura facilitada, velocidade da voz, idioma de consulta, competição, vibração e notificações.',
+          'Biblioteca: aulas e termos favoritos, profissões salvas e os últimos termos consultados.',
+          'Progresso: aulas concluídas, fases dos jogos, respostas, desafios e itens vistos, com data e hora. O XP é calculado pelo servidor a partir disso.',
+          'Consentimentos: a versão destes documentos que você aceitou, quando aceitou e, para crianças, quando o responsável autorizou.',
+          'Sessão: um código de acesso para você continuar conectado. No celular, ele fica no cofre seguro do sistema (Keychain/Keystore); no site, no armazenamento do navegador. O servidor guarda só um hash dele.',
+        ],
+      },
+      {
+        title: 'Para que usamos',
+        paragraphs: [
+          'Para oferecer o serviço que você pediu: criar a conta, guardar seu progresso e suas escolhas e mostrar tudo de novo em qualquer aparelho (execução de contrato, art. 7º, V).',
+          'Para proteger a sua conta e o serviço: limitar tentativas de senha e abusos (legítimo interesse, art. 7º, IX). Para isso usamos o e-mail e o endereço IP por poucos minutos, só na memória do servidor, sem gravar no banco.',
+          'Com o seu consentimento, dado na caixinha do cadastro (art. 7º, I), e, para crianças, com o consentimento específico de um responsável (art. 14).',
+        ],
+      },
+      {
+        title: 'Leitura em voz alta',
+        paragraphs: [
+          'Quando você toca em "Ouvir", o texto da aula é enviado ao nosso servidor para gerar o áudio. Vai só o texto do conteúdo, sem nenhum dado da sua conta. O áudio gerado é guardado pelo texto, sem ligação com quem ouviu.',
+        ],
+      },
+      {
+        title: 'O que não fazemos',
+        paragraphs: [
+          'Não vendemos dados. Não mostramos publicidade. Não usamos rastreadores, cookies de propaganda nem ferramentas de análise de terceiros. Não há perfil público nem conversa entre usuários.',
+        ],
+      },
+      {
+        title: 'Crianças e adolescentes',
+        paragraphs: [
+          'O conteúdo é o mesmo para todas as idades, com linguagem ajustada. Para crianças de até 12 anos, um responsável precisa autorizar o cadastro, e a competição pública começa desligada. Pedimos só os dados necessários para o app funcionar.',
+          'A Área dos responsáveis explica o que a criança vê e como acompanhar.',
+        ],
+      },
+      {
+        title: 'Com quem compartilhamos',
+        paragraphs: [
+          'Só com quem nos ajuda a funcionar, seguindo as nossas instruções: o provedor de hospedagem do servidor e do banco de dados. Esses servidores podem ficar fora do Brasil; nesse caso, a transferência segue o art. 33 da LGPD, com provedores que oferecem proteção adequada.',
+          'Também podemos ser obrigados a informar dados por ordem judicial ou exigência legal.',
+        ],
+      },
+      {
+        title: 'Por quanto tempo guardamos',
+        paragraphs: [
+          'Enquanto a sua conta existir. Ao excluir a conta, apagamos na hora a conta, o perfil, as preferências, a biblioteca, o progresso e as sessões. Cópias de segurança do provedor são apagadas no prazo dele.',
+          'As sessões expiram sozinhas em até 30 dias sem uso.',
+        ],
+      },
+      {
+        title: 'Seus direitos e como usar',
+        paragraphs: [
+          'Pela LGPD (art. 18), você pode: confirmar se tratamos seus dados, ter acesso a eles, corrigir, pedir a exclusão, levar seus dados para outro serviço (portabilidade), saber com quem compartilhamos e retirar o consentimento.',
+          'No app, em Perfil → Privacidade e dados, você vê o que guardamos, baixa todos os seus dados num arquivo e exclui a conta. Nome e escolhas se corrigem no próprio app. Para o resto, fale com o encarregado; respondemos em até 15 dias.',
+          'Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).',
+        ],
+      },
+      {
+        title: 'Como protegemos',
+        paragraphs: [
+          'Conexão sempre criptografada (HTTPS), senha só como hash Argon2id, sessões que se renovam e podem ser encerradas, limite de tentativas de senha, validação de tudo no servidor e acesso administrativo só para perfis autorizados, com registro de quem fez o quê.',
+          'Se acontecer um incidente de segurança que possa causar risco a você, avisaremos você e a ANPD, como manda a lei.',
+        ],
+      },
+      {
+        title: 'Mudanças nesta política',
+        paragraphs: [
+          'Se mudarmos algo importante, avisamos no app e pedimos que você leia e aceite a nova versão antes de continuar.',
+        ],
+      },
+    ],
+  },
+  terms: {
+    title: 'Termos de Uso',
+    intro:
+      'Estes termos explicam como funciona o Kivo Lab e o que esperamos de quem usa. Ao criar a conta, você concorda com eles e com a Política de Privacidade.',
+    sections: [
+      {
+        title: 'O que é o Kivo Lab',
+        paragraphs: [
+          'Um app para aprender tecnologia com aulas curtas, jogos, provas e trilhas de carreira. Os fundamentos são gratuitos e continuarão gratuitos.',
+          'Esta é uma versão de testes: algumas funções ainda estão sendo construídas e o serviço pode ficar fora do ar para manutenção.',
+        ],
+      },
+      {
+        title: 'Sua conta',
+        paragraphs: [
+          'Use um e-mail seu e uma senha só sua. Você responde pelo que acontece na sua conta; se suspeitar que alguém a usou, fale conosco.',
+          'Crianças de até 12 anos só podem ter conta com a autorização de um responsável, que acompanha o uso.',
+        ],
+      },
+      {
+        title: 'Uso correto',
+        paragraphs: [
+          'Não tente invadir, sobrecarregar ou burlar o serviço (por exemplo, inventar progresso ou XP), nem usar o app para algo ilegal. Podemos suspender contas que fizerem isso.',
+        ],
+      },
+      {
+        title: 'Conteúdo',
+        paragraphs: [
+          'As aulas, jogos, textos, imagens, o mascote e a marca Kivo Lab são nossos ou licenciados para nós. Você pode usá-los para estudar; não pode copiá-los para distribuir ou vender.',
+          'O conteúdo é educativo e passa por revisão, mas pode ter erros. Se encontrar algum, avise.',
+        ],
+      },
+      {
+        title: 'Planos e pagamentos',
+        paragraphs: [
+          'Nesta versão não há cobrança. Se um dia houver planos pagos, eles serão opcionais, com preço e condições mostrados antes de qualquer pagamento, e os fundamentos seguem gratuitos.',
+        ],
+      },
+      {
+        title: 'Encerrar',
+        paragraphs: [
+          'Você pode excluir a conta quando quiser, em Perfil → Privacidade e dados. A exclusão apaga seus dados, conforme a Política de Privacidade.',
+        ],
+      },
+      {
+        title: 'Responsabilidade',
+        paragraphs: [
+          'Fazemos o possível para o serviço funcionar bem e com segurança, mas não garantimos que ele estará sempre disponível ou sem falhas. Nada nestes termos limita direitos que a lei garante a você como consumidor.',
+        ],
+      },
+      {
+        title: 'Mudanças e lei aplicável',
+        paragraphs: [
+          'Se mudarmos estes termos de forma importante, avisamos no app e pedimos um novo aceite. Valem as leis do Brasil.',
+          `Dúvidas: fale conosco ${contact}.`,
+        ],
+      },
+    ],
+  },
+};

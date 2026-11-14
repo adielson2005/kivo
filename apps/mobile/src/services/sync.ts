@@ -7,8 +7,9 @@
  * - Ao entrar numa conta, o progresso de visitante deste aparelho passa para ela; o de outra
  *   conta é apagado daqui (já está guardado no servidor dela). Depois o histórico da conta é
  *   baixado e reproduzido com as mesmas regras (`replayEvents`), mantendo os mesmos ids.
- * - O perfil de estudo (escolhas do onboarding) vai junto: guardado na conta ao terminar o
- *   onboarding e a cada mudança, e trazido de volta ao entrar (services/profile).
+ * - O resto da conta vai junto (services/accountData): perfil de estudo (ao terminar o
+ *   onboarding), preferências e biblioteca — guardados a cada mudança e trazidos de volta
+ *   ao entrar.
  */
 import { AppState } from 'react-native';
 
@@ -19,17 +20,13 @@ import { useProfile } from '@/store/profile';
 import { useProgress } from '@/store/progress';
 import { useSession } from '@/store/session';
 import { holdWrites } from '@/store/storage';
-import { type ServerEvent, useSync } from '@/store/sync';
+import { useLibrary } from '@/store/library';
+import { usePreferences } from '@/store/preferences';
+import { type AccountDoc, type ServerEvent, useSync } from '@/store/sync';
 
 import { ApiError, authed, OfflineError, SessionExpiredError } from './api';
 import { apiEnabled } from './config';
-import {
-  applyingServerProfile,
-  profileRequest,
-  profileSnapshot,
-  type ServerUser,
-  settleProfile,
-} from './profile';
+import { ACCOUNT_DOCS, applyingAccountData, docSnapshot, type ServerUser, settleAccount, unsavedDocs } from './accountData';
 import { type HistoryEvent, replayEvents } from './rewards';
 
 const BATCH = 100;
@@ -78,28 +75,29 @@ function failed(error: unknown): FlushResult {
   return offline ? 'offline' : 'error';
 }
 
-/** Guarda o perfil de estudo na conta, se mudou desde o último envio. */
-async function sendProfile(): Promise<FlushResult | null> {
+/** Guarda na conta as partes que mudaram (perfil, preferências, biblioteca). */
+async function sendDocs(): Promise<FlushResult | null> {
   const sync = () => useSync.getState();
-  if (!useProfile.getState().onboarded || sync().profileSynced) return null;
-  const sent = profileSnapshot();
-  sync().setStatus('syncing');
-  try {
-    await authed('/api/v1/me/profile', { method: 'PUT', body: profileRequest() });
-  } catch (error) {
-    // Recusado pelo servidor nunca vai passar: não fica tentando para sempre.
-    if (!(error instanceof ApiError && error.status === 422)) return failed(error);
+  for (const doc of unsavedDocs()) {
+    const sent = docSnapshot(doc);
+    sync().setStatus('syncing');
+    try {
+      await authed(ACCOUNT_DOCS[doc].path, { method: 'PUT', body: ACCOUNT_DOCS[doc].body() });
+    } catch (error) {
+      // Recusado pelo servidor nunca vai passar: não fica tentando para sempre.
+      if (!(error instanceof ApiError && error.status === 422)) return failed(error);
+    }
+    // Mudou durante o envio? Fica marcado para ir de novo.
+    sync().markDoc(doc, docSnapshot(doc) !== sent);
   }
-  // Mudou durante o envio? Fica marcado para ir de novo.
-  sync().setProfileSynced(profileSnapshot() === sent);
   return null;
 }
 
 async function send(): Promise<FlushResult> {
   const sync = () => useSync.getState();
   if (!apiEnabled() || !sync().ownerId) return 'done';
-  const profile = await sendProfile();
-  if (profile) return profile;
+  const docs = await sendDocs();
+  if (docs) return docs;
   let sent = false;
   while (sync().pending.length > 0) {
     const batch = sync().pending.slice(0, BATCH);
@@ -118,9 +116,9 @@ async function send(): Promise<FlushResult> {
       return failed(error);
     }
   }
-  if (!useSync.getState().profileSynced && useProfile.getState().onboarded) {
-    // O perfil mudou enquanto os eventos iam: manda de novo.
-    const again = await sendProfile();
+  if (unsavedDocs().length > 0) {
+    // Algo da conta mudou enquanto os eventos iam: manda de novo.
+    const again = await sendDocs();
     if (again) return again;
   }
   retryMs = RETRY_MIN_MS;
@@ -226,8 +224,8 @@ export async function connect(user: ServerUser, { newAccount }: { newAccount: bo
     // Progresso de visitante neste aparelho: passa a ser desta conta.
     useSync.getState().enqueue(eventsFromActivities());
   }
-  // As escolhas do onboarding: as da conta valem aqui; sem elas, as deste aparelho vão para a conta.
-  settleProfile(user, ownerId);
+  // Perfil, preferências e biblioteca: os da conta valem aqui; sem eles, os deste aparelho vão para a conta.
+  settleAccount(user, ownerId);
   useSync.getState().setOwner(userId);
   const result = await flush();
   if (newAccount) return;
@@ -263,12 +261,15 @@ export function startSync(): () => void {
   const stopQueue = useSync.subscribe((s, prev) => {
     if (s.pending.length > prev.pending.length) schedule(DEBOUNCE_MS);
   });
-  // Terminou o onboarding ou mudou o perfil depois: vai para a conta.
-  const stopProfile = useProfile.subscribe((s) => {
-    if (applyingServerProfile() || !s.onboarded || !useSync.getState().ownerId) return;
-    useSync.getState().setProfileSynced(false);
-    schedule(DEBOUNCE_MS);
-  });
+  // Terminou o onboarding, mudou um ajuste ou salvou algo: vai para a conta.
+  const changed = (doc: AccountDoc) => () => {
+    if (applyingAccountData() || !useSync.getState().ownerId) return;
+    useSync.getState().markDoc(doc, true);
+    if (ACCOUNT_DOCS[doc].ready()) schedule(DEBOUNCE_MS);
+  };
+  const stopProfile = useProfile.subscribe(changed('profile'));
+  const stopPreferences = usePreferences.subscribe(changed('preferences'));
+  const stopLibrary = useLibrary.subscribe(changed('library'));
   const appState = AppState.addEventListener('change', (state) => {
     if (state === 'active') void resume();
   });
@@ -277,6 +278,8 @@ export function startSync(): () => void {
   return () => {
     stopQueue();
     stopProfile();
+    stopPreferences();
+    stopLibrary();
     appState.remove();
     if (timer) clearTimeout(timer);
     timer = null;

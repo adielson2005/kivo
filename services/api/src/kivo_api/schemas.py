@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
@@ -30,6 +30,8 @@ Knowledge = Literal["none", "basic", "some", "pro"]
 Goal = Literal["understand", "build", "first-job", "switch-career", "deepen"]
 Interest = Literal["web", "mobile", "games", "ai", "security", "data", "infra", "design"]
 DailyMinutes = Literal[5, 10, 15, 30]
+#: Id de conteúdo guardado pelo app (aula, termo, profissão).
+SavedRef = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9_:-]{0,127}$")]
 
 
 # ── Contas ──────────────────────────────────────────────────────────
@@ -70,6 +72,62 @@ class ProfileIn(StudyProfile):
     """Onboarding concluído: o perfil inteiro de uma vez (substitui o anterior)."""
 
     age_group: AgeGroup | None = None
+    #: Criança (até 12 anos): um responsável autoriza (LGPD, art. 14 §1º).
+    guardian_consent: bool = False
+
+
+class Preferences(BaseModel):
+    """Ajustes do app (tema, leitura, voz…). Os mesmos de apps/mobile/src/store/preferences.ts."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    theme: Literal["system", "light", "dark"] = "system"
+    reduce_motion: bool = False
+    haptics: bool = True
+    notifications: bool = False
+    #: Ranking e competição (desligado para crianças).
+    competition: bool = True
+    term_language: Literal["en", "es", "fr", "zh"] = "en"
+    reading_scale: float = 1
+    easy_reading: bool = False
+    voice_speed: float = 1
+
+    @field_validator("reading_scale")
+    @classmethod
+    def _scale(cls, value: float) -> float:
+        if value not in (1, 1.15, 1.3):
+            raise ValueError("Use 1, 1.15 ou 1.3.")
+        return value
+
+    @field_validator("voice_speed")
+    @classmethod
+    def _speed(cls, value: float) -> float:
+        if value not in (0.85, 1, 1.15):
+            raise ValueError("Use 0.85, 1 ou 1.15.")
+        return value
+
+
+class Library(BaseModel):
+    """O que a pessoa guardou: favoritos e termos consultados (ids do conteúdo)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    saved_professions: list[SavedRef] = Field(default_factory=list, max_length=500)
+    favorite_lessons: list[SavedRef] = Field(default_factory=list, max_length=500)
+    favorite_terms: list[SavedRef] = Field(default_factory=list, max_length=500)
+    #: Do mais recente para o mais antigo.
+    term_history: list[SavedRef] = Field(default_factory=list, max_length=30)
+
+    @field_validator("saved_professions", "favorite_lessons", "favorite_terms", "term_history")
+    @classmethod
+    def _unique(cls, value: list[str]) -> list[str]:
+        return list(dict.fromkeys(value))
+
+
+class ConsentIn(BaseModel):
+    """Aceitar uma versão nova dos Termos e da Política (a que o servidor tem agora)."""
+
+    terms_version: str = Field(max_length=16)
 
 
 class SignUpIn(BaseModel):
@@ -79,6 +137,15 @@ class SignUpIn(BaseModel):
     age_group: AgeGroup | None = None
     #: Quem fez o onboarding antes de criar a conta (como visitante) já manda as escolhas.
     profile: StudyProfile | None = None
+    #: A caixinha do cadastro: leu e aceita os Termos de Uso e a Política de Privacidade.
+    accept_terms: bool = False
+    #: A versão dos documentos que a pessoa viu (tem de ser a atual).
+    terms_version: str | None = Field(default=None, max_length=16)
+    #: Criança (até 12 anos): um responsável autoriza (LGPD, art. 14 §1º).
+    guardian_consent: bool = False
+    #: Preferências e biblioteca de quem usou o app como visitante antes de criar a conta.
+    preferences: Preferences | None = None
+    library: Library | None = None
 
 
 class SignInIn(BaseModel):
@@ -101,6 +168,12 @@ class UserOut(BaseModel):
     #: Escolhas do onboarding (null: a conta ainda não fez).
     profile: StudyProfile | None = None
     onboarded_at: datetime | None = None
+    preferences: Preferences | None = None
+    library: Library | None = None
+    #: Versão dos Termos/Política aceita e quando; autorização do responsável (crianças).
+    terms_version: str | None = None
+    terms_accepted_at: datetime | None = None
+    guardian_consent_at: datetime | None = None
     created_at: datetime
 
     @computed_field  # type: ignore[prop-decorator]

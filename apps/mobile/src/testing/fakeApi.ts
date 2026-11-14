@@ -4,7 +4,9 @@
  * eventos, histórico e o catálogo publicado.
  * Os testes trocam `global.fetch` por `api.handle`.
  */
-import type { ServerProfile } from '@/services/profile';
+import { TERMS_VERSION } from '@/content/legal';
+import { TERMS_REQUIRED } from '@/domain/auth';
+import type { ServerLibrary, ServerPreferences, ServerProfile } from '@/services/accountData';
 import type { ServerEvent } from '@/store/sync';
 
 type Account = {
@@ -14,7 +16,14 @@ type Account = {
   password: string;
   ageGroup: string | null;
   profile: ServerProfile | null;
+  preferences: ServerPreferences | null;
+  library: ServerLibrary | null;
+  termsVersion: string | null;
+  termsAcceptedAt: string | null;
+  guardianConsentAt: string | null;
 };
+
+const NOW = '2026-11-13T12:00:00Z';
 type Published = { kind: string; ref: string; data: unknown };
 type Catalog = { version: string; items: Published[]; withdrawn: { kind: string; ref: string }[] };
 export type StoredEvent = ServerEvent & { userId: string };
@@ -57,6 +66,11 @@ export function createFakeApi() {
     age_group: a.ageGroup,
     profile: a.profile,
     onboarded: a.profile !== null,
+    preferences: a.preferences,
+    library: a.library,
+    terms_version: a.termsVersion,
+    terms_accepted_at: a.termsAcceptedAt,
+    guardian_consent_at: a.guardianConsentAt,
     created_at: '2026-11-01T00:00:00Z',
   });
   const byId = (id: string) => [...accounts.values()].find((a) => a.id === id);
@@ -75,6 +89,12 @@ export function createFakeApi() {
         if (accounts.has(body.email)) {
           return detail(409, 'Este e-mail já tem conta.', { email: 'Este e-mail já tem conta. Que tal entrar?' });
         }
+        if (!body.accept_terms || body.terms_version !== TERMS_VERSION) {
+          return detail(422, 'Confira os campos.', { terms: TERMS_REQUIRED });
+        }
+        if (body.age_group === 'kids' && !body.guardian_consent) {
+          return detail(422, 'Confira os campos.', { guardian_consent: 'Para crianças de até 12 anos, um responsável precisa autorizar o cadastro.' });
+        }
         const account: Account = {
           id: `u-${accounts.size + 1}`,
           name: body.name,
@@ -82,6 +102,11 @@ export function createFakeApi() {
           password: body.password,
           ageGroup: body.age_group ?? null,
           profile: body.profile ?? null,
+          preferences: body.preferences ?? null,
+          library: body.library ?? null,
+          termsVersion: TERMS_VERSION,
+          termsAcceptedAt: NOW,
+          guardianConsentAt: body.guardian_consent ? NOW : null,
         };
         accounts.set(account.email, account);
         return respond(201, { user: userOut(account), tokens: issue(account.id) });
@@ -107,6 +132,8 @@ export function createFakeApi() {
           withdrawn: changed ? catalog.withdrawn : [],
         });
       }
+      case 'GET /api/v1/meta':
+        return respond(200, { api_version: '0.1.0', terms_version: TERMS_VERSION, speech_available: false });
       case 'POST /api/v1/auth/logout': {
         const token = refresh.get(body.refresh_token);
         if (token) token.used = true;
@@ -150,11 +177,37 @@ export function createFakeApi() {
         return respond(200, { events: page, next_cursor: next });
       }
       case 'PUT /api/v1/me/profile': {
-        const { age_group: ageGroup, ...profile } = body as ServerProfile & { age_group: string | null };
+        const { age_group: ageGroup, guardian_consent: guardian, ...profile } = body as ServerProfile & {
+          age_group: string | null;
+          guardian_consent?: boolean;
+        };
+        if (ageGroup === 'kids' && !account.guardianConsentAt) {
+          if (!guardian) return detail(422, 'Falta a autorização do responsável.', { guardian_consent: 'Responsável precisa autorizar.' });
+          account.guardianConsentAt = NOW;
+        }
         account.ageGroup = ageGroup ?? null;
         account.profile = profile;
         return respond(200, userOut(account));
       }
+      case 'PUT /api/v1/me/preferences':
+        account.preferences = body as ServerPreferences;
+        return respond(204);
+      case 'PUT /api/v1/me/library':
+        account.library = body as ServerLibrary;
+        return respond(204);
+      case 'POST /api/v1/me/consent':
+        if (body.terms_version !== TERMS_VERSION) return detail(409, 'Os termos mudaram. Leia a versão nova e aceite de novo.');
+        account.termsVersion = TERMS_VERSION;
+        account.termsAcceptedAt = NOW;
+        return respond(200, userOut(account));
+      case 'GET /api/v1/me/export':
+        return respond(200, {
+          formato: 'kivo-lab/meus-dados@1',
+          conta: { id: account.id, name: account.name, email: account.email },
+          preferencias: account.preferences,
+          biblioteca: account.library,
+          progresso: events.filter((e) => e.userId === account.id).map((e) => ({ id: e.id, tipo: e.type, item: e.ref_id })),
+        });
       case 'PATCH /api/v1/me':
         account.ageGroup = body.age_group ?? null;
         return respond(200, userOut(account));
@@ -181,10 +234,19 @@ export function createFakeApi() {
     },
     /** Conta já existente no servidor, com eventos de outro aparelho. */
     seed(
-      account: Omit<Account, 'ageGroup' | 'profile'> & Partial<Pick<Account, 'ageGroup' | 'profile'>>,
+      account: Pick<Account, 'id' | 'name' | 'email' | 'password'> & Partial<Account>,
       history: ServerEvent[] = [],
     ) {
-      accounts.set(account.email, { ageGroup: null, profile: null, ...account });
+      accounts.set(account.email, {
+        ageGroup: null,
+        profile: null,
+        preferences: null,
+        library: null,
+        termsVersion: TERMS_VERSION,
+        termsAcceptedAt: NOW,
+        guardianConsentAt: null,
+        ...account,
+      });
       for (const e of history) events.push({ ...e, userId: account.id });
     },
     /** Derruba todas as sessões (ex.: reuso detectado em outro aparelho). */

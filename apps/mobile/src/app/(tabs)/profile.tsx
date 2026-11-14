@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { Cloud, CloudOff, Crown, LockKeyhole, LogIn, LogOut, ShieldCheck, Target, Trash2, Trophy, UserRound, UserX } from 'lucide-react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Cloud, CloudOff, Crown, FileLock2, LockKeyhole, LogIn, LogOut, ShieldCheck, Target, Trash2, Trophy, UserRound, UserX } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -107,6 +107,14 @@ export default function ProfileScreen() {
     setDeleteError(null);
     setConfirmDelete(true);
   };
+
+  // Vindo de Privacidade e dados → "Excluir a conta": abre a confirmação direto (uma vez por pedido).
+  const { excluir } = useLocalSearchParams<{ excluir?: string }>();
+  const [deleteRequest, setDeleteRequest] = useState<string | undefined>(undefined);
+  if (excluir && remote && excluir !== deleteRequest) {
+    setDeleteRequest(excluir);
+    askDelete();
+  }
 
   const deleteAccount = async () => {
     if (!deletePassword) {
@@ -225,6 +233,17 @@ export default function ProfileScreen() {
                   </IconTile>
                 }
                 onPress={() => router.push('/parents')}
+              />
+              <ListRow
+                title="Privacidade e dados"
+                subtitle="O que guardamos, seus direitos, baixar ou apagar seus dados"
+                leading={
+                  <IconTile bg={tone('security').soft}>
+                    <FileLock2 size={18} color={tone('security').ink} />
+                  </IconTile>
+                }
+                onPress={() => router.push('/privacy')}
+                testID="profile-privacy"
               />
             </ListGroup>
           </>

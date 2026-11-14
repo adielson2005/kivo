@@ -11,7 +11,9 @@
  *
  * A tela trata os dois do mesmo jeito: erros por campo (`errors`) ou uma mensagem geral (`message`).
  */
-import { type AuthField, type FieldErrors, nameFromEmail, normalizeEmail, validateAuth } from '@/domain/auth';
+import { TERMS_VERSION } from '@/content/legal';
+import { type FieldErrors, nameFromEmail, normalizeEmail, validateAuth } from '@/domain/auth';
+import { useConsent } from '@/store/consent';
 import { useLibrary } from '@/store/library';
 import { useProfile } from '@/store/profile';
 import { isRemoteAccount, type Session, useSession } from '@/store/session';
@@ -19,7 +21,7 @@ import { useSync } from '@/store/sync';
 
 import { ApiError, authed, messageOf, request } from './api';
 import { apiEnabled } from './config';
-import { profileForServer, type ServerUser } from './profile';
+import { libraryForServer, preferencesForServer, profileForServer, type ServerUser, unsavedDocs } from './accountData';
 import { connect, flush, forgetAccountProgress } from './sync';
 import { type TokenPair, tokens } from './tokens';
 
@@ -32,7 +34,7 @@ const LATENCY_MS = 700;
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const now = () => new Date().toISOString();
 
-const FIELDS: AuthField[] = ['name', 'email', 'password'];
+const FIELDS: (keyof FieldErrors)[] = ['name', 'email', 'password', 'terms'];
 
 function failure(error: unknown): AuthResult {
   if (error instanceof ApiError) {
@@ -74,19 +76,37 @@ export const auth = {
     return { ok: true, session: { kind: 'account', name: nameFromEmail(email), email, since: now(), local: true } };
   },
 
-  async signUp(input: { name: string; email: string; password: string }): Promise<AuthResult> {
+  /** `acceptTerms`: a caixinha dos Termos de Uso e da Política de Privacidade (obrigatória). */
+  async signUp(input: { name: string; email: string; password: string; acceptTerms: boolean }): Promise<AuthResult> {
     const errors = validateAuth('signup', input);
     if (Object.keys(errors).length) return { ok: false, errors };
     const name = input.name.trim();
     const email = normalizeEmail(input.email);
+    const guardianConsent = useConsent.getState().guardianConsentAt !== null;
     if (apiEnabled()) {
       const { ageGroup, onboarded } = useProfile.getState();
-      // Fez o onboarding como visitante antes de criar a conta: as escolhas já vão junto.
-      const profile = onboarded ? profileForServer() : undefined;
-      return open('/api/v1/auth/signup', { name, email, password: input.password, age_group: ageGroup, profile }, true);
+      // Usou o app como visitante antes de criar a conta: escolhas, ajustes e favoritos já vão junto.
+      return open(
+        '/api/v1/auth/signup',
+        {
+          name,
+          email,
+          password: input.password,
+          age_group: ageGroup,
+          profile: onboarded ? profileForServer() : undefined,
+          preferences: preferencesForServer(),
+          library: libraryForServer(),
+          accept_terms: true,
+          terms_version: TERMS_VERSION,
+          guardian_consent: guardianConsent,
+        },
+        true,
+      );
     }
 
     await wait(LATENCY_MS);
+    // Conta só deste aparelho: o aceite fica registrado aqui.
+    useConsent.getState().accept(TERMS_VERSION);
     return { ok: true, session: { kind: 'account', name, email, since: now(), local: true } };
   },
 
@@ -101,9 +121,8 @@ export const auth = {
       return { ok: true };
     }
     await flush();
-    const sync = useSync.getState();
-    // Ações sem salvar, mais o perfil de estudo, se mudou sem conexão.
-    const pending = sync.pending.length + (useProfile.getState().onboarded && !sync.profileSynced ? 1 : 0);
+    // Ações sem salvar, mais as partes da conta (perfil, ajustes, biblioteca) que mudaram sem conexão.
+    const pending = useSync.getState().pending.length + unsavedDocs().length;
     if (pending > 0 && !force) return { ok: false, pending };
 
     const refreshToken = await tokens.refreshToken();
@@ -112,8 +131,10 @@ export const auth = {
     }
     await tokens.clear();
     forgetAccountProgress();
-    // As escolhas do onboarding também saem daqui: estão na conta e voltam ao entrar.
+    // O que é pessoal também sai daqui: está na conta e volta ao entrar. Os ajustes do aparelho ficam.
     useProfile.getState().reset();
+    useLibrary.getState().reset();
+    useConsent.getState().reset();
     useSession.getState().signOut();
     return { ok: true };
   },
@@ -130,6 +151,7 @@ export const auth = {
     forgetAccountProgress();
     useLibrary.getState().reset();
     useProfile.getState().reset();
+    useConsent.getState().reset();
     useSession.getState().end('Sua conta foi excluída, com todo o progresso.');
     return { ok: true };
   },

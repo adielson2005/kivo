@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
+import { TERMS_VERSION } from '@/content/legal';
 import { setApiUrl } from '@/services/config';
 import { forgetAccountProgress } from '@/services/sync';
 import { tokens } from '@/services/tokens';
+import { useConsent } from '@/store/consent';
 import { useProfile } from '@/store/profile';
 import { useSession } from '@/store/session';
 import { createFakeApi, type FakeApi } from '@/testing/fakeApi';
@@ -108,6 +110,31 @@ describe('Tela de entrada', () => {
     await fireEvent.press(screen.getByTestId('login-submit'));
     expect(screen.getByText('Use pelo menos 8 caracteres.')).toBeTruthy();
     expect(useSession.getState().session).toBeNull();
+  });
+
+  it('o cadastro só segue com a caixinha dos Termos e da Política marcada', async () => {
+    await wrap();
+    expect(screen.queryByText(/Fundamentos grátis para sempre/)).toBeNull();
+    await fireEvent.press(screen.getByText('Criar conta'));
+    await fireEvent.changeText(screen.getByTestId('login-name'), 'Bia');
+    await fireEvent.changeText(screen.getByTestId('login-email'), 'bia@gmail.com');
+    await fireEvent.changeText(screen.getByTestId('login-password'), 'segredo123');
+
+    await fireEvent.press(screen.getByTestId('login-submit'));
+    expect(screen.getByTestId('login-terms-error')).toHaveTextContent(/Termos de Uso e a Política de Privacidade/);
+    expect(useSession.getState().session).toBeNull();
+
+    // Os links abrem os documentos.
+    await fireEvent.press(screen.getByTestId('login-privacy-link'));
+    expect(mockRouter.push).toHaveBeenCalledWith('/legal/privacy');
+
+    await fireEvent.press(screen.getByTestId('login-terms'));
+    expect(screen.queryByTestId('login-terms-error')).toBeNull();
+    await fireEvent.press(screen.getByTestId('login-submit'));
+    await advance(800);
+    await advance(1200);
+    expect(useSession.getState().session).toMatchObject({ kind: 'account', name: 'Bia', local: true });
+    expect(useConsent.getState().termsVersion).toBe(TERMS_VERSION);
   });
 
   it('dá para explorar sem conta', async () => {

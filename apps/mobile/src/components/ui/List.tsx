@@ -40,6 +40,8 @@ type ListRowProps = {
   accessibilityHint?: string;
   testID?: string;
   dense?: boolean;
+  /** Linhas do subtítulo antes de cortar com "…" (0: mostra tudo). */
+  subtitleLines?: number;
 };
 
 export function ListRow({
@@ -53,6 +55,7 @@ export function ListRow({
   accessibilityHint,
   testID,
   dense = false,
+  subtitleLines = 2,
 }: ListRowProps) {
   const { c } = useTheme();
   const content = (
@@ -63,7 +66,7 @@ export function ListRow({
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="caption" color="textMuted" numberOfLines={2}>
+          <Text variant="caption" color="textMuted" numberOfLines={subtitleLines || undefined}>
             {subtitle}
           </Text>
         ) : null}

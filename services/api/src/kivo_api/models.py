@@ -64,6 +64,13 @@ class User(Base):
     #: Escolhas do onboarding (formato: schemas.StudyProfile). Saem junto com a conta.
     profile: Mapped[dict[str, Any] | None] = mapped_column(NullableJson, default=None)
     onboarded_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
+    #: Ajustes do app e o que a pessoa guardou (formatos: schemas.Preferences e schemas.Library).
+    preferences: Mapped[dict[str, Any] | None] = mapped_column(NullableJson, default=None)
+    library: Mapped[dict[str, Any] | None] = mapped_column(NullableJson, default=None)
+    #: LGPD: versão dos Termos/Política aceita, quando, e a autorização do responsável.
+    terms_version: Mapped[str | None] = mapped_column(String(16), default=None)
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
+    guardian_consent_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
 
 

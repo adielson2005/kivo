@@ -1,5 +1,9 @@
+import { Share } from 'react-native';
+
 import { isUuid, uuid, uuidFrom } from '@/lib/id';
 import { isoLocal } from '@/lib/time';
+import { TERMS_VERSION } from '@/content/legal';
+import { useConsent } from '@/store/consent';
 import { useLibrary } from '@/store/library';
 import { usePreferences } from '@/store/preferences';
 import { useProfile } from '@/store/profile';
@@ -11,7 +15,8 @@ import { createFakeApi, type FakeApi } from '@/testing/fakeApi';
 
 import { authed, SessionExpiredError } from '../api';
 import { auth } from '../auth';
-import type { ServerProfile } from '../profile';
+import { type ServerProfile, unsavedDocs } from '../accountData';
+import { exportMyData } from '../privacy';
 import { setApiUrl } from '../config';
 import { rewards } from '../rewards';
 import { flush, forgetAccountProgress, startSync } from '../sync';
@@ -24,7 +29,7 @@ let api: FakeApi;
 
 /** Cria a conta da Ana e começa a sessão, como a tela de entrada faz. */
 async function signUpAna() {
-  const result = await auth.signUp(ANA);
+  const result = await auth.signUp({ ...ANA, acceptTerms: true });
   if (!result.ok) throw new Error(result.message);
   useSession.getState().start(result.session);
   return result.session;
@@ -36,6 +41,8 @@ beforeEach(async () => {
   setApiUrl('http://api.test');
   forgetAccountProgress();
   useLibrary.getState().reset();
+  useConsent.getState().reset();
+  usePreferences.setState({ theme: 'system', competition: true, termLanguage: 'en', readingScale: 1, easyReading: false, voiceSpeed: 1 });
   useProfile.getState().reset();
   useSession.setState({ session: null, notice: null });
   useToasts.setState({ queue: [] });
@@ -153,7 +160,7 @@ describe('sessão com a API', () => {
       message: 'E-mail ou senha incorretos.',
     });
     await signUpAna();
-    expect(await auth.signUp({ name: 'Outra', email: ANA.email, password: 'outra1234' })).toMatchObject({
+    expect(await auth.signUp({ name: 'Outra', email: ANA.email, password: 'outra1234', acceptTerms: true })).toMatchObject({
       ok: false,
       errors: { email: 'Este e-mail já tem conta. Que tal entrar?' },
     });
@@ -247,7 +254,7 @@ describe('escolhas do onboarding guardadas na conta', () => {
     const stop = startSync();
     try {
       doOnboarding();
-      expect(useSync.getState().profileSynced).toBe(false);
+      expect(useSync.getState().dirty.profile).toBe(true);
       expect(await flush()).toBe('done');
     } finally {
       stop();
@@ -255,7 +262,7 @@ describe('escolhas do onboarding guardadas na conta', () => {
     const account = api.accounts.get(ANA.email)!;
     expect(account.profile).toEqual(ANA_PROFILE);
     expect(account.ageGroup).toBe('teens');
-    expect(useSync.getState().profileSynced).toBe(true);
+    expect(useSync.getState().dirty.profile).toBe(false);
   });
 
   it('entrar de novo traz as escolhas e pula o onboarding', async () => {
@@ -336,6 +343,111 @@ describe('escolhas do onboarding guardadas na conta', () => {
       stop();
     }
     expect(api.accounts.get(ANA.email)!.profile?.daily_minutes).toBe(30);
-    expect(useSync.getState().profileSynced).toBe(true);
+    expect(useSync.getState().dirty.profile).toBe(false);
+  });
+});
+
+describe('tudo da conta guardado no banco (preferências, biblioteca, consentimento)', () => {
+  it('criar a conta leva o aceite, os ajustes e os favoritos de quem já usava como visitante', async () => {
+    usePreferences.getState().set({ easyReading: true, voiceSpeed: 0.85 });
+    useLibrary.getState().toggle('term', 'api');
+    await signUpAna();
+    const account = api.accounts.get(ANA.email)!;
+    expect(account.termsVersion).toBe(TERMS_VERSION);
+    expect(account.preferences).toMatchObject({ easy_reading: true, voice_speed: 0.85 });
+    expect(account.library?.favorite_terms).toEqual(['api']);
+    expect(useConsent.getState()).toMatchObject({ termsVersion: TERMS_VERSION, acceptedAt: expect.any(String) });
+  });
+
+  it('sem marcar a caixinha, o servidor também recusa', async () => {
+    const result = await auth.signUp({ ...ANA, acceptTerms: false });
+    expect(result).toMatchObject({ ok: false, errors: { terms: expect.stringContaining('Termos de Uso') } });
+    expect(api.accounts.size).toBe(0);
+  });
+
+  it('entrar em outro aparelho traz ajustes e favoritos da conta', async () => {
+    api.seed({
+      id: 'u-ana',
+      ...ANA,
+      preferences: {
+        theme: 'dark',
+        reduce_motion: false,
+        haptics: true,
+        notifications: false,
+        competition: true,
+        term_language: 'es',
+        reading_scale: 1.15,
+        easy_reading: false,
+        voice_speed: 1.15,
+      },
+      library: { saved_professions: [], favorite_lessons: ['algoritmos'], favorite_terms: ['api'], term_history: ['api'] },
+    });
+    await auth.signIn({ email: ANA.email, password: ANA.password });
+    expect(usePreferences.getState()).toMatchObject({ theme: 'dark', termLanguage: 'es', readingScale: 1.15, voiceSpeed: 1.15 });
+    expect(useLibrary.getState()).toMatchObject({ favoriteLessons: ['algoritmos'], favoriteTerms: ['api'], termHistory: ['api'] });
+    // Veio da conta: nada para reenviar.
+    expect(api.calls.some((c) => c.path === '/api/v1/me/preferences' || c.path === '/api/v1/me/library')).toBe(false);
+  });
+
+  it('mudar um ajuste ou salvar um favorito vai para a conta', async () => {
+    await signUpAna();
+    await flush();
+    const stop = startSync();
+    try {
+      usePreferences.getState().set({ readingScale: 1.3 });
+      useLibrary.getState().toggle('lesson', 'algoritmos');
+      expect(unsavedDocs()).toEqual(['preferences', 'library']);
+      expect(await flush()).toBe('done');
+    } finally {
+      stop();
+    }
+    const account = api.accounts.get(ANA.email)!;
+    expect(account.preferences?.reading_scale).toBe(1.3);
+    expect(account.library?.favorite_lessons).toEqual(['algoritmos']);
+    expect(unsavedDocs()).toEqual([]);
+  });
+
+  it('sair tira daqui o que é pessoal (favoritos, consentimento); os ajustes do aparelho ficam', async () => {
+    await signUpAna();
+    const stop = startSync(); // como no app: mudanças marcadas para ir à conta
+    try {
+      useLibrary.getState().toggle('term', 'api');
+      usePreferences.getState().set({ easyReading: true });
+      await flush();
+    } finally {
+      stop();
+    }
+    expect(await auth.signOut()).toEqual({ ok: true });
+    expect(useLibrary.getState().favoriteTerms).toEqual([]);
+    expect(useConsent.getState().termsVersion).toBeNull();
+    expect(usePreferences.getState().easyReading).toBe(true);
+
+    await auth.signIn({ email: ANA.email, password: ANA.password });
+    expect(useLibrary.getState().favoriteTerms).toEqual(['api']); // voltou da conta
+  });
+
+  it('criança: o perfil só vai para a conta com a autorização do responsável', async () => {
+    await signUpAna();
+    useConsent.getState().authorizeGuardian();
+    doOnboarding();
+    useProfile.getState().update({ ageGroup: 'kids' });
+    expect(await flush()).toBe('done');
+    const account = api.accounts.get(ANA.email)!;
+    expect(account.ageGroup).toBe('kids');
+    expect(account.guardianConsentAt).not.toBeNull();
+  });
+
+  it('baixar meus dados: o arquivo vem do servidor', async () => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+    try {
+      await signUpAna();
+      rewards.termViewed('api', now);
+      await flush();
+      expect(await exportMyData()).toEqual({ ok: true });
+      const message = String(share.mock.calls[0][0] && (share.mock.calls[0][0] as { message: string }).message);
+      expect(JSON.parse(message)).toMatchObject({ conta: { email: ANA.email }, progresso: [{ tipo: 'term_viewed', item: 'api' }] });
+    } finally {
+      share.mockRestore();
+    }
   });
 });

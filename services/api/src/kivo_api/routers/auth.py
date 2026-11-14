@@ -15,12 +15,17 @@ from ..deps import (
     too_many_attempts,
     unauthorized,
 )
+from ..legal import TERMS_VERSION
 from ..models import User
 from ..schemas import AuthOut, RefreshIn, SignInIn, SignUpIn, TokenPair, UserOut
 from ..sessions import RefreshError, issue_tokens, revoke, rotate
 from ..validation import normalize_email, validate_signup
 
 router = APIRouter(prefix="/auth", tags=["contas"])
+
+TERMS_REQUIRED = "Para criar a conta, marque que leu e aceita os Termos de Uso e a Política de Privacidade."
+GUARDIAN_REQUIRED = "Para crianças de até 12 anos, um responsável precisa autorizar o cadastro."
+
 
 EMAIL_TAKEN = {
     "message": "Este e-mail já tem conta.",
@@ -33,6 +38,11 @@ async def signup(
     body: SignUpIn, session: SessionDep, settings: SettingsDep, passwords: PasswordsDep
 ) -> AuthOut:
     errors = validate_signup(body.name, body.email, body.password)
+    # LGPD: sem aceitar os Termos e a Política (na versão atual), não há cadastro.
+    if not body.accept_terms or body.terms_version != TERMS_VERSION:
+        errors["terms"] = TERMS_REQUIRED
+    if body.age_group == "kids" and not body.guardian_consent:
+        errors["guardian_consent"] = GUARDIAN_REQUIRED
     if errors:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, detail={"message": "Confira os campos.", "errors": errors}
@@ -44,9 +54,18 @@ async def signup(
     # Argon2id é pesado de propósito: roda fora do laço de eventos para não travar a API.
     password_hash = await run_in_threadpool(passwords.hash, body.password)
     user = User(email=email, name=body.name.strip(), password_hash=password_hash, age_group=body.age_group)
+    now = utcnow()
+    user.terms_version = TERMS_VERSION
+    user.terms_accepted_at = now
+    if body.guardian_consent:
+        user.guardian_consent_at = now
     if body.profile is not None:
         user.profile = body.profile.model_dump()
-        user.onboarded_at = utcnow()
+        user.onboarded_at = now
+    if body.preferences is not None:
+        user.preferences = body.preferences.model_dump()
+    if body.library is not None:
+        user.library = body.library.model_dump()
     session.add(user)
     try:
         await session.flush()

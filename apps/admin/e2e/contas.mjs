@@ -16,11 +16,14 @@ const ACCOUNTS = [
   { name: 'Revisora de teste', email: 'revisor@kivo.test' },
 ];
 
+// O cadastro exige aceitar os Termos e a Política na versão em vigor no servidor.
+const { terms_version } = await (await fetch(`${API}/api/v1/meta`)).json();
+
 for (const account of ACCOUNTS) {
   const response = await fetch(`${API}/api/v1/auth/signup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...account, password: PASSWORD }),
+    body: JSON.stringify({ ...account, password: PASSWORD, accept_terms: true, terms_version }),
   });
   if (response.status !== 201 && response.status !== 409) {
     console.error(`${account.email}: a API respondeu ${response.status}.`, await response.text());

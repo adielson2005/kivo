@@ -9,6 +9,7 @@ from sqlalchemy import func, select, update
 
 from kivo_api.config import Settings
 from kivo_api.db import utcnow
+from kivo_api.legal import TERMS_VERSION
 from kivo_api.models import ProgressEvent, RefreshToken, User
 from kivo_api.security import Passwords, create_access_token
 from support import API, PASSWORD, bearer, event, login, make_settings, refresh, send, signup
@@ -49,13 +50,21 @@ async def test_signup_validates_every_field(client: AsyncClient) -> None:
         "name": "Como podemos te chamar?",
         "email": "Falta o @ no e-mail.",
         "password": "Essa senha é muito comum. Escolha outra.",
+        "terms": "Para criar a conta, marque que leu e aceita os Termos de Uso e a Política de Privacidade.",
     }
 
 
 async def test_signup_rejects_taken_email_in_any_case(client: AsyncClient) -> None:
     await signup(client)
     response = await client.post(
-        f"{API}/auth/signup", json={"name": "Outra", "email": "ANA@exemplo.com", "password": "outra1234"}
+        f"{API}/auth/signup",
+        json={
+            "name": "Outra",
+            "email": "ANA@exemplo.com",
+            "password": "outra1234",
+            "accept_terms": True,
+            "terms_version": TERMS_VERSION,
+        },
     )
     assert response.status_code == 409
     assert response.json()["detail"]["errors"]["email"] == "Este e-mail já tem conta. Que tal entrar?"

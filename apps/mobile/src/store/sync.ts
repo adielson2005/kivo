@@ -29,6 +29,9 @@ export type ServerEvent = {
 
 export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'error';
 
+/** Partes da conta guardadas inteiras no servidor (services/accountData). */
+export type AccountDoc = 'profile' | 'preferences' | 'library';
+
 /** Teto da fila: um aparelho muito tempo sem conexão não cresce sem limite (saem os mais antigos). */
 const MAX_PENDING = 3000;
 
@@ -41,14 +44,14 @@ type SyncState = {
   lastSyncAt: string | null;
   /** Baixar o histórico da conta ficou para depois (ex.: a conexão caiu logo depois de entrar). */
   restorePending: boolean;
-  /** O perfil de estudo (onboarding) desta conta já está igual no servidor. */
-  profileSynced: boolean;
+  /** Partes da conta que mudaram aqui e ainda não estão iguais no servidor. */
+  dirty: Record<AccountDoc, boolean>;
   enqueue: (events: ServerEvent[]) => void;
   remove: (ids: string[]) => void;
   setOwner: (ownerId: string | null) => void;
   setStatus: (status: SyncStatus, syncedAt?: string) => void;
   setRestorePending: (value: boolean) => void;
-  setProfileSynced: (value: boolean) => void;
+  markDoc: (doc: AccountDoc, dirty: boolean) => void;
   reset: () => void;
 };
 
@@ -58,7 +61,8 @@ const initial = {
   status: 'idle' as const,
   lastSyncAt: null,
   restorePending: false,
-  profileSynced: false,
+  // Começa tudo por enviar: numa instalação antiga, o que já existia vai uma vez para a conta.
+  dirty: { profile: true, preferences: true, library: true },
 };
 
 export const useSync = create<SyncState>()(
@@ -79,7 +83,7 @@ export const useSync = create<SyncState>()(
       setOwner: (ownerId) => set({ ownerId }),
       setStatus: (status, syncedAt) => set(syncedAt ? { status, lastSyncAt: syncedAt } : { status }),
       setRestorePending: (restorePending) => set({ restorePending }),
-      setProfileSynced: (profileSynced) => set({ profileSynced }),
+      markDoc: (doc, dirty) => set((s) => ({ dirty: { ...s.dirty, [doc]: dirty } })),
       reset: () => set(initial),
     }),
     {
@@ -91,7 +95,7 @@ export const useSync = create<SyncState>()(
         pending: s.pending,
         lastSyncAt: s.lastSyncAt,
         restorePending: s.restorePending,
-        profileSynced: s.profileSynced,
+        dirty: s.dirty,
       }),
     },
   ),
