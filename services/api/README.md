@@ -152,5 +152,6 @@ tests/             pytest (SQLite e PostgreSQL)
 
 - `KIVO_ENV=prod`, `KIVO_JWT_SECRET` forte (32+ caracteres), `KIVO_DATABASE_URL` do PostgreSQL e `KIVO_CORS_ORIGINS` com os domínios oficiais. Com valores inseguros a API não sobe.
 - `alembic upgrade head && python -m kivo_api.seed` antes de cada versão (sem catálogo publicado, nenhuma ação dá XP).
-- Atrás de proxy: `uvicorn ... --proxy-headers --forwarded-allow-ips=<ip do proxy>` (o limite de tentativas usa o IP de quem chama) e limite de tamanho do corpo no proxy.
+- Atrás de proxy: `KIVO_TRUSTED_PROXY_HOPS=<quantos proxies>` (a imagem usa 1) e uvicorn com `--no-proxy-headers`. O IP de quem chama vem da direita do `X-Forwarded-For`; o começo do cabeçalho é de quem chama e nunca conta para os limites.
+- Limites contra abuso (ver `config.py`): senhas erradas por e-mail+IP, por e-mail (de qualquer IP) e por IP; cadastros por IP por hora; envios de progresso por conta por minuto; voz nova por IP e no total por hora.
 - O limite de tentativas fica em memória (vale por processo). Com várias instâncias, ele passa para o Redis.

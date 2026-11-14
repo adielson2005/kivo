@@ -39,6 +39,20 @@ class Settings(BaseSettings):
     # Tentativas de login erradas por e-mail+IP dentro da janela.
     login_max_attempts: int = Field(5, ge=1)
     login_window_seconds: int = Field(300, ge=1)
+    #: Senhas erradas para um mesmo e-mail, de qualquer IP (trava contra quem troca de IP).
+    login_max_attempts_per_email: int = Field(20, ge=1)
+    login_email_window_seconds: int = Field(900, ge=1)
+    #: Senhas erradas vindas de um mesmo IP, para qualquer e-mail (na janela de login_window_seconds).
+    login_max_failures_per_ip: int = Field(50, ge=1)
+    #: Cadastros por IP por hora (cada um custa um Argon2 pesado de propósito).
+    signup_max_per_ip_per_hour: int = Field(10, ge=1)
+    #: Envios de progresso por conta por minuto (o app junta as ações em lotes).
+    events_requests_per_minute: int = Field(120, ge=1)
+
+    #: Proxies de confiança na frente da API. O IP de quem chama é o que o último deles anotou
+    #: no X-Forwarded-For (contando da direita). 0: o IP da conexão (API exposta direto).
+    #: Nunca confie no primeiro IP do cabeçalho: quem chama escreve o que quiser ali.
+    trusted_proxy_hops: int = Field(0, ge=0, le=5)
 
     max_events_per_request: int = Field(100, ge=1, le=500)
 
@@ -68,6 +82,8 @@ class Settings(BaseSettings):
     tts_max_chars: int = Field(300, ge=20, le=1000)
     #: Trechos novos (fora do cache) que um mesmo IP pode pedir por minuto.
     tts_new_per_minute: int = Field(30, ge=1)
+    #: Teto de trechos novos por hora, somando todo mundo (protege a CPU e o tamanho do banco).
+    tts_new_per_hour: int = Field(600, ge=1)
 
     @field_validator("database_url")
     @classmethod

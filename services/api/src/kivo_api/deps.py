@@ -41,10 +41,22 @@ PasswordsDep = Annotated[Passwords, Depends(get_passwords)]
 LimiterDep = Annotated[LoginLimiter, Depends(get_login_limiter)]
 
 
+def client_ip(request: Request) -> str:
+    """
+    IP de quem chama. Atrás do proxy do provedor, é o que o último proxy de confiança anotou
+    no X-Forwarded-For — contado da direita, porque os primeiros quem chama inventa à vontade.
+    """
+    hops: int = request.app.state.settings.trusted_proxy_hops
+    peer = request.client.host if request.client else "desconhecido"
+    if hops <= 0:
+        return peer
+    chain = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
+    return chain[-hops] if len(chain) >= hops else peer
+
+
 def attempt_key(email: str, request: Request) -> str:
     """Chave do limite de tentativas de senha: e-mail + IP de quem tenta."""
-    ip = request.client.host if request.client else "desconhecido"
-    return f"{normalize_email(email)}|{ip}"
+    return f"{normalize_email(email)}|{client_ip(request)}"
 
 
 def too_many_attempts(wait_seconds: int) -> HTTPException:

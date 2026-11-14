@@ -91,6 +91,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.login_limiter = LoginLimiter(config.login_max_attempts, config.login_window_seconds)
     app.state.speech = SpeechService(make_speech_engine(config))
     app.state.speech_limiter = LoginLimiter(config.tts_new_per_minute, 60)
+    app.state.speech_total_limiter = LoginLimiter(config.tts_new_per_hour, 3600)
+    # Travas extras contra força bruta e abuso (ver config.py).
+    app.state.login_email_limiter = LoginLimiter(
+        config.login_max_attempts_per_email, config.login_email_window_seconds
+    )
+    app.state.login_ip_limiter = LoginLimiter(config.login_max_failures_per_ip, config.login_window_seconds)
+    app.state.signup_limiter = LoginLimiter(config.signup_max_per_ip_per_hour, 3600)
+    app.state.events_limiter = LoginLimiter(config.events_requests_per_minute, 60)
 
     app.add_middleware(
         CORSMiddleware,

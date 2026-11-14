@@ -36,9 +36,11 @@ RUN chmod +x docker-entrypoint.sh \
 USER kivo
 
 # Sem o modelo (KIVO_TTS=0) a pasta fica vazia: a API sobe com a voz desligada.
+# A imagem roda atrás do proxy do provedor (Render, Railway, Fly…): 1 proxy de confiança.
 ENV KIVO_ENV=prod \
     PORT=8000 \
-    KIVO_TTS_MODEL_DIR=/opt/voice
+    KIVO_TTS_MODEL_DIR=/opt/voice \
+    KIVO_TRUSTED_PROXY_HOPS=1
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

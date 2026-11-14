@@ -6,11 +6,11 @@ set -e
 alembic upgrade head
 python -m kivo_api.seed
 
-# Atrás do proxy do provedor (HTTPS termina lá): usamos o IP real de quem chama
-# (o limite de tentativas de senha depende dele). FORWARDED_ALLOW_IPS limita em quem confiar.
+# O IP real de quem chama (limites de tentativas) é lido pela própria API, contando os
+# proxies de confiança da direita para a esquerda (KIVO_TRUSTED_PROXY_HOPS). O uvicorn NÃO
+# confia no X-Forwarded-For: com "*", ele usaria o primeiro IP, que quem chama inventa.
 exec uvicorn kivo_api.main:create_app --factory \
   --host 0.0.0.0 \
   --port "${PORT:-8000}" \
-  --proxy-headers \
-  --forwarded-allow-ips "${FORWARDED_ALLOW_IPS:-*}" \
+  --no-proxy-headers \
   --workers "${WEB_CONCURRENCY:-1}"

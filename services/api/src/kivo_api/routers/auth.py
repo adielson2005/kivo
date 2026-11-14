@@ -12,11 +12,13 @@ from ..deps import (
     SessionDep,
     SettingsDep,
     attempt_key,
+    client_ip,
     too_many_attempts,
     unauthorized,
 )
 from ..legal import TERMS_VERSION
 from ..models import User
+from ..ratelimit import LoginLimiter
 from ..schemas import AuthOut, RefreshIn, SignInIn, SignUpIn, TokenPair, UserOut
 from ..sessions import RefreshError, issue_tokens, revoke, rotate
 from ..validation import normalize_email, validate_signup
@@ -35,8 +37,14 @@ EMAIL_TAKEN = {
 
 @router.post("/signup", status_code=status.HTTP_201_CREATED, response_model=AuthOut)
 async def signup(
-    body: SignUpIn, session: SessionDep, settings: SettingsDep, passwords: PasswordsDep
+    body: SignUpIn, request: Request, session: SessionDep, settings: SettingsDep, passwords: PasswordsDep
 ) -> AuthOut:
+    # Cada cadastro custa um Argon2 (pesado de propósito): limite por IP antes de qualquer coisa.
+    signups: LoginLimiter = request.app.state.signup_limiter
+    ip = client_ip(request)
+    if (wait := signups.retry_after(ip)) is not None:
+        raise too_many_attempts(wait)
+    signups.fail(ip)
     errors = validate_signup(body.name, body.email, body.password)
     # LGPD: sem aceitar os Termos e a Política (na versão atual), não há cadastro.
     if not body.accept_terms or body.terms_version != TERMS_VERSION:
@@ -90,8 +98,13 @@ async def login(
 ) -> AuthOut:
     email = normalize_email(body.email)
     key = attempt_key(email, request)
-    if (wait := limiter.retry_after(key)) is not None:
-        raise too_many_attempts(wait)
+    # Três travas: e-mail+IP (a de sempre), só o e-mail (quem troca de IP) e só o IP (quem troca de e-mail).
+    by_email: LoginLimiter = request.app.state.login_email_limiter
+    by_ip: LoginLimiter = request.app.state.login_ip_limiter
+    ip = client_ip(request)
+    waits = [w for w in (limiter.retry_after(key), by_email.retry_after(email), by_ip.retry_after(ip)) if w]
+    if waits:
+        raise too_many_attempts(max(waits))
 
     user = await session.scalar(select(User).where(User.email == email))
     if user is None:
@@ -102,9 +115,12 @@ async def login(
         ok = await run_in_threadpool(passwords.verify, user.password_hash, body.password)
     if not ok or user is None:
         limiter.fail(key)
+        by_email.fail(email)
+        by_ip.fail(ip)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail={"message": "E-mail ou senha incorretos."})
 
     limiter.reset(key)
+    by_email.reset(email)
     if passwords.needs_rehash(user.password_hash):
         # Parâmetros do Argon2 mudaram: atualiza o hash agora que temos a senha certa.
         user.password_hash = await run_in_threadpool(passwords.hash, body.password)

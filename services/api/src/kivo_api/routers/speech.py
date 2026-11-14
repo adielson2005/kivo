@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError
 
-from ..deps import SessionDep, SettingsDep
+from ..deps import SessionDep, SettingsDep, client_ip
 from ..models import SpeechAudio
 from ..ratelimit import LoginLimiter
 from ..speech import SpeechService, cache_key, normalize
@@ -72,14 +72,16 @@ async def speak(
         return Response(cached.audio, media_type="audio/mpeg", headers=headers)
 
     limiter: LoginLimiter = request.app.state.speech_limiter
-    ip = request.client.host if request.client else "desconhecido"
-    if (wait := limiter.retry_after(ip)) is not None:
+    total: LoginLimiter = request.app.state.speech_total_limiter
+    ip = client_ip(request)
+    if (wait := limiter.retry_after(ip) or total.retry_after("todos")) is not None:
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
             detail={"message": "Muitos trechos novos de uma vez. Tente de novo em instantes."},
             headers={"Retry-After": str(wait)},
         )
     limiter.fail(ip)
+    total.fail("todos")
 
     audio = await service.generate(key, clean)
     session.add(SpeechAudio(key=key, voice=engine.voice, text=clean, audio=audio))

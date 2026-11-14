@@ -66,7 +66,7 @@ O arquivo [`render.yaml`](../render.yaml) descreve banco, API, painel e app web.
 | `KIVO_ALLOWED_HOSTS` | recomendado | Lista JSON dos endereços da API (ex.: `["kivo-api.onrender.com"]`). Chamadas com outro `Host` são recusadas. |
 | `KIVO_MAX_BODY_BYTES` | não | Tamanho máximo de uma requisição (padrão 1 MB). |
 | `KIVO_TTS_VOICE` | não | Voz do app em português: `pf_dora` (padrão, feminina), `pm_alex` ou `pm_santa` (masculinas). O modelo já vem na imagem (`KIVO_TTS_MODEL_DIR=/opt/voice`). |
-| `FORWARDED_ALLOW_IPS` | não | Em quem confiar para o IP real (`X-Forwarded-For`). Padrão `*`, para quando só o proxy do provedor alcança a API. |
+| `KIVO_TRUSTED_PROXY_HOPS` | não | Quantos proxies de confiança há na frente da API (a imagem usa `1`, o do provedor). O IP de quem chama é lido da direita do `X-Forwarded-For`: o começo do cabeçalho quem chama inventa, então nunca vale para os limites de tentativas. Use `0` se a API ficar exposta direto. |
 
 ### Painel
 

@@ -2,11 +2,12 @@
 
 from datetime import date
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
 
 from ..db import utcnow
-from ..deps import CurrentUser, SessionDep, SettingsDep
+from ..deps import CurrentUser, SessionDep, SettingsDep, too_many_attempts
 from ..progress import build_summary, clamp_to_now, event_error, list_events, local_day, record_events
+from ..ratelimit import LoginLimiter
 from ..schemas import EventsIn, EventsOut, EventsPage, SummaryOut
 
 router = APIRouter(prefix="/progress", tags=["progresso"])
@@ -14,12 +15,22 @@ router = APIRouter(prefix="/progress", tags=["progresso"])
 
 @router.post("/events", response_model=EventsOut)
 async def post_events(
-    body: EventsIn, user: CurrentUser, session: SessionDep, settings: SettingsDep, today: date | None = None
+    body: EventsIn,
+    request: Request,
+    user: CurrentUser,
+    session: SessionDep,
+    settings: SettingsDep,
+    today: date | None = None,
 ) -> EventsOut:
     """
     Registra eventos em lote (idempotentes); o XP de cada um é calculado aqui, nunca vem do app.
     `today` (AAAA-MM-DD) é o dia local do app, usado no resumo; sem ele, vale o dia do último evento.
     """
+    # Uma conta não enche o banco: o app junta as ações em lotes, bem abaixo deste limite.
+    sends: LoginLimiter = request.app.state.events_limiter
+    if (wait := sends.retry_after(str(user.id))) is not None:
+        raise too_many_attempts(wait)
+    sends.fail(str(user.id))
     limit = settings.max_events_per_request
     if len(body.events) > limit:
         raise HTTPException(
