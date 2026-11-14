@@ -161,7 +161,11 @@ test('endereço mexido à mão não derruba a página', async ({ page }) => {
 
 test('conta sem perfil do painel não entra', async ({ page, request }) => {
   const email = `aluna-${Date.now()}@kivo.test`;
-  const signup = await request.post(`${API}/api/v1/auth/signup`, { data: { name: 'Aluna', email, password: PASSWORD } });
+  // O cadastro exige aceitar os Termos e a Política na versão em vigor no servidor.
+  const { terms_version } = await (await request.get(`${API}/api/v1/meta`)).json();
+  const signup = await request.post(`${API}/api/v1/auth/signup`, {
+    data: { name: 'Aluna', email, password: PASSWORD, accept_terms: true, terms_version },
+  });
   expect(signup.ok()).toBe(true);
 
   await fillLogin(page, email);

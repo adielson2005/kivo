@@ -39,7 +39,7 @@ alembic upgrade head && python -m kivo_api.seed
 uvicorn kivo_api.main:create_app --factory --reload
 ```
 
-2. **O primeiro administrador.** Crie a conta pelo app (ou em http://127.0.0.1:8000/docs, em `POST /api/v1/auth/signup`) e dê o perfil pela linha de comando. Daí em diante os perfis se mudam pelo painel.
+2. **O primeiro administrador.** Crie a conta pelo app (ou em http://127.0.0.1:8000/docs, em `POST /api/v1/auth/signup`, com `accept_terms: true` e a `terms_version` de `GET /api/v1/meta`) e dê o perfil pela linha de comando. Daí em diante os perfis se mudam pelo painel.
 
 ```bash
 python -m kivo_api.manage set-role voce@exemplo.com admin
