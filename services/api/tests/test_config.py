@@ -16,6 +16,12 @@ STRONG = "x" * 40
         ("postgresql://u:p@host/kivo?sslmode=require", "postgresql+asyncpg://u:p@host/kivo?ssl=require"),
         ("postgresql+asyncpg://u:p@host/kivo", "postgresql+asyncpg://u:p@host/kivo"),
         ("sqlite+aiosqlite:///./kivo-dev.db", "sqlite+aiosqlite:///./kivo-dev.db"),
+        # Colada num painel de segredos com quebra de linha no fim.
+        ("postgresql://u:p@host/kivo_n1mm\n", "postgresql+asyncpg://u:p@host/kivo_n1mm"),
+        (
+            "  postgresql://u:p@host/kivo?sslmode=require \r\n",
+            "postgresql+asyncpg://u:p@host/kivo?ssl=require",
+        ),
     ],
 )
 def test_provider_urls_use_the_async_driver(given: str, expected: str) -> None:

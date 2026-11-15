@@ -97,7 +97,9 @@ class Settings(BaseSettings):
         Provedores de hospedagem (Render, Railway, Heroku, Neon…) entregam `postgres://…` ou
         `postgresql://…`. A API usa o driver assíncrono: a URL vira `postgresql+asyncpg://…`.
         O asyncpg não entende `sslmode=`; ele vira `ssl=` (mesmo significado).
+        Espaços e quebras de linha nas pontas (comuns ao colar num painel de segredos) saem.
         """
+        url = url.strip()
         for prefix in ("postgres://", "postgresql://"):
             if url.startswith(prefix):
                 url = "postgresql+asyncpg://" + url.removeprefix(prefix)
