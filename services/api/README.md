@@ -113,6 +113,7 @@ A leitura em voz alta do app inteiro (português e as traduções do dicionário
 - Local: `pip install -e ".[tts]"`, baixe os dois arquivos de `https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0` numa pasta e aponte `KIVO_TTS_MODEL_DIR` para ela.
 - Voz: `KIVO_TTS_VOICE` (`pf_dora`, a padrão, feminina; `pm_alex` ou `pm_santa`, masculinas). É a mesma voz em todos os idiomas; `GET /speech/status` diz quais idiomas ela lê. Trocar a voz gera áudios novos (o cache é por voz e idioma).
 - Custo: ~310 MB de RAM com o modelo carregado. Gerar leva mais ou menos o tempo da própria fala num processador comum; num plano com CPU fraca, a primeira vez de cada trecho demora mais. Tudo o que já foi gerado sai do banco na hora.
+- Servidor sem força para gerar voz (plano gratuito): `KIVO_TTS_GENERATE=false`. A API não carrega o modelo e só entrega os áudios já guardados (trecho sem áudio: 404, e o app usa a voz do aparelho naquele trecho). Os áudios são gerados antes, em outra máquina, com `python -m kivo_api.speech_warm <lista.json>` apontando para o mesmo banco — a ação "Voz da Dora" do GitHub faz isso (ver [docs/deploy.md](../../docs/deploy.md)).
 - Teste com o modelo de verdade: `KIVO_TEST_TTS_MODEL_DIR=<pasta> pytest tests/test_speech.py`.
 
 ## Perfis e painel

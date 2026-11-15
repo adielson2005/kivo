@@ -18,6 +18,7 @@ import hashlib
 import io
 import logging
 import threading
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -38,6 +39,22 @@ LANGUAGES: dict[str, str] = {
     "zh-CN": "cmn",
 }
 DEFAULT_LANG = "pt-BR"
+
+
+class VoiceId(Protocol):
+    """Voz e velocidade: o que identifica um áudio (junto com o texto e o idioma)."""
+
+    @property
+    def voice(self) -> str: ...
+
+    @property
+    def speed(self) -> float: ...
+
+
+@dataclass(frozen=True)
+class VoiceSettings:
+    voice: str
+    speed: float
 
 
 class SpeechEngine(Protocol):
@@ -88,7 +105,7 @@ class KokoroEngine:
 
 
 def make_speech_engine(settings: Settings) -> SpeechEngine | None:
-    if settings.tts_model_dir is None:
+    if settings.tts_model_dir is None or not settings.tts_generate:
         return None
     try:
         return KokoroEngine(settings.tts_model_dir, settings.tts_voice, settings.tts_speed)
@@ -102,20 +119,46 @@ def normalize(text: str) -> str:
     return " ".join(text.split())
 
 
-def cache_key(engine: SpeechEngine, text: str, lang: str = DEFAULT_LANG) -> str:
+def cache_key(voice: VoiceId, text: str, lang: str = DEFAULT_LANG) -> str:
     # Português mantém a chave de antes (sem o idioma): o que já está guardado continua valendo.
     tag = "" if lang == DEFAULT_LANG else f"{lang}|"
-    raw = f"{engine.voice}|{engine.speed:.2f}|{tag}{text}"
+    raw = f"{voice.voice}|{voice.speed:.2f}|{tag}{text}"
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
 class SpeechService:
-    """O motor (ou nenhum) e o controle de gerações simultâneas."""
+    """
+    O motor (ou nenhum) e o controle de gerações simultâneas.
 
-    def __init__(self, engine: SpeechEngine | None) -> None:
+    `generates=False`: só entrega áudio já guardado (ver `Settings.tts_generate`); a voz conta
+    como ligada mesmo sem o motor.
+    """
+
+    def __init__(
+        self, engine: SpeechEngine | None, voice: VoiceId | None = None, *, generates: bool = True
+    ) -> None:
         self.engine = engine
+        self.generates = generates
+        self._voice = voice
         self._inflight: dict[str, asyncio.Future[bytes]] = {}
         self._semaphore = asyncio.Semaphore(1)
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> "SpeechService":
+        return cls(
+            make_speech_engine(settings),
+            VoiceSettings(settings.tts_voice, settings.tts_speed),
+            generates=settings.tts_generate,
+        )
+
+    @property
+    def voice(self) -> VoiceId | None:
+        """A voz dos áudios: a do motor, ou a configurada (no modo só áudio pronto)."""
+        return self.engine or self._voice
+
+    @property
+    def available(self) -> bool:
+        return self.engine is not None or (not self.generates and self._voice is not None)
 
     async def generate(self, key: str, text: str, lang: str = DEFAULT_LANG) -> bytes:
         """

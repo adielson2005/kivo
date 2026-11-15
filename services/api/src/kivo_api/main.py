@@ -24,7 +24,7 @@ from .db import make_engine, make_sessionmaker
 from .ratelimit import LoginLimiter
 from .routers import admin, auth, content, health, me, meta, progress, speech
 from .security import Passwords
-from .speech import SpeechService, make_speech_engine
+from .speech import SpeechService
 
 API_PREFIX = "/api/v1"
 
@@ -51,6 +51,9 @@ async def warn_if_catalog_is_empty(sessionmaker: async_sessionmaker[AsyncSession
 
 async def load_voice(service: SpeechService) -> None:
     """Carrega o modelo de voz por trás, ao subir: a primeira fala não espera por ele."""
+    if not service.generates:
+        logger.info("Voz do servidor: só áudio já guardado (KIVO_TTS_GENERATE=false).")
+        return
     if service.engine is None:
         logger.info("Voz do servidor desligada (sem KIVO_TTS_MODEL_DIR): o app usa a voz do aparelho.")
         return
@@ -89,7 +92,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.sessionmaker = make_sessionmaker(engine)
     app.state.passwords = Passwords(config)
     app.state.login_limiter = LoginLimiter(config.login_max_attempts, config.login_window_seconds)
-    app.state.speech = SpeechService(make_speech_engine(config))
+    app.state.speech = SpeechService.from_settings(config)
     app.state.speech_limiter = LoginLimiter(config.tts_new_per_minute, 60)
     app.state.speech_total_limiter = LoginLimiter(config.tts_new_per_hour, 3600)
     # Travas extras contra força bruta e abuso (ver config.py).

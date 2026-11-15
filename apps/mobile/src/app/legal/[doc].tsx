@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { ListenButton } from '@/components/learning/ListenButton';
+import { spoken } from '@/domain/spoken';
 import { Screen } from '@/components/ui/Screen';
 import { TextLink } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
@@ -35,7 +36,7 @@ export default function LegalScreen() {
           {page.intro}
         </Text>
         <View style={styles.listen}>
-          <ListenButton key={doc} text={`${page.title}. ${page.intro}`} label="Ouvir a introdução" />
+          <ListenButton key={doc} text={spoken.legal.intro(page)} label="Ouvir a introdução" />
         </View>
       </View>
 
@@ -47,7 +48,7 @@ export default function LegalScreen() {
             </Text>
             <ListenButton
               compact
-              text={`${section.title}. ${section.paragraphs.join(' ')}`}
+              text={spoken.legal.section(section)}
               accessibilityLabel={`Ouvir: ${section.title}`}
             />
           </View>

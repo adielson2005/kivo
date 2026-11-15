@@ -24,6 +24,12 @@ jobs:
     name: Gerar APK (Android)
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    # Servidor do app, gravado no APK na hora do build. Vem das variáveis do repositório
+    # (Settings → Secrets and variables → Actions → Variables). Sem KIVO_API_URL, o APK
+    # funciona sem servidor (tudo no aparelho, voz do celular).
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.KIVO_API_URL }}
+      EXPO_PUBLIC_PRIVACY_EMAIL: ${{ vars.KIVO_PRIVACY_EMAIL }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -38,6 +44,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - run: pnpm install --frozen-lockfile
+
+      # Confere o servidor antes de gastar meia hora compilando: endereço https e API no ar.
+      - name: Servidor do app
+        run: |
+          if [ -z "$EXPO_PUBLIC_API_URL" ]; then
+            echo "Sem KIVO_API_URL: APK sem servidor (conta e progresso só no aparelho)."
+            exit 0
+          fi
+          case "$EXPO_PUBLIC_API_URL" in
+            https://*) ;;
+            *) echo "::error::KIVO_API_URL precisa começar com https://"; exit 1 ;;
+          esac
+          echo "API: $EXPO_PUBLIC_API_URL"
+          # O plano gratuito do Render dorme: a primeira resposta pode levar ~1 min.
+          curl -fsS --retry 6 --retry-delay 15 --retry-all-errors --max-time 90 "$EXPO_PUBLIC_API_URL/health"
+          echo
+          curl -fsS --max-time 30 "$EXPO_PUBLIC_API_URL/api/v1/speech/status" || echo "(voz do servidor não respondeu)"
+          echo
 
       # O projeto nativo é gerado a partir do app.json (Continuous Native Generation).
       - name: Gerar o projeto Android

@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { ListenButton } from '@/components/learning/ListenButton';
+import { spoken } from '@/domain/spoken';
 import { MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Choice';
@@ -92,7 +93,7 @@ export function ReadingControls({ withTitle = true }: { withTitle?: boolean }) {
       />
       <ListenButton
         label="Ouvir um exemplo"
-        text="Um algoritmo é uma lista de passos, em ordem, para resolver um problema."
+        text={spoken.sample}
         testID="voice-sample"
       />
     </View>

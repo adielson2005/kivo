@@ -18,6 +18,7 @@ import { Text } from '@/components/ui/Text';
 import { TopBar } from '@/components/ui/TopBar';
 import { content } from '@/content/live';
 import { type CheckResult, checkAlgorithm, shuffleBlocks } from '@/domain/games/algorithm';
+import { spoken, withXp } from '@/domain/spoken';
 import { haptic } from '@/lib/haptics';
 import { rewards } from '@/services/rewards';
 import { useProgress } from '@/store/progress';
@@ -117,7 +118,7 @@ export default function AlgorithmGame() {
           <FeedbackPanel
             testID="algo-feedback"
             status="correct"
-            title={gained > 0 ? `Algoritmo correto! +${gained} XP` : 'Algoritmo correto!'}
+            title={withXp(spoken.algorithm.right, gained)}
             body={level.success}
             actionLabel={last ? 'Ver resultado' : 'Próxima fase'}
             onAction={() => (last ? setPhase('summary') : startLevel(levelIndex + 1))}
@@ -128,8 +129,8 @@ export default function AlgorithmGame() {
         <FeedbackPanel
           testID="algo-feedback"
           status={mistakes >= 2 ? 'hint' : 'incorrect'}
-          title={mistakes >= 2 ? 'Dica' : 'Quase! Revise os passos marcados'}
-          body={result.issue?.message ?? 'Revise a ordem dos passos.'}
+          title={mistakes >= 2 ? spoken.hint : spoken.algorithm.almost}
+          body={result.issue?.message ?? spoken.algorithm.fallback}
           actionLabel="Ajustar"
           onAction={() => setAdjusting(true)}
         />
@@ -155,7 +156,7 @@ export default function AlgorithmGame() {
     );
   })();
 
-  const howTo = `Toque nos blocos na ordem em que devem acontecer. Toque num passo já colocado para devolvê-lo.${level.blocks.some((b) => b.distractor) ? ' Atenção: um dos blocos não pertence ao algoritmo.' : ''}`;
+  const howTo = spoken.algorithm.howTo(level);
 
   return (
     <Screen
@@ -180,7 +181,7 @@ export default function AlgorithmGame() {
           </View>
           <View style={styles.head}>
             <Tag label={`Conceito: ${level.concept}`} bg={t.soft} fg={t.ink} />
-            <ListenButton text={`${level.title}. ${level.story} ${howTo}`} />
+            <ListenButton text={spoken.algorithm.intro(level)} />
           </View>
           <Text variant="title" accessibilityRole="header">
             {level.title}

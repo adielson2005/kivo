@@ -10,7 +10,15 @@ from sqlalchemy import func, select
 
 from kivo_api.models import SpeechAudio
 from kivo_api.routers.speech import SpeechLang
-from kivo_api.speech import LANGUAGES, KokoroEngine, cache_key, make_speech_engine
+from kivo_api.speech import (
+    LANGUAGES,
+    KokoroEngine,
+    SpeechService,
+    VoiceSettings,
+    cache_key,
+    make_speech_engine,
+)
+from kivo_api.speech_warm import load_texts, warm
 from support import API, make_settings
 
 
@@ -45,7 +53,13 @@ async def test_without_the_model_the_app_falls_back(client: AsyncClient) -> None
     assert response.status_code == 503
     assert response.json()["detail"]["message"] == "Voz do servidor desligada."
     status = await client.get(f"{API}/speech/status")
-    assert status.json() == {"available": False, "voice": None, "max_chars": 300, "languages": []}
+    assert status.json() == {
+        "available": False,
+        "voice": None,
+        "max_chars": 300,
+        "languages": [],
+        "generates": True,
+    }
 
 
 async def test_status_tells_the_app_the_voice_is_on(client: AsyncClient, engine: FakeEngine) -> None:
@@ -55,6 +69,7 @@ async def test_status_tells_the_app_the_voice_is_on(client: AsyncClient, engine:
         "voice": "pf_dora",
         "max_chars": 300,
         "languages": ["pt-BR", "en-US", "es-ES", "fr-FR", "zh-CN"],
+        "generates": True,
     }
 
 
@@ -134,6 +149,50 @@ def test_portuguese_keeps_the_cache_key_it_had() -> None:
 
 def test_route_accepts_exactly_the_languages_the_engine_reads() -> None:
     assert set(SpeechLang.__args__) == set(LANGUAGES)
+
+
+async def test_ready_audio_only_serves_what_is_stored(app: FastAPI, client: AsyncClient) -> None:
+    """Plano gratuito: o servidor não gera voz; entrega o que speech_warm guardou antes."""
+    app.state.speech = SpeechService(None, VoiceSettings("pf_dora", 1.0), generates=False)
+    status = await client.get(f"{API}/speech/status")
+    assert status.json()["available"] is True
+    assert status.json()["generates"] is False
+    assert status.json()["voice"] == "pf_dora"
+
+    missing = await client.get(f"{API}/speech", params={"text": "Ainda sem áudio."})
+    assert missing.status_code == 404
+    assert "immutable" not in missing.headers.get("cache-control", "")
+
+    fake = FakeEngine()
+    texts = [("pt-BR", "Ainda  sem áudio."), ("en-US", "Hello")]
+    result = await warm(app.state.sessionmaker, fake, texts, 300)
+    assert (result.generated, result.already, result.invalid) == (2, 0, 0)
+    served = await client.get(f"{API}/speech", params={"text": "Ainda sem áudio."})
+    assert served.status_code == 200
+    assert served.content == "ID3pt-BRAinda sem áudio.".encode()
+    english = await client.get(f"{API}/speech", params={"text": "Hello", "lang": "en-US"})
+    assert english.content == b"ID3en-USHello"
+
+
+async def test_warm_only_generates_what_is_missing(app: FastAPI, tmp_path: Path) -> None:
+    fake = FakeEngine()
+    texts = [("pt-BR", "Um."), ("pt-BR", "Um."), ("pt-BR", "Dois."), ("de-DE", "Hallo"), ("pt-BR", "a" * 301)]
+    first = await warm(app.state.sessionmaker, fake, texts, 300)
+    assert (first.generated, first.already, first.invalid) == (2, 0, 2)
+    again = await warm(app.state.sessionmaker, fake, [*texts, ("pt-BR", "Três.")], 300)
+    assert (again.generated, again.already) == (1, 2)
+    assert fake.calls == ["Um.", "Dois.", "Três."]
+
+    path = tmp_path / "falas.json"
+    path.write_text('[{"lang": "en-US", "text": "Hi"}, {"text": "Oi"}]', encoding="utf-8")
+    assert load_texts(path) == [("en-US", "Hi"), ("pt-BR", "Oi")]
+
+
+def test_ready_audio_only_does_not_load_the_model(tmp_path: Path) -> None:
+    service = SpeechService.from_settings(make_settings(tts_model_dir=tmp_path, tts_generate=False))
+    assert service.engine is None
+    assert service.available
+    assert SpeechService.from_settings(make_settings()).available is False
 
 
 def test_engine_needs_the_model_files(tmp_path: Path) -> None:

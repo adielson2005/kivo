@@ -19,6 +19,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { content } from '@/content/live';
 import { roundScore, SECONDS_PER_QUESTION } from '@/domain/games/lightning';
+import { spoken } from '@/domain/spoken';
 import { useReading } from '@/hooks/useReading';
 import { haptic } from '@/lib/haptics';
 import { rewards } from '@/services/rewards';
@@ -181,11 +182,11 @@ export default function LightningGame() {
       <FeedbackPanel
         testID="lt-feedback"
         status={chosen === question.correct ? 'correct' : expired ? 'hint' : 'incorrect'}
-        title={chosen === question.correct ? 'Isso!' : expired ? 'O tempo acabou — sem problema' : 'Não foi dessa vez'}
+        title={chosen === question.correct ? spoken.lightning.right : expired ? spoken.lightning.timeUp : spoken.lightning.wrong}
         body={
           chosen === question.correct
             ? question.explanation
-            : `A resposta é **${question.options.find((o) => o.id === question.correct)?.text}**. ${question.explanation}`
+            : spoken.lightning.answerWas(question)
         }
         actionLabel={qIndex < round.questions.length - 1 ? 'Próxima pergunta' : 'Ver resultado'}
         onAction={next}
@@ -204,7 +205,7 @@ export default function LightningGame() {
             concept={round.concept}
             title={round.title}
             story={round.story}
-            tip="Toque na resposta e veja a explicação na hora. O relógio é opcional: deixe desligado para jogar no seu ritmo."
+            tip={spoken.lightning.tip}
           />
           <ListGroup inset={false}>
             <SwitchRow
@@ -228,7 +229,7 @@ export default function LightningGame() {
                 <Text variant="small">{streak} seguidas</Text>
               </View>
             ) : null}
-            <ListenButton text={`${question.prompt} ${question.options.map((o, i) => `Opção ${i + 1}: ${o.text}`).join('. ')}`} />
+            <ListenButton text={spoken.lightning.question(question)} />
           </View>
 
           {timed ? (

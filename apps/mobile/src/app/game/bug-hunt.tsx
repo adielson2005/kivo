@@ -18,6 +18,7 @@ import { Text } from '@/components/ui/Text';
 import { TopBar } from '@/components/ui/TopBar';
 import { content } from '@/content/live';
 import { applyFix, checkFix, checkLine } from '@/domain/games/bugHunt';
+import { spoken, withXp } from '@/domain/spoken';
 import { haptic } from '@/lib/haptics';
 import { rewards } from '@/services/rewards';
 import { useProgress } from '@/store/progress';
@@ -27,8 +28,7 @@ import { radius, size, space, typography } from '@/theme/tokens';
 type Phase = 'intro' | 'find' | 'fix' | 'solved' | 'summary';
 const EMPTY: Record<string, unknown> = {};
 
-const BUG_TIP =
-  'Leia o código, toque na linha com problema e depois escolha a melhor correção. Se errar, eu dou dicas — uma de cada vez.';
+const BUG_TIP = spoken.bugHunt.tip;
 
 export default function BugHuntGame() {
   // As fases de quando a tela abriu: o catálogo pode mudar, a partida não.
@@ -131,7 +131,7 @@ export default function BugHuntGame() {
     if (phase === 'intro') return <Button label="Começar a investigar" leadingIcon={Play} onPress={() => setPhase('find')} testID="bug-start" />;
     if (phase === 'find') {
       return hint ? (
-        <FeedbackPanel status="hint" title="Não é essa linha" body={hint} actionLabel="Tentar outra linha" onAction={() => setHint(null)} testID="bug-hint" />
+        <FeedbackPanel status="hint" title={spoken.bugHunt.wrongLine} body={hint} actionLabel="Tentar outra linha" onAction={() => setHint(null)} testID="bug-hint" />
       ) : (
         <View style={[styles.instruction, { backgroundColor: c.surfaceMuted }]}>
           <Target size={18} color={c.text} />
@@ -144,7 +144,7 @@ export default function BugHuntGame() {
         return (
           <FeedbackPanel
             status="incorrect"
-            title="Essa correção não resolve"
+            title={spoken.bugHunt.wrongFix}
             body={fixFeedback.why}
             actionLabel="Escolher outra"
             onAction={() => {
@@ -160,8 +160,8 @@ export default function BugHuntGame() {
     return (
       <FeedbackPanel
         status="correct"
-        title={gained > 0 ? `Bug corrigido! +${gained} XP` : 'Bug corrigido!'}
-        body={`${fixFeedback?.why ?? ''} ${level.explanation}`}
+        title={withXp(spoken.bugHunt.right, gained)}
+        body={spoken.bugHunt.rightBody(fixFeedback?.why, level.explanation)}
         actionLabel={last ? 'Ver resultado' : 'Próxima fase'}
         onAction={() => (last ? setPhase('summary') : startLevel(levelIndex + 1))}
         testID="bug-solved"
@@ -203,7 +203,7 @@ export default function BugHuntGame() {
           ) : null}
           <View style={styles.listen}>
             <ListenButton
-              text={`${level.title}. O código deveria: ${level.goal}${phase === 'intro' ? ` ${BUG_TIP}` : ''}`}
+              text={spoken.bugHunt.level(level, phase === 'intro')}
             />
           </View>
         </View>

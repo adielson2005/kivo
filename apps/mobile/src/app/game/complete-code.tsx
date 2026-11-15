@@ -16,6 +16,7 @@ import { content } from '@/content/live';
 import { shuffleBlocks } from '@/domain/games/algorithm';
 import { type BlankCheck, checkBlanks, nextEmpty, splitLine } from '@/domain/games/completeCode';
 import { tokenize, type TokenKind } from '@/domain/highlight';
+import { spoken, withXp } from '@/domain/spoken';
 import { useReading } from '@/hooks/useReading';
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
@@ -152,7 +153,7 @@ export default function CompleteCodeGame() {
         <FeedbackPanel
           testID="cc-feedback"
           status="correct"
-          title={gained > 0 ? `Funcionou! +${gained} XP` : 'Funcionou!'}
+          title={withXp(spoken.completeCode.right, gained)}
           body={level.success}
           actionLabel={last ? 'Ver resultado' : 'Próxima fase'}
           onAction={() => (last ? setPhase('summary') : startLevel(levelIndex + 1))}
@@ -164,8 +165,8 @@ export default function CompleteCodeGame() {
         <FeedbackPanel
           testID="cc-feedback"
           status={mistakes >= 2 ? 'hint' : 'incorrect'}
-          title={mistakes >= 2 ? 'Dica' : 'Quase! Veja as lacunas em vermelho'}
-          body={mistakes >= 2 ? level.hint : 'As lacunas verdes estão certas e vão ficar. Troque só as vermelhas.'}
+          title={mistakes >= 2 ? spoken.hint : spoken.completeCode.almost}
+          body={mistakes >= 2 ? level.hint : spoken.completeCode.almostBody}
           actionLabel="Ajustar"
           onAction={adjust}
         />
@@ -200,7 +201,7 @@ export default function CompleteCodeGame() {
           concept={level.concept}
           title={level.title}
           story={level.story}
-          tip="Toque numa lacuna e depois na peça que completa o código. Errou? Toque na peça colocada para tirar. Sem pressa: não tem tempo."
+          tip={spoken.completeCode.tip}
         />
       ) : (
         <Animated.View key={`play-${level.id}`} entering={FadeInDown.duration(220)} style={styles.play}>

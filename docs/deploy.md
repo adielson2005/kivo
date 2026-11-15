@@ -24,19 +24,38 @@ O arquivo [`render.yaml`](../render.yaml) descreve banco, API, painel e app web.
    | `kivo-admin` | `KIVO_API_URL` | `https://kivo-api.onrender.com` |
    | `kivo-web` | `EXPO_PUBLIC_API_URL` | `https://kivo-api.onrender.com` |
 
-4. **Primeiro administrador:** crie uma conta pelo app web e, no Render, abra **kivo-api → Shell**:
+4. **Segredo do banco no GitHub:** no Render, abra **kivo-db → Connect** e copie a **External Database URL**. No GitHub, em **Settings → Secrets and variables → Actions → New repository secret**, crie `KIVO_DATABASE_URL` com ela (acrescente `?sslmode=require` no fim). As ações "Voz da Dora" e "Perfil de uma conta" usam esse segredo; ele nunca aparece nos registros.
+5. **Primeiro administrador:** crie uma conta pelo app web e, no GitHub, rode **Actions → Perfil de uma conta → Run workflow** com o seu e-mail e o perfil `admin`. (Num plano pago do Render, dá também pelo **kivo-api → Shell**: `python -m kivo_api.manage set-role voce@exemplo.com admin`.) Depois disso, os perfis se mudam pelo painel.
+6. **Voz da Dora:** rode **Actions → Voz da Dora → Run workflow** (ver abaixo).
+7. Confira: `https://kivo-api.onrender.com/health` responde `{"status":"ok"}`, `/health/db` confirma o banco e `/api/v1/speech/status` mostra `"available": true`.
 
-   ```bash
-   python -m kivo_api.manage set-role voce@exemplo.com admin
-   ```
+> O plano gratuito do Render "dorme" sem uso (a primeira visita demora ~1 min; nesse meio-tempo o app usa a voz do aparelho) e o banco gratuito expira depois de um tempo (veja o prazo no painel do Render). Para uso real, troque `plan: free` por um plano pago no `render.yaml`.
 
-   Depois disso, os perfis se mudam pelo painel.
+### Voz da Dora no plano gratuito
 
-5. Confira: `https://kivo-api.onrender.com/health` responde `{"status":"ok"}` e `/health/db` confirma o banco.
+Gerar voz pede CPU e ~310 MB de memória só para o modelo — o plano gratuito (0,1 CPU, 512 MB) não dá conta. Por isso, no `render.yaml`, a API roda com `KIVO_TTS_GENERATE=false`: **não gera voz, só entrega o áudio já guardado no banco**, o que é leve.
 
-> **Voz do app:** a imagem traz o modelo de voz (Kokoro) e a API usa ~310 MB de RAM com ele — cabe nos 512 MB do plano gratuito, mas com pouca folga. Na CPU fraca do plano gratuito, a primeira vez de cada trecho demora vários segundos (depois sai do banco na hora); com o servidor lento ou fora, o app usa a voz do aparelho. Para a voz responder rápido, use um plano com mais CPU. Imagem sem voz: `--build-arg KIVO_TTS=0`.
->
-> O plano gratuito do Render "dorme" sem uso (a primeira visita demora ~1 min) e o banco gratuito expira depois de um tempo. Para uso real, troque `plan: free` por um plano pago no `render.yaml`.
+Quem gera é a ação **Voz da Dora** do GitHub (`.github/workflows/voz-dora.yml`):
+
+1. monta, a partir do próprio app, a lista de tudo o que o botão "Ouvir" lê (aulas, provas, dicionário com as traduções, jogos, diagnóstico, Termos e Política), nos mesmos trechos que o app pede ao servidor (`apps/mobile/src/content/speechTexts.ts`);
+2. gera com o modelo Kokoro só o que ainda não está no banco e guarda (`python -m kivo_api.speech_warm`).
+
+A primeira vez leva perto de 1 hora (~1.100 trechos, ~35 MB de áudio). Depois, roda sozinha a cada mudança de conteúdo do app na `main` e gera só os textos novos. Se parar no meio, a próxima continua dali.
+
+Um trecho sem áudio (por exemplo, um texto editado no painel depois da última geração) sai na voz do aparelho, sem quebrar nada, e a Dora continua nos próximos. Rode a ação de novo para cobrir o que mudou.
+
+Num plano com CPU de verdade (Standard: 1 CPU, 2 GB), apague `KIVO_TTS_GENERATE` do `render.yaml`: a API gera na hora o que faltar.
+
+### APK ligado ao servidor
+
+O APK de prévia grava o endereço da API na hora do build. No GitHub, em **Settings → Secrets and variables → Actions → Variables**, crie:
+
+| Variável | Valor |
+|---|---|
+| `KIVO_API_URL` | `https://kivo-api.onrender.com` (o endereço da sua API, com https) |
+| `KIVO_PRIVACY_EMAIL` | o e-mail do encarregado de dados (o mesmo de `EXPO_PUBLIC_PRIVACY_EMAIL` no site) |
+
+Depois rode **Actions → Android APK → Run workflow**. Antes de compilar, a ação confere se a API responde. Sem `KIVO_API_URL`, o APK continua funcionando sem servidor (tudo no aparelho, voz do celular).
 
 ## Vercel: tudo num projeto só (Services)
 
@@ -99,6 +118,7 @@ Local: `vercel dev` sobe os três serviços juntos e injeta o binding.
 | `WEB_CONCURRENCY` | não | Processos do uvicorn (padrão 1). Com mais de 1, o limite de tentativas de senha passa a valer por processo — ver `services/api/README.md`. |
 | `KIVO_ALLOWED_HOSTS` | recomendado | Lista JSON dos endereços da API (ex.: `["kivo-api.onrender.com"]`). Chamadas com outro `Host` são recusadas. |
 | `KIVO_MAX_BODY_BYTES` | não | Tamanho máximo de uma requisição (padrão 1 MB). |
+| `KIVO_TTS_GENERATE` | não | `false`: a API não gera voz, só entrega os áudios já guardados (plano gratuito; ver "Voz da Dora no plano gratuito"). Padrão: `true`. |
 | `KIVO_TTS_VOICE` | não | Voz do app (em todos os idiomas): `pf_dora` (padrão, feminina), `pm_alex` ou `pm_santa` (masculinas). O modelo já vem na imagem (`KIVO_TTS_MODEL_DIR=/opt/voice`). |
 | `KIVO_TRUSTED_PROXY_HOPS` | não | Quantos proxies de confiança há na frente da API (a imagem usa `1`, o do provedor). O IP de quem chama é lido da direita do `X-Forwarded-For`: o começo do cabeçalho quem chama inventa, então nunca vale para os limites de tentativas. Use `0` se a API ficar exposta direto. |
 

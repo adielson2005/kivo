@@ -166,3 +166,15 @@ export function chunks(text: string, max = 220, firstMax = max): string[] {
   if (current.trim()) out.push(current.trim());
   return out;
 }
+
+/** Tamanho dos trechos da voz do servidor (a API aceita até 300 caracteres). */
+export const SERVER_CHUNK = 220;
+/** Primeiro trecho curto: fica pronto rápido no servidor e a fala começa logo. */
+export const SERVER_FIRST_CHUNK = 80;
+
+/**
+ * Os trechos que a voz do servidor pede, um áudio cada: os mesmos no app e na lista de
+ * falas que gera os áudios de antemão (content/speechTexts.ts).
+ */
+export const serverChunks = (text: string, lang: SpeechLang = 'pt-BR') =>
+  chunks(speakable(text, lang), SERVER_CHUNK, SERVER_FIRST_CHUNK);

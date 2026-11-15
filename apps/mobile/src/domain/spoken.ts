@@ -1,0 +1,104 @@
+/**
+ * O que cada botão "Ouvir" lê, num lugar só.
+ *
+ * As telas montam o texto daqui, e `content/speechTexts.ts` usa as mesmas funções para
+ * listar tudo o que o app pode ler: com essa lista, os áudios da Dora são gerados antes
+ * (ver docs/deploy.md, "Voz da Dora no plano gratuito"). Mudou um texto aqui, a lista
+ * acompanha sozinha.
+ */
+import type { AlgorithmLevel } from '@/domain/games/algorithm';
+import type { BugLevel } from '@/domain/games/bugHunt';
+import type { LightningQuestion } from '@/domain/games/lightning';
+
+type Option = { text: string };
+
+/** "Opção 1: …. Opção 2: …" — as alternativas na ordem da tela. */
+const numbered = (options: readonly Option[]) => options.map((o, i) => `Opção ${i + 1}: ${o.text}`).join('. ');
+
+/** Título com o XP ganho, como aparece na tela. */
+export const withXp = (title: string, gained: number) => (gained > 0 ? `${title} +${gained} XP` : title);
+
+/** O XP ganho aparece na tela, mas não é lido: muda a cada partida. */
+export const withoutXp = (title: string) => title.replace(/\s*\+\d+\s*XP\s*$/, '');
+
+export const spoken = {
+  /** Painel de retorno (acertou, errou, dica). */
+  feedback: (title: string, body: string) => {
+    const t = withoutXp(title);
+    return `${t}${/[.!?…:]$/.test(t) ? '' : '.'} ${body}`;
+  },
+
+  /** Abertura das fases (Complete o Código, Memória, Relâmpago). */
+  gameIntro: (title: string, story: string, tip: string) => `${title}. ${story} ${tip}`,
+
+  /** Título do retorno depois de errar duas vezes. */
+  hint: 'Dica',
+
+  term: {
+    simple: (t: { name: string; simple: string; example: string }) => `${t.name}. ${t.simple} Exemplo: ${t.example}`,
+    technical: (t: { name: string; technical: string }) => `${t.name}. ${t.technical}`,
+  },
+
+  lesson: {
+    right: 'Isso mesmo!',
+    wrong: 'Ainda não — e tudo bem',
+    /** Corpo do retorno: o comentário da opção escolhida (se houver) e, nas provas, a explicação. */
+    body: (explanation: string, optionFeedback: string | undefined, assessment: boolean) =>
+      optionFeedback ? `${optionFeedback} ${assessment ? explanation : ''}`.trim() : explanation,
+  },
+
+  algorithm: {
+    right: 'Algoritmo correto!',
+    almost: 'Quase! Revise os passos marcados',
+    /** Sem um problema apontado (não acontece com fases bem montadas). */
+    fallback: 'Revise a ordem dos passos.',
+    howTo: (level: Pick<AlgorithmLevel, 'blocks'>) =>
+      `Toque nos blocos na ordem em que devem acontecer. Toque num passo já colocado para devolvê-lo.${
+        level.blocks.some((b) => b.distractor) ? ' Atenção: um dos blocos não pertence ao algoritmo.' : ''
+      }`,
+    intro: (level: AlgorithmLevel) => `${level.title}. ${level.story} ${spoken.algorithm.howTo(level)}`,
+  },
+
+  bugHunt: {
+    tip: 'Leia o código, toque na linha com problema e depois escolha a melhor correção. Se errar, eu dou dicas — uma de cada vez.',
+    wrongLine: 'Não é essa linha',
+    wrongFix: 'Essa correção não resolve',
+    right: 'Bug corrigido!',
+    rightBody: (why: string | undefined, explanation: string) => `${why ?? ''} ${explanation}`,
+    level: (level: Pick<BugLevel, 'title' | 'goal'>, intro: boolean) =>
+      `${level.title}. O código deveria: ${level.goal}${intro ? ` ${spoken.bugHunt.tip}` : ''}`,
+  },
+
+  completeCode: {
+    tip: 'Toque numa lacuna e depois na peça que completa o código. Errou? Toque na peça colocada para tirar. Sem pressa: não tem tempo.',
+    right: 'Funcionou!',
+    almost: 'Quase! Veja as lacunas em vermelho',
+    almostBody: 'As lacunas verdes estão certas e vão ficar. Troque só as vermelhas.',
+  },
+
+  memory: {
+    tip: 'Toque numa palavra e depois no significado dela. Nada fica escondido e não tem tempo. Se errar, eu te dou uma dica.',
+    right: 'Todas ligadas!',
+  },
+
+  lightning: {
+    tip: 'Toque na resposta e veja a explicação na hora. O relógio é opcional: deixe desligado para jogar no seu ritmo.',
+    right: 'Isso!',
+    timeUp: 'O tempo acabou — sem problema',
+    wrong: 'Não foi dessa vez',
+    question: (q: Pick<LightningQuestion, 'prompt' | 'options'>) => `${q.prompt} ${numbered(q.options)}`,
+    /** Corpo do retorno quando a resposta não foi a certa (errou ou o tempo acabou). */
+    answerWas: (q: Pick<LightningQuestion, 'options' | 'correct' | 'explanation'>) =>
+      `A resposta é **${q.options.find((o) => o.id === q.correct)?.text}**. ${q.explanation}`,
+  },
+
+  diagnosis: (q: { question: string; options: readonly Option[] }) => `${q.question} ${numbered(q.options)}.`,
+
+  legal: {
+    intro: (page: { title: string; intro: string }) => `${page.title}. ${page.intro}`,
+    section: (section: { title: string; paragraphs: string[] }) => `${section.title}. ${section.paragraphs.join(' ')}`,
+  },
+
+  /** Exemplo de voz em Perfil → Leitura. */
+  sample: 'Um algoritmo é uma lista de passos, em ordem, para resolver um problema.',
+};

@@ -1,0 +1,50 @@
+name: Perfil de uma conta
+
+# Muda o perfil de uma conta direto no banco do servidor — para criar o primeiro
+# administrador quando o provedor não tem terminal (plano gratuito do Render, Vercel).
+# Depois do primeiro administrador, os perfis se mudam pelo painel.
+#
+# Usa o segredo KIVO_DATABASE_URL (o endereço EXTERNO do banco), o mesmo da ação "Voz da Dora".
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: E-mail da conta (crie a conta pelo app antes)
+        required: true
+        type: string
+      role:
+        description: Perfil
+        required: true
+        type: choice
+        default: admin
+        options: [student, guardian, teacher, editor, reviewer, moderator, support, admin]
+
+permissions:
+  contents: read
+
+jobs:
+  set-role:
+    name: Mudar o perfil
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KIVO_DATABASE_URL: ${{ secrets.KIVO_DATABASE_URL }}
+      EMAIL: ${{ inputs.email }}
+      ROLE: ${{ inputs.role }}
+    steps:
+      - name: Esconder o e-mail nos registros
+        run: |
+          echo "::add-mask::$EMAIL"
+          if [ -z "$KIVO_DATABASE_URL" ]; then
+            echo "::error::Falta o segredo KIVO_DATABASE_URL (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - working-directory: services/api
+        run: pip install .
+      - working-directory: services/api
+        run: python -m kivo_api.manage set-role "$EMAIL" "$ROLE"

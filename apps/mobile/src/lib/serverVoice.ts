@@ -7,6 +7,9 @@
  * - Toca trecho por trecho; enquanto um toca, o próximo já está sendo preparado.
  * - Se não der (sem internet, servidor fora), quem chama usa a voz do aparelho para o que
  *   faltar, e a voz do servidor descansa alguns minutos antes de tentar de novo.
+ * - Servidor que só entrega áudio pronto (`generates: false`, plano gratuito): um trecho que
+ *   ainda não tem áudio sai na voz do aparelho, mas a Dora continua nos próximos — só uma
+ *   demora (servidor dormindo ou fora) faz a voz do servidor descansar.
  */
 import { type AudioPlayer, type AudioStatus, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 
@@ -19,8 +22,11 @@ const LOAD_TIMEOUT_MS = 20_000;
 /** Depois de uma falha, tempo usando só a voz do aparelho. */
 const PAUSE_AFTER_FAILURE_MS = 5 * 60_000;
 
-type Status = { available: boolean; languages: string[]; checkedAt: number };
-type StatusBody = { available?: unknown; languages?: unknown };
+type Status = { available: boolean; languages: string[]; generates: boolean; checkedAt: number };
+type StatusBody = { available?: unknown; languages?: unknown; generates?: unknown };
+type StatusInfo = Omit<Status, 'checkedAt'>;
+
+const OFF: StatusInfo = { available: false, languages: [], generates: true };
 
 let status: Status | null = null;
 let checking: Promise<Status> | null = null;
@@ -29,13 +35,14 @@ let modeReady = false;
 export const speechUrl = (text: string, lang: SpeechLang = 'pt-BR') =>
   `${apiUrl()}/api/v1/speech?text=${encodeURIComponent(text)}${lang === 'pt-BR' ? '' : `&lang=${lang}`}`;
 
-async function readStatus(response: Response): Promise<Pick<Status, 'available' | 'languages'>> {
-  if (!response.ok) return { available: false, languages: [] };
+async function readStatus(response: Response): Promise<StatusInfo> {
+  if (!response.ok) return OFF;
   const body = (await response.json()) as StatusBody;
   const languages = Array.isArray(body.languages)
     ? body.languages.filter((l): l is string => typeof l === 'string')
     : ['pt-BR'];
-  return { available: body.available === true, languages };
+  // Servidor antigo, sem o campo: gera na hora.
+  return { available: body.available === true, languages, generates: body.generates !== false };
 }
 
 /**
@@ -50,7 +57,7 @@ export async function serverVoiceReady(lang: SpeechLang = 'pt-BR'): Promise<bool
       ? status
       : await (checking ??= fetch(`${apiUrl()}/api/v1/speech/status`)
           .then(readStatus)
-          .catch(() => ({ available: false, languages: [] }))
+          .catch(() => OFF)
           .then((result) => {
             status = { ...result, checkedAt: Date.now() };
             checking = null;
@@ -59,8 +66,14 @@ export async function serverVoiceReady(lang: SpeechLang = 'pt-BR'): Promise<bool
   return current.available && current.languages.includes(lang);
 }
 
-function markFailed() {
-  status = { available: false, languages: status?.languages ?? [], checkedAt: Date.now() };
+/**
+ * Um trecho não tocou. Demorou demais (servidor dormindo, fora ou lento): a voz do servidor
+ * descansa. Erro rápido num servidor que só entrega áudio pronto: é um trecho sem áudio, e
+ * a Dora continua nos próximos.
+ */
+function markFailed(reason: FailReason) {
+  if (reason === 'error' && status && !status.generates) return;
+  status = { ...(status ?? OFF), available: false, checkedAt: Date.now() };
 }
 
 /** Só nos testes. */
@@ -79,7 +92,11 @@ async function prepareAudioMode() {
 
 export type ServerPlayback = { stop: () => void };
 /** `failedAt`: o trecho que não tocou (quem chama fala dali em diante com a voz do aparelho). */
-export type ServerResult = { kind: 'done' } | { kind: 'stopped' } | { kind: 'failed'; failedAt: number };
+export type FailReason = 'timeout' | 'error';
+export type ServerResult =
+  | { kind: 'done' }
+  | { kind: 'stopped' }
+  | { kind: 'failed'; failedAt: number; reason: FailReason };
 
 /**
  * Toca os trechos em sequência, na velocidade escolhida. `onEnd` é chamado uma vez: ao
@@ -112,7 +129,7 @@ export function playServerVoice(
     if (finished || stopped) return;
     finished = true;
     releaseAll();
-    if (result.kind === 'failed') markFailed();
+    if (result.kind === 'failed') markFailed(result.reason);
     onEnd(result);
   };
 
@@ -125,7 +142,7 @@ export function playServerVoice(
     timers.set(
       i,
       setTimeout(() => {
-        if (!player.isLoaded) finish({ kind: 'failed', failedAt: i });
+        if (!player.isLoaded) finish({ kind: 'failed', failedAt: i, reason: 'timeout' });
       }, LOAD_TIMEOUT_MS),
     );
     player.addListener('playbackStatusUpdate', (s: AudioStatus) => onStatus(i, player, s));
@@ -134,7 +151,7 @@ export function playServerVoice(
   let started = -1;
   const onStatus = (i: number, player: AudioPlayer, s: AudioStatus) => {
     if (stopped || finished) return;
-    if (s.error) return finish({ kind: 'failed', failedAt: Math.max(i, index) });
+    if (s.error) return finish({ kind: 'failed', failedAt: Math.max(i, index), reason: 'error' });
     if (s.isLoaded) clearTimeout(timers.get(i));
     if (i !== index) return;
     if (s.isLoaded && started !== i) {

@@ -5,6 +5,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { GameArt } from '@/components/art/GameArt';
 import { ListenButton } from '@/components/learning/ListenButton';
+import { spoken } from '@/domain/spoken';
 import { ReadingSheet } from '@/components/learning/ReadingSheet';
 import { MascotTip } from '@/components/mascot/Mascot';
 import { IconButton } from '@/components/ui/IconButton';
@@ -59,7 +60,7 @@ export function GameIntro({ game, category, concept, title, story, tip }: IntroP
       </View>
       <View style={styles.head}>
         <Tag label={`Conceito: ${concept}`} bg={t.soft} fg={t.ink} />
-        <ListenButton text={`${title}. ${story} ${tip}`} />
+        <ListenButton text={spoken.gameIntro(title, story, tip)} />
       </View>
       <Text variant="title" accessibilityRole="header">
         {title}

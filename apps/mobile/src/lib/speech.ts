@@ -5,7 +5,7 @@ import { AppState } from 'react-native';
 import { usePreferences } from '@/store/preferences';
 
 import { playServerVoice, type ServerPlayback, serverVoiceReady } from './serverVoice';
-import { chunks, pickVoice, speakable, type SpeechLang, VOICE_PROFILES } from './voices';
+import { chunks, pickVoice, serverChunks, speakable, type SpeechLang, VOICE_PROFILES } from './voices';
 
 /**
  * Leitura em voz alta. Ajuda quem tem dislexia, baixa visão, cansa lendo ou aprende
@@ -76,10 +76,6 @@ export function resetVoicesForTests() {
 /** Cada nova fala ganha um número; uma fala interrompida antes de começar não começa mais. */
 let current = 0;
 
-/** Tamanho dos trechos da voz do servidor (a API aceita até 300 caracteres). */
-const SERVER_CHUNK = 220;
-const SERVER_FIRST_CHUNK = 80;
-
 /** A fala da voz do servidor em andamento, se houver. */
 let playback: ServerPlayback | null = null;
 
@@ -114,7 +110,7 @@ export async function speak(text: string, lang: SpeechLang, onEnd: () => void = 
   if (await serverVoiceReady(lang)) {
     if (mine !== current) return end();
     // Primeiro trecho curto: fica pronto rápido no servidor e a fala começa logo.
-    const serverParts = chunks(clean, SERVER_CHUNK, SERVER_FIRST_CHUNK);
+    const serverParts = serverChunks(text, lang);
     playback = playServerVoice(serverParts, speed, lang, (result) => {
       playback = null;
       if (result.kind !== 'failed' || mine !== current) return end();

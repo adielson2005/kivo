@@ -103,6 +103,7 @@ describe('voz do servidor (a Dora, igual em todos os sistemas e idiomas)', () =>
   let statusCalls = 0;
   let available = true;
   let languages: string[] | undefined = ['pt-BR', 'en-US', 'es-ES', 'fr-FR', 'zh-CN'];
+  let generates: boolean | undefined;
 
   const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
   const texts = () => audio.__players.map((p) => new URL(p.source.uri).searchParams.get('text'));
@@ -114,9 +115,10 @@ describe('voz do servidor (a Dora, igual em todos os sistemas e idiomas)', () =>
     statusCalls = 0;
     available = true;
     languages = ['pt-BR', 'en-US', 'es-ES', 'fr-FR', 'zh-CN'];
+    generates = undefined;
     globalThis.fetch = jest.fn(async () => {
       statusCalls += 1;
-      return { ok: true, json: async () => ({ available, voice: 'pf_dora', max_chars: 300, languages }) };
+      return { ok: true, json: async () => ({ available, voice: 'pf_dora', max_chars: 300, languages, generates }) };
     }) as unknown as typeof fetch;
     setApiUrl('http://api.test');
   });
@@ -207,6 +209,37 @@ describe('voz do servidor (a Dora, igual em todos os sistemas e idiomas)', () =>
     await speak('Outra.', 'pt-BR');
     expect(audio.__players).toHaveLength(2);
     expect(speakMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('servidor só com áudio pronto: um trecho sem áudio sai no aparelho, e a Dora continua', async () => {
+    generates = false;
+    await speak('Trecho que ainda não tem áudio.', 'pt-BR');
+    await flushPromises();
+    audio.__players[0].emit({ error: 'HTTP 404' });
+    await flushPromises();
+    expect(speakMock).toHaveBeenCalledTimes(1);
+
+    await speak('Outro trecho.', 'pt-BR');
+    await flushPromises();
+    expect(audio.__players).toHaveLength(2); // voltou a pedir ao servidor
+    expect(statusCalls).toBe(1);
+  });
+
+  it('servidor só com áudio pronto, mas demorando (dormindo): a voz do servidor descansa', async () => {
+    jest.useFakeTimers();
+    try {
+      generates = false;
+      const first = speak('Oi.', 'pt-BR');
+      await jest.advanceTimersByTimeAsync(0);
+      await first;
+      await jest.advanceTimersByTimeAsync(20_000); // não carregou a tempo
+      expect(speakMock).toHaveBeenCalledTimes(1);
+      await speak('De novo.', 'pt-BR');
+      expect(audio.__players).toHaveLength(1);
+      expect(speakMock).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('parar (ou outra fala começar) encerra a voz do servidor e libera os players', async () => {

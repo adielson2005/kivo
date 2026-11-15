@@ -25,17 +25,21 @@ class SpeechStatus(BaseModel):
     max_chars: int
     #: Idiomas que a voz do servidor lê (vazio com ela desligada).
     languages: list[str]
+    #: False: só entrega áudio já guardado; trecho sem áudio responde 404.
+    generates: bool
 
 
 @router.get("/status", response_model=SpeechStatus)
 async def speech_status(request: Request, settings: SettingsDep) -> SpeechStatus:
     """O app pergunta uma vez: com a voz do servidor desligada, usa direto a do aparelho."""
-    engine = request.app.state.speech.engine
+    service: SpeechService = request.app.state.speech
+    voice = service.voice if service.available else None
     return SpeechStatus(
-        available=engine is not None,
-        voice=engine.voice if engine else None,
+        available=voice is not None,
+        voice=voice.voice if voice else None,
         max_chars=settings.tts_max_chars,
-        languages=list(LANGUAGES) if engine else [],
+        languages=list(LANGUAGES) if voice else [],
+        generates=service.generates,
     )
 
 
@@ -56,8 +60,8 @@ async def speak(
     gerados saem do cache; gerar um novo é limitado por IP.
     """
     service: SpeechService = request.app.state.speech
-    engine = service.engine
-    if engine is None:
+    voice = service.voice
+    if not service.available or voice is None:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, detail={"message": "Voz do servidor desligada."}
         )
@@ -69,7 +73,7 @@ async def speak(
             detail={"message": f"Mande trechos de até {settings.tts_max_chars} caracteres."},
         )
 
-    key = cache_key(engine, clean, lang)
+    key = cache_key(voice, clean, lang)
     etag = f'"{key[:32]}"'
     headers = {"Cache-Control": FOREVER, "ETag": etag}
     if request.headers.get("if-none-match") == etag:
@@ -78,6 +82,9 @@ async def speak(
     cached = await session.get(SpeechAudio, key)
     if cached is not None:
         return Response(cached.audio, media_type="audio/mpeg", headers=headers)
+    if not service.generates:
+        # Sem cabeçalho de cache: o áudio pode ser gerado depois (speech_warm).
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Trecho ainda sem áudio."})
 
     limiter: LoginLimiter = request.app.state.speech_limiter
     total: LoginLimiter = request.app.state.speech_total_limiter
@@ -92,7 +99,7 @@ async def speak(
     total.fail("todos")
 
     audio = await service.generate(key, clean, lang)
-    session.add(SpeechAudio(key=key, voice=engine.voice, text=clean, audio=audio))
+    session.add(SpeechAudio(key=key, voice=voice.voice, text=clean, audio=audio))
     try:
         await session.commit()
     except IntegrityError:

@@ -41,6 +41,7 @@ import { concepts } from '@/content/concepts';
 import { gradedSteps, type LessonStep, passMark } from '@/content/lessons';
 import { lessonById } from '@/content/live';
 import { speechFor } from '@/domain/lessonSpeech';
+import { spoken } from '@/domain/spoken';
 import { useReading } from '@/hooks/useReading';
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
@@ -258,8 +259,8 @@ export default function LessonScreen() {
         <FeedbackPanel
           testID="lesson-feedback"
           status={ok ? 'correct' : 'incorrect'}
-          title={ok ? 'Isso mesmo!' : 'Ainda não — e tudo bem'}
-          body={optionFeedback ? `${optionFeedback} ${assessment ? step.explanation : ''}`.trim() : step.explanation}
+          title={ok ? spoken.lesson.right : spoken.lesson.wrong}
+          body={spoken.lesson.body(step.explanation, optionFeedback, assessment)}
           actionLabel="Continuar"
           onAction={goNext}
           secondary={ok ? undefined : { label: 'Tentar de novo', onPress: retry }}

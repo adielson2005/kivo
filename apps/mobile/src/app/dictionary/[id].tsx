@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { ListenButton } from '@/components/learning/ListenButton';
+import { spoken } from '@/domain/spoken';
 import { MascotSay, MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Chip, Segmented } from '@/components/ui/Choice';
@@ -104,14 +105,14 @@ export default function TermScreen() {
         {mode === 'simple' ? (
           // Na explicação simples, quem explica é o mascote.
           <MascotTip face="happy" text={term.simple} textStyle={styles.def} testID="term-definition">
-            <ListenButton text={`${term.name}. ${term.simple} Exemplo: ${term.example}`} />
+            <ListenButton text={spoken.term.simple(term)} />
           </MascotTip>
         ) : (
           <View style={styles.block}>
             <Text variant="body" style={styles.def} testID="term-definition">
               {term.technical}
             </Text>
-            <ListenButton text={`${term.name}. ${term.technical}`} />
+            <ListenButton text={spoken.term.technical(term)} />
           </View>
         )}
       </View>

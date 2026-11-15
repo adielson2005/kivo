@@ -84,6 +84,11 @@ class Settings(BaseSettings):
     tts_new_per_minute: int = Field(30, ge=1)
     #: Teto de trechos novos por hora, somando todo mundo (protege a CPU e o tamanho do banco).
     tts_new_per_hour: int = Field(600, ge=1)
+    #: False: o servidor não gera voz, só entrega o áudio já guardado no banco (gerado antes por
+    #: `python -m kivo_api.speech_warm`). Para planos sem CPU nem memória para o modelo (o
+    #: gratuito do Render): o modelo nem é carregado. Trecho sem áudio: 404, e o app lê aquele
+    #: trecho com a voz do aparelho.
+    tts_generate: bool = True
 
     @field_validator("database_url")
     @classmethod

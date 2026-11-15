@@ -17,6 +17,7 @@ import { Text } from '@/components/ui/Text';
 import { content, termById } from '@/content/live';
 import { shuffleBlocks } from '@/domain/games/algorithm';
 import { allMatched, isMatch } from '@/domain/games/memory';
+import { spoken, withXp } from '@/domain/spoken';
 import { useReading } from '@/hooks/useReading';
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
@@ -153,7 +154,7 @@ export default function MemoryGame() {
       <FeedbackPanel
         testID="mem-feedback"
         status="correct"
-        title={gained > 0 ? `Todas ligadas! +${gained} XP` : 'Todas ligadas!'}
+        title={withXp(spoken.memory.right, gained)}
         body={level.success}
         actionLabel={last ? 'Ver resultado' : 'Próxima fase'}
         onAction={() => (last ? setPhase('summary') : startLevel(levelIndex + 1))}
@@ -171,7 +172,7 @@ export default function MemoryGame() {
           concept={level.concept}
           title={level.title}
           story={level.story}
-          tip="Toque numa palavra e depois no significado dela. Nada fica escondido e não tem tempo. Se errar, eu te dou uma dica."
+          tip={spoken.memory.tip}
         />
       ) : (
         <Animated.View key={`play-${level.id}`} entering={FadeInDown.duration(220)} style={styles.play}>
