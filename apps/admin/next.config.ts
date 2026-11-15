@@ -1,6 +1,12 @@
 import type { NextConfig } from 'next';
 
+// Na Vercel (Services) o painel mora em /painel, no mesmo domínio do app web e da API.
+const basePath = process.env.KIVO_ADMIN_BASE_PATH || undefined;
+
 const nextConfig: NextConfig = {
+  basePath,
+  // O mesmo prefixo para o código do servidor (cookies, caminhos).
+  env: { KIVO_ADMIN_BASE_PATH: basePath ?? '' },
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {

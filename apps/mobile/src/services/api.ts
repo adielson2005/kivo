@@ -84,7 +84,8 @@ export async function request<T>(
   { method = 'GET', body, query, token }: RequestOptions & { token?: string } = {},
 ): Promise<T> {
   const base = apiUrl();
-  if (!base) throw new OfflineError();
+  // '' é a API no mesmo domínio do site (chamadas relativas): só null é "sem API".
+  if (base === null) throw new OfflineError();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   let response: Response;

@@ -38,6 +38,40 @@ O arquivo [`render.yaml`](../render.yaml) descreve banco, API, painel e app web.
 >
 > O plano gratuito do Render "dorme" sem uso (a primeira visita demora ~1 min) e o banco gratuito expira depois de um tempo. Para uso real, troque `plan: free` por um plano pago no `render.yaml`.
 
+## Vercel: tudo num projeto só (Services)
+
+O [`vercel.json`](../vercel.json) da raiz descreve três serviços num domínio só:
+
+| Serviço | Pasta | Caminho público | Como roda |
+|---|---|---|---|
+| `web` | `apps/mobile` | `/` (tudo que não for os de baixo) | Site estático (`expo export`), com volta para o `index.html` |
+| `admin` | `apps/admin` | `/painel` | Next.js com `basePath` `/painel` (`KIVO_ADMIN_BASE_PATH`) |
+| `api` | `services/api` | `/api` | FastAPI como função (`main.py`); rotas já em `/api/v1` |
+
+- **O painel chama a API pelo binding** `KIVO_API_URL` (endereço interno, injetado pela Vercel). O navegador nunca fala com a API pelo painel. A renovação da sessão do painel roda em `/painel/sessao` (função), porque o binding não existe no proxy/middleware.
+- **O app web chama a API no mesmo domínio** (`EXPO_PUBLIC_API_URL=same-origin`, já no build do serviço): chamadas para `/api/v1/…`, sem CORS e sem endereço fixo no build.
+- **A cada deploy, o build da API** (`vercel_build.py`, em `[tool.vercel.scripts]` do `pyproject.toml`) roda as migrações e importa o catálogo, se `KIVO_DATABASE_URL` estiver definido. Para não mexer no banco num deploy: `KIVO_MIGRATE_ON_BUILD=0`.
+
+**Variáveis do projeto na Vercel** (Settings → Environment Variables):
+
+| Variável | Valor |
+|---|---|
+| `KIVO_ENV` | `staging` (servidor de teste) ou `prod` |
+| `KIVO_DATABASE_URL` | PostgreSQL (ex.: Neon pela integração da Vercel; use a URL com *pooling*). Use um banco separado para as prévias, senão os deploys de prévia migram o banco de produção. |
+| `KIVO_JWT_SECRET` | 32+ caracteres (`python -c "import secrets; print(secrets.token_urlsafe(48))"`) |
+| `KIVO_TRUSTED_PROXY_HOPS` | `1` (a Vercel anota o IP de quem chama no `X-Forwarded-For`) |
+| `EXPO_PUBLIC_PRIVACY_EMAIL` | contato do encarregado de dados (LGPD) |
+
+Não defina `KIVO_API_URL` (é o binding) nem `KIVO_ALLOWED_HOSTS` (o painel chama a API por um endereço interno, que seria recusado). `KIVO_CORS_ORIGINS` não é necessário: o app web está no mesmo domínio.
+
+**Limites de rodar a API como função:**
+
+- Os limites de tentativas (senha, cadastro, voz) ficam na memória de cada instância. Com várias instâncias, valem por instância, então ficam mais frouxos que num servidor único (Render, Docker). Para limites exatos, o próximo passo é um armazenamento compartilhado (ex.: Redis).
+- A voz neural (Kokoro) não vai para a Vercel: o extra `tts` e o modelo não são instalados. O app usa a voz do aparelho.
+- O app para Android/iOS continua apontando para uma API por endereço completo (`EXPO_PUBLIC_API_URL=https://<seu-domínio>`).
+
+Local: `vercel dev` sobe os três serviços juntos e injeta o binding.
+
 ## Outras combinações
 
 **App web e painel na Vercel**, API em outro lugar:

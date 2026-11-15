@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { contentProblems } from '../../../mobile/src/content/schema';
 
 import { toApiError } from './api-core';
+import { panelUrl, safeReturnPath, withoutBase } from './paths';
 import { KIND_LABELS, ROLE_HINTS, ROLE_LABELS, STATUS_LABELS } from './labels';
 import { navFor } from './navigation';
 import {
@@ -125,5 +126,22 @@ describe('rótulos', () => {
     expect(Object.keys(KIND_LABELS).sort()).toEqual([...KINDS].sort());
     expect(Object.keys(STATUS_LABELS)).toEqual(['draft', 'review', 'published', 'archived']);
     expect(Object.keys(ROLE_HINTS).sort()).toEqual(Object.keys(ROLE_LABELS).sort());
+  });
+});
+
+describe('volta depois de renovar a sessão', () => {
+  it('só aceita caminhos do próprio painel', () => {
+    expect(safeReturnPath('/conteudo/123?feito=salvo')).toBe('/conteudo/123?feito=salvo');
+    expect(safeReturnPath('/')).toBe('/');
+    for (const bad of [null, undefined, '', 'conteudo', '//phishing.com', '/\\phishing.com', 'https://phishing.com']) {
+      expect(safeReturnPath(bad)).toBe('/');
+    }
+  });
+});
+
+describe('caminhos sem prefixo (painel rodando sozinho)', () => {
+  it('não mexe no caminho e monta o endereço na raiz', () => {
+    expect(withoutBase('/conteudo')).toBe('/conteudo');
+    expect(panelUrl('/entrar?motivo=expirou', 'https://kivo.app/conteudo').href).toBe('https://kivo.app/entrar?motivo=expirou');
   });
 });

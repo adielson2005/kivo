@@ -4,10 +4,24 @@
  * Com `EXPO_PUBLIC_API_URL` definido (veja apps/mobile/.env.example), o app usa contas
  * reais e sincroniza o progresso. Sem ele — como no APK de prévia, que não tem servidor
  * no ar —, tudo continua só neste aparelho, como no protótipo.
+ *
+ * `EXPO_PUBLIC_API_URL=same-origin` (só no site): a API está no mesmo domínio do app, em
+ * /api — como na Vercel (Services). As chamadas viram "/api/v1/…", sem endereço fixo no
+ * build e sem CORS.
  */
+import { Platform } from 'react-native';
+
+export const SAME_ORIGIN = 'same-origin';
+
 const clean = (url: string | null | undefined) => url?.trim().replace(/\/+$/, '') || null;
 
-let baseUrl = clean(process.env.EXPO_PUBLIC_API_URL);
+/** null: sem API. '': mesmo domínio do site. Senão, o endereço completo. */
+function resolve(raw: string | null | undefined): string | null {
+  if (raw?.trim() === SAME_ORIGIN) return Platform.OS === 'web' ? '' : null;
+  return clean(raw);
+}
+
+let baseUrl = resolve(process.env.EXPO_PUBLIC_API_URL);
 
 export const apiUrl = () => baseUrl;
 
@@ -15,5 +29,5 @@ export const apiEnabled = () => baseUrl !== null;
 
 /** Só para testes. */
 export function setApiUrl(url: string | null) {
-  baseUrl = clean(url);
+  baseUrl = resolve(url);
 }

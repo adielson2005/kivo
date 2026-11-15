@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: 'Entrar' };
 const REASONS: Record<string, string> = {
   expirou: 'Sua sessão terminou. Entre de novo.',
   'sem-acesso': 'Sua conta não tem acesso ao painel. Peça um perfil a um administrador.',
+  indisponivel: 'Não deu para falar com a API agora. Tente entrar de novo daqui a pouco.',
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ motivo?: string | string[] }> }) {

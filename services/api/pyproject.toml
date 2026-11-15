@@ -35,6 +35,13 @@ dev = [
   "mypy>=1.11",
 ]
 
+# Vercel (Services): o app FastAPI fica em main.py; o build aplica migrações e catálogo.
+[tool.vercel]
+entrypoint = "main:app"
+
+[tool.vercel.scripts]
+build = "python vercel_build.py"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

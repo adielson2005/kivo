@@ -24,7 +24,7 @@ export const speechUrl = (text: string) => `${apiUrl()}/api/v1/speech?text=${enc
 
 /** A voz do servidor está ligada? Pergunta uma vez (e de novo após uma falha, passado um tempo). */
 export function serverVoiceReady(): Promise<boolean> {
-  if (!apiUrl()) return Promise.resolve(false);
+  if (apiUrl() === null) return Promise.resolve(false);
   if (status && (status.available || Date.now() - status.checkedAt < PAUSE_AFTER_FAILURE_MS)) {
     return Promise.resolve(status.available);
   }

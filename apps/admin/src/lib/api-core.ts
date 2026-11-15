@@ -1,9 +1,13 @@
 /**
  * Chamadas à API do Kivo Lab. Roda só no servidor do painel (Server Components, Server
- * Actions e proxy): o navegador nunca vê os tokens nem fala direto com a API.
+ * Actions e Route Handlers): o navegador nunca vê os tokens nem fala direto com a API.
+ *
+ * O endereço vem de KIVO_API_URL. Na Vercel (Services), é o binding do serviço da API:
+ * a Vercel injeta o endereço interno na hora de rodar — por isso é lido a cada chamada,
+ * nunca no build, e nunca no proxy (o binding não existe lá).
  */
 
-export const API_URL = (process.env.KIVO_API_URL ?? 'http://127.0.0.1:8000').replace(/\/+$/, '');
+export const apiUrl = () => (process.env.KIVO_API_URL ?? 'http://127.0.0.1:8000').replace(/\/+$/, '');
 
 /** Prazo de cada chamada: se a API travar, o painel avisa em vez de esperar para sempre. */
 const TIMEOUT_MS = 15_000;
@@ -52,7 +56,7 @@ export type CallOptions = {
 };
 
 export async function callApi<T>(path: string, { method = 'GET', body, query, token }: CallOptions = {}): Promise<T> {
-  const url = new URL(`${API_URL}${path}`);
+  const url = new URL(`${apiUrl()}${path}`);
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== '') url.searchParams.set(key, String(value));
   }

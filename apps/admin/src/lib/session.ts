@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { cache } from 'react';
 
 import { ApiError, callApi, type CallOptions } from './api-core';
-import { ACCESS_COOKIE, accessCookie, REFRESH_COOKIE, refreshCookie } from './cookies';
+import { ACCESS_COOKIE, accessCookie, expiredCookie, REFRESH_COOKIE, refreshCookie } from './cookies';
 import type { Me, Perm, TokenPair } from './types';
 
 /** Guarda os tokens em cookies HttpOnly (só em Server Actions e Route Handlers). */
@@ -17,8 +17,8 @@ export async function saveTokens(pair: TokenPair) {
 
 export async function clearTokens() {
   const jar = await cookies();
-  jar.delete(ACCESS_COOKIE);
-  jar.delete(REFRESH_COOKIE);
+  jar.set(ACCESS_COOKIE, '', expiredCookie());
+  jar.set(REFRESH_COOKIE, '', expiredCookie());
 }
 
 export async function refreshTokenValue() {
@@ -27,7 +27,7 @@ export async function refreshTokenValue() {
 
 /**
  * Chamada autenticada à API com o token da sessão. Sessão inválida → tela de entrada.
- * (O proxy já renovou o token antes de chegar aqui, se precisava.)
+ * (Se o token tinha vencido, o proxy já passou por /sessao para renovar.)
  */
 export async function api<T>(path: string, options: Omit<CallOptions, 'token'> = {}): Promise<T> {
   const token = (await cookies()).get(ACCESS_COOKIE)?.value;
