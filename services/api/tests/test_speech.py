@@ -18,7 +18,7 @@ from kivo_api.speech import (
     cache_key,
     make_speech_engine,
 )
-from kivo_api.speech_warm import load_texts, warm
+from kivo_api.speech_warm import load_texts, part_of, warm
 from support import API, make_settings
 
 
@@ -186,6 +186,31 @@ async def test_warm_only_generates_what_is_missing(app: FastAPI, tmp_path: Path)
     path = tmp_path / "falas.json"
     path.write_text('[{"lang": "en-US", "text": "Hi"}, {"text": "Oi"}]', encoding="utf-8")
     assert load_texts(path) == [("en-US", "Hi"), ("pt-BR", "Oi")]
+
+
+def test_parts_split_the_list_without_gaps() -> None:
+    texts = [("pt-BR", str(i)) for i in range(10)]
+    parts = [part_of(texts, k, 4) for k in range(1, 5)]
+    assert sorted(x for p in parts for x in p) == sorted(texts)
+    assert parts[0] == [("pt-BR", "0"), ("pt-BR", "4"), ("pt-BR", "8")]
+    with pytest.raises(ValueError):
+        part_of(texts, 5, 4)
+
+
+async def test_warm_skips_what_another_machine_stored_meanwhile(app: FastAPI) -> None:
+    """Duas partes podem guardar o mesmo áudio ao mesmo tempo: a segunda pula, sem erro."""
+    from kivo_api.models import SpeechAudio as Row
+    from kivo_api.speech_warm import _store
+
+    row = Row(key="k1", voice="pf_dora", text="Um.", audio=b"ID3")
+    await _store(app.state.sessionmaker, [row])
+    again = [
+        Row(key="k1", voice="pf_dora", text="Um.", audio=b"ID3"),
+        Row(key="k2", voice="pf_dora", text="Dois.", audio=b"ID3"),
+    ]
+    await _store(app.state.sessionmaker, again)
+    async with app.state.sessionmaker() as session:
+        assert await session.scalar(select(func.count()).select_from(SpeechAudio)) == 2
 
 
 def test_ready_audio_only_does_not_load_the_model(tmp_path: Path) -> None:

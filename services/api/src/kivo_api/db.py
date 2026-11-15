@@ -9,7 +9,7 @@ from sqlalchemy import DateTime, MetaData, event
 from sqlalchemy.engine import Dialect
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.pool import NullPool, StaticPool
 from sqlalchemy.types import TypeDecorator
 
 # Nomes previsíveis para restrições e índices: as migrações (Alembic) usam os mesmos.
@@ -54,7 +54,12 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING)
 
 
-def make_engine(url: str) -> AsyncEngine:
+def make_engine(url: str, *, pooled: bool = True) -> AsyncEngine:
+    """
+    `pooled=False` (PostgreSQL): uma conexão nova a cada uso, com prazo para conectar e para
+    cada comando. Para tarefas longas fora do servidor (speech_warm), em que uma conexão
+    parada por minutos pode ser derrubada em silêncio pela rede e travar o próximo comando.
+    """
     if url.startswith("sqlite"):
         options: dict[str, Any] = {"connect_args": {"check_same_thread": False}}
         if ":memory:" in url:
@@ -69,6 +74,10 @@ def make_engine(url: str) -> AsyncEngine:
             cursor.close()
 
         return engine
+    if not pooled:
+        return create_async_engine(
+            url, poolclass=NullPool, connect_args={"timeout": 30, "command_timeout": 120}
+        )
     return create_async_engine(url, pool_pre_ping=True)
 
 
