@@ -106,7 +106,7 @@ async def test_new_speech_has_a_global_ceiling() -> None:
         def load(self) -> None:
             pass
 
-        def synthesize(self, text: str) -> bytes:
+        def synthesize(self, text: str, lang: str = "pt-BR") -> bytes:
             return b"ID3" + text.encode()
 
     app = create_app(make_settings(tts_new_per_hour=2, tts_new_per_minute=100))

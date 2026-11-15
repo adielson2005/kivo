@@ -1,7 +1,9 @@
 """
-Voz do app: a leitura em voz alta em português é gerada aqui, com o modelo Kokoro
-(neural, aberto, licença Apache 2.0), para soar igual no computador, no Android e no iPhone.
+Voz do app: a leitura em voz alta é gerada aqui, com o modelo Kokoro (neural, aberto,
+licença Apache 2.0), para soar igual no computador, no Android e no iPhone.
 
+- Uma voz só no app inteiro (a Dora, `pf_dora`), em todos os idiomas que ele lê: a
+  pronúncia segue o idioma do trecho, a voz é sempre a mesma.
 - Roda na própria API, sem mandar texto para serviços de fora.
 - Cada trecho é gerado uma vez e guardado no banco (`speech_audio`); depois sai na hora.
 - Sem o modelo instalado (`KIVO_TTS_MODEL_DIR` vazio), a rota responde 503 e o app usa a
@@ -26,6 +28,17 @@ logger = logging.getLogger("kivo_api.speech")
 MODEL_FILE = "kokoro-v1.0.int8.onnx"
 VOICES_FILE = "voices-v1.0.bin"
 
+#: Idiomas que o app lê em voz alta (os mesmos de `SpeechLang` no app) → código da
+#: pronúncia no Kokoro.
+LANGUAGES: dict[str, str] = {
+    "pt-BR": "pt-br",
+    "en-US": "en-us",
+    "es-ES": "es",
+    "fr-FR": "fr-fr",
+    "zh-CN": "cmn",
+}
+DEFAULT_LANG = "pt-BR"
+
 
 class SpeechEngine(Protocol):
     voice: str
@@ -33,8 +46,8 @@ class SpeechEngine(Protocol):
 
     def load(self) -> None: ...
 
-    def synthesize(self, text: str) -> bytes:
-        """Texto em português → áudio MP3."""
+    def synthesize(self, text: str, lang: str = DEFAULT_LANG) -> bytes:
+        """Texto no idioma (uma chave de `LANGUAGES`) → áudio MP3, sempre na mesma voz."""
         ...
 
 
@@ -61,12 +74,14 @@ class KokoroEngine:
                 if self.voice not in self._kokoro.get_voices():
                     raise ValueError(f"Voz {self.voice!r} não existe neste modelo.")
 
-    def synthesize(self, text: str) -> bytes:
+    def synthesize(self, text: str, lang: str = DEFAULT_LANG) -> bytes:
         import soundfile
 
         self.load()
         with self._lock:  # uma geração por vez: o modelo já usa todos os núcleos
-            samples, rate = self._kokoro.create(text, voice=self.voice, speed=self.speed, lang="pt-br")
+            samples, rate = self._kokoro.create(
+                text, voice=self.voice, speed=self.speed, lang=LANGUAGES[lang]
+            )
         buffer = io.BytesIO()
         soundfile.write(buffer, samples, rate, format="MP3")
         return buffer.getvalue()
@@ -87,8 +102,10 @@ def normalize(text: str) -> str:
     return " ".join(text.split())
 
 
-def cache_key(engine: SpeechEngine, text: str) -> str:
-    raw = f"{engine.voice}|{engine.speed:.2f}|{text}"
+def cache_key(engine: SpeechEngine, text: str, lang: str = DEFAULT_LANG) -> str:
+    # Português mantém a chave de antes (sem o idioma): o que já está guardado continua valendo.
+    tag = "" if lang == DEFAULT_LANG else f"{lang}|"
+    raw = f"{engine.voice}|{engine.speed:.2f}|{tag}{text}"
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
@@ -100,7 +117,7 @@ class SpeechService:
         self._inflight: dict[str, asyncio.Future[bytes]] = {}
         self._semaphore = asyncio.Semaphore(1)
 
-    async def generate(self, key: str, text: str) -> bytes:
+    async def generate(self, key: str, text: str, lang: str = DEFAULT_LANG) -> bytes:
         """
         Gera o áudio. Pedidos iguais ao mesmo tempo (ex.: o app adiantando o próximo trecho)
         esperam a mesma geração.
@@ -113,7 +130,7 @@ class SpeechService:
         self._inflight[key] = future
         try:
             async with self._semaphore:
-                audio = await asyncio.to_thread(engine.synthesize, text)
+                audio = await asyncio.to_thread(engine.synthesize, text, lang)
             future.set_result(audio)
             return audio
         except BaseException as error:

@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { ListenButton } from '@/components/learning/ListenButton';
 import { Screen } from '@/components/ui/Screen';
 import { TextLink } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
@@ -33,13 +34,23 @@ export default function LegalScreen() {
         <Text variant="body" color="textMuted">
           {page.intro}
         </Text>
+        <View style={styles.listen}>
+          <ListenButton key={doc} text={`${page.title}. ${page.intro}`} label="Ouvir a introdução" />
+        </View>
       </View>
 
       {page.sections.map((section) => (
         <View key={section.title} style={styles.section}>
-          <Text variant="heading" accessibilityRole="header">
-            {section.title}
-          </Text>
+          <View style={styles.sectionHead}>
+            <Text variant="heading" accessibilityRole="header" style={styles.sectionTitle}>
+              {section.title}
+            </Text>
+            <ListenButton
+              compact
+              text={`${section.title}. ${section.paragraphs.join(' ')}`}
+              accessibilityLabel={`Ouvir: ${section.title}`}
+            />
+          </View>
           {section.paragraphs.map((p) => (
             <Text key={p.slice(0, 40)} variant="body" style={styles.paragraph}>
               {p}
@@ -61,6 +72,9 @@ export default function LegalScreen() {
 const styles = StyleSheet.create({
   head: { gap: space.sm },
   section: { gap: space.sm },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  sectionTitle: { flex: 1 },
+  listen: { alignItems: 'flex-start' },
   paragraph: { lineHeight: 24 },
   footer: { paddingTop: space.md, alignItems: 'flex-start' },
 });

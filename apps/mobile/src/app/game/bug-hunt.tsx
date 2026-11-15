@@ -9,6 +9,7 @@ import { CodeBlock, type LineState } from '@/components/learning/CodeBlock';
 import { FeedbackPanel } from '@/components/learning/Feedback';
 import { MascotTip } from '@/components/mascot/Mascot';
 import { LevelPicker } from '@/components/learning/LevelPicker';
+import { ListenButton } from '@/components/learning/ListenButton';
 import { ResultView } from '@/components/learning/ResultView';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -25,6 +26,9 @@ import { radius, size, space, typography } from '@/theme/tokens';
 
 type Phase = 'intro' | 'find' | 'fix' | 'solved' | 'summary';
 const EMPTY: Record<string, unknown> = {};
+
+const BUG_TIP =
+  'Leia o código, toque na linha com problema e depois escolha a melhor correção. Se errar, eu dou dicas — uma de cada vez.';
 
 export default function BugHuntGame() {
   // As fases de quando a tela abriu: o catálogo pode mudar, a partida não.
@@ -197,6 +201,11 @@ export default function BugHuntGame() {
               </Text>
             </View>
           ) : null}
+          <View style={styles.listen}>
+            <ListenButton
+              text={`${level.title}. O código deveria: ${level.goal}${phase === 'intro' ? ` ${BUG_TIP}` : ''}`}
+            />
+          </View>
         </View>
         <Text variant={phase === 'intro' ? 'title' : 'heading'} accessibilityRole="header">
           {level.title}
@@ -211,7 +220,7 @@ export default function BugHuntGame() {
         {phase === 'intro' ? (
           <MascotTip
             face="curious"
-            text="Leia o código, toque na linha com problema e depois escolha a melhor correção. Se errar, eu dou dicas — uma de cada vez."
+            text={BUG_TIP}
           />
         ) : (
           <CodeBlock
@@ -280,6 +289,7 @@ const styles = StyleSheet.create({
   body: { gap: space.md },
   art: { alignItems: 'center', paddingVertical: space.lg, borderRadius: radius.lg },
   tags: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
+  listen: { marginLeft: 'auto' },
   aiTag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space.sm, paddingVertical: 3, borderRadius: radius.xs },
   goal: { borderWidth: 1, borderRadius: radius.md, padding: space.md, gap: 2 },
   instruction: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: size.buttonHeight, borderRadius: radius.md },

@@ -90,7 +90,7 @@ describe('leitura em voz alta', () => {
   });
 });
 
-describe('voz do servidor (português igual em todos os sistemas)', () => {
+describe('voz do servidor (a Dora, igual em todos os sistemas e idiomas)', () => {
   type FakePlayer = {
     source: { uri: string };
     rate: number;
@@ -102,6 +102,7 @@ describe('voz do servidor (português igual em todos os sistemas)', () => {
   const realFetch = globalThis.fetch;
   let statusCalls = 0;
   let available = true;
+  let languages: string[] | undefined = ['pt-BR', 'en-US', 'es-ES', 'fr-FR', 'zh-CN'];
 
   const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
   const texts = () => audio.__players.map((p) => new URL(p.source.uri).searchParams.get('text'));
@@ -112,9 +113,10 @@ describe('voz do servidor (português igual em todos os sistemas)', () => {
     audio.createAudioPlayer.mockClear();
     statusCalls = 0;
     available = true;
+    languages = ['pt-BR', 'en-US', 'es-ES', 'fr-FR', 'zh-CN'];
     globalThis.fetch = jest.fn(async () => {
       statusCalls += 1;
-      return { ok: true, json: async () => ({ available, voice: 'pf_dora', max_chars: 300 }) };
+      return { ok: true, json: async () => ({ available, voice: 'pf_dora', max_chars: 300, languages }) };
     }) as unknown as typeof fetch;
     setApiUrl('http://api.test');
   });
@@ -150,10 +152,33 @@ describe('voz do servidor (português igual em todos os sistemas)', () => {
     expect(Speech.speak).not.toHaveBeenCalled();
   });
 
-  it('outros idiomas continuam com a voz do aparelho', async () => {
+  it('outros idiomas também saem na voz da Dora, com a pronúncia do idioma', async () => {
+    await speak('Algorithm', 'en-US');
+    await flushPromises();
+    const [player] = audio.__players;
+    const url = new URL(player.source.uri);
+    expect(url.searchParams.get('text')).toBe('Algorithm');
+    expect(url.searchParams.get('lang')).toBe('en-US');
+    player.emit({ isLoaded: true });
+    expect(player.play).toHaveBeenCalled();
+    expect(Speech.speak).not.toHaveBeenCalled();
+  });
+
+  it('português não manda o idioma: o áudio já guardado continua valendo', async () => {
+    await speak('Oi.', 'pt-BR');
+    await flushPromises();
+    expect(new URL(audio.__players[0].source.uri).searchParams.has('lang')).toBe(false);
+  });
+
+  it('servidor antigo (sem a lista de idiomas): só português vai para ele', async () => {
+    languages = undefined;
     await speak('Algorithm', 'en-US');
     expect(audio.createAudioPlayer).not.toHaveBeenCalled();
     expect(options(0)).toMatchObject({ language: 'en-US', voice: 'en-us-x-sfg-local' });
+    await speak('Oi.', 'pt-BR');
+    await flushPromises();
+    expect(audio.__players).toHaveLength(1);
+    expect(statusCalls).toBe(1);
   });
 
   it('voz do servidor desligada: usa a do aparelho, e pergunta uma vez só', async () => {

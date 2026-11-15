@@ -1,4 +1,6 @@
-"""Voz do app: áudio da leitura em voz alta em português (ver speech.py)."""
+"""Voz do app: áudio da leitura em voz alta, na mesma voz em todos os idiomas (ver speech.py)."""
+
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel
@@ -7,18 +9,22 @@ from sqlalchemy.exc import IntegrityError
 from ..deps import SessionDep, SettingsDep, client_ip
 from ..models import SpeechAudio
 from ..ratelimit import LoginLimiter
-from ..speech import SpeechService, cache_key, normalize
+from ..speech import LANGUAGES, SpeechService, cache_key, normalize
 
 router = APIRouter(prefix="/speech", tags=["voz"])
 
 #: O mesmo texto sempre dá o mesmo áudio: navegador e celular podem guardar para sempre.
 FOREVER = "public, max-age=31536000, immutable"
 
+SpeechLang = Literal["pt-BR", "en-US", "es-ES", "fr-FR", "zh-CN"]
+
 
 class SpeechStatus(BaseModel):
     available: bool
     voice: str | None
     max_chars: int
+    #: Idiomas que a voz do servidor lê (vazio com ela desligada).
+    languages: list[str]
 
 
 @router.get("/status", response_model=SpeechStatus)
@@ -29,6 +35,7 @@ async def speech_status(request: Request, settings: SettingsDep) -> SpeechStatus
         available=engine is not None,
         voice=engine.voice if engine else None,
         max_chars=settings.tts_max_chars,
+        languages=list(LANGUAGES) if engine else [],
     )
 
 
@@ -41,7 +48,8 @@ async def speak(
     request: Request,
     session: SessionDep,
     settings: SettingsDep,
-    text: str = Query(min_length=1, max_length=2000, description="Trecho em português."),
+    text: str = Query(min_length=1, max_length=2000, description="Trecho a ler."),
+    lang: SpeechLang = Query("pt-BR", description="Idioma do trecho: muda a pronúncia, não a voz."),
 ) -> Response:
     """
     Aberto (sem login), como o resto do conteúdo: visitantes também ouvem. Trechos já
@@ -61,7 +69,7 @@ async def speak(
             detail={"message": f"Mande trechos de até {settings.tts_max_chars} caracteres."},
         )
 
-    key = cache_key(engine, clean)
+    key = cache_key(engine, clean, lang)
     etag = f'"{key[:32]}"'
     headers = {"Cache-Control": FOREVER, "ETag": etag}
     if request.headers.get("if-none-match") == etag:
@@ -83,7 +91,7 @@ async def speak(
     limiter.fail(ip)
     total.fail("todos")
 
-    audio = await service.generate(key, clean)
+    audio = await service.generate(key, clean, lang)
     session.add(SpeechAudio(key=key, voice=engine.voice, text=clean, audio=audio))
     try:
         await session.commit()

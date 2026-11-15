@@ -11,10 +11,10 @@ import { chunks, pickVoice, speakable, type SpeechLang, VOICE_PROFILES } from '.
  * Leitura em voz alta. Ajuda quem tem dislexia, baixa visão, cansa lendo ou aprende
  * melhor ouvindo.
  *
- * - Português, com a API: a voz neural do servidor (lib/serverVoice), igual em todos os
- *   sistemas. Sem API, sem internet ou se o servidor falhar: a voz do aparelho.
- * - Outros idiomas: o leitor do próprio aparelho/navegador, com uma voz fixa por idioma
- *   (lib/voices).
+ * - A voz do app é a Dora, a voz neural do servidor (lib/serverVoice): a mesma em todos os
+ *   sistemas e em todos os idiomas (o idioma muda só a pronúncia).
+ * - Só sem a voz do servidor (sem API, sem internet ou se ele falhar): o leitor do próprio
+ *   aparelho, com uma voz fixa por idioma (lib/voices), para nunca ficar mudo.
  * - Um trecho por vez; sai da tela ou o app vai para o fundo, a leitura para.
  * - No iOS, a voz abaixa a música de outro app em vez de cortá-la.
  */
@@ -111,11 +111,11 @@ export async function speak(text: string, lang: SpeechLang, onEnd: () => void = 
   if (!parts.length) return end();
   const speed = usePreferences.getState().voiceSpeed;
 
-  if (lang === 'pt-BR' && (await serverVoiceReady())) {
+  if (await serverVoiceReady(lang)) {
     if (mine !== current) return end();
     // Primeiro trecho curto: fica pronto rápido no servidor e a fala começa logo.
     const serverParts = chunks(clean, SERVER_CHUNK, SERVER_FIRST_CHUNK);
-    playback = playServerVoice(serverParts, speed, (result) => {
+    playback = playServerVoice(serverParts, speed, lang, (result) => {
       playback = null;
       if (result.kind !== 'failed' || mine !== current) return end();
       // O servidor falhou no meio: o resto sai com a voz do aparelho, sem silêncio.

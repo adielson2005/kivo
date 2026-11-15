@@ -1,8 +1,9 @@
 /**
- * Voz do servidor: em português, o áudio vem da API do Kivo Lab (modelo de voz neural), e
- * por isso soa igual no computador, no Android e no iPhone.
+ * Voz do servidor: o áudio vem da API do Kivo Lab (modelo de voz neural), sempre na voz da
+ * Dora, em todos os idiomas do app, e por isso soa igual no computador, no Android e no iPhone.
  *
- * - Só com a API configurada e a voz ligada nela (`GET /api/v1/speech/status`).
+ * - Só com a API configurada e a voz ligada nela (`GET /api/v1/speech/status`), e só nos
+ *   idiomas que ela diz ler (um servidor antigo, sem a lista, lê só português).
  * - Toca trecho por trecho; enquanto um toca, o próximo já está sendo preparado.
  * - Se não der (sem internet, servidor fora), quem chama usa a voz do aparelho para o que
  *   faltar, e a voz do servidor descansa alguns minutos antes de tentar de novo.
@@ -11,36 +12,55 @@ import { type AudioPlayer, type AudioStatus, createAudioPlayer, setAudioModeAsyn
 
 import { apiUrl } from '@/services/config';
 
+import type { SpeechLang } from './voices';
+
 /** A primeira geração de um trecho novo pode levar alguns segundos no servidor. */
 const LOAD_TIMEOUT_MS = 20_000;
 /** Depois de uma falha, tempo usando só a voz do aparelho. */
 const PAUSE_AFTER_FAILURE_MS = 5 * 60_000;
 
-let status: { available: boolean; checkedAt: number } | null = null;
-let checking: Promise<boolean> | null = null;
+type Status = { available: boolean; languages: string[]; checkedAt: number };
+type StatusBody = { available?: unknown; languages?: unknown };
+
+let status: Status | null = null;
+let checking: Promise<Status> | null = null;
 let modeReady = false;
 
-export const speechUrl = (text: string) => `${apiUrl()}/api/v1/speech?text=${encodeURIComponent(text)}`;
+export const speechUrl = (text: string, lang: SpeechLang = 'pt-BR') =>
+  `${apiUrl()}/api/v1/speech?text=${encodeURIComponent(text)}${lang === 'pt-BR' ? '' : `&lang=${lang}`}`;
 
-/** A voz do servidor está ligada? Pergunta uma vez (e de novo após uma falha, passado um tempo). */
-export function serverVoiceReady(): Promise<boolean> {
-  if (apiUrl() === null) return Promise.resolve(false);
-  if (status && (status.available || Date.now() - status.checkedAt < PAUSE_AFTER_FAILURE_MS)) {
-    return Promise.resolve(status.available);
-  }
-  checking ??= fetch(`${apiUrl()}/api/v1/speech/status`)
-    .then(async (response) => response.ok && ((await response.json()) as { available?: boolean }).available === true)
-    .catch(() => false)
-    .then((available) => {
-      status = { available, checkedAt: Date.now() };
-      checking = null;
-      return available;
-    });
-  return checking;
+async function readStatus(response: Response): Promise<Pick<Status, 'available' | 'languages'>> {
+  if (!response.ok) return { available: false, languages: [] };
+  const body = (await response.json()) as StatusBody;
+  const languages = Array.isArray(body.languages)
+    ? body.languages.filter((l): l is string => typeof l === 'string')
+    : ['pt-BR'];
+  return { available: body.available === true, languages };
+}
+
+/**
+ * A voz do servidor lê este idioma agora? Pergunta uma vez (e de novo após uma falha,
+ * passado um tempo).
+ */
+export async function serverVoiceReady(lang: SpeechLang = 'pt-BR'): Promise<boolean> {
+  if (apiUrl() === null) return false;
+  const fresh = status && (status.available || Date.now() - status.checkedAt < PAUSE_AFTER_FAILURE_MS);
+  const current =
+    fresh && status
+      ? status
+      : await (checking ??= fetch(`${apiUrl()}/api/v1/speech/status`)
+          .then(readStatus)
+          .catch(() => ({ available: false, languages: [] }))
+          .then((result) => {
+            status = { ...result, checkedAt: Date.now() };
+            checking = null;
+            return status;
+          }));
+  return current.available && current.languages.includes(lang);
 }
 
 function markFailed() {
-  status = { available: false, checkedAt: Date.now() };
+  status = { available: false, languages: status?.languages ?? [], checkedAt: Date.now() };
 }
 
 /** Só nos testes. */
@@ -65,7 +85,12 @@ export type ServerResult = { kind: 'done' } | { kind: 'stopped' } | { kind: 'fai
  * Toca os trechos em sequência, na velocidade escolhida. `onEnd` é chamado uma vez: ao
  * terminar, ao parar (`stop`) ou se um trecho falhar.
  */
-export function playServerVoice(parts: string[], rate: number, onEnd: (result: ServerResult) => void): ServerPlayback {
+export function playServerVoice(
+  parts: string[],
+  rate: number,
+  lang: SpeechLang,
+  onEnd: (result: ServerResult) => void,
+): ServerPlayback {
   const players = new Map<number, AudioPlayer>();
   const timers = new Map<number, ReturnType<typeof setTimeout>>();
   let stopped = false;
@@ -94,7 +119,7 @@ export function playServerVoice(parts: string[], rate: number, onEnd: (result: S
   /** Cria o player do trecho (começa a baixar/gerar já). */
   const load = (i: number) => {
     if (i >= parts.length || players.has(i) || stopped || finished) return;
-    const player = createAudioPlayer({ uri: speechUrl(parts[i]) });
+    const player = createAudioPlayer({ uri: speechUrl(parts[i], lang) });
     player.setPlaybackRate(rate, 'high');
     players.set(i, player);
     timers.set(

@@ -9,7 +9,8 @@ from httpx import AsyncClient
 from sqlalchemy import func, select
 
 from kivo_api.models import SpeechAudio
-from kivo_api.speech import KokoroEngine, make_speech_engine
+from kivo_api.routers.speech import SpeechLang
+from kivo_api.speech import LANGUAGES, KokoroEngine, cache_key, make_speech_engine
 from support import API, make_settings
 
 
@@ -21,13 +22,15 @@ class FakeEngine:
 
     def __init__(self) -> None:
         self.calls: list[str] = []
+        self.langs: list[str] = []
 
     def load(self) -> None:
         pass
 
-    def synthesize(self, text: str) -> bytes:
+    def synthesize(self, text: str, lang: str = "pt-BR") -> bytes:
         self.calls.append(text)
-        return b"ID3" + text.encode()
+        self.langs.append(lang)
+        return b"ID3" + lang.encode() + text.encode()
 
 
 @pytest.fixture
@@ -42,12 +45,17 @@ async def test_without_the_model_the_app_falls_back(client: AsyncClient) -> None
     assert response.status_code == 503
     assert response.json()["detail"]["message"] == "Voz do servidor desligada."
     status = await client.get(f"{API}/speech/status")
-    assert status.json() == {"available": False, "voice": None, "max_chars": 300}
+    assert status.json() == {"available": False, "voice": None, "max_chars": 300, "languages": []}
 
 
 async def test_status_tells_the_app_the_voice_is_on(client: AsyncClient, engine: FakeEngine) -> None:
     status = await client.get(f"{API}/speech/status")
-    assert status.json() == {"available": True, "voice": "pf_dora", "max_chars": 300}
+    assert status.json() == {
+        "available": True,
+        "voice": "pf_dora",
+        "max_chars": 300,
+        "languages": ["pt-BR", "en-US", "es-ES", "fr-FR", "zh-CN"],
+    }
 
 
 async def test_generates_once_and_then_serves_from_cache(
@@ -56,7 +64,7 @@ async def test_generates_once_and_then_serves_from_cache(
     first = await client.get(f"{API}/speech", params={"text": "  Algoritmo é   uma receita. "})
     assert first.status_code == 200
     assert first.headers["content-type"] == "audio/mpeg"
-    assert first.content == "ID3Algoritmo é uma receita.".encode()
+    assert first.content == "ID3pt-BRAlgoritmo é uma receita.".encode()
     # O mesmo texto é sempre o mesmo áudio: pode ficar no aparelho para sempre.
     assert first.headers["cache-control"] == "public, max-age=31536000, immutable"
 
@@ -95,6 +103,39 @@ async def test_new_text_is_rate_limited_but_cached_text_is_not(
     assert (await client.get(f"{API}/speech", params={"text": "um"})).status_code == 200
 
 
+async def test_same_voice_in_every_language(app: FastAPI, client: AsyncClient, engine: FakeEngine) -> None:
+    """A Dora lê tudo: o idioma muda só a pronúncia, e cada idioma tem o seu áudio guardado."""
+    pt = await client.get(f"{API}/speech", params={"text": "Algoritmo"})
+    en = await client.get(f"{API}/speech", params={"text": "Algoritmo", "lang": "en-US"})
+    assert pt.status_code == en.status_code == 200
+    assert pt.content != en.content
+    assert pt.headers["etag"] != en.headers["etag"]
+    assert engine.langs == ["pt-BR", "en-US"]
+    again = await client.get(f"{API}/speech", params={"text": "Algoritmo", "lang": "en-US"})
+    assert again.content == en.content
+    assert len(engine.calls) == 2
+    async with app.state.sessionmaker() as session:
+        assert await session.scalar(select(func.count()).select_from(SpeechAudio)) == 2
+
+    assert (await client.get(f"{API}/speech", params={"text": "Hi", "lang": "de-DE"})).status_code == 422
+    assert len(engine.calls) == 2
+
+
+def test_portuguese_keeps_the_cache_key_it_had() -> None:
+    """O áudio em português já guardado no banco continua valendo depois dos outros idiomas."""
+    import hashlib
+
+    fake = FakeEngine()
+    old = hashlib.sha256("pf_dora|1.00|Olá".encode()).hexdigest()
+    assert cache_key(fake, "Olá") == old
+    assert cache_key(fake, "Olá", "pt-BR") == old
+    assert cache_key(fake, "Olá", "en-US") != old
+
+
+def test_route_accepts_exactly_the_languages_the_engine_reads() -> None:
+    assert set(SpeechLang.__args__) == set(LANGUAGES)
+
+
 def test_engine_needs_the_model_files(tmp_path: Path) -> None:
     assert make_speech_engine(make_settings()) is None
     assert make_speech_engine(make_settings(tts_model_dir=tmp_path)) is None  # pasta sem o modelo
@@ -112,3 +153,11 @@ def test_real_voice_speaks_portuguese_as_mp3() -> None:
     # MP3: começa com a etiqueta ID3 ou com o sincronismo de quadro (0xFFE).
     assert audio[:3] == b"ID3" or (audio[0] == 0xFF and audio[1] & 0xE0 == 0xE0)
     assert len(audio) > 5_000
+
+
+@pytest.mark.skipif(not MODEL_DIR, reason="defina KIVO_TEST_TTS_MODEL_DIR com o modelo Kokoro")
+@pytest.mark.parametrize("lang", ["en-US", "es-ES", "fr-FR", "zh-CN"])
+def test_real_voice_reads_every_app_language(lang: str) -> None:
+    engine = KokoroEngine(Path(str(MODEL_DIR)), "pf_dora", 1.0)
+    text = {"en-US": "Algorithm", "es-ES": "Algoritmo", "fr-FR": "Algorithme", "zh-CN": "算法"}[lang]
+    assert len(engine.synthesize(text, lang)) > 1_000

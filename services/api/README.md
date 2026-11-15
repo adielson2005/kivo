@@ -60,7 +60,7 @@ KIVO_TEST_DATABASE_URL=postgresql+asyncpg://kivo:kivo@localhost:5432/kivo_test p
 | `POST /me/consent` | Aceitar a versão atual dos Termos e da Política (LGPD) |
 | `GET /me/export` | Baixar todos os dados da conta num JSON (LGPD, art. 18), sem senha nem hashes |
 | `GET /meta` | Versões que o app precisa saber (API, Termos/Política, voz ligada) |
-| `GET /speech?text=…` | Voz do app: o trecho em português como MP3 (voz neural Kokoro), igual em todos os sistemas. Aberto, como o conteúdo; gerado uma vez e guardado no banco, depois sai na hora. Limite de trechos novos por IP |
+| `GET /speech?text=…&lang=…` | Voz do app: o trecho como MP3 (voz neural Kokoro, sempre a mesma voz), igual em todos os sistemas. `lang`: `pt-BR` (padrão), `en-US`, `es-ES`, `fr-FR` ou `zh-CN` — muda a pronúncia, não a voz. Aberto, como o conteúdo; gerado uma vez e guardado no banco, depois sai na hora. Limite de trechos novos por IP |
 | `GET /speech/status` | A voz do servidor está ligada? (sem o modelo, o app usa a voz do aparelho) |
 | `PUT /me/profile` | Guarda as escolhas do onboarding (apelido, faixa etária, nível, objetivo, interesses, meta diária, diagnóstico). O login devolve tudo de volta, e o app não pede o onboarding outra vez. O cadastro também aceita `profile`, para quem fez o onboarding como visitante |
 | `DELETE /me` | Exclui a conta e todo o progresso; pede a senha de novo |
@@ -107,11 +107,11 @@ O cadastro exige `accept_terms: true` e a versão atual dos documentos (`terms_v
 
 ## Voz do app
 
-A leitura em voz alta em português usa o modelo [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (licença Apache 2.0) rodando na própria API, pelo [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx): o mesmo áudio no computador, no Android e no iPhone, sem mandar texto para serviços de fora.
+A leitura em voz alta do app inteiro (português e as traduções do dicionário) usa o modelo [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (licença Apache 2.0) rodando na própria API, pelo [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx): o mesmo áudio no computador, no Android e no iPhone, sem mandar texto para serviços de fora.
 
 - A imagem Docker já baixa o modelo (`kokoro-v1.0.int8.onnx` e `voices-v1.0.bin`, ~115 MB, conferidos pelo SHA-256) e instala o extra `tts`. Para uma imagem sem voz: `docker build --build-arg KIVO_TTS=0 .`
 - Local: `pip install -e ".[tts]"`, baixe os dois arquivos de `https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0` numa pasta e aponte `KIVO_TTS_MODEL_DIR` para ela.
-- Voz: `KIVO_TTS_VOICE` (`pf_dora`, a padrão, feminina; `pm_alex` ou `pm_santa`, masculinas). Trocar a voz gera áudios novos (o cache é por voz).
+- Voz: `KIVO_TTS_VOICE` (`pf_dora`, a padrão, feminina; `pm_alex` ou `pm_santa`, masculinas). É a mesma voz em todos os idiomas; `GET /speech/status` diz quais idiomas ela lê. Trocar a voz gera áudios novos (o cache é por voz e idioma).
 - Custo: ~310 MB de RAM com o modelo carregado. Gerar leva mais ou menos o tempo da própria fala num processador comum; num plano com CPU fraca, a primeira vez de cada trecho demora mais. Tudo o que já foi gerado sai do banco na hora.
 - Teste com o modelo de verdade: `KIVO_TEST_TTS_MODEL_DIR=<pasta> pytest tests/test_speech.py`.
 

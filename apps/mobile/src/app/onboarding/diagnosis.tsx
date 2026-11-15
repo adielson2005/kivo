@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CodeBlock } from '@/components/learning/CodeBlock';
+import { ListenButton } from '@/components/learning/ListenButton';
 import { OnboardingFrame } from '@/components/onboarding/OnboardingFrame';
 import { OptionCard } from '@/components/ui/Choice';
 import { StepDots } from '@/components/ui/Progress';
@@ -94,7 +95,14 @@ export default function DiagnosisStep() {
       canContinue={!!selected}
       onNext={next}
       onBack={() => (i > 0 ? setI(i - 1) : setStarted(false))}>
-      <StepDots total={questions.length} current={i} label={`Pergunta ${i + 1} de ${questions.length}`} />
+      <View style={styles.row}>
+        <StepDots total={questions.length} current={i} label={`Pergunta ${i + 1} de ${questions.length}`} />
+        <ListenButton
+          key={i}
+          text={`${q.question} ${q.options.map((o, k) => `Opção ${k + 1}: ${o.text}`).join('. ')}.`}
+          testID="diag-listen"
+        />
+      </View>
       {q.code ? <CodeBlock lang={q.code.lang} lines={q.code.lines} /> : null}
       <View style={styles.options}>
         {q.options.map((o) => (
@@ -111,4 +119,7 @@ export default function DiagnosisStep() {
   );
 }
 
-const styles = StyleSheet.create({ options: { gap: space.md } });
+const styles = StyleSheet.create({
+  options: { gap: space.md },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
+});

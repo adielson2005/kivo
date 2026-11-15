@@ -8,6 +8,7 @@ import { GameArt } from '@/components/art/GameArt';
 import { FeedbackPanel } from '@/components/learning/Feedback';
 import { MascotTip } from '@/components/mascot/Mascot';
 import { LevelPicker } from '@/components/learning/LevelPicker';
+import { ListenButton } from '@/components/learning/ListenButton';
 import { OrderBoard } from '@/components/learning/OrderBoard';
 import { ResultView } from '@/components/learning/ResultView';
 import { Button } from '@/components/ui/Button';
@@ -154,6 +155,8 @@ export default function AlgorithmGame() {
     );
   })();
 
+  const howTo = `Toque nos blocos na ordem em que devem acontecer. Toque num passo já colocado para devolvê-lo.${level.blocks.some((b) => b.distractor) ? ' Atenção: um dos blocos não pertence ao algoritmo.' : ''}`;
+
   return (
     <Screen
       topBar={
@@ -175,21 +178,24 @@ export default function AlgorithmGame() {
           <View style={[styles.art, { backgroundColor: t.soft }]}>
             <GameArt game="algorithm" width={220} />
           </View>
-          <Tag label={`Conceito: ${level.concept}`} bg={t.soft} fg={t.ink} />
+          <View style={styles.head}>
+            <Tag label={`Conceito: ${level.concept}`} bg={t.soft} fg={t.ink} />
+            <ListenButton text={`${level.title}. ${level.story} ${howTo}`} />
+          </View>
           <Text variant="title" accessibilityRole="header">
             {level.title}
           </Text>
           <Text variant="body">{level.story}</Text>
-          <MascotTip
-            face="wink"
-            text={`Toque nos blocos na ordem em que devem acontecer. Toque num passo já colocado para devolvê-lo.${level.blocks.some((b) => b.distractor) ? ' Atenção: um dos blocos não pertence ao algoritmo.' : ''}`}
-          />
+          <MascotTip face="wink" text={howTo} />
         </Animated.View>
       ) : (
         <Animated.View key={`play-${level.id}`} entering={FadeInDown.duration(220)} style={styles.play}>
-          <Text variant="callout" color="textMuted">
-            {level.story}
-          </Text>
+          <View style={styles.head}>
+            <Text variant="callout" color="textMuted" style={styles.flex}>
+              {level.story}
+            </Text>
+            <ListenButton compact text={level.story} accessibilityLabel="Ouvir o objetivo da fase" />
+          </View>
           <OrderBoard
             items={blocks}
             placed={placed}
@@ -213,6 +219,7 @@ export default function AlgorithmGame() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   intro: { gap: space.md },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   art: { alignItems: 'center', paddingVertical: space.lg, borderRadius: radius.lg },
   how: { borderWidth: 1, borderRadius: radius.md, padding: space.lg, gap: space.xs },
   play: { gap: space.lg },
