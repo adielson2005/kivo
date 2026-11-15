@@ -3,7 +3,6 @@
   "services": {
     "web": {
       "root": "apps/mobile",
-      "framework": null,
       "installCommand": "pnpm install --frozen-lockfile --filter @kivo/mobile...",
       "buildCommand": "EXPO_PUBLIC_API_URL=same-origin pnpm build:web",
       "outputDirectory": "dist",
