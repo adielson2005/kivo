@@ -24,9 +24,9 @@ export type SceneId =
 export function Scene({ id, width = 300 }: { id: SceneId; width?: number }) {
   const { c, cat, scheme } = useTheme();
   const ink = c.brandInk;
-  const soft = scheme === 'dark' ? '#1C2A52' : palette.ivory200;
+  const soft = scheme === 'dark' ? '#262626' : palette.ivory200;
   const surface = c.surface;
-  const dash = scheme === 'dark' ? '#33447A' : palette.ivory400;
+  const dash = scheme === 'dark' ? '#4A4A4A' : palette.ivory400;
   const height = (width * 220) / 320;
 
   const body = (() => {

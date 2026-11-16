@@ -14,16 +14,19 @@ Fonte: `apps/mobile/src/theme/tokens.ts`. Telas nunca usam valores soltos.
 
 | Token | Claro | Escuro | Uso |
 |---|---|---|---|
-| `bg` | `#F7F4EC` marfim | `#060C22` | fundo das telas |
-| `surface` | `#FFFFFF` | `#0E1733` | listas, opções |
-| `hero` | `#0B1533` marinho | `#14244F` | bloco "continuar", toasts |
-| `text` | `#1A1F2C` grafite | `#F3EFE6` | texto |
-| `textMuted` | `#5A6273` | `#A9B1C7` | apoio (≥ 4,5:1) |
-| `primary` | `#2457E6` | `#7FA2FF` | links e seleção |
+| `bg` | `#F7F4EC` marfim | `#000000` preto | fundo das telas |
+| `surface` | `#FFFFFF` | `#121212` | listas, opções, cartões |
+| `surfaceMuted` / `border` | `#EFEADF` / `#E3DDD0` | `#262626` / `#262626` | campos, abas, divisórias |
+| `hero` | `#0B1533` marinho | `#1A1A1A` | bloco "continuar", toasts |
+| `text` | `#1A1F2C` grafite | `#F5F5F5` | texto |
+| `textMuted` | `#5A6273` | `#A8A8A8` | apoio (≥ 4,5:1) |
+| `primary` | `#2457E6` | `#0095F6` | links e seleção |
 | `accent` | `#FF7A2F` | `#FF7A2F` | ação principal e ponto laranja da marca |
-| `onAccent` | `#0B1533` | `#0B1533` | texto sobre laranja (6,9:1) |
-| `success` / `successFill` | `#0B7A6C` / `#19B39E` | `#3DD2BC` / `#19B39E` | progresso e acerto |
-| `danger` | `#C9353B` | `#FF8A8E` | erro (sempre com ícone) |
+| `onAccent` | `#0B1533` | `#000000` | texto sobre laranja |
+| `success` / `successFill` | `#0B7A6C` / `#19B39E` | `#58C322` / `#58C322` | progresso e acerto |
+| `danger` | `#C9353B` | `#ED4956` | erro (sempre com ícone) |
+
+**Modo escuro no estilo do Instagram:** preto puro, cinzas neutros (sem tom azulado), texto `#F5F5F5`/`#A8A8A8`, divisórias `#262626` e o azul `#0095F6` nos links. O laranja da marca fica só no botão principal; destaques suaves (aba ativa, seleção) em cinza. Splash, ícone e o logo continuam no marinho da marca.
 
 **Interface sóbria, sem cara de "interface de IA":** um tom neutro só para toda a interface (`uiTone`, que `tone()` devolve para qualquer categoria): marinho, marfim e grafite, com o laranja só em ações e destaques. Cartões brancos com borda fina, sem fundos pastel; ícones monocromáticos (quadradinho de ícone só quando ajuda a ler a lista, sempre neutro — colorido só com significado: erro/apagar, aprovado); etiquetas neutras. Nada de grade de cartões coloridos ("bento"), degradês, brilhos, padrões de pontos ou o ícone de "brilhinhos" para IA.
 

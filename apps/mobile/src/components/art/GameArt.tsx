@@ -13,8 +13,8 @@ type Props = { game: GameId; width?: number; muted?: boolean };
 export function GameArt({ game, width = 160, muted = false }: Props) {
   const { scheme } = useTheme();
   const cat = categoryColors[scheme];
-  const surface = scheme === 'dark' ? '#0E1733' : palette.white;
-  const line = scheme === 'dark' ? '#33447A' : '#D9D2C2';
+  const surface = scheme === 'dark' ? '#121212' : palette.white;
+  const line = scheme === 'dark' ? '#363636' : '#D9D2C2';
   const code = palette.navy900;
   const codeLine = '#2E3F73';
   const height = (width * 100) / 160;
