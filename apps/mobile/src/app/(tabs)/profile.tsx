@@ -208,8 +208,8 @@ export default function ProfileScreen() {
                 title="Missões"
                 subtitle="Diárias, semanais e da sua trilha"
                 leading={
-                  <IconTile bg={c.accentSoft}>
-                    <Target size={18} color={c.accent} />
+                  <IconTile bg={c.surfaceMuted}>
+                    <Target size={18} color={c.text} />
                   </IconTile>
                 }
                 onPress={() => router.push('/missions')}
@@ -324,8 +324,8 @@ export default function ProfileScreen() {
                           : `${session.email} · conta só neste aparelho (protótipo)`
                       }
                       leading={
-                        <IconTile bg={c.primarySoft}>
-                          <UserRound size={18} color={c.primary} />
+                        <IconTile bg={c.surfaceMuted}>
+                          <UserRound size={18} color={c.text} />
                         </IconTile>
                       }
                       testID="profile-account"

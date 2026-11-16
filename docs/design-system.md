@@ -25,7 +25,9 @@ Fonte: `apps/mobile/src/theme/tokens.ts`. Telas nunca usam valores soltos.
 | `success` / `successFill` | `#0B7A6C` / `#19B39E` | `#3DD2BC` / `#19B39E` | progresso e acerto |
 | `danger` | `#C9353B` | `#FF8A8E` | erro (sempre com ícone) |
 
-Cores de categoria (lógica, desenvolvimento, segurança, IA, dados, infra, design, carreira) existem em `fg`/`soft`/`ink` para os dois temas e são usadas só em etiquetas, ilustrações e jogos.
+**Interface sóbria, sem cara de "interface de IA":** um tom neutro só para toda a interface (`uiTone`, que `tone()` devolve para qualquer categoria): marinho, marfim e grafite, com o laranja só em ações e destaques. Cartões brancos com borda fina, sem fundos pastel; ícones monocromáticos (quadradinho de ícone só quando ajuda a ler a lista, sempre neutro — colorido só com significado: erro/apagar, aprovado); etiquetas neutras. Nada de grade de cartões coloridos ("bento"), degradês, brilhos, padrões de pontos ou o ícone de "brilhinhos" para IA.
+
+As cores de categoria (lógica, desenvolvimento, segurança, IA, dados, infra, design, carreira) continuam em `categoryColors`, só para as ilustrações (`GameArt`, cenas das aulas), que são conteúdo.
 
 ## Tipografia
 
@@ -84,14 +86,14 @@ Fonte única: `src/components/mascot/mascotSvg.ts` (SVG em código; o app e `bra
 - **Animação** (`useMascotMotion.ts`): o desenho é montado em camadas (sombra, braços, corpo, cabeça, olhos, acessórios, efeitos) que reproduzem exatamente o SVG. Sempre: respira, balança a cabeça e pisca a cada ~3 s. Gesto da pose, com pausas: `wave` acena, `thumbsUp` faz joinha, `celebrate` pula com faíscas, `point` aponta, `laptop` digita, `think` bate o dedo no queixo com o "?" flutuando. Toque: pulinho e sorriso. Com "reduzir movimento" fica parado.
 - **Onde aparece:** boas-vindas do onboarding, plano recomendado, aviso para crianças, bloco "continuar" da Início, **todas as etapas das aulas** (abertura de corpo inteiro, fala com a ideia principal, "explicar de outro jeito", dica, fechamento comemorando), feedback de aulas, provas e jogos, tela de resultado, instruções dos jogos, desafio rápido, Aprender, Explorar (apontando), página da profissão, roadmap (sentado na etapa atual), dicionário (explica o termo no modo simples), introdução das missões, avisos de missão e nível, planos, estados vazios, página não encontrada, menu lateral, avatar infantil e área dos responsáveis.
 - **Componentes de fala:** `MascotTip` (cabeça + balão, para dicas) e `MascotSay` (corpo inteiro + balão, para abrir e fechar aulas e cabeçalhos).
-- **Regras:** orienta, reage ou comemora — nunca é só enfeite. Cabeça a partir de 28 pt, corpo a partir de 96 pt. Só as cores da marca. No feedback, a expressão vem sempre com selo de ícone e texto (estado nunca só pela cor ou pela cara).
+- **Regras:** orienta, reage ou comemora — nunca é só enfeite. Fica nas aulas, jogos, entrada, conquistas e telas vazias; telas informativas (Missões, Planos) usam texto simples, sem balão. Cabeça a partir de 28 pt, corpo a partir de 96 pt. Só as cores da marca. No feedback, a expressão vem sempre com selo de ícone e texto (estado nunca só pela cor ou pela cara).
 
 ## Tela de entrada (`app/login.tsx`)
 
-- Palco marinho (`components/auth/LoginStage.tsx`): brilho azul, grade de pontos, órbitas tracejadas com o ponto laranja girando e trechos de código flutuando; tudo para com "reduzir movimento".
+- Topo (`components/auth/LoginStage.tsx`): só o mascote e o balão, sobre o fundo da tela — sem brilhos, grades ou elementos flutuando.
 - O mascote reage ao formulário (`domain/loginMascot.ts`) e fala num balão marfim. Na senha, tampa os olhos; com a senha visível, espia e alerta.
 - Campos (`AuthField`): rótulo sempre visível, ícone, foco com borda azul, erro com ícone + texto. Medidor de força da senha (`PasswordMeter`) no cadastro.
-- Celular: palco fixo no topo, encolhe ao digitar; formulário em cartão marfim que rola por baixo. Desktop: duas colunas.
+- Celular: mascote no topo, encolhe ao digitar; formulário rola por baixo. Desktop: cartão central com borda fina.
 
 ## Leitura e apoio ao aprendizado
 

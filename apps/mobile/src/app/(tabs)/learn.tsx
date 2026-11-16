@@ -198,8 +198,8 @@ export default function LearnScreen() {
               title={a.title}
               subtitle={`${gradedSteps(a).length} questões · aprovação com ${passMark(a)} acertos · ${a.minutes} min`}
               leading={
-                <IconTile bg={passed ? c.successSoft : c.primarySoft}>
-                  {passed ? <Check size={18} color={c.success} strokeWidth={3} /> : <ClipboardCheck size={18} color={c.primary} />}
+                <IconTile bg={passed ? c.successSoft : c.surfaceMuted}>
+                  {passed ? <Check size={18} color={c.success} strokeWidth={3} /> : <ClipboardCheck size={18} color={c.text} />}
                 </IconTile>
               }
               meta={passed ? <Tag label="Aprovada" bg={c.successSoft} fg={c.success} style={styles.tag} /> : null}

@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Badge } from '@/components/art/Badge';
-import { MascotTip } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Choice';
 import { ListGroup } from '@/components/ui/List';
@@ -96,7 +95,9 @@ export default function MissionsScreen() {
 
       {tab === 'missions' ? (
         <>
-          <MascotTip face="wink" text="Missões são atalhos para praticar o que importa. Nada de repetir só para passar tempo na tela." />
+          <Text variant="callout" color="textMuted">
+            Missões são atalhos para praticar o que importa. Nada de repetir só para passar tempo na tela.
+          </Text>
           {(['daily', 'weekly', 'track'] as const).map((period) => (
             <Section key={period} eyebrow={periodLabel[period]}>
               <ListGroup>

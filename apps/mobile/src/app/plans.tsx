@@ -2,7 +2,7 @@ import { Check, History, Info, Minus, RefreshCw, ShieldCheck, Store, Users } fro
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { MascotHead, MascotTip } from '@/components/mascot/Mascot';
+import { MascotHead } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Choice';
 import { Columns } from '@/components/ui/Columns';
@@ -76,14 +76,11 @@ export default function PlansScreen() {
         </View>
       </View>
 
-      <MascotTip
-        face="wink"
-        text={
-          kids
-            ? 'Tudo o que você precisa para aprender já é seu. Assinaturas só podem ser feitas por um responsável.'
-            : 'Aqui ninguém compra XP, ranking ou certificado. Os planos só ampliam ferramentas — o conteúdo é o mesmo para todo mundo.'
-        }
-      />
+      <Text variant="callout" color="textMuted">
+        {kids
+          ? 'Tudo o que você precisa para aprender já é seu. Assinaturas só podem ser feitas por um responsável.'
+          : 'Aqui ninguém compra XP, ranking ou certificado. Os planos só ampliam ferramentas — o conteúdo é o mesmo para todo mundo.'}
+      </Text>
 
       {/* Cartões dos planos: 4 colunas no desktop, 2 no tablet, 1 no celular */}
       <View style={styles.grid}>

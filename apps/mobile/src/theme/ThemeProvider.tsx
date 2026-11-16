@@ -10,15 +10,18 @@ import {
   type ColorScheme,
   colors,
   type ThemeColors,
+  uiTone,
 } from './tokens';
 
 export type Theme = {
   scheme: ColorScheme;
   c: ThemeColors;
+  /** Cores por categoria: só para ilustrações. */
   cat: (typeof categoryColors)[ColorScheme];
   /** true quando o sistema OU o usuário pediram menos movimento. */
   reduceMotion: boolean;
-  tone: (key: CategoryKey) => (typeof categoryColors)[ColorScheme][CategoryKey];
+  /** Tom da interface para a categoria. Hoje é o mesmo, neutro, para todas (ver `uiTone`). */
+  tone: (key: CategoryKey) => (typeof uiTone)[ColorScheme];
 };
 
 const ThemeContext = createContext<Theme | null>(null);
@@ -39,7 +42,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       c: colors[scheme],
       cat: categoryColors[scheme],
       reduceMotion,
-      tone: (key) => categoryColors[scheme][key],
+      tone: () => uiTone[scheme],
     }),
     [scheme, reduceMotion],
   );

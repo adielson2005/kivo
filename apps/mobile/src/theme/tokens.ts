@@ -166,6 +166,16 @@ export type CategoryKey =
 
 type CategoryTone = { fg: string; soft: string; ink: string };
 
+/**
+ * Tom da interface (etiquetas, ícones, cartões, barras): um só, neutro, em toda categoria.
+ * Interface sóbria, de produto — sem um arco-íris de categorias. As cores por categoria
+ * (`categoryColors`) ficam só nas ilustrações (GameArt, cenas), que são conteúdo.
+ */
+export const uiTone: Record<ColorScheme, CategoryTone> = {
+  light: { fg: palette.navy900, soft: palette.ivory200, ink: palette.graphite900 },
+  dark: { fg: palette.ivory100, soft: '#152042', ink: '#F3EFE6' },
+};
+
 export const categoryColors: Record<ColorScheme, Record<CategoryKey, CategoryTone>> = {
   light: {
     logic: { fg: '#E0A800', soft: '#FFF3C9', ink: '#6B4F00' },

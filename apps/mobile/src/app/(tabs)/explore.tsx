@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
-import { BookA, ChevronRight, Cpu, Database, Palette, Shield, Sparkles } from 'lucide-react-native';
+import { BookA, ChevronRight } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { MascotHead } from '@/components/mascot/Mascot';
 import { Chip } from '@/components/ui/Choice';
-import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
+import { ListGroup, ListRow } from '@/components/ui/List';
 import { Screen } from '@/components/ui/Screen';
 import { Section, Tag } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
@@ -29,11 +29,10 @@ function splitColumns<T extends { list: unknown[] }>(groups: T[], count: number)
   return cols;
 }
 
-const areaIcon = { dev: Cpu, ai: Sparkles, security: Shield, infra: Database, other: Palette } as const;
 
 export default function ExploreScreen() {
   const router = useRouter();
-  const { c, tone } = useTheme();
+  const { c } = useTheme();
   const [query, setQuery] = useState('');
   const [area, setArea] = useState<AreaId | null>(null);
   const { desktop } = useLayout();
@@ -119,8 +118,6 @@ export default function ExploreScreen() {
           {splitColumns(groups, desktop ? 2 : 1).map((col, i) => (
             <View key={i} style={styles.column}>
               {col.map(({ area: a, list }) => {
-                const t = tone(a.category);
-                const Icon = areaIcon[a.id];
                 return (
                   <Section key={a.id} eyebrow={`${a.name} · ${list.length}`}>
                     <ListGroup>
@@ -130,12 +127,7 @@ export default function ExploreScreen() {
                           testID={`profession-${p.id}`}
                           title={p.name}
                           subtitle={p.oneLiner}
-                          leading={
-                            <IconTile bg={t.soft}>
-                              <Icon size={18} color={t.ink} />
-                            </IconTile>
-                          }
-                          meta={p.detail ? <Tag label="Perfil completo" bg={t.soft} fg={t.ink} style={styles.full} /> : null}
+                          meta={p.detail ? <Tag label="Perfil completo" bg={c.surfaceMuted} fg={c.textMuted} style={styles.full} /> : null}
                           onPress={() => router.push({ pathname: '/career/[id]', params: { id: p.id } })}
                         />
                       ))}

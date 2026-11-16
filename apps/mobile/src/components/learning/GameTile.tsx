@@ -21,8 +21,7 @@ type Props = {
 /** Cartão de jogo: a ilustração explica a mecânica; a barra mostra fases vencidas. */
 export function GameTile({ game, width, layout = 'card' }: Props) {
   const router = useRouter();
-  const { tone } = useTheme();
-  const t = tone(game.category);
+  const { c } = useTheme();
   const done = useProgress((s) => Object.keys(s.gameLevels[game.id] ?? {}).length);
   const total = levelsOf(useContent(), game.id)?.length ?? 0;
   const row = layout === 'row';
@@ -30,9 +29,9 @@ export function GameTile({ game, width, layout = 'card' }: Props) {
   const progress = (
     <View style={styles.progress}>
       <View style={styles.flex}>
-        <ProgressBar value={total ? done / total : 0} height={6} color={t.fg} track="rgba(0,0,0,0.08)" label={`${done} de ${total} fases`} />
+        <ProgressBar value={total ? done / total : 0} height={4} color={c.text} track={c.track} label={`${done} de ${total} fases`} />
       </View>
-      <Text variant="small" color={t.ink}>
+      <Text variant="small" color="textMuted">
         {done}/{total}
       </Text>
     </View>
@@ -48,16 +47,14 @@ export function GameTile({ game, width, layout = 'card' }: Props) {
         styles.tile,
         row && styles.row,
         width ? { width } : null,
-        { backgroundColor: t.soft, transform: [{ scale: s.pressed ? 0.98 : isHovered(s) ? 1.015 : 1 }] },
+        { backgroundColor: c.surface, borderColor: s.pressed || isHovered(s) ? c.borderStrong : c.border },
       ]}>
-      <View style={styles.art}>
-        <GameArt game={game.id} width={row ? 112 : width ? width - space.lg * 2 : 220} />
+      <View style={[styles.art, row && styles.artRow, { backgroundColor: c.surfaceMuted }]}>
+        <GameArt game={game.id} width={row ? 88 : width ? width - space.lg * 4 : 200} />
       </View>
       <View style={[styles.text, row && styles.flex]}>
-        <Text variant="subheading" color={t.ink}>
-          {game.title}
-        </Text>
-        <Text variant="caption" color={t.ink} style={styles.pitch} numberOfLines={2}>
+        <Text variant="subheading">{game.title}</Text>
+        <Text variant="caption" color="textMuted" numberOfLines={2}>
           {game.pitch}
         </Text>
         {row ? <View style={styles.rowProgress}>{progress}</View> : null}
@@ -68,12 +65,12 @@ export function GameTile({ game, width, layout = 'card' }: Props) {
 }
 
 const styles = StyleSheet.create({
-  tile: { borderRadius: radius.lg, padding: space.lg, gap: space.md },
+  tile: { borderRadius: radius.lg, borderWidth: 1, padding: space.lg, gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center' },
   rowProgress: { marginTop: space.sm },
-  art: { alignItems: 'center' },
+  art: { alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, paddingVertical: space.md },
+  artRow: { width: 112, alignSelf: 'stretch', paddingVertical: space.sm },
   text: { gap: 2 },
-  pitch: { opacity: 0.85 },
   progress: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   flex: { flex: 1 },
 });
