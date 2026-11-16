@@ -1,5 +1,6 @@
 """Configuração por variáveis de ambiente (prefixo KIVO_). Ver .env.example."""
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -12,10 +13,18 @@ DEV_JWT_SECRET = "dev-only-secret-troque-em-producao-0123456789"  # noqa: S105
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="KIVO_", env_file=".env", extra="ignore")
+    # hide_input_in_errors: um erro de configuração nunca mostra o valor recebido (segredo,
+    # senha do banco) nos registros.
+    model_config = SettingsConfigDict(
+        env_prefix="KIVO_", env_file=".env", extra="ignore", hide_input_in_errors=True
+    )
 
     #: `staging` é o servidor de teste: as mesmas travas de produção, com outro banco e endereço.
-    env: Literal["dev", "test", "staging", "prod"] = "dev"
+    #: Na Vercel (que sempre define VERCEL=1), o padrão é `staging`: um deploy sem configuração
+    #: não sobe com o segredo de desenvolvimento nem com banco em arquivo — ele avisa o que falta.
+    env: Literal["dev", "test", "staging", "prod"] = Field(
+        default_factory=lambda: "staging" if os.environ.get("VERCEL") else "dev"
+    )
     database_url: str = "sqlite+aiosqlite:///./kivo-dev.db"
 
     jwt_secret: SecretStr = SecretStr(DEV_JWT_SECRET)

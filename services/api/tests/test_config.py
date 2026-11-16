@@ -41,3 +41,58 @@ def test_production_refuses_weak_secret_and_sqlite() -> None:
 def test_cors_origins_come_from_a_json_list(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("KIVO_CORS_ORIGINS", '["https://app.kivolab.com","https://kivo.vercel.app"]')
     assert Settings().cors_origins == ["https://app.kivolab.com", "https://kivo.vercel.app"]
+
+
+def test_on_vercel_without_config_it_refuses_instead_of_running_in_dev(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Deploy na Vercel sem variáveis: nada de segredo de desenvolvimento nem banco em arquivo."""
+    monkeypatch.delenv("KIVO_ENV", raising=False)
+    monkeypatch.setenv("VERCEL", "1")
+    with pytest.raises(ValidationError, match="KIVO_JWT_SECRET"):
+        Settings()
+    ok = Settings(jwt_secret=STRONG, database_url="postgres://u:p@h/k")
+    assert ok.env == "staging"
+    assert ok.deployed
+
+    monkeypatch.delenv("VERCEL")
+    assert Settings().env == "dev"
+
+
+def test_config_errors_never_show_the_values(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("VERCEL", "1")
+    with pytest.raises(ValidationError) as error:
+        Settings(jwt_secret="curto-demais", database_url="postgres://u:senha-do-banco@h/k")
+    assert "curto-demais" not in str(error.value)
+    assert "senha-do-banco" not in str(error.value)
+
+
+def test_vercel_build_lists_what_is_missing(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        "vercel_build", Path(__file__).parents[1] / "vercel_build.py"
+    )
+    assert spec and spec.loader
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("KIVO_DATABASE_URL", raising=False)
+    monkeypatch.delenv("KIVO_JWT_SECRET", raising=False)
+    assert build.main() == 1
+    assert "KIVO_DATABASE_URL" in capsys.readouterr().err
+
+    monkeypatch.setenv("KIVO_DATABASE_URL", "postgres://u:senha-do-banco@h/k")
+    monkeypatch.setenv("KIVO_JWT_SECRET", "curto")
+    assert build.main() == 1
+    err = capsys.readouterr().err
+    assert "KIVO_JWT_SECRET" in err
+    assert "senha-do-banco" not in err and "curto" not in err.replace("curto)", "")
+
+    monkeypatch.setenv("KIVO_JWT_SECRET", STRONG)
+    monkeypatch.setenv("KIVO_MIGRATE_ON_BUILD", "0")
+    assert build.main() == 0
