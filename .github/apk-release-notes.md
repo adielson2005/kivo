@@ -8,9 +8,10 @@
 
 **Novidades desta prévia**
 
+- **Visual mais sóbrio:** interface minimalista, com cartões brancos de borda fina, ícones neutros e o laranja só nas ações principais.
+- **Modo escuro no estilo do Instagram:** fundo preto, cinzas neutros e links em azul (Perfil → Aparência → Escuro, ou siga o sistema).
 - **Ligado ao servidor de testes:** crie sua conta e entre — o perfil, as preferências e o progresso ficam salvos online e voltam em qualquer aparelho e no site.
-- **Voz da Dora em todo o app:** o "Ouvir" lê aulas, provas, dicionário (inclusive as traduções em inglês, espanhol, francês e mandarim), jogos, diagnóstico e os Termos na mesma voz, igual no celular e no computador.
-- "Ouvir" também no diagnóstico, nos jogos Organize o Algoritmo e Encontre o Erro e em cada seção dos Termos e da Política de Privacidade.
+- **Voz da Dora em todo o app:** o "Ouvir" lê aulas, provas, dicionário (inclusive as traduções), jogos, diagnóstico e os Termos na mesma voz.
 
 **O que saber**
 
