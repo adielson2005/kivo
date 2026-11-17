@@ -192,7 +192,7 @@ export default function ProfileScreen() {
                 ].map((s, i) => (
                   <View key={s.l} style={[styles.stat, i > 0 && { borderLeftColor: c.border, borderLeftWidth: StyleSheet.hairlineWidth }]}>
                     <Text variant="heading">{s.n}</Text>
-                    <Text variant="small" color="textMuted" numberOfLines={1}>
+                    <Text variant="small" color="textMuted" numberOfLines={2} style={styles.statLabel}>
                       {s.l}
                     </Text>
                   </View>
@@ -531,6 +531,7 @@ const styles = StyleSheet.create({
   levelHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   levelRight: { alignItems: 'flex-end', flexShrink: 1 },
   stats: { flexDirection: 'row' },
+  statLabel: { textAlign: 'center' },
   stat: { flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: 2 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   danger: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 52, borderWidth: 1, borderRadius: radius.md },

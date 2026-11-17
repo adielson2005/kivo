@@ -10,13 +10,13 @@ import { Text } from './Text';
 
 /** Grupo de linhas com divisórias finas — alternativa leve a vários cards. */
 export function ListGroup({ children, inset = true }: { children: ReactNode; inset?: boolean }) {
-  const { c } = useTheme();
+  const { c, e } = useTheme();
   const items = Children.toArray(children).filter(Boolean);
   return (
     <View
       style={[
         styles.group,
-        inset && { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1, borderRadius: radius.lg },
+        inset && { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1, borderRadius: radius.lg, boxShadow: e.card },
       ]}>
       {items.map((child, i) => (
         <Fragment key={i}>

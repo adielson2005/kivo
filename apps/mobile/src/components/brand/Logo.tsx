@@ -85,18 +85,18 @@ export function KivoTile({ size = 40, bg, ink }: { size?: number; bg?: string; i
   );
 }
 
-/** Versão horizontal: bloco + wordmark. */
-export function KivoLogo({ height = 32 }: { height?: number }) {
+/** Versão horizontal: bloco + wordmark. `onDark`: sobre o painel marinho (wordmark claro). */
+export function KivoLogo({ height = 32, onDark = false }: { height?: number; onDark?: boolean }) {
   return (
     <Svg width={(height * (72 + 24 + WORD_W)) / 72} height={height} viewBox={`0 0 ${72 + 24 + WORD_W} 72`} accessibilityLabel="Kivo Lab">
-      <LogoInner />
+      <LogoInner onDark={onDark} />
     </Svg>
   );
 }
 
-function LogoInner() {
+function LogoInner({ onDark }: { onDark: boolean }) {
   const { c, scheme } = useTheme();
-  const tileBg = scheme === 'dark' ? palette.navy700 : palette.navy900;
+  const tileBg = scheme === 'dark' || onDark ? palette.navy700 : palette.navy900;
   return (
     <>
       <Rect width={72} height={72} rx={18} fill={tileBg} />
@@ -104,7 +104,7 @@ function LogoInner() {
         <SymbolPaths ink={palette.ivory100} dot={palette.orange500} />
       </G>
       <G transform="translate(96 0)">
-        <WordmarkPaths ink={c.brandInk} dot={palette.orange500} />
+        <WordmarkPaths ink={onDark ? palette.ivory100 : c.brandInk} dot={palette.orange500} />
       </G>
     </>
   );

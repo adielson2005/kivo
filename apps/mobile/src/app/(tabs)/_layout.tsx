@@ -21,7 +21,7 @@ type Placement = 'bottom' | 'side';
  * Navegação principal (seção 8): Início, Aprender, Explorar, Biblioteca, Perfil.
  * Celular e tablet: barra inferior, ao alcance do polegar.
  * Desktop (≥ 1024): menu lateral fixo, como em produtos web.
- * A aba ativa é marcada pelo ponto laranja da marca — "você está aqui".
+ * A aba ativa é marcada pelo laranja da marca — "você está aqui".
  */
 const tabs = [
   { name: 'index', href: '/', icon: House, label: 'Início' },
@@ -76,7 +76,7 @@ function TabBar({ children, style, ...props }: TabListProps) {
 }
 
 function Sidebar({ children, style, ...props }: TabListProps) {
-  const { c } = useTheme();
+  const { c, e } = useTheme();
   const router = useRouter();
   const stats = useStats();
   return (
@@ -95,8 +95,9 @@ function Sidebar({ children, style, ...props }: TabListProps) {
           style={(s) => [
             styles.sideCard,
             {
-              backgroundColor: isHovered(s) || s.pressed ? c.surfaceMuted : c.bg,
+              backgroundColor: isHovered(s) || s.pressed ? c.surfaceMuted : c.surface,
               borderColor: c.border,
+              boxShadow: e.card,
             },
           ]}>
           <MascotHead size={40} face="happy" />
@@ -157,14 +158,18 @@ function TabButton({ icon: Icon, label, placement, isFocused, onPress, ref: _ref
           : [styles.tab, s.pressed && { opacity: 0.7 }]
       }>
       {side ? (
-        <Icon size={size.icon} color={isFocused ? c.text : c.textMuted} strokeWidth={isFocused ? 2.4 : 2} />
+        <>
+          {/* "Você está aqui": um traço laranja da marca à esquerda do item ativo. */}
+          {isFocused ? <View style={[styles.sideMark, { backgroundColor: c.accent }]} /> : null}
+          <Icon size={size.icon} color={isFocused ? c.text : c.textMuted} strokeWidth={isFocused ? 2.3 : 1.9} />
+        </>
       ) : (
         <View style={[styles.indicator, { backgroundColor: isFocused ? c.accentSoft : 'transparent' }]}>
           <Icon size={size.icon} color={isFocused ? c.text : color} strokeWidth={isFocused ? 2.4 : 2} />
         </View>
       )}
       <Text
-        variant={side ? 'bodyStrong' : 'small'}
+        variant={side ? (isFocused ? 'bodyStrong' : 'body') : 'small'}
         color={side && !isFocused ? c.textMuted : color}
         numberOfLines={1}
         maxFontSizeMultiplier={side ? 1.4 : 1.2}>
@@ -209,6 +214,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     borderRadius: radius.md,
   },
+  sideMark: { position: 'absolute', left: -space.lg, top: 12, bottom: 12, width: 3, borderTopRightRadius: 3, borderBottomRightRadius: 3 },
   sideFooter: { marginTop: 'auto', gap: space.sm },
   sideCard: {
     flexDirection: 'row',

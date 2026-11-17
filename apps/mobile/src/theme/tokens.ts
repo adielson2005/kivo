@@ -157,6 +157,33 @@ const dark: ThemeColors = {
 
 export const colors: Record<ColorScheme, ThemeColors> = { light, dark };
 
+// ── Elevação ──────────────────────────────────────────────────────
+/**
+ * Sombras curtas e frias, em duas camadas (contato + ambiente), como em apps de produto
+ * maduros: dão profundidade sem "brilho". No escuro, a profundidade vem das superfícies e das
+ * bordas — as sombras somem.
+ */
+export type Elevation = {
+  /** Cartões e grupos de lista. */
+  card: string | undefined;
+  /** Controles sobre o fundo (campos, botões claros, aba ativa). */
+  control: string | undefined;
+  /** Painéis que flutuam (cartão de login, folhas, menus). */
+  raised: string | undefined;
+  /** Botão principal (laranja). */
+  accent: string | undefined;
+};
+
+export const elevation: Record<ColorScheme, Elevation> = {
+  light: {
+    card: '0px 1px 2px rgba(11, 21, 51, 0.04), 0px 2px 8px -2px rgba(11, 21, 51, 0.06)',
+    control: '0px 1px 2px rgba(11, 21, 51, 0.06)',
+    raised: '0px 2px 6px rgba(11, 21, 51, 0.04), 0px 24px 48px -16px rgba(11, 21, 51, 0.16)',
+    accent: '0px 1px 2px rgba(154, 58, 11, 0.18), 0px 6px 16px -6px rgba(240, 106, 34, 0.45)',
+  },
+  dark: { card: undefined, control: undefined, raised: '0px 24px 48px -16px rgba(0, 0, 0, 0.7)', accent: undefined },
+};
+
 // ── Cores de categoria (áreas e jogos) ────────────────────────────
 // Usadas com moderação: etiquetas, ilustrações e marcadores.
 export type CategoryKey =
@@ -262,12 +289,12 @@ const NO_LIGATURES: TypeStyle['fontVariant'] = ['no-contextual', 'no-common-liga
 
 export const typography = {
   /** Abertura de telas e marcos (ex.: resultado de uma aula). */
-  display: { fontFamily: fontFamily.extrabold, fontSize: 30, lineHeight: 36, letterSpacing: -0.6 },
+  display: { fontFamily: fontFamily.extrabold, fontSize: 32, lineHeight: 38, letterSpacing: -0.9 },
   /** Título de tela. */
-  title: { fontFamily: fontFamily.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.4 },
+  title: { fontFamily: fontFamily.extrabold, fontSize: 25, lineHeight: 31, letterSpacing: -0.6 },
   /** Título de seção / bloco. */
-  heading: { fontFamily: fontFamily.bold, fontSize: 19, lineHeight: 25, letterSpacing: -0.2 },
-  subheading: { fontFamily: fontFamily.bold, fontSize: 17, lineHeight: 23, letterSpacing: -0.1 },
+  heading: { fontFamily: fontFamily.bold, fontSize: 19, lineHeight: 25, letterSpacing: -0.35 },
+  subheading: { fontFamily: fontFamily.bold, fontSize: 17, lineHeight: 23, letterSpacing: -0.2 },
   /** Enunciado de questões e desafios. */
   question: { fontFamily: fontFamily.bold, fontSize: 21, lineHeight: 29, letterSpacing: -0.3 },
   body: { fontFamily: fontFamily.medium, fontSize: 16, lineHeight: 24 },
@@ -277,7 +304,7 @@ export const typography = {
   small: { fontFamily: fontFamily.semibold, fontSize: 12, lineHeight: 16 },
   /** Rótulo curto acima de um título ou valor (ex.: "Nível", "Microaula · 4 min"). Texto comum, sem caixa-alta. */
   eyebrow: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 18, letterSpacing: 0.1 },
-  button: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 20, letterSpacing: 0.1 },
+  button: { fontFamily: fontFamily.bold, fontSize: 16, lineHeight: 20, letterSpacing: -0.1 },
   /** Indicadores numéricos (XP, nível, sequência). */
   stat: { fontFamily: fontFamily.extrabold, fontSize: 22, lineHeight: 26, letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
   code: { fontFamily: fontFamily.mono, fontSize: 14, lineHeight: 22, fontVariant: NO_LIGATURES },
@@ -298,7 +325,7 @@ export const motion = {
 export const size = {
   /** Área mínima de toque (WCAG / Material: 48dp). */
   touch: 48,
-  buttonHeight: 54,
+  buttonHeight: 52,
   buttonHeightCompact: 44,
   tabBarHeight: 62,
   maxContentWidth: 560,

@@ -1,16 +1,20 @@
 /**
- * "Continuar com o Google" na web: o botão oficial do Google Identity Services
- * (accounts.google.com/gsi/client). Ele devolve o token de identidade (`credential`), que a
- * API confere com o Google. A página precisa liberar accounts.google.com na CSP (vercel.json,
- * render.yaml). No Android/iOS, ver GoogleButton.tsx.
+ * "Continuar com o Google" na web, com a mesma cara do app (GoogleButtonFace).
+ *
+ * Quem recebe o clique é o botão oficial do Google Identity Services
+ * (accounts.google.com/gsi/client), desenhado por cima, invisível e esticado até cobrir o
+ * nosso: assim o login continua sendo o do Google (popup/FedCM, token de identidade
+ * `credential`, que a API confere), mas a tela fica com o visual do Kivo Lab. A página precisa
+ * liberar accounts.google.com na CSP (vercel.json, render.yaml). No Android/iOS, ver
+ * GoogleButton.tsx.
  */
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { googleWebClientId } from '@/services/config';
-import { useTheme } from '@/theme/ThemeProvider';
 
 import type { GoogleButtonProps } from './GoogleButton';
+import { GoogleButtonFace } from './GoogleButtonFace';
 
 export type { GoogleButtonProps } from './GoogleButton';
 
@@ -49,10 +53,11 @@ function loadGoogle(): Promise<GoogleId> {
   return loading;
 }
 
-export function GoogleButton({ onToken, onError, disabled = false, testID }: GoogleButtonProps) {
-  const { scheme } = useTheme();
+export function GoogleButton({ onToken, onError, disabled = false, label = 'Continuar com o Google', testID }: GoogleButtonProps) {
   const host = useRef<ComponentRef<typeof View>>(null);
-  const [width, setWidth] = useState(0);
+  const [box, setBox] = useState({ width: 0, height: 0 });
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
   const handlers = useRef({ onToken, onError });
   useEffect(() => {
     handlers.current = { onToken, onError };
@@ -68,10 +73,46 @@ export function GoogleButton({ onToken, onError, disabled = false, testID }: Goo
     };
   }, []);
 
+  // O ponteiro fica sobre o iframe do Google: o "hover" e o "aperto" vêm do contêiner dele.
+  useEffect(() => {
+    const element = host.current as unknown as HTMLElement | null;
+    if (!element) return;
+    const enter = () => setHovered(true);
+    const leave = () => {
+      setHovered(false);
+      setPressed(false);
+    };
+    const down = () => setPressed(true);
+    const up = () => setPressed(false);
+    // Com o botão do Google no ar, o clique cai dentro do iframe dele e nunca chega aqui. Se
+    // chegou, o Google não carregou (sem rede, bloqueador, endereço não autorizado).
+    const click = () => {
+      const frame = element.querySelector('iframe');
+      if (!frame || !frame.offsetWidth) handlers.current.onError('Entrar com Google não está disponível agora. Tente de novo mais tarde.');
+    };
+    element.addEventListener('mouseenter', enter);
+    element.addEventListener('mouseleave', leave);
+    element.addEventListener('pointerdown', down);
+    element.addEventListener('pointerup', up);
+    element.addEventListener('click', click);
+    // Clicar no iframe tira o foco da página: quando ela volta, o botão já não está apertado.
+    window.addEventListener('blur', up);
+    return () => {
+      element.removeEventListener('mouseenter', enter);
+      element.removeEventListener('mouseleave', leave);
+      element.removeEventListener('pointerdown', down);
+      element.removeEventListener('pointerup', up);
+      element.removeEventListener('click', click);
+      window.removeEventListener('blur', up);
+    };
+  }, []);
+
   useEffect(() => {
     const clientId = googleWebClientId();
-    if (!width || !clientId) return;
+    const { width, height } = box;
+    if (!width || !height || !clientId) return;
     let cancelled = false;
+    let observer: ResizeObserver | null = null;
     loadGoogle()
       .then((id) => {
         if (cancelled) return;
@@ -89,37 +130,55 @@ export function GoogleButton({ onToken, onError, disabled = false, testID }: Goo
         const element = host.current as unknown as HTMLElement | null;
         if (!element) return;
         element.innerHTML = '';
-        id.renderButton(element, {
+        const inner = document.createElement('div');
+        inner.style.display = 'inline-block';
+        inner.style.transformOrigin = '0 0';
+        element.appendChild(inner);
+        id.renderButton(inner, {
           type: 'standard',
-          theme: scheme === 'dark' ? 'filled_black' : 'outline',
+          theme: 'outline',
           size: 'large',
           text: 'continue_with',
           shape: 'rectangular',
-          logo_alignment: 'center',
           width: Math.min(400, Math.max(200, Math.round(width))),
           locale: 'pt-BR',
         });
+        // O botão do Google tem no máximo 400 × 40 px: esticamos até cobrir o nosso inteiro.
+        const fit = () => {
+          const w = inner.offsetWidth;
+          const h = inner.offsetHeight;
+          if (w && h) inner.style.transform = `scale(${width / w}, ${height / h})`;
+        };
+        observer = new ResizeObserver(fit);
+        observer.observe(inner);
+        fit();
       })
       .catch(() => {
         if (!cancelled) handlers.current.onError('Não deu para carregar o botão do Google. Confira a conexão.');
       });
     return () => {
       cancelled = true;
+      observer?.disconnect();
     };
-  }, [width, scheme]);
+  }, [box]);
 
   return (
     <View
-      style={[styles.wrap, disabled && styles.disabled]}
+      testID={testID}
+      style={styles.wrap}
       pointerEvents={disabled ? 'none' : 'auto'}
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-      <View ref={host} testID={testID} style={styles.host} />
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        if (width !== box.width || height !== box.height) setBox({ width, height });
+      }}>
+      <GoogleButtonFace label={label} disabled={disabled} hovered={hovered && !disabled} pressed={pressed && !disabled} />
+      <View ref={host} style={styles.overlay} accessibilityLabel={label} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  host: { minHeight: 44 },
-  disabled: { opacity: 0.5 },
+  wrap: { position: 'relative' },
+  // Invisível, mas recebe o clique: o clique é do botão do Google, a aparência é a nossa.
+  overlay: { ...StyleSheet.absoluteFill, opacity: 0, overflow: 'hidden', cursor: 'pointer' },
 });

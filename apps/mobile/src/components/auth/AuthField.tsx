@@ -24,24 +24,29 @@ type Props = TextInputProps & {
  * texto (nunca só cor).
  */
 export function AuthField({ label, icon: Icon, error, valid = false, trailing, inputRef, onFocus, onBlur, style, ...props }: Props) {
-  const { c } = useTheme();
+  const { c, e, scheme } = useTheme();
   const [focused, setFocused] = useState(false);
   const ok = valid && !error;
-  const border = error ? c.danger : focused ? c.focus : ok ? c.success : c.border;
+  const border = error ? c.danger : focused ? c.focus : c.borderStrong;
+  // Anel suave em volta da caixa no foco (azul) ou no erro (vermelho).
+  const ring = error
+    ? scheme === 'dark' ? 'rgba(237, 73, 86, 0.28)' : 'rgba(201, 53, 59, 0.14)'
+    : scheme === 'dark' ? 'rgba(0, 149, 246, 0.3)' : 'rgba(47, 107, 255, 0.16)';
   return (
     <View style={styles.field}>
-      <Text variant="caption" color={error ? 'danger' : 'textMuted'}>
+      <Text variant="caption" color={error ? 'danger' : 'text'}>
         {label}
       </Text>
-      <View style={[styles.box, { backgroundColor: c.surface, borderColor: border }]}>
-        {/* Anel suave em volta da caixa: foco (azul) ou erro (vermelho). */}
-        {focused || error ? (
-          <View
-            pointerEvents="none"
-            style={[styles.ring, { borderColor: error ? 'rgba(201, 53, 59, 0.18)' : 'rgba(47, 107, 255, 0.2)' }]}
-          />
-        ) : null}
-        <Icon size={20} color={error ? c.danger : focused ? c.primary : c.textSubtle} />
+      <View
+        style={[
+          styles.box,
+          {
+            backgroundColor: c.surface,
+            borderColor: border,
+            boxShadow: focused || error ? `0px 0px 0px 4px ${ring}` : e.control,
+          },
+        ]}>
+        <Icon size={19} color={error ? c.danger : focused ? c.focus : c.textSubtle} strokeWidth={2} />
         <TextInput
           ref={inputRef}
           accessibilityLabel={label}
@@ -86,19 +91,18 @@ const noWebOutline = Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknow
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  field: { gap: space.xs + 2 },
+  field: { gap: space.sm },
   box: {
-    minHeight: size.touch + 8,
+    minHeight: size.buttonHeight,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm + 2,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderRadius: radius.md,
     paddingLeft: space.lg,
     paddingRight: space.xs,
   },
   input: { flex: 1, minHeight: size.touch, paddingVertical: space.sm },
-  ring: { position: 'absolute', left: -5, right: -5, top: -5, bottom: -5, borderRadius: radius.md + 5, borderWidth: 4 },
   error: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   valid: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginRight: space.sm },
 });

@@ -58,7 +58,14 @@ Títulos crescem até 1,35× com a fonte do sistema; texto corrido até 1,8×.
 
 - Espaço base 4: `4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 56`. Margem lateral 20.
 - Raios: 6 · 10 · 12 (botões, campos) · 16 (blocos) · 20 (destaques, diálogos).
-- Toque mínimo 48; botões 54 de altura.
+- Toque mínimo 48; botões e campos 52 de altura.
+
+## Elevação (`elevation` em `theme/tokens.ts`, `useTheme().e`)
+
+- Sombras curtas e frias, em duas camadas (contato + ambiente) — profundidade sem brilho.
+- `card`: cartões e grupos de lista · `control`: campos, botões claros, aba ativa · `raised`: painéis que flutuam (cartão de login, folhas) · `accent`: o botão laranja.
+- No escuro não há sombra (só em `raised`): a profundidade vem das superfícies e das bordas.
+- Bordas de 1 px (nunca 1,5): a sombra faz o resto.
 
 ## Telas e navegador (`hooks/useLayout.ts`)
 
@@ -96,7 +103,9 @@ Fonte única: `src/components/mascot/mascotSvg.ts` (SVG em código; o app e `bra
 - Topo (`components/auth/LoginStage.tsx`): só o mascote e o balão, sobre o fundo da tela — sem brilhos, grades ou elementos flutuando.
 - O mascote reage ao formulário (`domain/loginMascot.ts`) e fala num balão marfim. Na senha, tampa os olhos; com a senha visível, espia e alerta.
 - Campos (`AuthField`): rótulo sempre visível, ícone, foco com borda azul, erro com ícone + texto. Medidor de força da senha (`PasswordMeter`) no cadastro.
-- Celular: mascote no topo, encolhe ao digitar; formulário rola por baixo. Desktop: cartão central com borda fina.
+- Ordem: título, abas Entrar/Criar conta, **Continuar com o Google**, "ou com e-mail", campos, botão principal e, por último, "Explorar sem conta" (botão discreto).
+- Botão do Google (`GoogleButtonFace`): mesma altura, raio e borda dos outros botões, "G" oficial e texto padrão; no escuro, o grafite do Google. Na web, o botão oficial do Google fica invisível por cima e recebe o clique.
+- Celular: mascote no topo, encolhe ao digitar; formulário rola por baixo. Tablet: cartão central. Computador: tela dividida — painel marinho da marca (logo, mascote reagindo, frase) à esquerda e o formulário à direita.
 
 ## Leitura e apoio ao aprendizado
 

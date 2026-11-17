@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Eye, EyeOff, Info, LockKeyhole, Mail, UserRound, X } from 'lucide-react-native';
+import { ArrowRight, Eye, EyeOff, Info, LockKeyhole, Mail, UserRound, X } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, type TextInputInstance, View } from 'react-native';
 import Animated, {
@@ -64,7 +64,7 @@ const ease = { duration: 260, easing: Easing.out(Easing.cubic) };
  */
 export default function LoginScreen() {
   const router = useRouter();
-  const { c, reduceMotion } = useTheme();
+  const { c, e, reduceMotion } = useTheme();
   const insets = useSafeAreaInsets();
   const { desktop, wide, compact, height } = useLayout();
   const session = useSession((s) => s.session);
@@ -115,8 +115,11 @@ export default function LoginScreen() {
   // ── Tamanhos ────────────────────────────────────────────────────
   // Celular com o teclado aberto: o mascote encolhe, mas continua à vista.
   const collapse = focus !== null && !wide;
-  const card = wide; // tablet e computador: formulário num cartão centralizado
-  const mascotFull = desktop ? 104 : compact || height < 700 ? 76 : 92;
+  /** Computador: painel da marca à esquerda e o formulário à direita. */
+  const split = desktop;
+  /** Tablet: o formulário num cartão no centro. */
+  const card = wide && !desktop;
+  const mascotFull = split ? (height < 760 ? 150 : 190) : compact || height < 700 ? 76 : 92;
   const mascotSmall = 60;
   const mascotH = useSharedValue(mascotFull);
   useEffect(() => {
@@ -290,6 +293,50 @@ export default function LoginScreen() {
     passwordRef.current?.focus();
   };
 
+  const sheets = (
+    <>
+        <Sheet visible={google !== null} onClose={() => setGoogle(null)} label="Criar conta com Google">
+          <Text variant="title">Criar sua conta</Text>
+          <Text variant="body" color="textMuted">
+            {`Com a conta Google ${google?.email ?? ''}. Confira o nome e aceite os termos para continuar.`}
+          </Text>
+          <AuthField
+            label="Como podemos te chamar?"
+            icon={UserRound}
+            value={googleName}
+            onChangeText={(v) => {
+              setGoogleName(v);
+              if (googleErrors.name) setGoogleErrors(({ name: _done, ...rest }) => rest);
+            }}
+            error={googleErrors.name}
+            maxLength={24}
+            autoComplete="given-name"
+            textContentType="givenName"
+            testID="google-name"
+          />
+          <CheckRow
+            checked={googleTerms}
+            onChange={(v) => {
+              setGoogleTerms(v);
+              if (v && googleErrors.terms) setGoogleErrors(({ terms: _done, ...rest }) => rest);
+            }}
+            accessibilityLabel="Li e aceito os Termos de Uso e a Política de Privacidade"
+            error={googleErrors.terms}
+            testID="google-terms">
+            {'Li e aceito os '}
+            <InlineLink label="Termos de Uso" onPress={() => openLegal('terms')} />
+            {' e a '}
+            <InlineLink label="Política de Privacidade" onPress={() => openLegal('privacy')} />
+            {', inclusive sobre como meus dados são usados.'}
+          </CheckRow>
+          <Button label="Criar minha conta" loading={googleBusy} onPress={createWithGoogle} testID="google-create" />
+          <Button label="Cancelar" variant="outline" onPress={() => setGoogle(null)} />
+        </Sheet>
+
+        <ResetSheet key={resetKey} visible={resetOpen} initialEmail={email} onClose={() => setResetOpen(false)} />
+    </>
+  );
+
   const flow = LinearTransition.duration(220);
 
   const eye = (
@@ -304,246 +351,263 @@ export default function LoginScreen() {
     </Pressable>
   );
 
+  const stage = (
+    <Animated.View style={[styles.mascot, mascotBox]}>
+      <LoginStage mood={mood} mascotSize={collapse ? mascotSmall : mascotFull} compact={collapse || compact} />
+      <Confetti active={status === 'success'} radius={140} />
+    </Animated.View>
+  );
+
+  const closeButton = guest ? (
+    <IconButton icon={X} label="Fechar e continuar como visitante" onPress={continueAsGuest} testID="login-close" />
+  ) : null;
+
+  const form = (
+    <Animated.View
+      style={[
+        styles.column,
+        card && [styles.card, { backgroundColor: c.surface, borderColor: c.border, boxShadow: e.raised }],
+        shakeStyle,
+      ]}>
+      {split ? null : stage}
+
+      <Animated.View key={mode} entering={reduceMotion ? undefined : FadeIn.duration(220)} style={styles.heading}>
+        <Text variant="title" accessibilityRole="header">
+          {signup ? 'Crie sua conta' : guest ? 'Entre na sua conta' : 'Bem-vindo de volta'}
+        </Text>
+        <Text variant="callout" color="textMuted">
+          {signup ? 'Leva um minuto, e o essencial é grátis para sempre.' : 'Entre para continuar sua trilha de onde parou.'}
+        </Text>
+      </Animated.View>
+
+      {sessionNotice ? (
+        <View
+          style={[styles.notice, { backgroundColor: c.primarySoft, borderColor: c.border }]}
+          accessibilityRole="alert"
+          testID="login-session-notice">
+          <Info size={16} color={c.primary} strokeWidth={2.4} />
+          <Text variant="small" style={styles.flex}>
+            {sessionNotice}
+          </Text>
+        </View>
+      ) : null}
+
+      <AuthTabs value={mode} onChange={switchMode} />
+
+      <View style={styles.form}>
+        {googleSignInEnabled() ? (
+          <Animated.View layout={flow} style={styles.social}>
+            <GoogleButton
+              label={signup ? 'Criar conta com o Google' : 'Continuar com o Google'}
+              onToken={onGoogleToken}
+              onError={googleFailed}
+              disabled={status !== 'idle'}
+              testID="login-google"
+            />
+            <View style={styles.or}>
+              <View style={[styles.line, { backgroundColor: c.border }]} />
+              <Text variant="small" color="textSubtle">
+                ou com e-mail
+              </Text>
+              <View style={[styles.line, { backgroundColor: c.border }]} />
+            </View>
+          </Animated.View>
+        ) : null}
+
+        {signup ? (
+          <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(260)} layout={flow}>
+            <AuthField
+              label="Nome"
+              icon={UserRound}
+              inputRef={nameRef}
+              value={name}
+              onChangeText={edit('name', setName)}
+              onFocus={() => focusField('name')}
+              onBlur={blurField}
+              error={errors.name}
+              valid={name.trim() !== '' && !problems.name}
+              placeholder="Como podemos te chamar"
+              autoComplete="name"
+              textContentType="nickname"
+              returnKeyType="next"
+              onSubmitEditing={() => emailRef.current?.focus()}
+              maxLength={24}
+              testID="login-name"
+            />
+          </Animated.View>
+        ) : null}
+
+        <Animated.View layout={flow}>
+          <AuthField
+            label="E-mail"
+            icon={Mail}
+            inputRef={emailRef}
+            value={email}
+            onChangeText={edit('email', setEmail)}
+            onFocus={() => focusField('email')}
+            onBlur={blurField}
+            error={errors.email}
+            valid={email.trim() !== '' && !emailError(email)}
+            placeholder="voce@email.com"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            textContentType="emailAddress"
+            returnKeyType="next"
+            onSubmitEditing={() => passwordRef.current?.focus()}
+            testID="login-email"
+          />
+        </Animated.View>
+
+        <Animated.View layout={flow} style={styles.passwordGroup}>
+          <AuthField
+            label="Senha"
+            icon={LockKeyhole}
+            inputRef={passwordRef}
+            value={password}
+            onChangeText={edit('password', setPassword)}
+            onFocus={() => focusField('password')}
+            onBlur={blurField}
+            error={errors.password}
+            placeholder={signup ? 'Pelo menos 8 caracteres' : 'Sua senha'}
+            secureTextEntry={!showPassword}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete={signup ? 'new-password' : 'current-password'}
+            textContentType={signup ? 'newPassword' : 'password'}
+            returnKeyType="go"
+            onSubmitEditing={submit}
+            trailing={eye}
+            testID="login-password"
+          />
+          {signup && password ? <PasswordMeter strength={passwordStrength(password)} /> : null}
+          {signup ? (
+            <Text variant="small" color="textMuted">
+              Tem até 12 anos? Crie a conta junto com um responsável.
+            </Text>
+          ) : (
+            <View style={styles.forgot}>
+              <TextLink
+                label="Esqueci minha senha"
+                onPress={() => {
+                  setResetKey(resetKey + 1);
+                  setResetOpen(true);
+                }}
+              />
+            </View>
+          )}
+        </Animated.View>
+
+        {signup ? (
+          <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(260)} layout={flow}>
+            <CheckRow
+              checked={acceptTerms}
+              onChange={(v) => {
+                setAcceptTerms(v);
+                if (v && errors.terms) setErrors(({ terms: _done, ...rest }) => rest);
+              }}
+              accessibilityLabel="Li e aceito os Termos de Uso e a Política de Privacidade"
+              error={errors.terms}
+              testID="login-terms">
+              {'Li e aceito os '}
+              <InlineLink label="Termos de Uso" onPress={() => router.push('/legal/terms')} testID="login-terms-link" />
+              {' e a '}
+              <InlineLink label="Política de Privacidade" onPress={() => router.push('/legal/privacy')} testID="login-privacy-link" />
+              {', inclusive sobre como meus dados são usados.'}
+            </CheckRow>
+          </Animated.View>
+        ) : null}
+
+        <Animated.View layout={flow} style={styles.actions}>
+          {formError ? (
+            <Text variant="small" color="danger" accessibilityRole="alert" testID="login-form-error">
+              {formError}
+            </Text>
+          ) : null}
+          <Button
+            label={signup ? 'Criar minha conta' : 'Entrar'}
+            loading={status === 'loading'}
+            disabled={status === 'success'}
+            onPress={submit}
+            testID="login-submit"
+          />
+          <View style={[styles.divider, { backgroundColor: c.border }]} />
+          <Button
+            label={guest ? 'Voltar sem entrar' : 'Explorar sem conta'}
+            variant="quiet"
+            compact
+            icon={ArrowRight}
+            onPress={continueAsGuest}
+            disabled={status !== 'idle'}
+            style={styles.guest}
+            block={false}
+            testID="login-guest"
+          />
+        </Animated.View>
+      </View>
+    </Animated.View>
+  );
+
+  const entry = (
+    // A entrada e o "balançar" (senha errada) mexem no transform: cada um no seu bloco.
+    <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(380)} style={styles.entry}>
+      {form}
+    </Animated.View>
+  );
+
+  if (split) {
+    // Computador: painel da marca (com o mascote, que acompanha o formulário) e o formulário.
+    return (
+      <KeyboardAvoidingView style={[styles.flex, styles.split, { backgroundColor: c.bg }]} testID="login">
+        <View style={[styles.brand, { backgroundColor: c.hero }]}>
+          <KivoLogo height={30} onDark />
+          <View style={styles.brandStage}>{stage}</View>
+          <View style={styles.brandCopy}>
+            <Text variant="display" color={c.onHero}>
+              Tecnologia se aprende fazendo.
+            </Text>
+            <Text variant="body" color={c.onHeroMuted}>
+              Aulas curtas, jogos e desafios para sair do zero e chegar aonde você quiser.
+            </Text>
+          </View>
+        </View>
+        <View style={styles.flex}>
+          <View style={styles.splitTop}>{closeButton}</View>
+          <ScrollView
+            style={styles.flex}
+            contentContainerStyle={[styles.scroll, styles.scrollCentered]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}>
+            {entry}
+          </ScrollView>
+        </View>
+        {sheets}
+      </KeyboardAvoidingView>
+    );
+  }
+
   return (
     <KeyboardAvoidingView
       style={[styles.flex, { backgroundColor: c.bg }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       testID="login">
-      {/* Topo fixo: logo e mascote ficam à vista enquanto o formulário rola. */}
+      {/* Topo fixo: o logo fica à vista enquanto o formulário rola. */}
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
         <View style={[styles.topBar, card && styles.topBarWide]}>
-          <KivoLogo height={desktop ? 30 : 26} />
-          {guest ? <IconButton icon={X} label="Fechar e continuar como visitante" onPress={continueAsGuest} testID="login-close" /> : null}
+          <KivoLogo height={26} />
+          {closeButton}
         </View>
       </View>
 
       <ScrollView
         style={styles.flex}
-        contentContainerStyle={[styles.scroll, card && styles.scrollWide, { paddingBottom: Math.max(insets.bottom, space.xl) + space.lg }]}
+        contentContainerStyle={[styles.scroll, card && styles.scrollCentered, { paddingBottom: Math.max(insets.bottom, space.xl) + space.lg }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
-        {/* A entrada e o "balançar" (senha errada) mexem no transform: cada um no seu bloco. */}
-        <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(380)} style={styles.entry}>
-          <Animated.View
-            style={[
-              styles.column,
-              card && [styles.card, { backgroundColor: c.surface, borderColor: c.border }],
-              shakeStyle,
-            ]}>
-            <Animated.View style={[styles.mascot, mascotBox]}>
-              <LoginStage mood={mood} mascotSize={collapse ? mascotSmall : mascotFull} compact={collapse || compact} />
-              <Confetti active={status === 'success'} radius={140} />
-            </Animated.View>
-
-            <Animated.View key={mode} entering={reduceMotion ? undefined : FadeIn.duration(220)} style={styles.heading}>
-              <Text variant="title" accessibilityRole="header">
-                {signup ? 'Crie sua conta' : guest ? 'Entre na sua conta' : 'Bem-vindo de volta'}
-              </Text>
-              <Text variant="callout" color="textMuted">
-                {signup ? 'Leva um minuto, e o essencial é grátis para sempre.' : 'Entre para continuar sua trilha de onde parou.'}
-              </Text>
-            </Animated.View>
-
-            {sessionNotice ? (
-              <View
-                style={[styles.notice, { backgroundColor: c.primarySoft, borderColor: c.border }]}
-                accessibilityRole="alert"
-                testID="login-session-notice">
-                <Info size={16} color={c.primary} strokeWidth={2.4} />
-                <Text variant="small" style={styles.flex}>
-                  {sessionNotice}
-                </Text>
-              </View>
-            ) : null}
-
-            <AuthTabs value={mode} onChange={switchMode} />
-
-            <View style={styles.form}>
-              {signup ? (
-                <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(260)} layout={flow}>
-                  <AuthField
-                    label="Nome"
-                    icon={UserRound}
-                    inputRef={nameRef}
-                    value={name}
-                    onChangeText={edit('name', setName)}
-                    onFocus={() => focusField('name')}
-                    onBlur={blurField}
-                    error={errors.name}
-                    valid={name.trim() !== '' && !problems.name}
-                    placeholder="Como podemos te chamar"
-                    autoComplete="name"
-                    textContentType="nickname"
-                    returnKeyType="next"
-                    onSubmitEditing={() => emailRef.current?.focus()}
-                    maxLength={24}
-                    testID="login-name"
-                  />
-                </Animated.View>
-              ) : null}
-
-              <Animated.View layout={flow}>
-                <AuthField
-                  label="E-mail"
-                  icon={Mail}
-                  inputRef={emailRef}
-                  value={email}
-                  onChangeText={edit('email', setEmail)}
-                  onFocus={() => focusField('email')}
-                  onBlur={blurField}
-                  error={errors.email}
-                  valid={email.trim() !== '' && !emailError(email)}
-                  placeholder="voce@email.com"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="email"
-                  textContentType="emailAddress"
-                  returnKeyType="next"
-                  onSubmitEditing={() => passwordRef.current?.focus()}
-                  testID="login-email"
-                />
-              </Animated.View>
-
-              <Animated.View layout={flow} style={styles.passwordGroup}>
-                <AuthField
-                  label="Senha"
-                  icon={LockKeyhole}
-                  inputRef={passwordRef}
-                  value={password}
-                  onChangeText={edit('password', setPassword)}
-                  onFocus={() => focusField('password')}
-                  onBlur={blurField}
-                  error={errors.password}
-                  placeholder={signup ? 'Pelo menos 8 caracteres' : 'Sua senha'}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete={signup ? 'new-password' : 'current-password'}
-                  textContentType={signup ? 'newPassword' : 'password'}
-                  returnKeyType="go"
-                  onSubmitEditing={submit}
-                  trailing={eye}
-                  testID="login-password"
-                />
-                {signup && password ? <PasswordMeter strength={passwordStrength(password)} /> : null}
-                {signup ? (
-                  <Text variant="small" color="textMuted">
-                    Tem até 12 anos? Crie a conta junto com um responsável.
-                  </Text>
-                ) : (
-                  <View style={styles.forgot}>
-                    <TextLink
-                      label="Esqueci minha senha"
-                      onPress={() => {
-                        setResetKey(resetKey + 1);
-                        setResetOpen(true);
-                      }}
-                    />
-                  </View>
-                )}
-              </Animated.View>
-
-              {signup ? (
-                <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(260)} layout={flow}>
-                  <CheckRow
-                    checked={acceptTerms}
-                    onChange={(v) => {
-                      setAcceptTerms(v);
-                      if (v && errors.terms) setErrors(({ terms: _done, ...rest }) => rest);
-                    }}
-                    accessibilityLabel="Li e aceito os Termos de Uso e a Política de Privacidade"
-                    error={errors.terms}
-                    testID="login-terms">
-                    {'Li e aceito os '}
-                    <InlineLink label="Termos de Uso" onPress={() => router.push('/legal/terms')} testID="login-terms-link" />
-                    {' e a '}
-                    <InlineLink label="Política de Privacidade" onPress={() => router.push('/legal/privacy')} testID="login-privacy-link" />
-                    {', inclusive sobre como meus dados são usados.'}
-                  </CheckRow>
-                </Animated.View>
-              ) : null}
-
-              <Animated.View layout={flow} style={styles.actions}>
-                {formError ? (
-                  <Text variant="small" color="danger" accessibilityRole="alert" testID="login-form-error">
-                    {formError}
-                  </Text>
-                ) : null}
-                <Button
-                  label={signup ? 'Criar minha conta' : 'Entrar'}
-                  loading={status === 'loading'}
-                  disabled={status === 'success'}
-                  onPress={submit}
-                  testID="login-submit"
-                />
-                <View style={styles.or}>
-                  <View style={[styles.line, { backgroundColor: c.border }]} />
-                  <Text variant="small" color="textSubtle">
-                    ou
-                  </Text>
-                  <View style={[styles.line, { backgroundColor: c.border }]} />
-                </View>
-                {googleSignInEnabled() ? (
-                  <GoogleButton
-                    onToken={onGoogleToken}
-                    onError={googleFailed}
-                    disabled={status !== 'idle'}
-                    testID="login-google"
-                  />
-                ) : null}
-                <Button
-                  label={guest ? 'Voltar sem entrar' : 'Explorar sem conta'}
-                  variant="outline"
-                  onPress={continueAsGuest}
-                  disabled={status !== 'idle'}
-                  testID="login-guest"
-                />
-              </Animated.View>
-            </View>
-          </Animated.View>
-        </Animated.View>
+        {entry}
       </ScrollView>
-
-      <Sheet visible={google !== null} onClose={() => setGoogle(null)} label="Criar conta com Google">
-        <Text variant="title">Criar sua conta</Text>
-        <Text variant="body" color="textMuted">
-          {`Com a conta Google ${google?.email ?? ''}. Confira o nome e aceite os termos para continuar.`}
-        </Text>
-        <AuthField
-          label="Como podemos te chamar?"
-          icon={UserRound}
-          value={googleName}
-          onChangeText={(v) => {
-            setGoogleName(v);
-            if (googleErrors.name) setGoogleErrors(({ name: _done, ...rest }) => rest);
-          }}
-          error={googleErrors.name}
-          maxLength={24}
-          autoComplete="given-name"
-          textContentType="givenName"
-          testID="google-name"
-        />
-        <CheckRow
-          checked={googleTerms}
-          onChange={(v) => {
-            setGoogleTerms(v);
-            if (v && googleErrors.terms) setGoogleErrors(({ terms: _done, ...rest }) => rest);
-          }}
-          accessibilityLabel="Li e aceito os Termos de Uso e a Política de Privacidade"
-          error={googleErrors.terms}
-          testID="google-terms">
-          {'Li e aceito os '}
-          <InlineLink label="Termos de Uso" onPress={() => openLegal('terms')} />
-          {' e a '}
-          <InlineLink label="Política de Privacidade" onPress={() => openLegal('privacy')} />
-          {', inclusive sobre como meus dados são usados.'}
-        </CheckRow>
-        <Button label="Criar minha conta" loading={googleBusy} onPress={createWithGoogle} testID="google-create" />
-        <Button label="Cancelar" variant="outline" onPress={() => setGoogle(null)} />
-      </Sheet>
-
-      <ResetSheet key={resetKey} visible={resetOpen} initialEmail={email} onClose={() => setResetOpen(false)} />
+      {sheets}
     </KeyboardAvoidingView>
   );
 }
@@ -617,18 +681,26 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 52 },
   topBarWide: { paddingHorizontal: space.lg },
   scroll: { flexGrow: 1, paddingHorizontal: gutter, paddingTop: space.sm, alignItems: 'center' },
-  scrollWide: { justifyContent: 'center', paddingTop: space.lg },
+  scrollCentered: { justifyContent: 'center', paddingVertical: space['3xl'] },
   entry: { width: '100%', alignItems: 'center' },
-  column: { width: '100%', maxWidth: 440, gap: space.xl },
-  card: { maxWidth: 460, borderWidth: 1, borderRadius: radius.xl, padding: space['3xl'], boxShadow: '0px 12px 32px rgba(11, 21, 51, 0.08)' },
+  column: { width: '100%', maxWidth: 400, gap: space.xl },
+  card: { maxWidth: 460, borderWidth: 1, borderRadius: radius.xl, padding: space['3xl'] },
+  split: { flexDirection: 'row' },
+  brand: { width: '42%', maxWidth: 560, padding: space['4xl'], justifyContent: 'space-between' },
+  brandStage: { flex: 1, justifyContent: 'center', paddingVertical: space['2xl'] },
+  brandCopy: { gap: space.md, maxWidth: 420 },
+  splitTop: { minHeight: 64, paddingHorizontal: space.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
   mascot: { justifyContent: 'center' },
-  heading: { gap: space.xs },
+  heading: { gap: space.xs + 2 },
   form: { gap: space.lg },
+  social: { gap: space.lg },
   passwordGroup: { gap: space.sm },
   eye: { width: 44, height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   forgot: { alignItems: 'flex-end' },
   actions: { gap: space.md, marginTop: space.xs },
   or: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   line: { flex: 1, height: StyleSheet.hairlineWidth },
+  divider: { height: StyleSheet.hairlineWidth, marginTop: space.xs },
+  guest: { alignSelf: 'center' },
   notice: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md, borderWidth: 1 },
 });

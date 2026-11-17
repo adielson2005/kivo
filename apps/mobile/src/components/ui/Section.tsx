@@ -78,12 +78,12 @@ export function Surface({
   style?: ViewStyle | ViewStyle[];
   tone?: 'surface' | 'muted';
 }) {
-  const { c } = useTheme();
+  const { c, e } = useTheme();
   return (
     <View
       style={[
         styles.surface,
-        { backgroundColor: tone === 'surface' ? c.surface : c.surfaceMuted, borderColor: c.border },
+        { backgroundColor: tone === 'surface' ? c.surface : c.surfaceMuted, borderColor: c.border, boxShadow: tone === 'surface' ? e.card : undefined },
         style,
       ]}>
       {children}

@@ -6,7 +6,7 @@ import { Text } from '@/components/ui/Text';
 import type { AuthMode } from '@/domain/auth';
 import { haptic } from '@/lib/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, space } from '@/theme/tokens';
+import { fontFamily, radius, space } from '@/theme/tokens';
 
 const options: { value: AuthMode; label: string }[] = [
   { value: 'signin', label: 'Entrar' },
@@ -15,7 +15,7 @@ const options: { value: AuthMode; label: string }[] = [
 
 /** "Entrar | Criar conta": controle segmentado; a aba escolhida desliza com uma mola suave. */
 export function AuthTabs({ value, onChange }: { value: AuthMode; onChange: (mode: AuthMode) => void }) {
-  const { c, scheme, reduceMotion } = useTheme();
+  const { c, e, scheme, reduceMotion } = useTheme();
   const [width, setWidth] = useState(0);
   const index = value === 'signin' ? 0 : 1;
   const x = useSharedValue(index);
@@ -35,7 +35,11 @@ export function AuthTabs({ value, onChange }: { value: AuthMode; onChange: (mode
       style={[styles.track, { backgroundColor: c.surfaceMuted }]}>
       {width ? (
         <Animated.View
-          style={[styles.pill, { width: half, backgroundColor: scheme === 'dark' ? c.surfacePressed : c.surface }, pill]}
+          style={[
+            styles.pill,
+            { width: half, backgroundColor: scheme === 'dark' ? c.surfacePressed : c.surface, boxShadow: e.card },
+            pill,
+          ]}
         />
       ) : null}
       {options.map((o) => {
@@ -51,7 +55,7 @@ export function AuthTabs({ value, onChange }: { value: AuthMode; onChange: (mode
               onChange(o.value);
             }}
             style={styles.tab}>
-            <Text variant="bodyStrong" color={selected ? 'text' : 'textMuted'}>
+            <Text variant="callout" color={selected ? 'text' : 'textMuted'} style={selected ? styles.selected : null}>
               {o.label}
             </Text>
           </Pressable>
@@ -69,7 +73,7 @@ const styles = StyleSheet.create({
     top: 3,
     bottom: 3,
     borderRadius: radius.md - 3,
-    boxShadow: '0px 1px 3px rgba(11, 21, 51, 0.12)',
   },
-  tab: { flex: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm },
+  selected: { fontFamily: fontFamily.bold },
+  tab: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm },
 });

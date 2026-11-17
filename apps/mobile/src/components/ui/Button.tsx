@@ -27,11 +27,11 @@ type ButtonProps = {
 };
 
 /**
- * Botão Kivo Lab. Cantos firmes (não cápsula), rótulo em negrito,
- * ícone opcional à direita indicando avanço.
+ * Botão Kivo Lab. Cantos firmes (não cápsula), rótulo em negrito, sombra curta de contato
+ * (só no claro) e ícone opcional à direita indicando avanço.
  * - primary: ação principal da tela (laranja, texto marinho — contraste 6,9:1)
  * - secondary: ação forte alternativa (marinho)
- * - outline: ação de apoio
+ * - outline: ação de apoio (botão claro, com borda fina)
  * - quiet: ação textual de baixa ênfase
  */
 export function Button({
@@ -48,18 +48,20 @@ export function Button({
   testID,
   style,
 }: ButtonProps) {
-  const { c, scheme } = useTheme();
+  const { c, e, scheme } = useTheme();
 
   const palette = {
-    primary: { bg: c.accent, pressed: c.accentPressed, fg: c.onAccent, border: 'transparent' },
+    primary: { bg: c.accent, pressed: c.accentPressed, fg: c.onAccent, border: 'transparent', shadow: e.accent },
     secondary: {
       bg: scheme === 'dark' ? c.surfaceMuted : c.hero,
       pressed: scheme === 'dark' ? c.surfacePressed : c.heroRaised,
       fg: scheme === 'dark' ? c.text : c.onHero,
       border: scheme === 'dark' ? c.borderStrong : 'transparent',
+      shadow: e.control,
     },
-    outline: { bg: 'transparent', pressed: c.surfaceMuted, fg: c.text, border: c.borderStrong },
-    quiet: { bg: 'transparent', pressed: c.surfaceMuted, fg: c.primary, border: 'transparent' },
+    // Botão claro ("branco"): superfície, borda fina e uma sombra de contato.
+    outline: { bg: c.surface, pressed: c.surfaceMuted, fg: c.text, border: c.borderStrong, shadow: e.control },
+    quiet: { bg: 'transparent', pressed: c.surfaceMuted, fg: c.primary, border: 'transparent', shadow: undefined },
   }[variant];
 
   const inactive = disabled || loading;
@@ -85,7 +87,8 @@ export function Button({
           borderColor: palette.border,
           alignSelf: block ? 'stretch' : 'flex-start',
           opacity: inactive ? 0.45 : 1,
-          transform: [{ scale: s.pressed ? 0.985 : 1 }],
+          boxShadow: inactive || s.pressed ? undefined : palette.shadow,
+          transform: [{ scale: s.pressed ? 0.98 : 1 }],
         },
         style,
       ]}>
@@ -107,7 +110,7 @@ export function Button({
 const styles = StyleSheet.create({
   base: {
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

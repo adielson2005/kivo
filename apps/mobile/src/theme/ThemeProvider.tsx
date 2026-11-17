@@ -9,6 +9,8 @@ import {
   categoryColors,
   type ColorScheme,
   colors,
+  type Elevation,
+  elevation,
   type ThemeColors,
   uiTone,
 } from './tokens';
@@ -16,6 +18,8 @@ import {
 export type Theme = {
   scheme: ColorScheme;
   c: ThemeColors;
+  /** Sombras do tema (boxShadow). No escuro, só nos painéis que flutuam. */
+  e: Elevation;
   /** Cores por categoria: só para ilustrações. */
   cat: (typeof categoryColors)[ColorScheme];
   /** true quando o sistema OU o usuário pediram menos movimento. */
@@ -40,6 +44,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     () => ({
       scheme,
       c: colors[scheme],
+      e: elevation[scheme],
       cat: categoryColors[scheme],
       reduceMotion,
       tone: () => uiTone[scheme],
