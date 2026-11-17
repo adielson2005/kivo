@@ -21,5 +21,5 @@ async def meta(request: Request) -> MetaOut:
     return MetaOut(
         api_version=__version__,
         terms_version=TERMS_VERSION,
-        speech_available=request.app.state.speech.engine is not None,
+        speech_available=request.app.state.speech.available,
     )
