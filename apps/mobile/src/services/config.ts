@@ -27,6 +27,22 @@ export const apiUrl = () => baseUrl;
 
 export const apiEnabled = () => baseUrl !== null;
 
+/**
+ * Entrar com Google: o ID do cliente OAuth "Web" do Google Cloud (público; o mesmo da API em
+ * KIVO_GOOGLE_CLIENT_IDS). No Android o token também é pedido para esse cliente.
+ */
+let googleClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() || null;
+
+export const googleWebClientId = () => googleClientId;
+
+/** O botão do Google só aparece com a API e o ID do cliente configurados. */
+export const googleSignInEnabled = () => baseUrl !== null && googleClientId !== null;
+
+/** Só para testes. */
+export function setGoogleWebClientId(id: string | null) {
+  googleClientId = id;
+}
+
 /** Só para testes. */
 export function setApiUrl(url: string | null) {
   baseUrl = resolve(url);

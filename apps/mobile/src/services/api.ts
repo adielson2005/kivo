@@ -22,6 +22,8 @@ export class ApiError extends Error {
     readonly status: number,
     message: string,
     readonly fields: FieldErrors = {},
+    /** O `detail` da resposta, para quem precisa de mais que a mensagem (ex.: `code`). */
+    readonly detail: Record<string, unknown> = {},
   ) {
     super(message);
     this.name = 'ApiError';
@@ -68,7 +70,12 @@ function toApiError(status: number, data: unknown): ApiError {
       errors && typeof errors === 'object'
         ? Object.fromEntries(Object.entries(errors).filter(([, v]) => typeof v === 'string'))
         : {};
-    return new ApiError(status, typeof message === 'string' ? message : fallback(status), fields as FieldErrors);
+    return new ApiError(
+      status,
+      typeof message === 'string' ? message : fallback(status),
+      fields as FieldErrors,
+      detail as Record<string, unknown>,
+    );
   }
   return new ApiError(status, fallback(status));
 }

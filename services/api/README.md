@@ -52,6 +52,7 @@ KIVO_TEST_DATABASE_URL=postgresql+asyncpg://kivo:kivo@localhost:5432/kivo_test p
 | Rota | O que faz |
 |---|---|
 | `POST /auth/signup` | Cria a conta (mesma validação e mensagens do app) e já abre a sessão |
+| `POST /auth/google` | Entrar ou criar a conta com Google: confere o ID token com o Google; conta nova precisa do aceite dos Termos (responde 409 `signup_required` até vir) |
 | `POST /auth/login` | Entra. Senha errada e e-mail inexistente têm a mesma resposta. 5 erros em 5 min → `429` |
 | `POST /auth/refresh` | Troca o token de renovação por um par novo (rotação; reuso derruba a sessão) |
 | `POST /auth/logout` | Encerra a sessão daquele aparelho |

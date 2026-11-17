@@ -58,7 +58,10 @@ class User(Base):
     # Sempre minúsculo e sem espaços (normalizado antes de gravar).
     email: Mapped[str] = mapped_column(String(254), unique=True)
     name: Mapped[str] = mapped_column(String(24))
-    password_hash: Mapped[str] = mapped_column(String(255))
+    #: Argon2id. Vazio em conta criada com Google (que entra só pelo Google).
+    password_hash: Mapped[str | None] = mapped_column(String(255), default=None)
+    #: Identificador fixo da conta Google ligada (`sub` do ID token).
+    google_sub: Mapped[str | None] = mapped_column(String(64), unique=True, default=None)
     role: Mapped[str] = mapped_column(String(16), default="student")
     age_group: Mapped[str | None] = mapped_column(String(8), default=None)
     #: Escolhas do onboarding (formato: schemas.StudyProfile). Saem junto com a conta.
@@ -72,6 +75,14 @@ class User(Base):
     terms_accepted_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
     guardian_consent_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
+
+    @property
+    def has_password(self) -> bool:
+        return self.password_hash is not None
+
+    @property
+    def google_linked(self) -> bool:
+        return self.google_sub is not None
 
 
 class RefreshToken(Base):

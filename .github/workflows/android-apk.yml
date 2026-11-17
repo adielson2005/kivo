@@ -30,6 +30,8 @@ jobs:
     env:
       EXPO_PUBLIC_API_URL: ${{ vars.KIVO_API_URL }}
       EXPO_PUBLIC_PRIVACY_EMAIL: ${{ vars.KIVO_PRIVACY_EMAIL }}
+      # Entrar com Google: ID do cliente OAuth "Web" (o Android pede o token para ele).
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.KIVO_GOOGLE_WEB_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

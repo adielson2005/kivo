@@ -23,6 +23,8 @@ export type Session =
       local: boolean;
       /** Id da conta na API (só quando `local` é false). */
       userId?: string;
+      /** false: conta criada com Google, sem senha (confirma ações sensíveis pelo Google). */
+      password?: boolean;
     };
 
 export type AccountSession = Extract<Session, { kind: 'account' }>;

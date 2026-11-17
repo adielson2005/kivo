@@ -39,6 +39,9 @@ services:
       # Num plano Standard ou maior, apague esta linha: a API passa a gerar o que faltar.
       - key: KIVO_TTS_GENERATE
         value: "false"
+      # Entrar com Google: ID do cliente OAuth "Web" do Google Cloud, em JSON. Ex.: ["123-abc.apps.googleusercontent.com"]
+      - key: KIVO_GOOGLE_CLIENT_IDS
+        sync: false
 
   # Painel administrativo (Next.js). Chama a API pelo servidor dele (o navegador nunca fala com a API).
   - type: web
@@ -72,7 +75,7 @@ services:
         value: public, max-age=31536000, immutable
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        value: "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https:; media-src 'self' https: blob:; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
       - path: /*
         name: Strict-Transport-Security
         value: "max-age=31536000; includeSubDomains"
@@ -93,4 +96,7 @@ services:
         value: "22"
       # Endereço da API, gravado no app na hora do build. Ex.: https://kivo-api.onrender.com
       - key: EXPO_PUBLIC_API_URL
+        sync: false
+      # Entrar com Google: o mesmo ID do cliente "Web" (sem ele, o botão do Google não aparece).
+      - key: EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
         sync: false

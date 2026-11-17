@@ -25,6 +25,7 @@ from ..schemas import (
     UserUpdateIn,
 )
 from ..validation import name_error
+from .auth import google_identity
 
 router = APIRouter(prefix="/me", tags=["perfil"])
 
@@ -132,7 +133,9 @@ async def export_my_data(user: CurrentUser, session: SessionDep) -> JSONResponse
     data: dict[str, Any] = {
         "formato": "kivo-lab/meus-dados@1",
         "gerado_em": utcnow().isoformat(),
-        "conta": {k: out[k] for k in ("id", "name", "email", "role", "age_group", "created_at")},
+        "conta": {
+            k: out[k] for k in ("id", "name", "email", "role", "age_group", "created_at", "google_linked")
+        },
         "consentimentos": {
             "termos_versao": user.terms_version,
             "termos_aceitos_em": out["terms_accepted_at"],
@@ -173,14 +176,30 @@ async def delete_me(
 ) -> Response:
     """
     Exclui a conta, as sessões e todo o progresso, sem volta (LGPD; as lojas também exigem).
-    Pede a senha de novo: um token de acesso esquecido aberto não basta para apagar a conta.
+    Pede a senha de novo — ou, em conta que entra só com Google, entrar com o Google de novo:
+    um token de acesso esquecido aberto não basta para apagar a conta.
     """
     key = attempt_key(user.email, request)
     if (wait := limiter.retry_after(key)) is not None:
         raise too_many_attempts(wait)
-    if not await run_in_threadpool(passwords.verify, user.password_hash, body.password):
-        limiter.fail(key)
-        raise HTTPException(status.HTTP_403_FORBIDDEN, detail={"message": "Senha incorreta."})
+    if user.password_hash is not None:
+        ok = body.password is not None and await run_in_threadpool(
+            passwords.verify, user.password_hash, body.password
+        )
+        if not ok:
+            limiter.fail(key)
+            raise HTTPException(status.HTTP_403_FORBIDDEN, detail={"message": "Senha incorreta."})
+    else:
+        if not body.google_id_token:
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN, detail={"message": "Entre com o Google de novo para confirmar."}
+            )
+        identity = await google_identity(request, body.google_id_token)
+        if identity.sub != user.google_sub:
+            limiter.fail(key)
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN, detail={"message": "Use a mesma conta Google desta conta."}
+            )
     # Sessões e eventos saem junto (ON DELETE CASCADE).
     await session.delete(user)
     await session.commit()

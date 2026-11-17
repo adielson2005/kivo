@@ -20,7 +20,8 @@ Visitantes (sem conta) não precisam aceitar nada: tudo fica só no aparelho.
 | Dado | Tabela/coluna | Por quê |
 |---|---|---|
 | Nome, e-mail, faixa etária | `users` | Conta |
-| Senha | `users.password_hash` (Argon2id) | Entrar. A senha em si nunca é guardada (nem no aparelho). |
+| Senha | `users.password_hash` (Argon2id) | Entrar. A senha em si nunca é guardada (nem no aparelho). Vazia em conta criada com Google. |
+| Conta Google ligada (opcional) | `users.google_sub` | Entrar com Google. Do Google vêm só nome, e-mail verificado e esse identificador (escopos `openid email profile`); nada de contatos, arquivos ou outros dados. Política na versão 2026-11-16. |
 | Perfil de estudo (onboarding) | `users.profile` | Montar a trilha; não pedir de novo a cada login |
 | Preferências (tema, leitura, voz…) | `users.preferences` | As mesmas em qualquer aparelho |
 | Biblioteca (favoritos, termos vistos) | `users.library` | Idem |

@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from . import __version__, catalog
 from .config import Settings, get_settings
 from .db import make_engine, make_sessionmaker
+from .google import make_google_verifier
 from .ratelimit import LoginLimiter
 from .routers import admin, auth, content, health, me, meta, progress, speech
 from .security import Passwords
@@ -101,6 +102,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.login_ip_limiter = LoginLimiter(config.login_max_failures_per_ip, config.login_window_seconds)
     app.state.signup_limiter = LoginLimiter(config.signup_max_per_ip_per_hour, 3600)
+    # Entrar com Google (google.py): None quando não há ID de cliente configurado.
+    app.state.google_verifier = make_google_verifier(config.google_client_ids)
     app.state.events_limiter = LoginLimiter(config.events_requests_per_minute, 60)
 
     app.add_middleware(

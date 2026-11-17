@@ -54,6 +54,9 @@ export type ServerUser = {
   terms_version?: string | null;
   terms_accepted_at?: string | null;
   guardian_consent_at?: string | null;
+  /** Como a conta entra (false em conta criada com Google, que não tem senha). */
+  has_password?: boolean;
+  google_linked?: boolean;
 };
 
 export function profileForServer(): ServerProfile {

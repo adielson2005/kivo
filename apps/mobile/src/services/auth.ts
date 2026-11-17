@@ -9,6 +9,10 @@
  * - **Sem a API** (protótipo, APK de prévia): "entrar" e "criar conta" validam os campos e
  *   criam uma sessão só neste aparelho; a senha é descartada e nada sai do aparelho.
  *
+ * - **Entrar com Google** (só com a API): o app manda o token de identidade do Google e a API
+ *   confere com o Google. Na primeira vez, a conta ainda precisa do aceite dos Termos: a API
+ *   responde `signup_required` e a tela pede o nome e a caixinha antes de criar.
+ *
  * A tela trata os dois do mesmo jeito: erros por campo (`errors`) ou uma mensagem geral (`message`).
  */
 import { TERMS_VERSION } from '@/content/legal';
@@ -26,6 +30,10 @@ import { connect, flush, forgetAccountProgress } from './sync';
 import { type TokenPair, tokens } from './tokens';
 
 export type AuthResult = { ok: true; session: Session } | { ok: false; errors: FieldErrors; message?: string };
+
+/** Primeira vez com Google: falta criar a conta (o e-mail e o nome vêm do Google). */
+export type GoogleSignup = { email: string; name: string };
+export type GoogleResult = AuthResult | { ok: false; errors: FieldErrors; message?: string; signup: GoogleSignup };
 
 type AuthOut = { user: ServerUser; tokens: TokenPair };
 
@@ -52,6 +60,7 @@ const remoteSession = (user: ServerUser): Session => ({
   since: now(),
   local: false,
   userId: user.id,
+  password: user.has_password ?? true,
 });
 
 async function open(path: string, body: object, newAccount: boolean): Promise<AuthResult> {
@@ -111,6 +120,50 @@ export const auth = {
   },
 
   /**
+   * Entrar com Google. `signup`: na primeira vez, o nome e o aceite dos Termos (a caixinha);
+   * vão junto as escolhas e ajustes de quem usou o app como visitante, como no cadastro.
+   */
+  async signInWithGoogle(idToken: string, signup?: { name: string; acceptTerms: boolean }): Promise<GoogleResult> {
+    if (signup) {
+      const errors: FieldErrors = {};
+      const found = validateAuth('signup', { name: signup.name, email: '', password: '', acceptTerms: signup.acceptTerms });
+      if (found.name) errors.name = found.name;
+      if (found.terms) errors.terms = found.terms;
+      if (Object.keys(errors).length) return { ok: false, errors };
+    }
+    const { ageGroup, onboarded } = useProfile.getState();
+    const body = signup
+      ? {
+          id_token: idToken,
+          name: signup.name.trim(),
+          age_group: ageGroup,
+          profile: onboarded ? profileForServer() : undefined,
+          preferences: preferencesForServer(),
+          library: libraryForServer(),
+          accept_terms: true,
+          terms_version: TERMS_VERSION,
+          guardian_consent: useConsent.getState().guardianConsentAt !== null,
+        }
+      : { id_token: idToken };
+    try {
+      const out = await request<AuthOut>('/api/v1/auth/google', { method: 'POST', body });
+      await tokens.save(out.tokens);
+      await connect(out.user, { newAccount: !!signup });
+      return { ok: true, session: remoteSession(out.user) };
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409 && error.detail.code === 'signup_required') {
+        const email = typeof error.detail.email === 'string' ? error.detail.email : '';
+        const name = typeof error.detail.name === 'string' ? error.detail.name : '';
+        return { ok: false, errors: {}, signup: { email, name } };
+      }
+      if (error instanceof ApiError && error.fields.guardian_consent) {
+        return { ok: false, errors: {}, message: error.fields.guardian_consent };
+      }
+      return failure(error);
+    }
+  },
+
+  /**
    * Sair. Com a API, tenta salvar o que falta na conta antes; se ainda sobrar algo sem
    * conexão, devolve quantas ações se perderiam e só sai com `force`. O progresso da conta
    * sai deste aparelho (continua no servidor e volta ao entrar de novo).
@@ -139,10 +192,16 @@ export const auth = {
     return { ok: true };
   },
 
-  /** Exclui a conta e todo o progresso, no servidor e neste aparelho. Pede a senha de novo. */
-  async deleteAccount(password: string): Promise<{ ok: true } | { ok: false; message: string; wrongPassword: boolean }> {
+  /**
+   * Exclui a conta e todo o progresso, no servidor e neste aparelho. Pede a senha de novo —
+   * ou, em conta criada com Google, o token de entrar com o Google de novo.
+   */
+  async deleteAccount(
+    proof: { password: string } | { googleIdToken: string },
+  ): Promise<{ ok: true } | { ok: false; message: string; wrongPassword: boolean }> {
+    const body = 'password' in proof ? { password: proof.password } : { google_id_token: proof.googleIdToken };
     try {
-      await authed('/api/v1/me', { method: 'DELETE', body: { password } });
+      await authed('/api/v1/me', { method: 'DELETE', body });
     } catch (error) {
       const wrongPassword = error instanceof ApiError && error.status === 403;
       return { ok: false, message: messageOf(error), wrongPassword };

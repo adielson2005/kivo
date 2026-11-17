@@ -21,6 +21,8 @@ type Account = {
   termsVersion: string | null;
   termsAcceptedAt: string | null;
   guardianConsentAt: string | null;
+  /** Conta ligada ao Google (`sub`). Conta só do Google tem `password` vazio. */
+  googleSub?: string;
 };
 
 const NOW = '2026-11-13T12:00:00Z';
@@ -72,6 +74,8 @@ export function createFakeApi() {
     terms_accepted_at: a.termsAcceptedAt,
     guardian_consent_at: a.guardianConsentAt,
     created_at: '2026-11-01T00:00:00Z',
+    has_password: a.password !== '',
+    google_linked: !!a.googleSub,
   });
   const byId = (id: string) => [...accounts.values()].find((a) => a.id === id);
 
@@ -114,6 +118,37 @@ export function createFakeApi() {
       case 'POST /api/v1/auth/login': {
         const account = accounts.get(body.email);
         if (!account || account.password !== body.password) return detail(401, 'E-mail ou senha incorretos.');
+        return respond(200, { user: userOut(account), tokens: issue(account.id) });
+      }
+      case 'POST /api/v1/auth/google': {
+        // Token falso dos testes: "google|<sub>|<email>|<nome>" (a API de verdade confere com o Google).
+        const [kind, sub, email, name] = String(body.id_token).split('|');
+        if (kind !== 'google' || !sub || !email) return detail(401, 'Não deu para confirmar sua conta Google. Tente de novo.');
+        let account = [...accounts.values()].find((a) => a.googleSub === sub) ?? accounts.get(email);
+        if (account && !account.googleSub) account.googleSub = sub;
+        if (!account) {
+          if (!body.accept_terms) {
+            return respond(409, { detail: { code: 'signup_required', message: 'Falta pouco para criar sua conta.', email, name: name ?? '' } });
+          }
+          if (body.age_group === 'kids' && !body.guardian_consent) {
+            return detail(422, 'Confira os campos.', { guardian_consent: 'Para crianças de até 12 anos, um responsável precisa autorizar o cadastro.' });
+          }
+          account = {
+            id: `u-${accounts.size + 1}`,
+            name: body.name,
+            email,
+            password: '',
+            ageGroup: body.age_group ?? null,
+            profile: body.profile ?? null,
+            preferences: body.preferences ?? null,
+            library: body.library ?? null,
+            termsVersion: TERMS_VERSION,
+            termsAcceptedAt: NOW,
+            guardianConsentAt: body.guardian_consent ? NOW : null,
+            googleSub: sub,
+          };
+          accounts.set(email, account);
+        }
         return respond(200, { user: userOut(account), tokens: issue(account.id) });
       }
       case 'POST /api/v1/auth/refresh': {
@@ -212,7 +247,11 @@ export function createFakeApi() {
         account.ageGroup = body.age_group ?? null;
         return respond(200, userOut(account));
       case 'DELETE /api/v1/me':
-        if (body.password !== account.password) return detail(403, 'Senha incorreta.');
+        if (account.password === '') {
+          if (String(body.google_id_token ?? '').split('|')[1] !== account.googleSub) {
+            return detail(403, 'Use a mesma conta Google desta conta.');
+          }
+        } else if (body.password !== account.password) return detail(403, 'Senha incorreta.');
         accounts.delete(account.email);
         for (let i = events.length - 1; i >= 0; i--) if (events[i].userId === account.id) events.splice(i, 1);
         return respond(204);

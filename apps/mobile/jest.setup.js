@@ -69,3 +69,23 @@ jest.mock('expo-secure-store', () => {
 
 // O mascote anima em laço infinito; nos testes ele fica parado (mesmo desenho, sem timers).
 globalThis.__KIVO_STATIC_MASCOT__ = true;
+
+// Entrar com Google (nativo): sem o módulo nativo no Jest. Os testes trocam as respostas.
+jest.mock('react-native-nitro-google-signin', () => ({
+  GoogleOneTapSignIn: {
+    configure: jest.fn(),
+    checkPlayServices: jest.fn(() => Promise.resolve()),
+    signIn: jest.fn(() => Promise.resolve({ type: 'cancelled', data: null })),
+    createAccount: jest.fn(() => Promise.resolve({ type: 'cancelled', data: null })),
+    presentExplicitSignIn: jest.fn(() => Promise.resolve({ type: 'cancelled', data: null })),
+  },
+  isSuccessResponse: (r) => r.type === 'success',
+  isNoSavedCredentialFoundResponse: (r) => r.type === 'noSavedCredentialFound',
+  isCancelledResponse: (r) => r.type === 'cancelled',
+  isErrorWithCode: (e) => !!e && typeof e === 'object' && 'code' in e,
+  statusCodes: {
+    SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED',
+    PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE',
+    DEVELOPER_ERROR: 'DEVELOPER_ERROR',
+  },
+}));

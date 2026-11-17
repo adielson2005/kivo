@@ -148,6 +148,20 @@ class SignUpIn(BaseModel):
     library: Library | None = None
 
 
+class GoogleSignInIn(BaseModel):
+    """Entrar com Google. Na primeira vez (conta nova), vêm também os campos do cadastro."""
+
+    id_token: str = Field(min_length=20, max_length=4096)
+    name: str | None = Field(default=None, max_length=64)
+    age_group: AgeGroup | None = None
+    profile: StudyProfile | None = None
+    accept_terms: bool = False
+    terms_version: str | None = Field(default=None, max_length=16)
+    guardian_consent: bool = False
+    preferences: Preferences | None = None
+    library: Library | None = None
+
+
 class SignInIn(BaseModel):
     email: str = Field(max_length=254)
     password: str = Field(max_length=256)
@@ -175,6 +189,9 @@ class UserOut(BaseModel):
     terms_accepted_at: datetime | None = None
     guardian_consent_at: datetime | None = None
     created_at: datetime
+    #: Como a conta entra: com senha e/ou com a conta Google ligada.
+    has_password: bool = True
+    google_linked: bool = False
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -194,7 +211,10 @@ class UserUpdateIn(BaseModel):
 
 
 class DeleteAccountIn(BaseModel):
-    password: str = Field(max_length=256, description="Senha atual, para confirmar.")
+    """Confirmação para apagar a conta: a senha ou, em conta só do Google, entrar com o Google de novo."""
+
+    password: str | None = Field(default=None, max_length=256, description="Senha atual, para confirmar.")
+    google_id_token: str | None = Field(default=None, min_length=20, max_length=4096)
 
 
 class TokenPair(BaseModel):

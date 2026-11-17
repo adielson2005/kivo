@@ -219,8 +219,8 @@ describe('sessão com a API', () => {
     rewards.lessonCompleted('algoritmos', now);
     await flush();
 
-    expect(await auth.deleteAccount('errada123')).toEqual({ ok: false, message: 'Senha incorreta.', wrongPassword: true });
-    expect(await auth.deleteAccount(ANA.password)).toEqual({ ok: true });
+    expect(await auth.deleteAccount({ password: 'errada123' })).toEqual({ ok: false, message: 'Senha incorreta.', wrongPassword: true });
+    expect(await auth.deleteAccount({ password: ANA.password })).toEqual({ ok: true });
     expect(api.accounts.size).toBe(0);
     expect(api.events).toHaveLength(0);
     expect(useSession.getState()).toMatchObject({ session: null, notice: expect.stringContaining('excluída') });

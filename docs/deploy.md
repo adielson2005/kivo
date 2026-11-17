@@ -57,6 +57,28 @@ O APK de prévia grava o endereço da API na hora do build. No GitHub, em **Sett
 
 Depois rode **Actions → Android APK → Run workflow**. Antes de compilar, a ação confere se a API responde. Sem `KIVO_API_URL`, o APK continua funcionando sem servidor (tudo no aparelho, voz do celular).
 
+### Entrar com Google
+
+O app tem "Continuar com o Google" na tela de entrada: na web, o botão oficial do Google; no Android, o seletor de contas do sistema (Credential Manager). O app manda o token de identidade do Google para `POST /api/v1/auth/google`, e a API confere com as chaves do Google (assinatura, emissor, validade, e-mail verificado e se o token é para o nosso app). Conta nova pelo Google também precisa do aceite dos Termos (e, para crianças, do responsável) — o app pede antes de criar. Conta só do Google não tem senha: para excluí-la, a pessoa entra com o Google de novo.
+
+**No [Google Cloud Console](https://console.cloud.google.com/)** (um projeto, ex.: "Kivo Lab"):
+
+1. **Tela de consentimento OAuth** (Google Auth Platform → Branding): nome do app, e-mail de suporte, logo e os links da Política e dos Termos (as páginas `/legal/privacy` e `/legal/terms` do site). Escopos: só `openid`, `email` e `profile` (não exigem verificação do Google).
+2. **Cliente "Aplicativo da Web"** (Clients → Create client):
+   - Origens JavaScript autorizadas: os endereços do site — `https://kivo-delta-lilac.vercel.app`, `https://kivo-web-p47p.onrender.com` e, para testar no computador, `http://localhost:8081`.
+   - Copie o **ID do cliente** (`….apps.googleusercontent.com`). Ele é público.
+3. **Cliente "Android"**: pacote `app.kivolab.mobile` e a impressão SHA-1 de quem assina o APK. O APK de prévia usa a chave de teste padrão (`5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`). Para a Google Play, cadastre também a SHA-1 da chave de assinatura da loja (a chave de teste é pública: não serve para produção).
+
+**Onde vai o ID do cliente "Web"** (o mesmo nos três lugares):
+
+| Onde | Variável |
+|---|---|
+| API (Render `kivo-api`; Vercel, no projeto) | `KIVO_GOOGLE_CLIENT_IDS` = `["<id>.apps.googleusercontent.com"]` |
+| Site (Render `kivo-web`; Vercel, no projeto) | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` = `<id>.apps.googleusercontent.com` (gravado no build: faça um novo deploy) |
+| APK (GitHub → Settings → Variables) | `KIVO_GOOGLE_WEB_CLIENT_ID` = `<id>.apps.googleusercontent.com` |
+
+Sem essas variáveis, o botão do Google não aparece e a rota responde 503 — o resto funciona igual. A CSP do site já libera `accounts.google.com/gsi` (script, estilo e o quadro do login).
+
 ## Vercel: tudo num projeto só (Services)
 
 O [`vercel.json`](../vercel.json) da raiz descreve três serviços num domínio só:
@@ -81,6 +103,7 @@ O [`vercel.json`](../vercel.json) da raiz descreve três serviços num domínio 
 | `KIVO_JWT_SECRET` | 32+ caracteres (`python -c "import secrets; print(secrets.token_urlsafe(48))"`) |
 | `KIVO_TRUSTED_PROXY_HOPS` | `1` (a Vercel anota o IP de quem chama no `X-Forwarded-For`) |
 | `KIVO_TTS_GENERATE` | `false`: a função não gera voz; entrega os áudios da Dora já guardados no banco (ver "Voz da Dora no plano gratuito"). |
+| `KIVO_GOOGLE_CLIENT_IDS` e `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | entrar com Google (ver "Entrar com Google") |
 | `EXPO_PUBLIC_PRIVACY_EMAIL` | contato do encarregado de dados (LGPD) |
 
 Não defina `KIVO_API_URL` (é o binding) nem `KIVO_ALLOWED_HOSTS` (o painel chama a API por um endereço interno, que seria recusado). `KIVO_CORS_ORIGINS` não é necessário: o app web está no mesmo domínio.
@@ -120,6 +143,7 @@ Local: `vercel dev` sobe os três serviços juntos e injeta o binding.
 | `WEB_CONCURRENCY` | não | Processos do uvicorn (padrão 1). Com mais de 1, o limite de tentativas de senha passa a valer por processo — ver `services/api/README.md`. |
 | `KIVO_ALLOWED_HOSTS` | recomendado | Lista JSON dos endereços da API (ex.: `["kivo-api.onrender.com"]`). Chamadas com outro `Host` são recusadas. |
 | `KIVO_MAX_BODY_BYTES` | não | Tamanho máximo de uma requisição (padrão 1 MB). |
+| `KIVO_GOOGLE_CLIENT_IDS` | para entrar com Google | Lista JSON com o ID do cliente OAuth "Web" do Google Cloud (ver "Entrar com Google"). Vazio: o botão some e a rota responde 503. |
 | `KIVO_TTS_GENERATE` | não | `false`: a API não gera voz, só entrega os áudios já guardados (plano gratuito; ver "Voz da Dora no plano gratuito"). Padrão: `true`. |
 | `KIVO_TTS_VOICE` | não | Voz do app (em todos os idiomas): `pf_dora` (padrão, feminina), `pm_alex` ou `pm_santa` (masculinas). O modelo já vem na imagem (`KIVO_TTS_MODEL_DIR=/opt/voice`). |
 | `KIVO_TRUSTED_PROXY_HOPS` | não | Quantos proxies de confiança há na frente da API (a imagem usa `1`, o do provedor). O IP de quem chama é lido da direita do `X-Forwarded-For`: o começo do cabeçalho quem chama inventa, então nunca vale para os limites de tentativas. Use `0` se a API ficar exposta direto. |
@@ -137,6 +161,7 @@ O painel precisa de **HTTPS** (os cookies de sessão são `Secure` em produção
 | Variável | O que é |
 |---|---|
 | `EXPO_PUBLIC_API_URL` | Endereço da API. Gravado no app **na hora do build**: mudou o endereço, gere de novo. Sem ela, o app funciona só no aparelho (conta local). |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | ID do cliente OAuth "Web" do Google (o mesmo da API). Sem ele, o botão "Continuar com o Google" não aparece. |
 | `EXPO_PUBLIC_PRIVACY_EMAIL` | E-mail do encarregado de dados (LGPD), mostrado na Política e em Privacidade e dados. **Preencha antes de abrir para o público.** |
 
 ## Antes de abrir o servidor de teste (checklist)

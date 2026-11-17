@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AuthField } from '@/components/auth/AuthField';
 import { AuthTabs } from '@/components/auth/AuthTabs';
 import { Confetti } from '@/components/auth/Confetti';
+import { GoogleButton } from '@/components/auth/GoogleButton';
 import { LoginStage } from '@/components/auth/LoginStage';
 import { PasswordMeter } from '@/components/auth/PasswordMeter';
 import { KivoLogo } from '@/components/brand/Logo';
@@ -41,7 +42,7 @@ import { useLayout } from '@/hooks/useLayout';
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
 import { auth } from '@/services/auth';
-import { apiEnabled } from '@/services/config';
+import { apiEnabled, googleSignInEnabled } from '@/services/config';
 import { useProfile } from '@/store/profile';
 import { type Session, useSession } from '@/store/session';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -87,6 +88,12 @@ export default function LoginScreen() {
   const [resetOpen, setResetOpen] = useState(false);
   /** Erro que não é de um campo (senha errada, sem conexão, muitas tentativas). */
   const [formError, setFormError] = useState<string | null>(null);
+  /** Primeira vez com Google: o token do Google e o que falta para criar a conta. */
+  const [google, setGoogle] = useState<{ token: string; email: string } | null>(null);
+  const [googleName, setGoogleName] = useState('');
+  const [googleTerms, setGoogleTerms] = useState(false);
+  const [googleErrors, setGoogleErrors] = useState<FieldErrors>({});
+  const [googleBusy, setGoogleBusy] = useState(false);
   const sessionNotice = useSession((s) => s.notice);
   const nameRef = useRef<TextInputInstance>(null);
   const emailRef = useRef<TextInputInstance>(null);
@@ -201,11 +208,69 @@ export default function LoginScreen() {
       if (f) refFor(f).current?.focus();
       return;
     }
+    await succeed(result.session);
+  };
+
+  const succeed = async (next: Session) => {
     haptic.success();
-    setGreetName(result.session.kind === 'account' ? result.session.name : '');
+    setGreetName(next.kind === 'account' ? next.name : '');
     setStatus('success');
     await wait(CELEBRATE_MS);
-    finish(result.session);
+    finish(next);
+  };
+
+  const googleFailed = (message: string) => {
+    setFormError(message);
+    haptic.error();
+    nudge();
+  };
+
+  /** Token do Google recebido: entra, ou (primeira vez) abre o passo de criar a conta. */
+  const onGoogleToken = async (token: string) => {
+    if (status !== 'idle') return;
+    setErrors({});
+    setFormError(null);
+    useSession.getState().clearNotice();
+    setStatus('loading');
+    const result = await auth.signInWithGoogle(token);
+    if (result.ok) {
+      await succeed(result.session);
+      return;
+    }
+    setStatus('idle');
+    if ('signup' in result) {
+      setGoogle({ token, email: result.signup.email });
+      setGoogleName(result.signup.name);
+      setGoogleTerms(false);
+      setGoogleErrors({});
+      return;
+    }
+    googleFailed(result.message ?? 'Não deu para entrar com Google agora. Tente de novo.');
+  };
+
+  const createWithGoogle = async () => {
+    if (!google || googleBusy) return;
+    setGoogleBusy(true);
+    const result = await auth.signInWithGoogle(google.token, { name: googleName, acceptTerms: googleTerms });
+    setGoogleBusy(false);
+    if (result.ok) {
+      setGoogle(null);
+      await succeed(result.session);
+      return;
+    }
+    setGoogleErrors(result.errors);
+    if (result.message) {
+      setGoogle(null);
+      googleFailed(result.message);
+    } else {
+      haptic.error();
+    }
+  };
+
+  /** Os links dos Termos fecham o passo do Google (o token vale por 1 hora; é só tocar de novo). */
+  const openLegal = (doc: 'terms' | 'privacy') => {
+    setGoogle(null);
+    router.push(doc === 'terms' ? '/legal/terms' : '/legal/privacy');
   };
 
   const continueAsGuest = () => {
@@ -419,6 +484,14 @@ export default function LoginScreen() {
                   </Text>
                   <View style={[styles.line, { backgroundColor: c.border }]} />
                 </View>
+                {googleSignInEnabled() ? (
+                  <GoogleButton
+                    onToken={onGoogleToken}
+                    onError={googleFailed}
+                    disabled={status !== 'idle'}
+                    testID="login-google"
+                  />
+                ) : null}
                 <Button
                   label={guest ? 'Voltar sem entrar' : 'Explorar sem conta'}
                   variant="outline"
@@ -431,6 +504,44 @@ export default function LoginScreen() {
           </Animated.View>
         </Animated.View>
       </ScrollView>
+
+      <Sheet visible={google !== null} onClose={() => setGoogle(null)} label="Criar conta com Google">
+        <Text variant="title">Criar sua conta</Text>
+        <Text variant="body" color="textMuted">
+          {`Com a conta Google ${google?.email ?? ''}. Confira o nome e aceite os termos para continuar.`}
+        </Text>
+        <AuthField
+          label="Como podemos te chamar?"
+          icon={UserRound}
+          value={googleName}
+          onChangeText={(v) => {
+            setGoogleName(v);
+            if (googleErrors.name) setGoogleErrors(({ name: _done, ...rest }) => rest);
+          }}
+          error={googleErrors.name}
+          maxLength={24}
+          autoComplete="given-name"
+          textContentType="givenName"
+          testID="google-name"
+        />
+        <CheckRow
+          checked={googleTerms}
+          onChange={(v) => {
+            setGoogleTerms(v);
+            if (v && googleErrors.terms) setGoogleErrors(({ terms: _done, ...rest }) => rest);
+          }}
+          accessibilityLabel="Li e aceito os Termos de Uso e a Política de Privacidade"
+          error={googleErrors.terms}
+          testID="google-terms">
+          {'Li e aceito os '}
+          <InlineLink label="Termos de Uso" onPress={() => openLegal('terms')} />
+          {' e a '}
+          <InlineLink label="Política de Privacidade" onPress={() => openLegal('privacy')} />
+          {', inclusive sobre como meus dados são usados.'}
+        </CheckRow>
+        <Button label="Criar minha conta" loading={googleBusy} onPress={createWithGoogle} testID="google-create" />
+        <Button label="Cancelar" variant="outline" onPress={() => setGoogle(null)} />
+      </Sheet>
 
       <ResetSheet key={resetKey} visible={resetOpen} initialEmail={email} onClose={() => setResetOpen(false)} />
     </KeyboardAvoidingView>

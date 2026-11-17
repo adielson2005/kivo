@@ -16,12 +16,13 @@ from ..deps import (
     too_many_attempts,
     unauthorized,
 )
+from ..google import GoogleIdentity, GoogleTokenError, GoogleVerifier
 from ..legal import TERMS_VERSION
 from ..models import User
 from ..ratelimit import LoginLimiter
-from ..schemas import AuthOut, RefreshIn, SignInIn, SignUpIn, TokenPair, UserOut
+from ..schemas import AuthOut, GoogleSignInIn, RefreshIn, SignInIn, SignUpIn, TokenPair, UserOut
 from ..sessions import RefreshError, issue_tokens, revoke, rotate
-from ..validation import normalize_email, validate_signup
+from ..validation import name_error, normalize_email, validate_signup
 
 router = APIRouter(prefix="/auth", tags=["contas"])
 
@@ -107,8 +108,9 @@ async def login(
         raise too_many_attempts(max(waits))
 
     user = await session.scalar(select(User).where(User.email == email))
-    if user is None:
-        # Mesmo custo de uma senha errada: não revela quais e-mails têm conta.
+    if user is None or user.password_hash is None:
+        # Mesmo custo de uma senha errada: não revela quais e-mails têm conta (nem quais
+        # entram só com Google).
         await run_in_threadpool(passwords.verify_dummy, body.password)
         ok = False
     else:
@@ -121,12 +123,127 @@ async def login(
 
     limiter.reset(key)
     by_email.reset(email)
-    if passwords.needs_rehash(user.password_hash):
+    if user.password_hash and passwords.needs_rehash(user.password_hash):
         # Parâmetros do Argon2 mudaram: atualiza o hash agora que temos a senha certa.
         user.password_hash = await run_in_threadpool(passwords.hash, body.password)
     tokens = await issue_tokens(session, user, settings)
     await session.commit()
     return AuthOut(user=UserOut.model_validate(user), tokens=tokens)
+
+
+GOOGLE_OFF = {"message": "Entrar com Google não está disponível neste servidor."}
+GOOGLE_INVALID = {"message": "Não deu para confirmar sua conta Google. Tente de novo."}
+
+
+async def google_identity(request: Request, id_token: str) -> GoogleIdentity:
+    """Confere o ID token com o Google (a primeira vez baixa as chaves públicas)."""
+    verifier: GoogleVerifier | None = request.app.state.google_verifier
+    if verifier is None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=GOOGLE_OFF)
+    try:
+        return await run_in_threadpool(verifier, id_token)
+    except GoogleTokenError:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=GOOGLE_INVALID) from None
+
+
+@router.post("/google", response_model=AuthOut)
+async def google(
+    body: GoogleSignInIn, request: Request, session: SessionDep, settings: SettingsDep
+) -> AuthOut:
+    """
+    Entrar (ou criar a conta) com Google.
+
+    - Conta já ligada a este Google: entra.
+    - E-mail já tem conta (com senha): o Google confirmou que o e-mail é da pessoa, então liga
+      o Google a essa conta e entra.
+    - Conta nova: as mesmas exigências do cadastro com senha (aceite dos Termos e, para
+      crianças, o responsável). Sem o aceite, responde 409 com `code: "signup_required"`, o e-mail e o nome
+      do Google, e o app pede o que falta e manda de novo (o mesmo token vale por 1 hora).
+    """
+    by_ip: LoginLimiter = request.app.state.login_ip_limiter
+    ip = client_ip(request)
+    if (wait := by_ip.retry_after(ip)) is not None:
+        raise too_many_attempts(wait)
+    try:
+        identity = await google_identity(request, body.id_token)
+    except HTTPException as error:
+        if error.status_code == status.HTTP_401_UNAUTHORIZED:
+            by_ip.fail(ip)
+        raise
+    email = normalize_email(identity.email)
+
+    user = await session.scalar(select(User).where(User.google_sub == identity.sub))
+    if user is None:
+        user = await session.scalar(select(User).where(User.email == email))
+        if user is not None:
+            if user.google_sub is not None:
+                # O e-mail é de outra conta Google já ligada: não troca a ligação em silêncio.
+                raise HTTPException(status.HTTP_409_CONFLICT, detail=EMAIL_TAKEN)
+            user.google_sub = identity.sub
+
+    if user is None:
+        user = await _google_signup(body, request, identity, email)
+        session.add(user)
+
+    try:
+        await session.flush()
+        tokens = await issue_tokens(session, user, settings)
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=EMAIL_TAKEN) from None
+    await session.refresh(user)
+    return AuthOut(user=UserOut.model_validate(user), tokens=tokens)
+
+
+async def _google_signup(
+    body: GoogleSignInIn, request: Request, identity: GoogleIdentity, email: str
+) -> User:
+    """Conta nova pelo Google: as mesmas exigências do cadastro com senha (LGPD)."""
+    suggested = (identity.name or "").strip()[:24]
+    if not body.accept_terms:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail={
+                "code": "signup_required",
+                "message": "Falta pouco para criar sua conta.",
+                "email": email,
+                "name": suggested,
+            },
+        )
+    signups: LoginLimiter = request.app.state.signup_limiter
+    ip = client_ip(request)
+    if (wait := signups.retry_after(ip)) is not None:
+        raise too_many_attempts(wait)
+    signups.fail(ip)
+
+    name = (body.name or suggested).strip()
+    errors: dict[str, str] = {}
+    if msg := name_error(name):
+        errors["name"] = msg
+    if body.terms_version != TERMS_VERSION:
+        errors["terms"] = TERMS_REQUIRED
+    if body.age_group == "kids" and not body.guardian_consent:
+        errors["guardian_consent"] = GUARDIAN_REQUIRED
+    if errors:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, detail={"message": "Confira os campos.", "errors": errors}
+        )
+
+    now = utcnow()
+    user = User(email=email, name=name, password_hash=None, google_sub=identity.sub, age_group=body.age_group)
+    user.terms_version = TERMS_VERSION
+    user.terms_accepted_at = now
+    if body.guardian_consent:
+        user.guardian_consent_at = now
+    if body.profile is not None:
+        user.profile = body.profile.model_dump()
+        user.onboarded_at = now
+    if body.preferences is not None:
+        user.preferences = body.preferences.model_dump()
+    if body.library is not None:
+        user.library = body.library.model_dump()
+    return user
 
 
 @router.post("/refresh", response_model=TokenPair)

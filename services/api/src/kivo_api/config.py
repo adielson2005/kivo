@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./kivo-dev.db"
 
     jwt_secret: SecretStr = SecretStr(DEV_JWT_SECRET)
+    #: Entrar com Google: IDs de cliente OAuth aceitos como audiência do ID token (lista JSON).
+    #: Basta o cliente "Web" (o Android pede o token para ele). Vazio: entrar com Google desligado.
+    google_client_ids: list[str] = Field(default_factory=list)
     jwt_issuer: str = "kivo-api"
     access_token_minutes: int = Field(15, ge=1, le=60)
     refresh_token_days: int = Field(30, ge=1, le=90)

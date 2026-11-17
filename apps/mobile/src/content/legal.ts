@@ -9,9 +9,9 @@
  * (EXPO_PUBLIC_PRIVACY_EMAIL) e revise com um profissional de direito.
  */
 
-export const TERMS_VERSION = '2026-11-13';
+export const TERMS_VERSION = '2026-11-16';
 /** A mesma data, por extenso, para mostrar nas páginas. */
-export const TERMS_DATE_LABEL = '13 de novembro de 2026';
+export const TERMS_DATE_LABEL = '16 de novembro de 2026';
 
 /** Canal do encarregado de dados (DPO). Sem ele definido, o texto aponta para o canal no app. */
 export const PRIVACY_EMAIL = process.env.EXPO_PUBLIC_PRIVACY_EMAIL?.trim() || null;
@@ -45,6 +45,7 @@ export const legalDocs: Record<LegalDoc, { title: string; intro: string; section
         title: 'Quais dados usamos com a sua conta',
         paragraphs: [
           'Conta: nome (como você quer ser chamado), e-mail e faixa etária. A senha nunca é guardada: o servidor guarda só um código derivado dela (hash Argon2id), que não permite descobrir a senha. O app também não guarda a senha no aparelho.',
+          'Entrar com Google (opcional): recebemos do Google só o seu nome, o e-mail (confirmado pelo Google) e um código que identifica a sua conta Google, para você entrar sem senha. Não temos acesso à sua senha do Google, a contatos, arquivos ou qualquer outro dado da conta Google.',
           'Perfil de estudo: apelido, nível, objetivo, interesses, meta diária e o resultado do diagnóstico inicial — para montar sua trilha.',
           'Preferências: tema, tamanho do texto, leitura facilitada, velocidade da voz, idioma de consulta, competição, vibração e notificações.',
           'Biblioteca: aulas e termos favoritos, profissões salvas e os últimos termos consultados.',

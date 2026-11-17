@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Badge } from '@/components/art/Badge';
 import { AuthField } from '@/components/auth/AuthField';
+import { GoogleButton } from '@/components/auth/GoogleButton';
 import { ReadingControls } from '@/components/learning/ReadingSheet';
 import { MascotHead } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
@@ -70,6 +71,8 @@ export default function ProfileScreen() {
   const [deleting, setDeleting] = useState(false);
   const session = useSession((s) => s.session);
   const remote = isRemoteAccount(session);
+  /** Conta criada com Google (sem senha): confirma a exclusão entrando com o Google de novo. */
+  const googleOnly = remote && session.password === false;
   const pending = useSync((s) => s.pending.length);
   const syncStatus = useSync((s) => s.status);
   const lastSyncAt = useSync((s) => s.lastSyncAt);
@@ -122,7 +125,15 @@ export default function ProfileScreen() {
       return;
     }
     setDeleting(true);
-    const result = await auth.deleteAccount(deletePassword);
+    const result = await auth.deleteAccount({ password: deletePassword });
+    setDeleting(false);
+    if (result.ok) setConfirmDelete(false);
+    else setDeleteError(result.message);
+  };
+
+  const deleteWithGoogle = async (googleIdToken: string) => {
+    setDeleting(true);
+    const result = await auth.deleteAccount({ googleIdToken });
     setDeleting(false);
     if (result.ok) setConfirmDelete(false);
     else setDeleteError(result.message);
@@ -450,30 +461,52 @@ export default function ProfileScreen() {
         <Text variant="body" color="textMuted">
           Apaga a conta, o progresso, as conquistas e a biblioteca — no servidor e neste aparelho. Não dá para desfazer.
         </Text>
-        <AuthField
-          label="Sua senha, para confirmar"
-          icon={LockKeyhole}
-          value={deletePassword}
-          onChangeText={(v) => {
-            setDeletePassword(v);
-            setDeleteError(null);
-          }}
-          error={deleteError}
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="current-password"
-          textContentType="password"
-          testID="delete-password"
-        />
-        <Button
-          label="Excluir conta para sempre"
-          variant="secondary"
-          leadingIcon={Trash2}
-          loading={deleting}
-          onPress={deleteAccount}
-          testID="confirm-delete-account"
-        />
+        {googleOnly ? (
+          <>
+            <Text variant="callout" color="textMuted">
+              Sua conta entra com o Google. Para confirmar, entre com a mesma conta Google.
+            </Text>
+            {deleteError ? (
+              <Text variant="small" color="danger" accessibilityRole="alert">
+                {deleteError}
+              </Text>
+            ) : null}
+            <GoogleButton
+              label="Confirmar com o Google e excluir"
+              onToken={deleteWithGoogle}
+              onError={setDeleteError}
+              disabled={deleting}
+              testID="confirm-delete-google"
+            />
+          </>
+        ) : (
+          <>
+            <AuthField
+              label="Sua senha, para confirmar"
+              icon={LockKeyhole}
+              value={deletePassword}
+              onChangeText={(v) => {
+                setDeletePassword(v);
+                setDeleteError(null);
+              }}
+              error={deleteError}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="current-password"
+              textContentType="password"
+              testID="delete-password"
+            />
+            <Button
+              label="Excluir conta para sempre"
+              variant="secondary"
+              leadingIcon={Trash2}
+              loading={deleting}
+              onPress={deleteAccount}
+              testID="confirm-delete-account"
+            />
+          </>
+        )}
         <Button label="Cancelar" variant="outline" onPress={() => setConfirmDelete(false)} />
       </Sheet>
 
