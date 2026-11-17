@@ -8,6 +8,7 @@
 
 **Novidades desta prévia**
 
+- **Entrar e criar conta com o Google:** toque em "Continuar com o Google" e escolha a conta do celular — sem senha para lembrar. Na primeira vez, o app pede seu nome e o aceite dos Termos. Se o e-mail já tem conta no Kivo Lab, o Google entra nela.
 - **Visual mais sóbrio:** interface minimalista, com cartões brancos de borda fina, ícones neutros e o laranja só nas ações principais.
 - **Modo escuro no estilo do Instagram:** fundo preto, cinzas neutros e links em azul (Perfil → Aparência → Escuro, ou siga o sistema).
 - **Ligado ao servidor de testes:** crie sua conta e entre — o perfil, as preferências e o progresso ficam salvos online e voltam em qualquer aparelho e no site.
