@@ -8,6 +8,7 @@
 
 **Novidades desta prévia**
 
+- **Visual novo, mais sofisticado:** sombras sutis em cartões e botões, títulos mais firmes, campos com foco suave e a tela de entrada reorganizada — "Continuar com o Google" primeiro, com um botão do Google no estilo do app.
 - **Entrar e criar conta com o Google:** toque em "Continuar com o Google" e escolha a conta do celular — sem senha para lembrar. Na primeira vez, o app pede seu nome e o aceite dos Termos. Se o e-mail já tem conta no Kivo Lab, o Google entra nela.
 - **Visual mais sóbrio:** interface minimalista, com cartões brancos de borda fina, ícones neutros e o laranja só nas ações principais.
 - **Modo escuro no estilo do Instagram:** fundo preto, cinzas neutros e links em azul (Perfil → Aparência → Escuro, ou siga o sistema).
