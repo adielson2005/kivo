@@ -14,10 +14,11 @@ from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
 from .. import avatar
+from ..billing.mercadopago import MercadoPago, MercadoPagoError
 from ..db import utcnow
 from ..deps import CurrentUser, LimiterDep, PasswordsDep, SessionDep, attempt_key, too_many_attempts
 from ..legal import TERMS_VERSION
-from ..models import ProgressEvent, RefreshToken, User, UserAvatar
+from ..models import Payment, ProgressEvent, RefreshToken, Subscription, User, UserAvatar
 from ..schemas import (
     AvatarIn,
     AvatarOut,
@@ -280,6 +281,26 @@ async def export_my_data(user: CurrentUser, session: SessionDep) -> JSONResponse
         "sessoes_abertas": [
             {"inicio": t.created_at.isoformat(), "expira": t.expires_at.isoformat()} for t in sessions
         ],
+        # Pagamentos: só o que guardamos (nada de cartão; isso fica com o Mercado Pago).
+        "assinaturas": [
+            {
+                "plano": s.plan_id,
+                "tipo": s.mode,
+                "situacao": s.status,
+                "valida_ate": s.current_period_end.isoformat() if s.current_period_end else None,
+                "cancelada_em": s.canceled_at.isoformat() if s.canceled_at else None,
+            }
+            for s in await session.scalars(select(Subscription).where(Subscription.user_id == user.id))
+        ],
+        "pagamentos": [
+            {
+                "valor_centavos": p.amount_cents,
+                "situacao": p.status,
+                "forma": p.method,
+                "quando": p.created_at.isoformat(),
+            }
+            for p in await session.scalars(select(Payment).where(Payment.user_id == user.id))
+        ],
     }
     return JSONResponse(
         data, headers={"Content-Disposition": 'attachment; filename="kivo-lab-meus-dados.json"'}
@@ -321,7 +342,33 @@ async def delete_me(
             raise HTTPException(
                 status.HTTP_403_FORBIDDEN, detail={"message": "Use a mesma conta Google desta conta."}
             )
-    # Sessões e eventos saem junto (ON DELETE CASCADE).
+    # Assinatura mensal ativa: cancela no Mercado Pago ANTES de apagar a conta (senão a cobrança
+    # continuaria sem conta para usar). Se o Mercado Pago não responder, a conta fica: tente de novo.
+    recurring = (
+        await session.scalars(
+            select(Subscription).where(
+                Subscription.user_id == user.id,
+                Subscription.mode == "recurring",
+                Subscription.status.in_(("active", "past_due", "pending")),
+                Subscription.provider_ref.is_not(None),
+            )
+        )
+    ).all()
+    mp: MercadoPago | None = request.app.state.mercadopago
+    for sub in recurring:
+        try:
+            if mp is None:
+                raise MercadoPagoError(0, "sem credenciais")
+            await mp.cancel_preapproval(str(sub.provider_ref))
+        except MercadoPagoError as error:
+            raise HTTPException(
+                status.HTTP_502_BAD_GATEWAY,
+                detail={
+                    "message": "Não deu para cancelar sua assinatura no Mercado Pago agora. "
+                    "Nada foi apagado: tente de novo em instantes."
+                },
+            ) from error
+    # Sessões, eventos, assinaturas e família saem junto (ON DELETE CASCADE).
     await session.delete(user)
     await session.commit()
     limiter.reset(key)

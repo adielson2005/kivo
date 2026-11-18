@@ -65,7 +65,12 @@ KIVO_TEST_DATABASE_URL=postgresql+asyncpg://kivo:kivo@localhost:5432/kivo_test p
 | `GET /speech?text=…&lang=…` | Voz do app: o trecho como MP3 (voz neural Kokoro, sempre a mesma voz), igual em todos os sistemas. `lang`: `pt-BR` (padrão), `en-US`, `es-ES`, `fr-FR` ou `zh-CN` — muda a pronúncia, não a voz. Aberto, como o conteúdo; gerado uma vez e guardado no banco, depois sai na hora. Limite de trechos novos por IP |
 | `GET /speech/status` | A voz do servidor está ligada? (sem o modelo, o app usa a voz do aparelho) |
 | `PUT /me/profile` | Guarda as escolhas do onboarding (apelido, faixa etária, nível, objetivo, interesses, meta diária, diagnóstico). O login devolve tudo de volta, e o app não pede o onboarding outra vez. O cadastro também aceita `profile`, para quem fez o onboarding como visitante |
-| `DELETE /me` | Exclui a conta e todo o progresso; pede a senha de novo |
+| `DELETE /me` | Exclui a conta e todo o progresso; pede a senha de novo (e cancela antes a renovação no Mercado Pago) |
+| `GET /billing/offers`, `GET /me/plan` | Ofertas com o preço do servidor; plano da conta (própria, Família ou escola) |
+| `POST /billing/checkout`, `POST /billing/cancel` | Compra pelo checkout do Mercado Pago (só adultos); cancelar a renovação |
+| `POST /billing/webhook` | Avisos do Mercado Pago (assinatura HMAC conferida; recurso buscado de novo na API) |
+| `/family/*`, `/school/*` | Convites do plano Família; código e pedido de proposta do plano escolar |
+| `/admin/billing/*`, `/admin/orgs*`, `/admin/org-requests` | Painel: pagamentos, reembolso, escolas (vagas, código, link, ativação) — ver docs/pagamentos.md |
 | `POST /progress/events` | Eventos de aprendizagem em lote, idempotentes; devolve o XP de cada um e o resumo |
 | `GET /progress/events` | Histórico em ordem cronológica, paginado (`?cursor=`, `?limit=` até 1000): o app restaura o progresso com ele |
 | `GET /progress/summary` | XP, nível, aulas, fases e sequência de dias (`?today=AAAA-MM-DD`, o dia local do app) |

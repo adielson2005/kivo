@@ -19,11 +19,12 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from . import __version__, catalog
+from .billing.mercadopago import MercadoPago
 from .config import Settings, get_settings
 from .db import make_engine, make_sessionmaker
 from .google import make_google_verifier
 from .ratelimit import LoginLimiter
-from .routers import admin, auth, content, health, me, meta, progress, speech
+from .routers import admin, auth, billing, content, health, me, meta, progress, speech
 from .security import Passwords
 from .speech import SpeechService
 
@@ -76,6 +77,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         warm = asyncio.create_task(load_voice(app.state.speech))
         yield
         warm.cancel()
+        if app.state.mercadopago is not None:
+            await app.state.mercadopago.aclose()
         await engine.dispose()
 
     app = FastAPI(
@@ -105,6 +108,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Entrar com Google (google.py): None quando não há ID de cliente configurado.
     app.state.google_verifier = make_google_verifier(config.google_client_ids)
     app.state.events_limiter = LoginLimiter(config.events_requests_per_minute, 60)
+    # Planos pagos (billing/): sem Access Token, nada é cobrado e as rotas respondem 503.
+    app.state.mercadopago = (
+        MercadoPago(config.mercadopago_access_token.get_secret_value())
+        if config.mercadopago_access_token
+        else None
+    )
+    app.state.checkout_limiter = LoginLimiter(config.checkout_per_hour, 3600)
+    app.state.webhook_limiter = LoginLimiter(config.webhook_per_minute, 60)
+    app.state.invite_limiter = LoginLimiter(10, 3600)
+    # Códigos de família e escola: poucas tentativas (contra adivinhação).
+    app.state.code_limiter = LoginLimiter(8, 900)
+    app.state.school_request_limiter = LoginLimiter(3, 3600)
 
     app.add_middleware(
         CORSMiddleware,
@@ -141,6 +156,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     app.include_router(health.router)
-    for module in (auth, me, progress, content, admin, speech, meta):
+    for module in (auth, me, progress, content, admin, speech, meta, billing):
         app.include_router(module.router, prefix=API_PREFIX)
     return app

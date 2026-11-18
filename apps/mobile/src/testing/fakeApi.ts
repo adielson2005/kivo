@@ -55,6 +55,7 @@ export function createFakeApi() {
   const refresh = new Map<string, { userId: string; used: boolean }>();
   const calls: { method: string; path: string; body: unknown }[] = [];
   let online = true;
+  let billingEnabled = true;
   let seq = 0;
   let catalog: Catalog = { version: 'v0', items: [], withdrawn: [] };
 
@@ -177,6 +178,18 @@ export function createFakeApi() {
       }
       case 'GET /api/v1/meta':
         return respond(200, { api_version: '0.1.0', terms_version: TERMS_VERSION, speech_available: false });
+      case 'GET /api/v1/billing/offers':
+        // Como a API: preço do servidor. `billingEnabled` false = sem credenciais do Mercado Pago.
+        return respond(200, {
+          enabled: billingEnabled,
+          family_max_members: 4,
+          school_seat_monthly_cents: 490,
+          offers: [
+            { id: 'pro-mensal', plan: 'pro', plan_name: 'Pro', kind: 'subscription', months: 1, amount_cents: 1490, methods: ['card'], label: 'mensal' },
+            { id: 'pro-anual', plan: 'pro', plan_name: 'Pro', kind: 'payment', months: 12, amount_cents: 14900, methods: ['pix', 'card', 'boleto'], label: 'anual' },
+            { id: 'pro-pix-1m', plan: 'pro', plan_name: 'Pro', kind: 'payment', months: 1, amount_cents: 1490, methods: ['pix'], label: '1 mês no Pix' },
+          ],
+        });
       case 'POST /api/v1/auth/logout': {
         const token = refresh.get(body.refresh_token);
         if (token) token.used = true;
@@ -188,6 +201,14 @@ export function createFakeApi() {
     const account = byId(userId)!;
 
     switch (`${method} ${pathname}`) {
+      case 'GET /api/v1/me/plan':
+        return respond(200, {
+          plan: 'free', plan_name: 'Free', source: null, until: null, subscriptions: [], family: null, school: null, billing_enabled: billingEnabled,
+        });
+      case 'POST /api/v1/billing/checkout':
+        if (!billingEnabled) return detail(503, 'Os planos pagos ainda não estão ativos. Nada foi cobrado.');
+        if (account.ageGroup !== 'adults') return detail(403, 'Assinaturas são feitas por maiores de 18 anos.');
+        return respond(200, { url: `https://mp.test/checkout/${body.offer_id}` });
       case 'POST /api/v1/progress/events': {
         const batch = body.events as ServerEvent[];
         const errors: Record<string, string> = {};
@@ -304,6 +325,10 @@ export function createFakeApi() {
     calls,
     setOnline(value: boolean) {
       online = value;
+    },
+    /** Com ou sem as credenciais do Mercado Pago no servidor. */
+    setBilling(value: boolean) {
+      billingEnabled = value;
     },
     /** O que o painel publicou (cada publicação muda a versão). */
     publish(version: string, items: Published[], withdrawn: Catalog['withdrawn'] = []) {

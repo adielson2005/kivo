@@ -62,6 +62,23 @@ export const plans: Plan[] = [
   },
 ];
 
+/**
+ * Plano Família: os benefícios do Pro para o titular e até 4 contas (filhos, por exemplo).
+ * Um adulto assina e convida as outras contas por código. Mesmo preço do servidor
+ * (services/api/src/kivo_api/billing/offers.py — um teste confere).
+ */
+export const familyPlan = {
+  id: 'family',
+  name: 'Família',
+  pitch: 'O Pro para até 5 contas: você e mais 4.',
+  monthlyCents: 2990,
+  annualCents: 29900,
+  highlights: ['Benefícios do Pro em cada conta', 'Até 4 contas convidadas por código', 'Ideal para responsáveis com filhos'],
+} as const;
+
+/** Plano escolar: por aluno (vaga) por mês. A escola recebe um código para os alunos entrarem. */
+export const SCHOOL_SEAT_MONTHLY_CENTS = 490;
+
 /** Comparação lado a lado. `true` = incluído; `false` = não incluído; texto = nível. */
 export type FeatureValue = boolean | string;
 export type Feature = { label: string; values: Record<PlanId, FeatureValue> };

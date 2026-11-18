@@ -211,3 +211,167 @@ class SpeechAudio(Base):
     text: Mapped[str] = mapped_column(String(1000))
     audio: Mapped[bytes] = mapped_column(LargeBinary)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
+
+
+# ── Planos e pagamentos (billing/) ────────────────────────────────────────
+PLAN_IDS = ("pro", "high", "max", "family")
+SUBSCRIPTION_STATUSES = ("pending", "active", "past_due", "canceled", "expired")
+
+
+class Organization(Base):
+    """Escola ou empresa com vagas do plano (plano escolar / institucional)."""
+
+    __tablename__ = "organizations"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(String(120))
+    kind: Mapped[str] = mapped_column(String(16), default="school")
+    plan_id: Mapped[str] = mapped_column(String(16), default="pro")
+    seats: Mapped[int] = mapped_column(Integer, default=30)
+    #: Até quando as vagas valem (None: ainda não ativada / sem pagamento).
+    active_until: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
+    #: Código para os alunos entrarem: só o hash (SHA-256) fica no banco.
+    join_code_hash: Mapped[str | None] = mapped_column(String(64), unique=True, default=None)
+    contact_email: Mapped[str | None] = mapped_column(String(254), default=None)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+
+
+class OrgMember(Base):
+    __tablename__ = "org_members"
+    __table_args__ = (UniqueConstraint("org_id", "user_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    joined_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+
+
+class OrgRequest(Base):
+    """Pedido de proposta do plano escolar (o painel mostra; a equipe entra em contato)."""
+
+    __tablename__ = "org_requests"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), default=None
+    )
+    institution: Mapped[str] = mapped_column(String(120))
+    contact_name: Mapped[str] = mapped_column(String(80))
+    contact_email: Mapped[str] = mapped_column(String(254))
+    city: Mapped[str] = mapped_column(String(80))
+    students: Mapped[int] = mapped_column(Integer)
+    message: Mapped[str | None] = mapped_column(String(600), default=None)
+    status: Mapped[str] = mapped_column(String(16), default="new")
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+
+
+class BillingCheckout(Base):
+    """
+    Uma compra iniciada: o `id` vai para o Mercado Pago como `external_reference` (nada da
+    conta vai junto). O preço é o do servidor (billing/offers.py), nunca o que o app mandar.
+    """
+
+    __tablename__ = "billing_checkouts"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, default=None
+    )
+    org_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True, default=None
+    )
+    offer_id: Mapped[str] = mapped_column(String(32))
+    #: "subscription" (mensal recorrente no cartão) ou "payment" (pagamento único).
+    kind: Mapped[str] = mapped_column(String(16))
+    amount_cents: Mapped[int] = mapped_column(Integer)
+    months: Mapped[int] = mapped_column(Integer)
+    provider_id: Mapped[str | None] = mapped_column(String(64), index=True, default=None)
+    status: Mapped[str] = mapped_column(String(16), default="created")
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+
+
+class Subscription(Base):
+    """O plano de uma conta: recorrente (cartão, renova sozinho) ou pré-pago (até `current_period_end`)."""
+
+    __tablename__ = "subscriptions"
+    __table_args__ = (
+        CheckConstraint(_one_of("plan_id", PLAN_IDS), name="plan_id"),
+        CheckConstraint(_one_of("status", SUBSCRIPTION_STATUSES), name="status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    plan_id: Mapped[str] = mapped_column(String(16))
+    mode: Mapped[str] = mapped_column(String(16))  # recurring | prepaid
+    status: Mapped[str] = mapped_column(String(16), default="pending")
+    #: Assinatura recorrente: id do "preapproval" no Mercado Pago.
+    provider_ref: Mapped[str | None] = mapped_column(String(64), unique=True, default=None)
+    current_period_end: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
+    canceled_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+
+
+class Payment(Base):
+    """Pagamento confirmado pelo Mercado Pago (só o necessário: nada de dados do cartão)."""
+
+    __tablename__ = "payments"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    provider_payment_id: Mapped[str] = mapped_column(String(64), unique=True)
+    checkout_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("billing_checkouts.id", ondelete="SET NULL"), index=True, default=None
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True, default=None
+    )
+    org_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("organizations.id", ondelete="SET NULL"), index=True, default=None
+    )
+    amount_cents: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(24))
+    method: Mapped[str | None] = mapped_column(String(24), default=None)
+    #: Já aplicado (prazo estendido)? Um pagamento nunca vale duas vezes.
+    applied: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+
+
+class WebhookEvent(Base):
+    """Avisos recebidos do Mercado Pago (para não processar o mesmo aviso duas vezes)."""
+
+    __tablename__ = "webhook_events"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    #: tipo + id do recurso + request-id do aviso.
+    key: Mapped[str] = mapped_column(String(160), unique=True)
+    topic: Mapped[str] = mapped_column(String(48))
+    resource_id: Mapped[str] = mapped_column(String(64))
+    received_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+    outcome: Mapped[str | None] = mapped_column(String(48), default=None)
+
+
+class FamilyMember(Base):
+    """Conta que usa o plano família de outra (o dono paga; até 4 membros)."""
+
+    __tablename__ = "family_members"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    member_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
+    joined_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+
+
+class FamilyInvite(Base):
+    """Convite do plano família: código de uso único, guardado só como hash, com validade."""
+
+    __tablename__ = "family_invites"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    used_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), default=None
+    )

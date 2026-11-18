@@ -9,9 +9,9 @@
  * (EXPO_PUBLIC_PRIVACY_EMAIL) e revise com um profissional de direito.
  */
 
-export const TERMS_VERSION = '2026-11-18';
+export const TERMS_VERSION = '2026-11-18.2';
 /** A mesma data, por extenso, para mostrar nas páginas. */
-export const TERMS_DATE_LABEL = '18 de novembro de 2026';
+export const TERMS_DATE_LABEL = '18 de novembro de 2026 (revisão 2)';
 
 /** Canal do encarregado de dados (DPO). Sem ele definido, o texto aponta para o canal no app. */
 export const PRIVACY_EMAIL = process.env.EXPO_PUBLIC_PRIVACY_EMAIL?.trim() || null;
@@ -52,6 +52,7 @@ export const legalDocs: Record<LegalDoc, { title: string; intro: string; section
           'Biblioteca: aulas e termos favoritos, profissões salvas e os últimos termos consultados.',
           'Progresso: aulas concluídas, fases dos jogos, respostas, desafios e itens vistos, com data e hora. O XP é calculado pelo servidor a partir disso.',
           'Consentimentos: a versão destes documentos que você aceitou, quando aceitou e, para crianças, quando o responsável autorizou.',
+          'Planos pagos (se você assinar): o plano, a situação da assinatura, até quando vale, o valor, a forma (Pix, cartão ou boleto) e a data de cada pagamento. Os dados do cartão ficam só com o Mercado Pago: o Kivo Lab nunca os recebe. No plano Família, o titular vê o nome das contas convidadas; no plano escolar, a escola não recebe dados de estudo do aluno.',
           'Sessão: um código de acesso para você continuar conectado. No celular, ele fica no cofre seguro do sistema (Keychain/Keystore); no site, no armazenamento do navegador. O servidor guarda só um hash dele.',
         ],
       },
@@ -86,6 +87,7 @@ export const legalDocs: Record<LegalDoc, { title: string; intro: string; section
         title: 'Com quem compartilhamos',
         paragraphs: [
           'Só com quem nos ajuda a funcionar, seguindo as nossas instruções: o provedor de hospedagem do servidor e do banco de dados. Esses servidores podem ficar fora do Brasil; nesse caso, a transferência segue o art. 33 da LGPD, com provedores que oferecem proteção adequada.',
+          'Pagamentos: o Mercado Pago processa a cobrança. Para a assinatura mensal no cartão, ele recebe o seu e-mail; numa compra única, nenhum dado da conta é enviado — só uma referência aleatória da compra. O Mercado Pago trata os dados de pagamento conforme a política de privacidade dele.',
           'Também podemos ser obrigados a informar dados por ordem judicial ou exigência legal.',
         ],
       },
@@ -154,7 +156,11 @@ export const legalDocs: Record<LegalDoc, { title: string; intro: string; section
       {
         title: 'Planos e pagamentos',
         paragraphs: [
-          'Nesta versão não há cobrança. Se um dia houver planos pagos, eles serão opcionais, com preço e condições mostrados antes de qualquer pagamento, e os fundamentos seguem gratuitos.',
+          'Os planos pagos (Pro, High, Max, Família e o plano escolar) são opcionais: os fundamentos continuam gratuitos para sempre, e nenhum plano vende XP, ranking ou certificado. Preço, prazo e forma de pagamento aparecem antes de qualquer cobrança.',
+          'O pagamento é feito no ambiente do Mercado Pago (Pix, cartão ou boleto). O mensal no cartão renova sozinho a cada mês até ser cancelado, em Planos, sem multa; ao cancelar, o plano vale até o fim do período já pago. Pix, boleto e o anual não renovam.',
+          'Só maiores de 18 anos podem contratar. No plano Família, o titular (um adulto) paga e convida até 4 contas por código; ele pode tirar uma conta quando quiser.',
+          'Arrependimento: em até 7 dias da compra, você pode desistir e receber o valor de volta (Código de Defesa do Consumidor, art. 49). Peça pelo e-mail de contato. Um pagamento estornado ou contestado encerra o acesso que ele liberou.',
+          'Excluir a conta cancela antes a renovação no Mercado Pago, para que nada continue sendo cobrado.',
         ],
       },
       {

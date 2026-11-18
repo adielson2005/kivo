@@ -63,3 +63,61 @@ describe('Tela de planos', () => {
     expect(screen.getByText(/só podem ser feitas por um responsável/)).toBeTruthy();
   });
 });
+
+describe('Assinar de verdade (Mercado Pago)', () => {
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  const { createFakeApi } = require('@/testing/fakeApi') as typeof import('@/testing/fakeApi');
+  const { setApiUrl } = require('@/services/config') as typeof import('@/services/config');
+  const { auth } = require('@/services/auth') as typeof import('@/services/auth');
+  const { useSession } = require('@/store/session') as typeof import('@/store/session');
+  const { Linking } = require('react-native') as typeof import('react-native');
+  /* eslint-enable @typescript-eslint/no-require-imports */
+  const realFetch = globalThis.fetch;
+  let api: ReturnType<typeof createFakeApi>;
+
+  beforeEach(async () => {
+    api = createFakeApi();
+    globalThis.fetch = api.handle;
+    setApiUrl('http://api.test');
+    const r = await auth.signUp({ name: 'Ana', email: 'ana@exemplo.com', password: 'segredo123', acceptTerms: true });
+    if (!r.ok) throw new Error('não criou');
+    useSession.getState().start(r.session);
+    api.accounts.get('ana@exemplo.com')!.ageGroup = 'adults';
+    useProfile.setState({ ageGroup: 'adults' });
+  });
+
+  afterAll(() => {
+    globalThis.fetch = realFetch;
+    setApiUrl(null);
+  });
+
+  it('mostra as ofertas do servidor e manda só o id da oferta para o checkout', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await wrap(<PlansScreen />);
+    await fireEvent.press(await screen.findByTestId('plan-cta-pro'));
+    expect(await screen.findByTestId('plans-offer-pro-pix-1m')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('plans-offer-pro-anual'));
+    await fireEvent.press(screen.getByTestId('plans-checkout'));
+    await screen.findByTestId('plans-checkout');
+    const sent = api.calls.find((c) => c.path === '/api/v1/billing/checkout');
+    expect(sent?.body).toEqual({ offer_id: 'pro-anual' });
+    expect(open).toHaveBeenCalledWith('https://mp.test/checkout/pro-anual');
+  });
+
+  it('menor de idade não vê o botão de pagamento', async () => {
+    useProfile.setState({ ageGroup: 'teens' });
+    await wrap(<PlansScreen />);
+    await fireEvent.press(await screen.findByTestId('plan-cta-pro'));
+    expect(screen.queryByTestId('plans-checkout')).toBeNull();
+    expect(screen.getByText(/só podem ser feitas por um responsável/)).toBeTruthy();
+  });
+
+  it('sem credenciais no servidor, avisa e não cobra nada', async () => {
+    api.setBilling(false);
+    await wrap(<PlansScreen />);
+    await fireEvent.press(await screen.findByTestId('plan-cta-pro'));
+    expect(await screen.findByTestId('plans-demo-notice')).toBeTruthy();
+    expect(screen.queryByTestId('plans-checkout')).toBeNull();
+    expect(api.calls.some((c) => c.path === '/api/v1/billing/checkout')).toBe(false);
+  });
+});

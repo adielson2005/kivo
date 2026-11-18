@@ -9,7 +9,9 @@ export type Perm =
   | 'content.archive'
   | 'users.read'
   | 'users.roles'
-  | 'audit.read';
+  | 'audit.read'
+  | 'billing.read'
+  | 'billing.manage';
 export type ContentKind = 'lesson' | 'assessment' | 'game_level' | 'term' | 'profession' | 'quick_challenge';
 export type ContentStatus = 'draft' | 'review' | 'published' | 'archived';
 export type ContentAction = 'edit' | 'submit' | 'approve' | 'reject' | 'archive' | 'restore';

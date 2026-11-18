@@ -15,6 +15,8 @@ class Perm(StrEnum):
     USERS_READ = "users.read"
     USERS_ROLES = "users.roles"
     AUDIT_READ = "audit.read"
+    BILLING_READ = "billing.read"  # ver assinaturas, pagamentos e pedidos de escolas
+    BILLING_MANAGE = "billing.manage"  # escolas (vagas, ativação, link de pagamento) e reembolsos
 
 
 _STAFF = {Perm.PANEL, Perm.CONTENT_READ}
@@ -27,7 +29,7 @@ PERMISSIONS: dict[str, frozenset[Perm]] = {
     "editor": frozenset(_STAFF | {Perm.CONTENT_EDIT}),
     "reviewer": frozenset(_STAFF | {Perm.CONTENT_REVIEW}),
     "moderator": frozenset(_STAFF),
-    "support": frozenset(_STAFF | {Perm.USERS_READ}),
+    "support": frozenset(_STAFF | {Perm.USERS_READ, Perm.BILLING_READ}),
     "admin": frozenset(Perm),
 }
 

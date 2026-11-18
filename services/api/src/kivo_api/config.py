@@ -102,6 +102,31 @@ class Settings(BaseSettings):
     #: trecho com a voz do aparelho.
     tts_generate: bool = True
 
+    # ── Pagamentos (Mercado Pago, billing/) ──────────────────────────────
+    #: Access Token da conta Mercado Pago (de teste: começa com TEST-). Sem ele, os planos pagos
+    #: ficam desligados: a API responde 503 e nada é cobrado nem "simulado".
+    mercadopago_access_token: SecretStr | None = None
+    #: Assinatura secreta dos avisos (Webhooks > Assinatura secreta, no painel do Mercado Pago).
+    mercadopago_webhook_secret: SecretStr | None = None
+    #: Endereço público desta API. O aviso (webhook) é cadastrado no painel do Mercado Pago com
+    #: <public_api_url>/api/v1/billing/webhook; aqui ele só aparece para conferência. Ex.: https://kivo-api.onrender.com
+    public_api_url: str | None = None
+    #: Endereço do app web (para onde a pessoa volta depois de pagar). Ex.: https://kivo.vercel.app
+    app_url: str | None = None
+    #: Compras que uma conta pode iniciar por hora (protege contra abuso e robôs).
+    checkout_per_hour: int = Field(8, ge=1)
+    #: Avisos do Mercado Pago aceitos por minuto, por IP (antes de conferir a assinatura).
+    webhook_per_minute: int = Field(240, ge=10)
+
+    @property
+    def billing_enabled(self) -> bool:
+        return bool(self.mercadopago_access_token and self.mercadopago_webhook_secret and self.app_url)
+
+    @field_validator("public_api_url", "app_url")
+    @classmethod
+    def _no_trailing_slash(cls, url: str | None) -> str | None:
+        return url.strip().rstrip("/") or None if url else None
+
     @field_validator("database_url")
     @classmethod
     def _async_driver(cls, url: str) -> str:
@@ -134,6 +159,15 @@ class Settings(BaseSettings):
             local = ("http://localhost", "http://127.0.0.1")
             if any(not o.startswith(("https://", *local)) for o in self.cors_origins):
                 raise ValueError("KIVO_CORS_ORIGINS: use https:// nos endereços do app web.")
+            if self.mercadopago_access_token:
+                if not self.mercadopago_webhook_secret:
+                    raise ValueError(
+                        "Defina KIVO_MERCADOPAGO_WEBHOOK_SECRET: sem ela os avisos de pagamento "
+                        "não são conferidos."
+                    )
+                for name, url in (("KIVO_APP_URL", self.app_url),):
+                    if not url or not url.startswith("https://"):
+                        raise ValueError(f"{name}: use o endereço https:// (necessário para os pagamentos).")
         return self
 
 

@@ -42,6 +42,15 @@ services:
       # Entrar com Google: ID do cliente OAuth "Web" do Google Cloud, em JSON. Ex.: ["123-abc.apps.googleusercontent.com"]
       - key: KIVO_GOOGLE_CLIENT_IDS
         sync: false
+      # Planos pagos (Mercado Pago). Sem o token, nada é cobrado. Passo a passo: docs/pagamentos.md
+      - key: KIVO_MERCADOPAGO_ACCESS_TOKEN
+        sync: false
+      - key: KIVO_MERCADOPAGO_WEBHOOK_SECRET
+        sync: false
+      - key: KIVO_APP_URL
+        sync: false
+      - key: KIVO_PUBLIC_API_URL
+        sync: false
 
   # Painel administrativo (Next.js). Chama a API pelo servidor dele (o navegador nunca fala com a API).
   - type: web
