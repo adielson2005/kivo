@@ -99,6 +99,7 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="parents" />
           <Stack.Screen name="privacy" />
           <Stack.Screen name="plans" />
+          <Stack.Screen name="profile-edit" />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && !onboarded}>
           <Stack.Screen name="onboarding" />

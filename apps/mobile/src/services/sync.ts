@@ -27,6 +27,7 @@ import { type AccountDoc, type ServerEvent, useSync } from '@/store/sync';
 import { ApiError, authed, OfflineError, SessionExpiredError } from './api';
 import { apiEnabled } from './config';
 import { ACCOUNT_DOCS, applyingAccountData, docSnapshot, type ServerUser, settleAccount, unsavedDocs } from './accountData';
+import { settleProfileExtras } from './profileEdit';
 import { type HistoryEvent, replayEvents } from './rewards';
 
 const BATCH = 100;
@@ -226,6 +227,8 @@ export async function connect(user: ServerUser, { newAccount }: { newAccount: bo
   }
   // Perfil, preferências e biblioteca: os da conta valem aqui; sem eles, os deste aparelho vão para a conta.
   settleAccount(user, ownerId);
+  // Nome de usuário, "sobre você" e a foto (baixada só se mudou): sem esperar.
+  void settleProfileExtras(user);
   useSync.getState().setOwner(userId);
   const result = await flush();
   if (newAccount) return;

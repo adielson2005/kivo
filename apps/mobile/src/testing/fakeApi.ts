@@ -23,6 +23,11 @@ type Account = {
   guardianConsentAt: string | null;
   /** Conta ligada ao Google (`sub`). Conta só do Google tem `password` vazio. */
   googleSub?: string;
+  username?: string | null;
+  bio?: string | null;
+  /** Foto (data URL) e a versão dela. */
+  avatar?: string | null;
+  avatarVersion?: string | null;
 };
 
 const NOW = '2026-11-13T12:00:00Z';
@@ -76,6 +81,9 @@ export function createFakeApi() {
     created_at: '2026-11-01T00:00:00Z',
     has_password: a.password !== '',
     google_linked: !!a.googleSub,
+    username: a.username ?? null,
+    bio: a.bio ?? null,
+    avatar_version: a.avatarVersion ?? null,
   });
   const byId = (id: string) => [...accounts.values()].find((a) => a.id === id);
 
@@ -243,9 +251,39 @@ export function createFakeApi() {
           biblioteca: account.library,
           progresso: events.filter((e) => e.userId === account.id).map((e) => ({ id: e.id, tipo: e.type, item: e.ref_id })),
         });
-      case 'PATCH /api/v1/me':
-        account.ageGroup = body.age_group ?? null;
+      case 'PATCH /api/v1/me': {
+        // Só muda o que veio (como a API). Nome de usuário único; criança não tem "sobre você".
+        const errors: Record<string, string> = {};
+        const ageGroup = 'age_group' in body ? (body.age_group ?? null) : account.ageGroup;
+        const username = 'username' in body ? (body.username ?? null) : (account.username ?? null);
+        if (username && [...accounts.values()].some((a) => a.id !== account.id && a.username === username)) {
+          errors.username = 'Esse nome de usuário já está em uso. Escolha outro.';
+        }
+        if ('bio' in body && body.bio && ageGroup === 'kids') errors.bio = 'Contas de crianças não têm o “Sobre você”.';
+        if (Object.keys(errors).length) return detail(422, 'Confira os campos.', errors);
+        if (typeof body.name === 'string') account.name = body.name.trim();
+        account.ageGroup = ageGroup;
+        account.username = username;
+        if ('bio' in body) account.bio = body.bio || null;
         return respond(200, userOut(account));
+      }
+      case 'PUT /api/v1/me/avatar': {
+        if (account.ageGroup === 'kids') return detail(403, 'Contas de crianças usam o mascote como foto.');
+        if (!String(body.image).startsWith('data:image/jpeg;base64,')) {
+          return detail(422, 'Confira os campos.', { image: 'Não deu para ler a imagem. Escolha outra foto.' });
+        }
+        seq += 1;
+        account.avatar = body.image;
+        account.avatarVersion = `v${seq}`;
+        return respond(200, { avatar_version: account.avatarVersion, image: account.avatar });
+      }
+      case 'GET /api/v1/me/avatar':
+        if (!account.avatar) return detail(404, 'Sem foto.');
+        return { status: 200, ok: true, blob: async () => ({ dataUrl: account.avatar }) } as unknown as Response;
+      case 'DELETE /api/v1/me/avatar':
+        account.avatar = null;
+        account.avatarVersion = null;
+        return respond(204);
       case 'DELETE /api/v1/me':
         if (account.password === '') {
           if (String(body.google_id_token ?? '').split('|')[1] !== account.googleSub) {

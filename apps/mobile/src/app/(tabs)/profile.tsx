@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Cloud, CloudOff, Crown, FileLock2, LockKeyhole, LogIn, LogOut, ShieldCheck, Target, Trash2, Trophy, UserRound, UserX } from 'lucide-react-native';
+import { Cloud, CloudOff, Crown, FileLock2, LockKeyhole, LogIn, LogOut, PenLine, ShieldCheck, Target, Trash2, Trophy, UserRound, UserX } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { AuthField } from '@/components/auth/AuthField';
 import { GoogleButton } from '@/components/auth/GoogleButton';
 import { ReadingControls } from '@/components/learning/ReadingSheet';
 import { MascotHead } from '@/components/mascot/Mascot';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Columns } from '@/components/ui/Columns';
 import { Segmented } from '@/components/ui/Choice';
@@ -79,7 +80,6 @@ export default function ProfileScreen() {
   const sync = syncInfo(pending, syncStatus, lastSyncAt);
   const kids = profile.ageGroup === 'kids';
   const age = ageGroups.find((g) => g.id === profile.ageGroup);
-  const initial = (profile.nickname.trim()[0] ?? 'K').toUpperCase();
   const unlockedCount = Object.keys(unlocked).length;
 
   const resetAll = () => {
@@ -145,25 +145,36 @@ export default function ProfileScreen() {
         main={
           <>
             {/* Identidade */}
-            <View style={styles.identity}>
-              {kids ? (
-                <MascotHead size={72} face="happy" label="Seu avatar: o mascote da Kivo Lab" />
-              ) : (
-                <View style={[styles.avatar, { backgroundColor: c.hero }]}>
-                  <Text variant="title" color={c.onHero}>
-                    {initial}
+            <View style={styles.identityBlock}>
+              <View style={styles.identity}>
+                <Avatar size={76} testID="profile-avatar" />
+                <View style={styles.flex}>
+                  <Text variant="title" accessibilityRole="header" numberOfLines={1}>
+                    {profile.nickname || 'Seu perfil'}
                   </Text>
-                  <View style={[styles.avatarDot, { borderColor: c.bg }]} />
+                  {profile.username && session?.kind === 'account' ? (
+                    <Text variant="callout" color="textMuted" numberOfLines={1} testID="profile-username">
+                      @{profile.username}
+                    </Text>
+                  ) : null}
+                  <Text variant="caption" color="textSubtle">
+                    {age ? `${age.label} · ` : ''}Plano Free
+                  </Text>
                 </View>
-              )}
-              <View style={styles.flex}>
-                <Text variant="title" accessibilityRole="header">
-                  {profile.nickname || 'Seu perfil'}
-                </Text>
-                <Text variant="caption" color="textMuted">
-                  {age ? `${age.label} · ` : ''}Plano Free
-                </Text>
               </View>
+              {profile.bio && !kids ? (
+                <Text variant="body" testID="profile-bio">
+                  {profile.bio}
+                </Text>
+              ) : null}
+              <Button
+                label="Editar perfil"
+                variant="outline"
+                compact
+                leadingIcon={PenLine}
+                onPress={() => router.push('/profile-edit')}
+                testID="profile-edit-open"
+              />
             </View>
 
             {/* Nível */}
@@ -328,6 +339,8 @@ export default function ProfileScreen() {
                 {session?.kind === 'account' ? (
                   <>
                     <ListRow
+                      onPress={() => router.push('/profile-edit')}
+                      accessibilityHint="Abre Editar perfil"
                       title={session.name || 'Sua conta'}
                       subtitle={
                         remote
@@ -524,9 +537,8 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  identityBlock: { gap: space.lg },
   identity: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  avatar: { width: 72, height: 72, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
-  avatarDot: { position: 'absolute', top: -4, right: -4, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FF7A2F', borderWidth: 3 },
   level: { borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   levelHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   levelRight: { alignItems: 'flex-end', flexShrink: 1 },

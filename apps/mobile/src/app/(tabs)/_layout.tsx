@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { KivoLogo } from '@/components/brand/Logo';
-import { MascotHead } from '@/components/mascot/Mascot';
+import { Avatar } from '@/components/ui/Avatar';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Text } from '@/components/ui/Text';
 import { useLayout } from '@/hooks/useLayout';
@@ -100,7 +100,7 @@ function Sidebar({ children, style, ...props }: TabListProps) {
               boxShadow: e.card,
             },
           ]}>
-          <MascotHead size={40} face="happy" />
+          <Avatar size={40} />
           <View style={styles.flex}>
             <Text variant="bodyStrong">Nível {stats.level.level}</Text>
             <Text variant="small" color="textMuted">

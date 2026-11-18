@@ -84,3 +84,55 @@ def validate_signup(name: str, email: str, password: str) -> FieldErrors:
     if msg := new_password_error(password):
         errors["password"] = msg
     return errors
+
+
+#: Nome de usuário: 3 a 20 caracteres, letras minúsculas sem acento, números, ponto e _,
+#: começando e terminando com letra ou número.
+USERNAME = re.compile(r"^[a-z0-9](?:[a-z0-9._]{1,18})[a-z0-9]$")
+#: Nomes que confundiriam com a equipe ou com páginas do app.
+RESERVED_USERNAMES = frozenset(
+    {
+        "admin",
+        "administrador",
+        "suporte",
+        "support",
+        "kivo",
+        "kivolab",
+        "kivo.lab",
+        "kivo_lab",
+        "equipe",
+        "moderador",
+        "root",
+        "sistema",
+        "oficial",
+        "dora",
+    }
+)
+BIO_MAX = 160
+
+
+def normalize_username(username: str) -> str:
+    return username.strip().lstrip("@").lower()
+
+
+def username_error(username: str) -> str | None:
+    u = normalize_username(username)
+    if not u:
+        return "Escolha um nome de usuário."
+    if len(u) < 3:
+        return "Use pelo menos 3 caracteres."
+    if len(u) > 20:
+        return "Use até 20 caracteres."
+    if not USERNAME.match(u):
+        return "Use só letras sem acento, números, ponto e _ (começando e terminando com letra ou número)."
+    if ".." in u or "__" in u:
+        return "Não repita ponto ou _ seguidos."
+    if u in RESERVED_USERNAMES:
+        return "Esse nome de usuário é reservado. Escolha outro."
+    return None
+
+
+def bio_error(bio: str) -> str | None:
+    if len(bio.strip()) > BIO_MAX:
+        return f"Use até {BIO_MAX} caracteres."
+    return None

@@ -56,7 +56,8 @@ KIVO_TEST_DATABASE_URL=postgresql+asyncpg://kivo:kivo@localhost:5432/kivo_test p
 | `POST /auth/login` | Entra. Senha errada e e-mail inexistente têm a mesma resposta. 5 erros em 5 min → `429` |
 | `POST /auth/refresh` | Troca o token de renovação por um par novo (rotação; reuso derruba a sessão) |
 | `POST /auth/logout` | Encerra a sessão daquele aparelho |
-| `GET` / `PATCH /me` | Perfil (nome e faixa etária). Traz também `profile` e `onboarded` |
+| `GET` / `PATCH /me` | Perfil: nome, nome de usuário (`username`, único), "sobre você" (`bio`) e faixa etária. Só muda o que veio no pedido. Traz também `profile`, `onboarded` e `avatar_version` |
+| `PUT` / `GET` / `DELETE /me/avatar` | Foto do perfil: o app manda a imagem em base64; o servidor refaz em 320 × 320 JPEG sem metadados. Contas de crianças não têm foto |
 | `PUT /me/preferences`, `PUT /me/library` | Ajustes do app e biblioteca (favoritos, termos vistos): os mesmos em qualquer aparelho |
 | `POST /me/consent` | Aceitar a versão atual dos Termos e da Política (LGPD) |
 | `GET /me/export` | Baixar todos os dados da conta num JSON (LGPD, art. 18), sem senha nem hashes |

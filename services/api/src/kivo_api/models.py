@@ -58,6 +58,12 @@ class User(Base):
     # Sempre minúsculo e sem espaços (normalizado antes de gravar).
     email: Mapped[str] = mapped_column(String(254), unique=True)
     name: Mapped[str] = mapped_column(String(24))
+    #: Nome de usuário (@), único, sempre minúsculo. Opcional.
+    username: Mapped[str | None] = mapped_column(String(20), unique=True, default=None)
+    #: "Sobre você", curto e opcional (crianças não têm: minimização de dados).
+    bio: Mapped[str | None] = mapped_column(String(160), default=None)
+    #: Muda a cada foto nova (o app sabe quando baixar de novo). None: sem foto.
+    avatar_version: Mapped[str | None] = mapped_column(String(32), default=None)
     #: Argon2id. Vazio em conta criada com Google (que entra só pelo Google).
     password_hash: Mapped[str | None] = mapped_column(String(255), default=None)
     #: Identificador fixo da conta Google ligada (`sub` do ID token).
@@ -83,6 +89,20 @@ class User(Base):
     @property
     def google_linked(self) -> bool:
         return self.google_sub is not None
+
+
+class UserAvatar(Base):
+    """
+    Foto do perfil, já tratada pelo servidor (avatar.py): quadrada, pequena, em JPEG e sem
+    metadados (nada de localização ou modelo do celular). Sai junto com a conta.
+    """
+
+    __tablename__ = "user_avatars"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    content_type: Mapped[str] = mapped_column(String(32), default="image/jpeg")
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
 
 
 class RefreshToken(Base):

@@ -8,6 +8,14 @@ import { persistStorage, STORAGE_VERSION } from './storage';
 type ProfileState = {
   onboarded: boolean;
   nickname: string;
+  /** Nome de usuário (@), sem o @. Vazio: ainda não escolheu. */
+  username: string;
+  /** "Sobre você" (curto). Crianças não têm. */
+  bio: string;
+  /** Foto do perfil (data URL JPEG, já reduzida). null: sem foto. */
+  avatar: string | null;
+  /** Versão da foto na conta (a API muda a cada foto nova): diz quando baixar de novo. */
+  avatarVersion: string | null;
   ageGroup: AgeGroup | null;
   knowledge: Knowledge | null;
   goal: Goal | null;
@@ -26,6 +34,10 @@ type ProfileData = Omit<ProfileState, 'update' | 'toggleInterest' | 'completeOnb
 const initial: ProfileData = {
   onboarded: false,
   nickname: '',
+  username: '',
+  bio: '',
+  avatar: null,
+  avatarVersion: null,
   ageGroup: null,
   knowledge: null,
   goal: null,

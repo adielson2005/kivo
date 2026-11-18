@@ -22,6 +22,7 @@ Visitantes (sem conta) não precisam aceitar nada: tudo fica só no aparelho.
 | Nome, e-mail, faixa etária | `users` | Conta |
 | Senha | `users.password_hash` (Argon2id) | Entrar. A senha em si nunca é guardada (nem no aparelho). Vazia em conta criada com Google. |
 | Conta Google ligada (opcional) | `users.google_sub` | Entrar com Google. Do Google vêm só nome, e-mail verificado e esse identificador (escopos `openid email profile`); nada de contatos, arquivos ou outros dados. Política na versão 2026-11-16. |
+| Perfil (opcional): nome de usuário, "sobre você", foto | `users.username`, `users.bio`, `user_avatars` | Editar perfil. A foto vem da galeria (sem câmera: `cameraPermission: false`) e o servidor a refaz em 320 × 320 JPEG **sem metadados** (`avatar.py`). Só a própria pessoa vê; não há perfil público. Crianças não têm foto nem "sobre você". Política na versão 2026-11-18. |
 | Perfil de estudo (onboarding) | `users.profile` | Montar a trilha; não pedir de novo a cada login |
 | Preferências (tema, leitura, voz…) | `users.preferences` | As mesmas em qualquer aparelho |
 | Biblioteca (favoritos, termos vistos) | `users.library` | Idem |

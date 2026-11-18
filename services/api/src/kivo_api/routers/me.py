@@ -3,18 +3,24 @@ Conta de quem está logado: ver, editar, guardar o que o app usa (perfil, prefer
 biblioteca), consentimentos (LGPD), baixar os próprios dados e excluir a conta.
 """
 
+import base64
+import uuid
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
+from .. import avatar
 from ..db import utcnow
 from ..deps import CurrentUser, LimiterDep, PasswordsDep, SessionDep, attempt_key, too_many_attempts
 from ..legal import TERMS_VERSION
-from ..models import ProgressEvent, RefreshToken
+from ..models import ProgressEvent, RefreshToken, User, UserAvatar
 from ..schemas import (
+    AvatarIn,
+    AvatarOut,
     ConsentIn,
     DeleteAccountIn,
     Library,
@@ -24,7 +30,7 @@ from ..schemas import (
     UserOut,
     UserUpdateIn,
 )
-from ..validation import name_error
+from ..validation import bio_error, name_error, normalize_username, username_error
 from .auth import google_identity
 
 router = APIRouter(prefix="/me", tags=["perfil"])
@@ -35,20 +41,120 @@ async def read_me(user: CurrentUser) -> UserOut:
     return UserOut.model_validate(user)
 
 
+TAKEN = "Esse nome de usuário já está em uso. Escolha outro."
+KIDS_NO_BIO = "Contas de crianças não têm o “Sobre você”."
+KIDS_NO_PHOTO = "Contas de crianças usam o mascote como foto."
+
+
+def invalid(errors: dict[str, str]) -> HTTPException:
+    return HTTPException(
+        status.HTTP_422_UNPROCESSABLE_CONTENT, detail={"message": "Confira os campos.", "errors": errors}
+    )
+
+
+async def forget_child_extras(user: User, session: SessionDep) -> None:
+    """Crianças (até 12 anos): sem foto e sem "sobre você" (LGPD: só o necessário)."""
+    user.bio = None
+    if user.avatar_version is not None:
+        if (row := await session.get(UserAvatar, user.id)) is not None:
+            await session.delete(row)
+        user.avatar_version = None
+
+
 @router.patch("", response_model=UserOut)
 async def update_me(body: UserUpdateIn, user: CurrentUser, session: SessionDep) -> UserOut:
+    """Editar o perfil: nome, nome de usuário (@, único) e "sobre você". Só muda o que veio."""
+    sent = body.model_fields_set
+    errors: dict[str, str] = {}
+    age_group = body.age_group if "age_group" in sent else user.age_group
+
+    if body.name is not None and (error := name_error(body.name)):
+        errors["name"] = error
+
+    username: str | None = user.username
+    if "username" in sent:
+        username = normalize_username(body.username or "") or None
+        if username is not None:
+            if error := username_error(username):
+                errors["username"] = error
+            elif username != user.username:
+                taken = await session.scalar(
+                    select(User.id).where(User.username == username, User.id != user.id)
+                )
+                if taken is not None:
+                    errors["username"] = TAKEN
+
+    bio: str | None = user.bio
+    if "bio" in sent:
+        bio = (body.bio or "").strip() or None
+        if bio is not None:
+            if age_group == "kids":
+                errors["bio"] = KIDS_NO_BIO
+            elif error := bio_error(bio):
+                errors["bio"] = error
+
+    if errors:
+        raise invalid(errors)
     if body.name is not None:
-        if error := name_error(body.name):
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail={"message": "Confira os campos.", "errors": {"name": error}},
-            )
         user.name = body.name.strip()
-    if "age_group" in body.model_fields_set:
+    user.username = username
+    user.bio = bio
+    if "age_group" in sent:
         user.age_group = body.age_group
-    await session.commit()
+    if user.age_group == "kids":
+        await forget_child_extras(user, session)
+    try:
+        await session.commit()
+    except IntegrityError as error:
+        # Duas pessoas pedindo o mesmo nome ao mesmo tempo: a restrição única do banco decide.
+        await session.rollback()
+        raise invalid({"username": TAKEN}) from error
     await session.refresh(user)
     return UserOut.model_validate(user)
+
+
+@router.put("/avatar", response_model=AvatarOut)
+async def save_avatar(body: AvatarIn, user: CurrentUser, session: SessionDep) -> AvatarOut:
+    """Foto do perfil: o servidor refaz a imagem (quadrada, 320 px, JPEG, sem metadados)."""
+    if user.age_group == "kids":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail={"message": KIDS_NO_PHOTO})
+    try:
+        data = await run_in_threadpool(lambda: avatar.process(avatar.decode(body.image)))
+    except avatar.AvatarError as error:
+        raise invalid({"image": str(error)}) from error
+    row = await session.get(UserAvatar, user.id)
+    if row is None:
+        row = UserAvatar(user_id=user.id, content_type=avatar.CONTENT_TYPE, data=data, updated_at=utcnow())
+        session.add(row)
+    else:
+        row.data = data
+        row.content_type = avatar.CONTENT_TYPE
+        row.updated_at = utcnow()
+    version = uuid.uuid4().hex
+    user.avatar_version = version
+    await session.commit()
+    return AvatarOut(avatar_version=version, image=data_url(avatar.CONTENT_TYPE, data))
+
+
+@router.get("/avatar", responses={200: {"content": {"image/jpeg": {}}}, 404: {}})
+async def read_avatar(user: CurrentUser, session: SessionDep) -> Response:
+    row = await session.get(UserAvatar, user.id)
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Sem foto."})
+    return Response(content=row.data, media_type=row.content_type)
+
+
+@router.delete("/avatar", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_avatar(user: CurrentUser, session: SessionDep) -> Response:
+    if (row := await session.get(UserAvatar, user.id)) is not None:
+        await session.delete(row)
+    user.avatar_version = None
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def data_url(content_type: str, data: bytes) -> str:
+    return f"data:{content_type};base64,{base64.b64encode(data).decode('ascii')}"
 
 
 @router.put("/profile", response_model=UserOut)
@@ -73,6 +179,8 @@ async def save_profile(body: ProfileIn, user: CurrentUser, session: SessionDep) 
         body.model_dump(exclude={"age_group", "guardian_consent"})
     ).model_dump()
     user.age_group = body.age_group
+    if user.age_group == "kids":
+        await forget_child_extras(user, session)
     if user.onboarded_at is None:
         user.onboarded_at = utcnow()
     await session.commit()
@@ -130,12 +238,25 @@ async def export_my_data(user: CurrentUser, session: SessionDep) -> JSONResponse
         .order_by(RefreshToken.created_at)
     )
     out = UserOut.model_validate(user).model_dump(mode="json")
+    photo = await session.get(UserAvatar, user.id)
     data: dict[str, Any] = {
         "formato": "kivo-lab/meus-dados@1",
         "gerado_em": utcnow().isoformat(),
         "conta": {
-            k: out[k] for k in ("id", "name", "email", "role", "age_group", "created_at", "google_linked")
+            k: out[k]
+            for k in (
+                "id",
+                "name",
+                "username",
+                "bio",
+                "email",
+                "role",
+                "age_group",
+                "created_at",
+                "google_linked",
+            )
         },
+        "foto": data_url(photo.content_type, photo.data) if photo is not None else None,
         "consentimentos": {
             "termos_versao": user.terms_version,
             "termos_aceitos_em": out["terms_accepted_at"],

@@ -9,9 +9,9 @@
  * (EXPO_PUBLIC_PRIVACY_EMAIL) e revise com um profissional de direito.
  */
 
-export const TERMS_VERSION = '2026-11-16';
+export const TERMS_VERSION = '2026-11-18';
 /** A mesma data, por extenso, para mostrar nas páginas. */
-export const TERMS_DATE_LABEL = '16 de novembro de 2026';
+export const TERMS_DATE_LABEL = '18 de novembro de 2026';
 
 /** Canal do encarregado de dados (DPO). Sem ele definido, o texto aponta para o canal no app. */
 export const PRIVACY_EMAIL = process.env.EXPO_PUBLIC_PRIVACY_EMAIL?.trim() || null;
@@ -46,6 +46,7 @@ export const legalDocs: Record<LegalDoc, { title: string; intro: string; section
         paragraphs: [
           'Conta: nome (como você quer ser chamado), e-mail e faixa etária. A senha nunca é guardada: o servidor guarda só um código derivado dela (hash Argon2id), que não permite descobrir a senha. O app também não guarda a senha no aparelho.',
           'Entrar com Google (opcional): recebemos do Google só o seu nome, o e-mail (confirmado pelo Google) e um código que identifica a sua conta Google, para você entrar sem senha. Não temos acesso à sua senha do Google, a contatos, arquivos ou qualquer outro dado da conta Google.',
+          'Perfil (opcional, em Perfil → Editar perfil): foto, nome de usuário (@) e um texto curto "Sobre você". A foto é escolhida por você na galeria — o app não usa a câmera — e o servidor guarda só uma versão pequena (320 × 320), refeita sem os metadados da foto original (como localização e modelo do aparelho). Esses dados aparecem só para você: não há perfil público. Para remover, use "Remover" na foto ou apague o texto.',
           'Perfil de estudo: apelido, nível, objetivo, interesses, meta diária e o resultado do diagnóstico inicial — para montar sua trilha.',
           'Preferências: tema, tamanho do texto, leitura facilitada, velocidade da voz, idioma de consulta, competição, vibração e notificações.',
           'Biblioteca: aulas e termos favoritos, profissões salvas e os últimos termos consultados.',
@@ -77,7 +78,7 @@ export const legalDocs: Record<LegalDoc, { title: string; intro: string; section
       {
         title: 'Crianças e adolescentes',
         paragraphs: [
-          'O conteúdo é o mesmo para todas as idades, com linguagem ajustada. Para crianças de até 12 anos, um responsável precisa autorizar o cadastro, e a competição pública começa desligada. Pedimos só os dados necessários para o app funcionar.',
+          'O conteúdo é o mesmo para todas as idades, com linguagem ajustada. Para crianças de até 12 anos, um responsável precisa autorizar o cadastro, e a competição pública começa desligada. Pedimos só os dados necessários para o app funcionar: contas de crianças não têm foto (o mascote é a imagem do perfil) nem o texto "Sobre você".',
           'A Área dos responsáveis explica o que a criança vê e como acompanhar.',
         ],
       },

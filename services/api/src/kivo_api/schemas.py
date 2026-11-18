@@ -189,6 +189,11 @@ class UserOut(BaseModel):
     terms_accepted_at: datetime | None = None
     guardian_consent_at: datetime | None = None
     created_at: datetime
+    #: Perfil: nome de usuário (@), "sobre você" e a versão da foto (None: sem foto;
+    #: a foto em si vem de GET /me/avatar).
+    username: str | None = None
+    bio: str | None = None
+    avatar_version: str | None = None
     #: Como a conta entra: com senha e/ou com a conta Google ligada.
     has_password: bool = True
     google_linked: bool = False
@@ -206,8 +211,24 @@ class UserOut(BaseModel):
 
 
 class UserUpdateIn(BaseModel):
+    """Editar o perfil. Só o que veio no pedido muda; `username` ou `bio` null apagam."""
+
     name: str | None = Field(default=None, max_length=64)
     age_group: AgeGroup | None = None
+    username: str | None = Field(default=None, max_length=40)
+    bio: str | None = Field(default=None, max_length=400)
+
+
+class AvatarIn(BaseModel):
+    """Foto do perfil em base64 (ou data URL). O servidor refaz a imagem (avatar.py)."""
+
+    image: str = Field(min_length=16, max_length=960_000)
+
+
+class AvatarOut(BaseModel):
+    avatar_version: str
+    #: A foto já tratada, como data URL (image/jpeg), para o app mostrar sem baixar de novo.
+    image: str
 
 
 class DeleteAccountIn(BaseModel):

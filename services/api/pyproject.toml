@@ -19,6 +19,8 @@ dependencies = [
   "aiosqlite>=0.20",
   "argon2-cffi>=23.1",
   "pyjwt[crypto]>=2.9,<3",
+  # Foto do perfil (avatar.py): refaz a imagem e tira os metadados.
+  "pillow>=11,<13",
 ]
 
 [project.optional-dependencies]
