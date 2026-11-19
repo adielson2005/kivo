@@ -176,11 +176,24 @@ async def checkout(
 
 
 @router.get("/billing/checkout/{checkout_id}")
-async def checkout_status(checkout_id: uuid.UUID, user: CurrentUser, session: SessionDep) -> dict[str, Any]:
-    """Situação de uma compra da própria conta (o app consulta ao voltar do checkout)."""
+async def checkout_status(
+    checkout_id: uuid.UUID, request: Request, user: CurrentUser, session: SessionDep
+) -> dict[str, Any]:
+    """Situação de uma compra da própria conta (o app consulta ao voltar do checkout).
+
+    Se o aviso do Mercado Pago ainda não chegou, o servidor confere direto no Mercado Pago.
+    """
     item = await session.get(BillingCheckout, checkout_id)
     if item is None or item.user_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Compra não encontrada."})
+    mp: MercadoPago | None = request.app.state.mercadopago
+    if mp is not None and item.status not in service.FINAL:
+        try:
+            await service.reconcile(mp, session, item)
+        except MercadoPagoError as error:
+            await session.rollback()
+            logger.warning("Conferência da compra: Mercado Pago respondeu %s.", error.status)
+        await session.refresh(item)
     return {"id": str(item.id), "offer_id": item.offer_id, "status": item.status}
 
 

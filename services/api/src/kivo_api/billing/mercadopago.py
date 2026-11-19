@@ -8,6 +8,7 @@ repetir a mesma chamada (rede instável) não cria uma segunda cobrança.
 import hashlib
 import hmac
 from typing import Any
+from urllib.parse import urlencode
 
 import httpx
 
@@ -51,6 +52,20 @@ class MercadoPago:
 
     async def get_payment(self, payment_id: str) -> dict[str, Any]:
         return await self._call("GET", f"/v1/payments/{payment_id}")
+
+    async def search_payments(self, external_reference: str) -> list[dict[str, Any]]:
+        """Pagamentos de uma compra (referência nossa), do mais novo para o mais antigo."""
+        query = urlencode(
+            {
+                "external_reference": external_reference,
+                "sort": "date_created",
+                "criteria": "desc",
+                "limit": 10,
+            }
+        )
+        data = await self._call("GET", f"/v1/payments/search?{query}")
+        results = data.get("results")
+        return [item for item in results if isinstance(item, dict)] if isinstance(results, list) else []
 
     async def refund(self, payment_id: str, idempotency: str) -> dict[str, Any]:
         return await self._call("POST", f"/v1/payments/{payment_id}/refunds", {}, idempotency)

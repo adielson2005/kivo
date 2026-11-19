@@ -242,6 +242,28 @@ async def handle_payment(mp: MercadoPago, session: AsyncSession, payment_id: str
     return outcome
 
 
+FINAL = frozenset({"paid", "authorized", "refunded", "charged_back", "cancelled"})
+
+
+async def reconcile(mp: MercadoPago, session: AsyncSession, checkout: BillingCheckout) -> None:
+    """Confere a compra direto no Mercado Pago (o aviso pode atrasar ou não chegar).
+
+    Usa as mesmas regras do aviso: o pagamento é buscado com o token do servidor e valor, moeda e
+    referência precisam bater. Aplicar duas vezes não estende o prazo (`payments.applied`).
+    """
+    if checkout.status in FINAL:
+        return
+    if checkout.kind == "subscription":
+        if checkout.provider_id:
+            await handle_preapproval(mp, session, checkout.provider_id)
+            await session.commit()
+        return
+    for item in await mp.search_payments(str(checkout.id)):
+        if item.get("id") and str(item.get("external_reference")) == str(checkout.id):
+            outcome = await handle_payment(mp, session, str(item["id"]))
+            logger.warning("Compra conferida no Mercado Pago: %s -> %s.", checkout.offer_id, outcome)
+
+
 async def _extend(session: AsyncSession, checkout: BillingCheckout, months: int, now: datetime) -> None:
     if checkout.org_id:
         org = await session.get(Organization, checkout.org_id)

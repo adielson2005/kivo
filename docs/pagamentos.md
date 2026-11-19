@@ -16,6 +16,7 @@ Código: `services/api/src/kivo_api/billing/` (ofertas, cliente do Mercado Pago,
 | App adulterado mudar o preço | O app manda só o `offer_id`. Valor, prazo e formas saem de `billing/offers.py`. |
 | Aviso (webhook) falso | Assinatura `x-signature` conferida com HMAC-SHA256 e a assinatura secreta, em tempo constante. Sem a assinatura certa: 401, nada muda. |
 | Aviso verdadeiro com dados trocados | O corpo do aviso é ignorado: o pagamento/assinatura é **buscado de novo na API do Mercado Pago** com o token do servidor. Moeda (BRL), valor e referência precisam bater com a compra; se não, nada é liberado e fica registrado (`billing.mismatch`). |
+| Aviso atrasado ou perdido | Ao voltar do checkout, o app consulta a compra e o servidor **confere direto no Mercado Pago** (busca pela referência da compra, com o token do servidor), com as mesmas regras do aviso. Só a própria conta consulta a própria compra. |
 | Aviso repetido / reenviado | Cada aviso é guardado (`webhook_events`) e cada pagamento só vale uma vez (`payments.provider_payment_id` único + `applied`). |
 | Estorno ou contestação | O acesso liberado por aquele pagamento sai na hora em que o Mercado Pago avisa. |
 | Cobrança duplicada por rede instável | Toda criação no Mercado Pago leva `X-Idempotency-Key`. |

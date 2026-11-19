@@ -59,6 +59,10 @@ class FakeMercadoPago:
             return httpx.Response(
                 201, json={"id": pid, "init_point": f"https://mp.test/sub/{pid}", "status": "pending"}
             )
+        if path == "/v1/payments/search":
+            ref = request.url.params["external_reference"]
+            found = [p for p in self.payments.values() if p["external_reference"] == ref]
+            return httpx.Response(200, json={"results": found[::-1]})
         if match := re.fullmatch(r"/v1/payments/(\w+)/refunds", path):
             self.refunds.append(match.group(1))
             self.payments[match.group(1)]["status"] = "refunded"
@@ -240,6 +244,38 @@ async def test_paid_notification_grants_the_plan_once(client: AsyncClient, mp: F
     assert (await client.get(f"{API}/me/plan", headers=headers)).json()["until"] == until
     status = (await client.get(f"{API}/billing/checkout/{ref}", headers=headers)).json()["status"]
     assert status == "paid"
+
+
+async def test_return_from_checkout_confirms_without_webhook(
+    client: AsyncClient, mp: FakeMercadoPago
+) -> None:
+    """O aviso não chegou: ao voltar do checkout, o servidor confere direto no Mercado Pago."""
+    headers = await adult(client)
+    ref = await buy(client, mp, headers, "pro-pix-1m")
+    url = f"{API}/billing/checkout/{ref}"
+    assert (await client.get(url, headers=headers)).json()["status"] != "paid"
+
+    mp.pay(ref, 999, status="approved")  # valor errado: não libera
+    assert (await client.get(url, headers=headers)).json()["status"] != "paid"
+    assert (await client.get(f"{API}/me/plan", headers=headers)).json()["plan"] == "free"
+
+    mp.pay(ref, 1490)
+    assert (await client.get(url, headers=headers)).json()["status"] == "paid"
+    plan = (await client.get(f"{API}/me/plan", headers=headers)).json()
+    assert plan["plan"] == "pro"
+    until = plan["until"]
+    assert (await client.get(url, headers=headers)).json()["status"] == "paid"
+    assert (await client.get(f"{API}/me/plan", headers=headers)).json()["until"] == until
+
+    # Compra de outra conta: não aparece.
+    other = await adult(client, email="bia@exemplo.com")
+    assert (await client.get(url, headers=other)).status_code == 404
+
+    # Mercado Pago fora do ar: a consulta responde do mesmo jeito, sem mudar nada.
+    ref2 = await buy(client, mp, headers, "high-pix-1m")
+    mp.down = True
+    assert (await client.get(f"{API}/billing/checkout/{ref2}", headers=headers)).status_code == 200
+    mp.down = False
 
 
 async def test_signature_with_id_only_in_body(client: AsyncClient, mp: FakeMercadoPago) -> None:
