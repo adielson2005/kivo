@@ -41,7 +41,11 @@ arrependimento (7 dias, CDC art. 49): reembolso pelo painel (`POST /admin/billin
 3. **Webhooks** (Notificações > Webhooks), modo de teste e depois produção:
    - URL: `https://<sua-api>/api/v1/billing/webhook` (ex.: `https://kivo-api-d46p.onrender.com/api/v1/billing/webhook`);
    - eventos: **Pagamentos** e **Planos e assinaturas**;
-   - salve e copie a **assinatura secreta**.
+   - clique em **Salvar configurações** e **confirme na janela que abre** (sem confirmar, nada fica salvo
+     e nenhum aviso chega);
+   - copie a **assinatura secreta** com o campo à mostra (ícone de olho) e inteira. O botão de seta circular
+     gera outra: se usar, troque a variável de novo. Para conferir, use "Simular notificação" (Pagamentos):
+     a resposta deve ser **200**; **401** é assinatura diferente (o log da API diz "o segredo não confere").
 4. Nas variáveis da API (Render e/ou Vercel), defina:
 
    | Variável | Valor |
