@@ -4,6 +4,7 @@ plano família e plano escolar. Ver billing/ e docs/pagamentos.md.
 """
 
 import hashlib
+import hmac
 import logging
 import secrets
 import uuid
@@ -45,6 +46,26 @@ ADULTS_ONLY = (
     "Assinaturas são feitas por maiores de 18 anos. Peça a um responsável: "
     "no plano Família, ele assina e adiciona a sua conta."
 )
+
+
+def signature_variant(
+    secret: str, signature: str | None, request_id: str | None, query_id: str | None, body_id: str
+) -> str:
+    """Só para o log de diagnóstico: qual variação do texto assinado bateria (nenhuma é aceita)."""
+    parts = dict(p.strip().split("=", 1) for p in (signature or "").split(",") if "=" in p)
+    ts, v1 = parts.get("ts", ""), parts.get("v1", "")
+    candidates = {
+        "sem request-id": f"id:{query_id};ts:{ts};",
+        "sem id": f"request-id:{request_id};ts:{ts};",
+        "só ts": f"ts:{ts};",
+        "id do corpo": f"id:{body_id};request-id:{request_id};ts:{ts};",
+        "sem ; final": f"id:{query_id};request-id:{request_id};ts:{ts}",
+    }
+    for name, manifest in candidates.items():
+        digest = hmac.new(secret.encode(), manifest.encode(), hashlib.sha256).hexdigest()
+        if hmac.compare_digest(digest, v1):
+            return name
+    return "nenhum (o segredo não confere)"
 
 
 def mp_of(request: Request) -> MercadoPago:
@@ -216,14 +237,16 @@ async def webhook(request: Request, session: SessionDep) -> Response:
     secret = settings.mercadopago_webhook_secret.get_secret_value().strip()
     signature = request.headers.get("x-signature")
     if not verify_signature(secret, signature, request_id, data_id):
-        # Diagnóstico sem segredo: só o que chegou (sim/não), nunca valores de assinatura.
+        # Diagnóstico sem segredo: só o que chegou (sim/não) e qual formato bateria, nunca valores.
         logger.warning(
-            "Aviso do Mercado Pago recusado: assinatura=%s ts/v1=%s request-id=%s id na URL=%s no corpo=%s",
+            "Aviso do Mercado Pago recusado: assinatura=%s ts/v1=%s request-id=%s id na URL=%s no corpo=%s"
+            " formato que bateria=%s",
             bool(signature),
             bool(signature and "ts=" in signature and "v1=" in signature),
             bool(request_id),
             bool(query_id),
             bool(body_id),
+            signature_variant(secret, signature, request_id, query_id, body_id),
         )
         return Response(status_code=status.HTTP_401_UNAUTHORIZED)
     topic = str(
