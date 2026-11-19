@@ -169,7 +169,9 @@ async def checkout(
         url = await service.start_checkout(mp, request.app.state.settings, session, user, offer)
     except MercadoPagoError as error:
         await session.rollback()
+        logger.warning("Compra não iniciada (%s): Mercado Pago respondeu %s.", offer.id, error.status)
         raise provider_down(error) from error
+    logger.warning("Compra iniciada: %s.", offer.id)
     return {"url": url}
 
 
@@ -277,6 +279,7 @@ async def webhook(request: Request, session: SessionDep) -> Response:
         else:
             # Sem resposta do Mercado Pago agora: 500 faz o aviso vir de novo mais tarde.
             return Response(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    logger.warning("Aviso do Mercado Pago processado: %s -> %s.", topic or "?", outcome)
     session.add(WebhookEvent(key=key, topic=topic[:48], resource_id=data_id, outcome=outcome[:48]))
     await session.commit()
     return Response(status_code=status.HTTP_200_OK)
