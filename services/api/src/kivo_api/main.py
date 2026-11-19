@@ -110,7 +110,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.events_limiter = LoginLimiter(config.events_requests_per_minute, 60)
     # Planos pagos (billing/): sem Access Token, nada é cobrado e as rotas respondem 503.
     app.state.mercadopago = (
-        MercadoPago(config.mercadopago_access_token.get_secret_value())
+        MercadoPago(config.mercadopago_access_token.get_secret_value().strip())
         if config.mercadopago_access_token
         else None
     )

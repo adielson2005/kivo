@@ -4,6 +4,7 @@ plano família e plano escolar. Ver billing/ e docs/pagamentos.md.
 """
 
 import hashlib
+import logging
 import secrets
 import uuid
 from datetime import timedelta
@@ -35,6 +36,7 @@ from ..permissions import Perm
 from ..validation import email_error, normalize_email
 
 router = APIRouter(tags=["planos"])
+logger = logging.getLogger("kivo.billing")
 
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sem 0/O, 1/I: fácil de ditar
 INVITE_TTL = timedelta(days=7)
@@ -202,19 +204,28 @@ async def webhook(request: Request, session: SessionDep) -> Response:
         return Response(status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
     limited(request, "webhook_limiter", client_ip(request))
     params = request.query_params
-    data_id = params.get("data.id") or params.get("id")
-    request_id = request.headers.get("x-request-id")
-    if not verify_signature(
-        settings.mercadopago_webhook_secret.get_secret_value(),
-        request.headers.get("x-signature"),
-        request_id,
-        data_id,
-    ):
-        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
     try:
         body = await request.json()
     except ValueError:
         body = {}
+    body_id = str((body.get("data") or {}).get("id") or "") if isinstance(body, dict) else ""
+    query_id = params.get("data.id") or params.get("id")
+    # O Mercado Pago assina o data.id da URL; sem ele na URL, vale o do corpo.
+    data_id = query_id or body_id or None
+    request_id = request.headers.get("x-request-id")
+    secret = settings.mercadopago_webhook_secret.get_secret_value().strip()
+    signature = request.headers.get("x-signature")
+    if not verify_signature(secret, signature, request_id, data_id):
+        # Diagnóstico sem segredo: só o que chegou (sim/não), nunca valores de assinatura.
+        logger.warning(
+            "Aviso do Mercado Pago recusado: assinatura=%s ts/v1=%s request-id=%s id na URL=%s no corpo=%s",
+            bool(signature),
+            bool(signature and "ts=" in signature and "v1=" in signature),
+            bool(request_id),
+            bool(query_id),
+            bool(body_id),
+        )
+        return Response(status_code=status.HTTP_401_UNAUTHORIZED)
     topic = str(
         params.get("type")
         or params.get("topic")

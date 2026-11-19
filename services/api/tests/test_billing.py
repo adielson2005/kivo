@@ -242,6 +242,14 @@ async def test_paid_notification_grants_the_plan_once(client: AsyncClient, mp: F
     assert status == "paid"
 
 
+async def test_signature_with_id_only_in_body(client: AsyncClient, mp: FakeMercadoPago) -> None:
+    """Aviso sem data.id na URL: a assinatura é conferida com o id do corpo."""
+    response = await client.post(
+        f"{API}/billing/webhook", json={"type": "payment", "data": {"id": "555"}}, headers=signed("555")
+    )
+    assert response.status_code == 200
+
+
 async def test_unknown_resource_is_acknowledged(client: AsyncClient, mp: FakeMercadoPago) -> None:
     """Aviso de um pagamento que o Mercado Pago não conhece (ex.: simulação do painel): 200, nada muda."""
     assert await notify(client, "payment", "123456789") == 200
