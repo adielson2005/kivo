@@ -242,6 +242,13 @@ async def test_paid_notification_grants_the_plan_once(client: AsyncClient, mp: F
     assert status == "paid"
 
 
+async def test_unknown_resource_is_acknowledged(client: AsyncClient, mp: FakeMercadoPago) -> None:
+    """Aviso de um pagamento que o Mercado Pago não conhece (ex.: simulação do painel): 200, nada muda."""
+    assert await notify(client, "payment", "123456789") == 200
+    mp.down = True  # Mercado Pago fora do ar: 500, para o aviso vir de novo depois.
+    assert await notify(client, "payment", "987654321") == 500
+
+
 async def test_tampered_amount_is_refused(app: FastAPI, client: AsyncClient, mp: FakeMercadoPago) -> None:
     headers = await adult(client)
     ref = await buy(client, mp, headers, "max-anual")

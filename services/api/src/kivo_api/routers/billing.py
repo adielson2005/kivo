@@ -234,10 +234,14 @@ async def webhook(request: Request, session: SessionDep) -> Response:
     handler = handlers.get(topic)
     try:
         outcome = await handler(mp, session, data_id) if handler else "ignorado"
-    except MercadoPagoError:
+    except MercadoPagoError as error:
         await session.rollback()
-        # Sem resposta do Mercado Pago agora: 500 faz o aviso vir de novo mais tarde.
-        return Response(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        if error.status == status.HTTP_404_NOT_FOUND:
+            # O Mercado Pago não conhece esse recurso (ex.: aviso simulado no painel): nada a fazer.
+            outcome = "nao_encontrado"
+        else:
+            # Sem resposta do Mercado Pago agora: 500 faz o aviso vir de novo mais tarde.
+            return Response(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
     session.add(WebhookEvent(key=key, topic=topic[:48], resource_id=data_id, outcome=outcome[:48]))
     await session.commit()
     return Response(status_code=status.HTTP_200_OK)
