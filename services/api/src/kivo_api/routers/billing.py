@@ -270,6 +270,7 @@ async def webhook(request: Request, session: SessionDep) -> Response:
         outcome = await handler(mp, session, data_id) if handler else "ignorado"
     except MercadoPagoError as error:
         await session.rollback()
+        logger.warning("Mercado Pago respondeu %s ao buscar o recurso de um aviso (%s).", error.status, topic)
         if error.status == status.HTTP_404_NOT_FOUND:
             # O Mercado Pago não conhece esse recurso (ex.: aviso simulado no painel): nada a fazer.
             outcome = "nao_encontrado"
