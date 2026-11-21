@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { BookA, ChevronRight } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MascotHead } from '@/components/mascot/Mascot';
-import { Chip } from '@/components/ui/Choice';
+import { FilterBar } from '@/components/ui/Choice';
 import { ListGroup, ListRow } from '@/components/ui/List';
 import { Screen } from '@/components/ui/Screen';
 import { Section, Tag } from '@/components/ui/Section';
@@ -51,13 +51,17 @@ export default function ExploreScreen() {
     .map((a) => ({ area: a, list: filtered.filter((p) => p.area === a.id) }))
     .filter((g) => g.list.length > 0);
 
+  const filterOptions = [{ value: 'all', label: 'Todas' }, ...areas.map((a) => ({ value: a.id, label: a.name }))];
   const chips = (
-    <>
-      <Chip label="Todas" selected={!area} onPress={() => setArea(null)} />
-      {areas.map((a) => (
-        <Chip key={a.id} label={a.name} selected={area === a.id} onPress={() => setArea(area === a.id ? null : a.id)} />
-      ))}
-    </>
+    <FilterBar
+      label="Filtrar por área"
+      options={filterOptions}
+      value={area ?? 'all'}
+      onChange={(v) => setArea(v === 'all' || v === area ? null : (v as AreaId))}
+      wrap={desktop}
+      style={desktop ? undefined : styles.bleed}
+      contentStyle={desktop ? undefined : styles.chips}
+    />
   );
 
   return (
@@ -95,14 +99,8 @@ export default function ExploreScreen() {
 
       <View style={styles.filters}>
         <SearchField value={query} onChange={setQuery} placeholder="Buscar profissão" testID="explore-search" />
-        {desktop ? (
-          // No desktop cabem todos: sem rolagem horizontal escondida.
-          <View style={styles.chipWrap}>{chips}</View>
-        ) : (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.chips}>
-            {chips}
-          </ScrollView>
-        )}
+        {/* No desktop cabem todos (quebram em linhas); no celular, rolam para o lado. */}
+        {chips}
       </View>
 
       {filtered.length === 0 ? (
@@ -151,8 +149,7 @@ const styles = StyleSheet.create({
   dictIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   filters: { gap: space.md },
   bleed: { marginHorizontal: -gutter },
-  chips: { paddingHorizontal: gutter, gap: space.sm },
-  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  chips: { paddingHorizontal: gutter },
   stack: { gap: space['2xl'] },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: space['3xl'] },
   column: { flex: 1, minWidth: 0, gap: space['2xl'] },

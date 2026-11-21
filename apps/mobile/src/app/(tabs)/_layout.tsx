@@ -1,10 +1,13 @@
 import { useRouter } from 'expo-router';
 import { TabList, type TabListProps, Tabs, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { BookOpen, ChevronRight, CircleUserRound, Compass, Crown, House, LibraryBig, type LucideIcon } from 'lucide-react-native';
+import { useContext, useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { KivoLogo } from '@/components/brand/Logo';
-import { FloatingTabBar, FloatingTabItem, useBarInset } from '@/components/navigation/FloatingTabBar';
+import { FloatingTabBar, FloatingTabItem, GlideContext, useBarInset } from '@/components/navigation/FloatingTabBar';
 import { Avatar } from '@/components/ui/Avatar';
+import { GlidePill, useGlide, usePressScale } from '@/components/ui/glide';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Text } from '@/components/ui/Text';
 import { useLayout } from '@/hooks/useLayout';
@@ -61,13 +64,20 @@ function Sidebar({ children, style, ...props }: TabListProps) {
   const { c, e } = useTheme();
   const router = useRouter();
   const stats = useStats();
+  // A mesma pílula da barra do celular, aqui na vertical: o fundo e o traço laranja deslizam juntos.
+  const glide = useGlide({ axis: 'y', depth: 0.04, stretch: 1.5 });
   return (
     // O TabList injeta `flexDirection: 'row'` em `style`; aqui ele vem primeiro para o menu ficar em coluna.
     <View {...props} accessibilityRole="tablist" style={[style, styles.sidebar, { backgroundColor: c.tabBar, borderRightColor: c.border }]}>
       <View style={styles.sideLogo}>
         <KivoLogo height={30} />
       </View>
-      <View style={styles.sideNav}>{children}</View>
+      <View style={styles.sideNav}>
+        <GlidePill glide={glide} style={[styles.sidePill, { backgroundColor: c.surfaceMuted }]}>
+          <View style={[styles.sideMark, { backgroundColor: c.accent }]} />
+        </GlidePill>
+        <GlideContext.Provider value={glide}>{children}</GlideContext.Provider>
+      </View>
 
       <View style={styles.sideFooter}>
         <Pressable
@@ -118,30 +128,44 @@ type TabButtonProps = TabTriggerSlotProps & {
 
 // `ref` fica de fora: o Slot do expo-router/ui encaminha a referência sozinho.
 function TabButton({ icon: Icon, label, placement, avatar, isFocused, onPress, ref: _ref, ...props }: TabButtonProps) {
-  const { c } = useTheme();
   if (placement === 'bottom') {
     return <FloatingTabItem {...props} onPress={onPress} icon={avatar ? 'avatar' : Icon} label={label} focused={!!isFocused} />;
   }
+  return <SideTab {...props} icon={Icon} label={label} focused={!!isFocused} onPress={onPress} />;
+}
+
+type SideTabProps = Omit<TabTriggerSlotProps, 'isFocused' | 'ref'> & { icon: LucideIcon; label: string; focused: boolean };
+
+function SideTab({ icon: Icon, label, focused, onPress, onLayout, ...props }: SideTabProps) {
+  const { c } = useTheme();
+  const glide = useContext(GlideContext);
+  const press = usePressScale(0.97);
+  useEffect(() => {
+    if (focused) glide?.select(label);
+  }, [focused, glide, label]);
   return (
     <Pressable
       {...props}
+      onLayout={(e) => {
+        glide?.measure(label, e.nativeEvent.layout);
+        onLayout?.(e);
+      }}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
       onPress={(e) => {
-        if (!isFocused) haptic.tap();
+        if (!focused) haptic.tap();
         onPress?.(e);
       }}
       accessibilityRole="tab"
       accessibilityLabel={label}
-      accessibilityState={{ selected: !!isFocused }}
-      style={(s) => [
-        styles.sideTab,
-        { backgroundColor: isFocused ? c.surfaceMuted : isHovered(s) || s.pressed ? c.bg : 'transparent' },
-      ]}>
-      {/* "Você está aqui": um traço laranja da marca à esquerda do item ativo. */}
-      {isFocused ? <View style={[styles.sideMark, { backgroundColor: c.accent }]} /> : null}
-      <Icon size={size.icon} color={isFocused ? c.text : c.textMuted} strokeWidth={isFocused ? 2.3 : 1.9} />
-      <Text variant={isFocused ? 'bodyStrong' : 'body'} color={isFocused ? c.text : c.textMuted} numberOfLines={1} maxFontSizeMultiplier={1.4}>
-        {label}
-      </Text>
+      accessibilityState={{ selected: focused }}
+      style={(s) => [styles.sideTab, !focused && (isHovered(s) || s.pressed) && { backgroundColor: c.bg }]}>
+      <Animated.View style={[styles.sideRow, press.style]}>
+        <Icon size={size.icon} color={focused ? c.text : c.textMuted} strokeWidth={focused ? 2.3 : 1.9} />
+        <Text variant={focused ? 'bodyStrong' : 'body'} color={focused ? c.text : c.textMuted} numberOfLines={1} maxFontSizeMultiplier={1.4}>
+          {label}
+        </Text>
+      </Animated.View>
     </Pressable>
   );
 }
@@ -161,14 +185,9 @@ const styles = StyleSheet.create({
   },
   sideLogo: { paddingHorizontal: space.sm, marginBottom: space['2xl'] },
   sideNav: { gap: space.xs },
-  sideTab: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    minHeight: size.touch,
-    paddingHorizontal: space.md,
-    borderRadius: radius.md,
-  },
+  sideTab: { minHeight: size.touch, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.md },
+  sideRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  sidePill: { borderRadius: radius.md },
   sideMark: { position: 'absolute', left: -space.lg, top: 12, bottom: 12, width: 3, borderTopRightRadius: 3, borderBottomRightRadius: 3 },
   sideFooter: { marginTop: 'auto', gap: space.sm },
   sideCard: {

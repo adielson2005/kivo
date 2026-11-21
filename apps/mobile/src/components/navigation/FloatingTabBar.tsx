@@ -1,17 +1,11 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { createContext, type ReactNode, useContext, useEffect, useRef } from 'react';
-import { type LayoutRectangle, Platform, Pressable, type PressableProps, StyleSheet, View, type ViewProps } from 'react-native';
-import Animated, {
-  type SharedValue,
-  useAnimatedStyle,
-  useSharedValue,
-  withSequence,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import { createContext, type ReactNode, useContext, useEffect } from 'react';
+import { Platform, Pressable, type PressableProps, StyleSheet, View, type ViewProps } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/ui/Avatar';
+import { type Glide, GlidePill, useGlide, usePressScale } from '@/components/ui/glide';
 import { haptic } from '@/lib/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -25,7 +19,6 @@ import { useTheme } from '@/theme/ThemeProvider';
 export const BAR_HEIGHT = 64;
 const PAD = 6;
 const SIDE = 16;
-const SPRING = { damping: 19, stiffness: 230, mass: 0.9 } as const;
 
 /** Distância da barra até a borda de baixo da tela. */
 export function useBarBottom() {
@@ -38,8 +31,8 @@ export function useBarInset() {
   return BAR_HEIGHT + useBarBottom() + 16;
 }
 
-type Pill = { x: SharedValue<number>; w: SharedValue<number>; squash: SharedValue<number>; ready: SharedValue<number> };
-const PillContext = createContext<Pill | null>(null);
+/** As abas são filhas do TabList (expo-router/ui): a pílula chega a elas por contexto. */
+export const GlideContext = createContext<Glide | null>(null);
 
 function usePalette() {
   const { scheme, c } = useTheme();
@@ -57,17 +50,7 @@ function usePalette() {
 export function FloatingTabBar({ children, style, ...props }: ViewProps & { children: ReactNode }) {
   const p = usePalette();
   const bottom = useBarBottom();
-  const pill: Pill = {
-    x: useSharedValue(0),
-    w: useSharedValue(0),
-    squash: useSharedValue(1),
-    ready: useSharedValue(0),
-  };
-  const indicator = useAnimatedStyle(() => ({
-    opacity: pill.ready.value,
-    width: pill.w.value,
-    transform: [{ translateX: pill.x.value }, { scaleY: pill.squash.value }, { scaleX: 2 - pill.squash.value }],
-  }));
+  const glide = useGlide({ depth: 0.14, stretch: 1 });
 
   return (
     // O TabList injeta `flexDirection: 'row'` em `style`; o posicionamento vem depois.
@@ -80,8 +63,8 @@ export function FloatingTabBar({ children, style, ...props }: ViewProps & { chil
           { backgroundColor: p.bar, borderColor: p.edge, boxShadow: p.shadow },
           Platform.OS === 'web' ? ({ backdropFilter: 'blur(22px) saturate(180%)' } as object) : null,
         ]}>
-        <Animated.View pointerEvents="none" style={[styles.pill, { backgroundColor: p.pill }, indicator]} />
-        <PillContext.Provider value={pill}>{children}</PillContext.Provider>
+        <GlidePill glide={glide} style={[styles.pill, { backgroundColor: p.pill }]} />
+        <GlideContext.Provider value={glide}>{children}</GlideContext.Provider>
       </View>
     </View>
   );
@@ -96,39 +79,20 @@ type ItemProps = Omit<PressableProps, 'children'> & {
 export function FloatingTabItem({ icon, label, focused, onPress, onPressIn, onPressOut, onLayout, ...props }: ItemProps) {
   const { reduceMotion } = useTheme();
   const p = usePalette();
-  const pill = useContext(PillContext);
-  const box = useRef<LayoutRectangle | null>(null);
-  const scale = useSharedValue(1);
+  const glide = useContext(GlideContext);
+  const press = usePressScale(0.84);
   const lift = useSharedValue(0);
-
-  const moveHere = (animate: boolean) => {
-    const b = box.current;
-    if (!pill || !b) return;
-    const x = b.x;
-    const w = b.width;
-    if (!animate || reduceMotion || pill.ready.get() === 0) {
-      pill.x.set(x);
-      pill.w.set(w);
-      pill.ready.set(1);
-      return;
-    }
-    pill.x.set(withSpring(x, SPRING));
-    pill.w.set(withSpring(w, SPRING));
-    // Vidro líquido: a pílula achata e estica no meio do caminho e volta ao chegar.
-    pill.squash.set(withSequence(withTiming(0.86, { duration: 120 }), withSpring(1, { damping: 11, stiffness: 260 })));
-  };
 
   // Ficou ativa: a pílula vem até aqui e o ícone dá um pulinho.
   useEffect(() => {
     if (!focused) return;
-    moveHere(true);
+    glide?.select(label);
     if (!reduceMotion) {
       lift.set(withSequence(withTiming(-3, { duration: 110 }), withSpring(0, { damping: 9, stiffness: 300 })));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focused]);
+  }, [focused, glide, label, reduceMotion, lift]);
 
-  const iconStyle = useAnimatedStyle(() => ({ transform: [{ translateY: lift.value }, { scale: scale.value }] }));
+  const liftStyle = useAnimatedStyle(() => ({ transform: [{ translateY: lift.value }] }));
   const size = 27;
   const color = focused ? p.active : p.idle;
 
@@ -139,16 +103,15 @@ export function FloatingTabItem({ icon, label, focused, onPress, onPressIn, onPr
       accessibilityLabel={label}
       accessibilityState={{ selected: focused }}
       onLayout={(e) => {
-        box.current = e.nativeEvent.layout;
-        if (focused) moveHere(false);
+        glide?.measure(label, e.nativeEvent.layout);
         onLayout?.(e);
       }}
       onPressIn={(e) => {
-        if (!reduceMotion) scale.set(withSpring(0.84, { damping: 15, stiffness: 420 }));
+        press.onPressIn();
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        scale.set(withSpring(1, { damping: 10, stiffness: 280 }));
+        press.onPressOut();
         onPressOut?.(e);
       }}
       onPress={(e) => {
@@ -156,7 +119,8 @@ export function FloatingTabItem({ icon, label, focused, onPress, onPressIn, onPr
         onPress?.(e);
       }}
       style={styles.item}>
-      <Animated.View style={iconStyle}>
+      <Animated.View style={press.style}>
+        <Animated.View style={liftStyle}>
         {icon === 'avatar' ? (
           <View style={styles.avatar}>
             <Avatar size={32} />
@@ -167,6 +131,7 @@ export function FloatingTabItem({ icon, label, focused, onPress, onPressIn, onPr
             return <Icon size={size} color={color} strokeWidth={focused ? 2.5 : 2} />;
           })()
         )}
+        </Animated.View>
       </Animated.View>
     </Pressable>
   );
@@ -190,10 +155,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   pill: {
-    position: 'absolute',
-    left: 0,
-    top: PAD,
-    bottom: PAD,
     borderRadius: (BAR_HEIGHT - PAD * 2) / 2,
   },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },

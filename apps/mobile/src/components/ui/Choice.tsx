@@ -1,12 +1,23 @@
 import { Check, X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, type TextStyle, View } from 'react-native';
+import {
+  type LayoutRectangle,
+  Pressable,
+  ScrollView,
+  type StyleProp,
+  StyleSheet,
+  type TextStyle,
+  View,
+  type ViewStyle,
+} from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radius, size, space } from '@/theme/tokens';
+import { fontFamily, radius, size, space } from '@/theme/tokens';
 
+import { GlidePill, useGlideTo, usePressScale } from './glide';
 import { Text } from './Text';
 
 type ChipProps = {
@@ -134,38 +145,172 @@ type SegmentedProps<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   label: string;
+  /** md: ajustes e filtros. lg: escolha principal da tela (ex.: Entrar | Criar conta). */
+  size?: 'md' | 'lg';
 };
 
-export function Segmented<T extends string>({ options, value, onChange, label }: SegmentedProps<T>) {
-  const { c } = useTheme();
+/**
+ * Controle segmentado no estilo do iOS: a opção escolhida é uma pílula clara que desliza com
+ * mola (a mesma animação da barra inferior) e o texto encolhe de leve ao tocar.
+ */
+export function Segmented<T extends string>({ options, value, onChange, label, size: sz = 'md' }: SegmentedProps<T>) {
+  const { c, e, scheme } = useTheme();
+  // Opções largas: achata pouco e quase não estica, para a pílula não passar da borda.
+  const glide = useGlideTo(value, { depth: 0.08, stretch: 0.15 });
+  const lg = sz === 'lg';
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
-      style={[styles.segmented, { backgroundColor: c.surfaceMuted }]}>
-      {options.map((o) => {
-        const active = o.value === value;
-        return (
-          <Pressable
-            key={o.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            onPress={() => {
-              haptic.tap();
-              onChange(o.value);
-            }}
-            style={(s) => [
-              styles.segment,
-              active && { backgroundColor: c.surface, borderColor: c.border, borderWidth: 1 },
-              !active && isHovered(s) && { backgroundColor: c.bg },
-            ]}>
-            <Text variant="caption" color={active ? 'text' : 'textMuted'} numberOfLines={1}>
-              {o.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+      style={[styles.segmented, lg && styles.segmentedLg, { backgroundColor: c.surfaceMuted }]}>
+      <GlidePill
+        glide={glide}
+        style={[
+          styles.segmentPill,
+          lg && styles.segmentPillLg,
+          { backgroundColor: scheme === 'dark' ? c.surfacePressed : c.surface, borderColor: c.border, boxShadow: e.card },
+        ]}
+      />
+      {options.map((o) => (
+        <Segment
+          key={o.value}
+          label={o.label}
+          active={o.value === value}
+          large={lg}
+          onLayout={(box) => glide.measure(o.value, box)}
+          onPress={() => {
+            if (o.value === value) return;
+            haptic.tap();
+            onChange(o.value);
+          }}
+        />
+      ))}
     </View>
+  );
+}
+
+function Segment({
+  label,
+  active,
+  large,
+  onPress,
+  onLayout,
+}: {
+  label: string;
+  active: boolean;
+  large: boolean;
+  onPress: () => void;
+  onLayout: (box: LayoutRectangle) => void;
+}) {
+  const { c } = useTheme();
+  const press = usePressScale(0.94);
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
+      onLayout={(ev) => onLayout(ev.nativeEvent.layout)}
+      onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+      style={(s) => [styles.segment, large && styles.segmentLg, !active && isHovered(s) && { backgroundColor: c.bg }]}>
+      <Animated.View style={press.style}>
+        <Text
+          variant={large ? 'callout' : 'caption'}
+          color={active ? 'text' : 'textMuted'}
+          style={active ? styles.segmentActive : null}
+          numberOfLines={1}>
+          {label}
+        </Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+type FilterBarProps = {
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  /** Quebra em linhas (desktop) em vez de rolar para o lado. */
+  wrap?: boolean;
+  contentStyle?: StyleProp<ViewStyle>;
+  style?: StyleProp<ViewStyle>;
+};
+
+/**
+ * Filtros de uma lista (ex.: áreas no Explorar): a escolha é uma pílula escura que desliza
+ * entre os filtros, inclusive de uma linha para outra.
+ */
+export function FilterBar({ options, value, onChange, label, wrap = false, contentStyle, style }: FilterBarProps) {
+  const { c } = useTheme();
+  const glide = useGlideTo(value, { depth: 0.08, stretch: 0.4 });
+  const items = (
+    <>
+      <GlidePill glide={glide} style={[styles.filterPill, { backgroundColor: c.text }]} />
+      {options.map((o) => (
+        <Filter
+          key={o.value}
+          label={o.label}
+          active={o.value === value}
+          onLayout={(box) => glide.measure(o.value, box)}
+          onPress={() => {
+            haptic.tap();
+            onChange(o.value);
+          }}
+        />
+      ))}
+    </>
+  );
+  return wrap ? (
+    <View accessibilityLabel={label} style={[styles.filters, styles.filtersWrap, style, contentStyle]}>
+      {items}
+    </View>
+  ) : (
+    <ScrollView
+      horizontal
+      accessibilityLabel={label}
+      style={style}
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={[styles.filters, contentStyle]}>
+      {items}
+    </ScrollView>
+  );
+}
+
+function Filter({
+  label,
+  active,
+  onPress,
+  onLayout,
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+  onLayout: (box: LayoutRectangle) => void;
+}) {
+  const { c } = useTheme();
+  const press = usePressScale(0.93);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onLayout={(ev) => onLayout(ev.nativeEvent.layout)}
+      onPress={onPress}
+      onPressIn={press.onPressIn}
+      onPressOut={press.onPressOut}
+      style={(s) => [
+        styles.chip,
+        {
+          borderColor: active ? 'transparent' : c.border,
+          backgroundColor: active ? 'transparent' : s.pressed || isHovered(s) ? c.surfaceMuted : c.surface,
+        },
+      ]}>
+      <Animated.View style={press.style}>
+        <Text variant="caption" color={active ? c.bg : c.text}>
+          {label}
+        </Text>
+      </Animated.View>
+    </Pressable>
   );
 }
 
@@ -206,6 +351,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   segmented: { flexDirection: 'row', padding: 4, borderRadius: radius.md, gap: 4 },
+  segmentedLg: { padding: 3, gap: 0 },
   segment: {
     flex: 1,
     minHeight: size.touch - 8,
@@ -214,4 +360,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: space.sm,
   },
+  segmentLg: { minHeight: 40, borderRadius: radius.md - 3 },
+  segmentPill: { borderRadius: radius.sm, borderWidth: 1 },
+  segmentPillLg: { borderRadius: radius.md - 3, borderWidth: 0 },
+  segmentActive: { fontFamily: fontFamily.bold },
+  filters: { flexDirection: 'row', gap: space.sm },
+  filtersWrap: { flexWrap: 'wrap' },
+  filterPill: { borderRadius: radius.sm },
 });
