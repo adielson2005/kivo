@@ -2,13 +2,13 @@ import { useRouter } from 'expo-router';
 import { TabList, type TabListProps, Tabs, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { BookOpen, ChevronRight, CircleUserRound, Compass, Crown, House, LibraryBig, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import { KivoLogo } from '@/components/brand/Logo';
+import { FloatingTabBar, FloatingTabItem, useBarInset } from '@/components/navigation/FloatingTabBar';
 import { Avatar } from '@/components/ui/Avatar';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Text } from '@/components/ui/Text';
 import { useLayout } from '@/hooks/useLayout';
+import { TabBarInsetContext } from '@/hooks/useTabBarInset';
 import { useStats } from '@/hooks/useTrack';
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
@@ -19,7 +19,7 @@ type Placement = 'bottom' | 'side';
 
 /**
  * Navegação principal (seção 8): Início, Aprender, Explorar, Biblioteca, Perfil.
- * Celular e tablet: barra inferior, ao alcance do polegar.
+ * Celular e tablet: barra inferior flutuante (pílula, só ícones), ao alcance do polegar.
  * Desktop (≥ 1024): menu lateral fixo, como em produtos web.
  * A aba ativa é marcada pelo laranja da marca — "você está aqui".
  */
@@ -28,50 +28,32 @@ const tabs = [
   { name: 'learn', href: '/learn', icon: BookOpen, label: 'Aprender' },
   { name: 'explore', href: '/explore', icon: Compass, label: 'Explorar' },
   { name: 'library', href: '/library', icon: LibraryBig, label: 'Biblioteca' },
-  { name: 'profile', href: '/profile', icon: CircleUserRound, label: 'Perfil' },
+  { name: 'profile', href: '/profile', icon: CircleUserRound, label: 'Perfil', avatar: true },
 ] as const;
 
 export default function TabsLayout() {
   const { desktop } = useLayout();
   const placement: Placement = desktop ? 'side' : 'bottom';
-  const Nav = desktop ? Sidebar : TabBar;
+  const Nav = desktop ? Sidebar : FloatingTabBar;
+  const barInset = useBarInset();
   return (
-    // row-reverse: no desktop o menu (TabList) fica à esquerda do conteúdo.
-    <Tabs style={[styles.root, { flexDirection: desktop ? 'row-reverse' : 'column' }]}>
-      <TabSlot style={styles.slot} />
-      <TabList asChild>
-        {/* O expo-router/ui descobre as abas lendo os TabTrigger na árvore JSX:
-            eles precisam aparecer aqui, como filhos, e não dentro de outro componente. */}
-        <Nav>
-          {tabs.map((t) => (
-            <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
-              <TabButton icon={t.icon} label={t.label} placement={placement} />
-            </TabTrigger>
-          ))}
-        </Nav>
-      </TabList>
-    </Tabs>
-  );
-}
-
-function TabBar({ children, style, ...props }: TabListProps) {
-  const { c } = useTheme();
-  const insets = useSafeAreaInsets();
-  return (
-    <View
-      {...props}
-      accessibilityRole="tablist"
-      style={[
-        styles.bar,
-        {
-          backgroundColor: c.tabBar,
-          borderTopColor: c.border,
-          paddingBottom: Math.max(insets.bottom, space.sm),
-        },
-        style,
-      ]}>
-      <View style={styles.inner}>{children}</View>
-    </View>
+    <TabBarInsetContext.Provider value={desktop ? 0 : barInset}>
+      {/* row-reverse: no desktop o menu (TabList) fica à esquerda do conteúdo. */}
+      <Tabs style={[styles.root, { flexDirection: desktop ? 'row-reverse' : 'column' }]}>
+        <TabSlot style={styles.slot} />
+        <TabList asChild>
+          {/* O expo-router/ui descobre as abas lendo os TabTrigger na árvore JSX:
+              eles precisam aparecer aqui, como filhos, e não dentro de outro componente. */}
+          <Nav>
+            {tabs.map((t) => (
+              <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
+                <TabButton icon={t.icon} label={t.label} placement={placement} avatar={'avatar' in t} />
+              </TabTrigger>
+            ))}
+          </Nav>
+        </TabList>
+      </Tabs>
+    </TabBarInsetContext.Provider>
   );
 }
 
@@ -130,13 +112,16 @@ type TabButtonProps = TabTriggerSlotProps & {
   icon: LucideIcon;
   label: string;
   placement: Placement;
+  /** Na barra inferior, a aba mostra a foto da pessoa no lugar do ícone. */
+  avatar?: boolean;
 };
 
 // `ref` fica de fora: o Slot do expo-router/ui encaminha a referência sozinho.
-function TabButton({ icon: Icon, label, placement, isFocused, onPress, ref: _ref, ...props }: TabButtonProps) {
+function TabButton({ icon: Icon, label, placement, avatar, isFocused, onPress, ref: _ref, ...props }: TabButtonProps) {
   const { c } = useTheme();
-  const color = isFocused ? c.text : c.textSubtle;
-  const side = placement === 'side';
+  if (placement === 'bottom') {
+    return <FloatingTabItem {...props} onPress={onPress} icon={avatar ? 'avatar' : Icon} label={label} focused={!!isFocused} />;
+  }
   return (
     <Pressable
       {...props}
@@ -147,32 +132,14 @@ function TabButton({ icon: Icon, label, placement, isFocused, onPress, ref: _ref
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!isFocused }}
-      style={(s) =>
-        side
-          ? [
-              styles.sideTab,
-              {
-                backgroundColor: isFocused ? c.surfaceMuted : isHovered(s) || s.pressed ? c.bg : 'transparent',
-              },
-            ]
-          : [styles.tab, s.pressed && { opacity: 0.7 }]
-      }>
-      {side ? (
-        <>
-          {/* "Você está aqui": um traço laranja da marca à esquerda do item ativo. */}
-          {isFocused ? <View style={[styles.sideMark, { backgroundColor: c.accent }]} /> : null}
-          <Icon size={size.icon} color={isFocused ? c.text : c.textMuted} strokeWidth={isFocused ? 2.3 : 1.9} />
-        </>
-      ) : (
-        <View style={[styles.indicator, { backgroundColor: isFocused ? c.accentSoft : 'transparent' }]}>
-          <Icon size={size.icon} color={isFocused ? c.text : color} strokeWidth={isFocused ? 2.4 : 2} />
-        </View>
-      )}
-      <Text
-        variant={side ? (isFocused ? 'bodyStrong' : 'body') : 'small'}
-        color={side && !isFocused ? c.textMuted : color}
-        numberOfLines={1}
-        maxFontSizeMultiplier={side ? 1.4 : 1.2}>
+      style={(s) => [
+        styles.sideTab,
+        { backgroundColor: isFocused ? c.surfaceMuted : isHovered(s) || s.pressed ? c.bg : 'transparent' },
+      ]}>
+      {/* "Você está aqui": um traço laranja da marca à esquerda do item ativo. */}
+      {isFocused ? <View style={[styles.sideMark, { backgroundColor: c.accent }]} /> : null}
+      <Icon size={size.icon} color={isFocused ? c.text : c.textMuted} strokeWidth={isFocused ? 2.3 : 1.9} />
+      <Text variant={isFocused ? 'bodyStrong' : 'body'} color={isFocused ? c.text : c.textMuted} numberOfLines={1} maxFontSizeMultiplier={1.4}>
         {label}
       </Text>
     </Pressable>
@@ -183,18 +150,6 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   slot: { flex: 1 },
   flex: { flex: 1 },
-  bar: { borderTopWidth: StyleSheet.hairlineWidth, alignItems: 'center' },
-  inner: { flexDirection: 'row', width: '100%', maxWidth: 640 },
-  tab: {
-    flex: 1,
-    minHeight: size.tabBarHeight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    paddingTop: space.sm,
-    paddingBottom: space.xs,
-  },
-  indicator: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   sidebar: {
     flexDirection: 'column',
     justifyContent: 'flex-start',

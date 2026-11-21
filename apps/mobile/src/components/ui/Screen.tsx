@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLayout } from '@/hooks/useLayout';
+import { useTabBarInset } from '@/hooks/useTabBarInset';
 import { useTheme } from '@/theme/ThemeProvider';
 import { gutter, size, space } from '@/theme/tokens';
 
@@ -41,6 +42,8 @@ export function Screen({
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { desktop } = useLayout();
+  // Nas abas do celular, a barra inferior flutua sobre o conteúdo: a rolagem termina acima dela.
+  const tabInset = useTabBarInset();
   const maxWidth = desktop && width === 'wide' ? size.maxWideWidth : size.maxContentWidth;
 
   const inner = [
@@ -57,13 +60,13 @@ export function Screen({
       {scroll ? (
         <ScrollView
           style={styles.flex}
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: footer ? space.xl : space['4xl'] }]}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: (footer ? space.xl : space['4xl']) + (footer ? 0 : tabInset) }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <View style={inner}>{children}</View>
         </ScrollView>
       ) : (
-        <View style={[styles.flex, styles.scrollContent]}>
+        <View style={[styles.flex, styles.scrollContent, !footer && { paddingBottom: tabInset }]}>
           <View style={[inner, styles.flex]}>{children}</View>
         </View>
       )}
@@ -72,7 +75,7 @@ export function Screen({
           style={[
             styles.footer,
             {
-              paddingBottom: Math.max(insets.bottom, space.lg),
+              paddingBottom: tabInset || Math.max(insets.bottom, space.lg),
               borderTopColor: c.border,
               backgroundColor: background ?? c.bg,
             },
