@@ -43,7 +43,7 @@ export function AuthField({ label, icon: Icon, error, valid = false, trailing, i
         style={[
           styles.box,
           glassy && !focused && !error
-            ? glassy.panel
+            ? glassy.field
             : { backgroundColor: c.surface, borderColor: border, boxShadow: focused || error ? `0px 0px 0px 4px ${ring}` : e.control },
         ]}>
         <Icon size={19} color={error ? c.danger : focused ? c.focus : c.textSubtle} strokeWidth={2} />

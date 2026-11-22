@@ -37,10 +37,10 @@ export function LoginStage({ mood, mascotSize, compact = false }: Props) {
         <Animated.View
           key={mood.line}
           entering={FadeIn.duration(200)}
-          style={[styles.bubble, { backgroundColor: c.surface, borderColor: c.border }, glassy?.panel]}
+          style={[styles.bubble, { backgroundColor: c.surface, borderColor: c.border }, glassy ? [glassy.clear, styles.clearBubble] : null]}
           accessibilityLiveRegion="polite"
           testID="login-mascot-line">
-          <View style={[styles.tail, { backgroundColor: c.surface, borderColor: glassy ? glassy.panel.borderColor : c.border }]} />
+          <View style={[styles.tail, { backgroundColor: glassy ? '#F9FAFB' : c.surface, borderColor: glassy ? glassy.clear.borderColor : c.border }]} />
           <Text variant={compact ? 'caption' : 'callout'}>{mood.line}</Text>
         </Animated.View>
       </View>
@@ -58,6 +58,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
   },
+  clearBubble: { backgroundColor: 'rgba(248, 249, 251, 0.9)' },
   tail: {
     position: 'absolute',
     left: -6,

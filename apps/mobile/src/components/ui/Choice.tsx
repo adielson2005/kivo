@@ -14,7 +14,7 @@ import Animated from 'react-native-reanimated';
 
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
-import { useGlass } from '@/theme/glass';
+import { type Glass, useGlass } from '@/theme/glass';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fontFamily, radius, size, space } from '@/theme/tokens';
 
@@ -148,7 +148,7 @@ type SegmentedProps<T extends string> = {
   label: string;
   /** md: ajustes e filtros. lg: escolha principal da tela (ex.: Entrar | Criar conta). */
   size?: 'md' | 'lg';
-  /** Vidro branco no claro (trilho afundado e lente branca), como na barra inferior. */
+  /** Vidro no claro, como no iPhone: trilho transparente, lente branca, e a opção vira branca sob o dedo. */
   glass?: boolean;
 };
 
@@ -167,7 +167,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
-      style={[styles.segmented, lg && styles.segmentedLg, g ? g.track : { backgroundColor: c.surfaceMuted }]}>
+      style={[styles.segmented, lg && styles.segmentedLg, g ? [g.clear, styles.lensEdge] : { backgroundColor: c.surfaceMuted }]}>
       <GlidePill
         glide={glide}
         style={[
@@ -182,6 +182,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
           label={o.label}
           active={o.value === value}
           large={lg}
+          glass={g}
           onLayout={(box) => glide.measure(o.value, box)}
           onPress={() => {
             if (o.value === value) return;
@@ -198,12 +199,14 @@ function Segment({
   label,
   active,
   large,
+  glass: gl,
   onPress,
   onLayout,
 }: {
   label: string;
   active: boolean;
   large: boolean;
+  glass?: Glass | null;
   onPress: () => void;
   onLayout: (box: LayoutRectangle) => void;
 }) {
@@ -217,7 +220,12 @@ function Segment({
       onPress={onPress}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
-      style={(s) => [styles.segment, large && styles.segmentLg, !active && isHovered(s) && { backgroundColor: c.surfacePressed }]}>
+      style={(s) => [
+        styles.segment,
+        large && styles.segmentLg,
+        !active && gl && (isHovered(s) || s.pressed) && [gl.clearActive, styles.lensEdge, styles.segmentLift],
+        !active && !gl && isHovered(s) && { backgroundColor: c.surfacePressed },
+      ]}>
       <Animated.View style={press.style}>
         <Text
           variant={large ? 'callout' : 'caption'}
@@ -368,6 +376,7 @@ const styles = StyleSheet.create({
   segmentLg: { minHeight: 40, borderRadius: radius.md - 3 },
   segmentPill: { borderRadius: radius.sm, borderWidth: 1 },
   segmentPillLg: { borderRadius: radius.md - 3, borderWidth: 0 },
+  segmentLift: { borderRadius: radius.md - 3 },
   lensEdge: { borderWidth: StyleSheet.hairlineWidth },
   segmentActive: { fontFamily: fontFamily.bold },
   filters: { flexDirection: 'row', gap: space.sm },

@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from '
 
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
+import type { Glass } from '@/theme/glass';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, size, space } from '@/theme/tokens';
 
@@ -26,6 +27,11 @@ type ButtonProps = {
   accessibilityHint?: string;
   testID?: string;
   style?: ViewStyle;
+  /**
+   * Vidro do iPhone (botões claros: outline e quiet): transparente, fica branco sob o dedo/mouse.
+   * Passe `useGlass()` — no escuro ele é `null` e o botão fica como sempre.
+   */
+  glass?: Glass | null;
 };
 
 /**
@@ -50,6 +56,7 @@ export function Button({
   accessibilityHint,
   testID,
   style,
+  glass,
 }: ButtonProps) {
   const { c, e, scheme } = useTheme();
 
@@ -93,6 +100,13 @@ export function Button({
           boxShadow: inactive || s.pressed ? undefined : palette.shadow,
           transform: [{ scale: s.pressed ? 0.98 : 1 }],
         },
+        glass && !inactive && (variant === 'outline' || variant === 'quiet')
+          ? s.pressed || isHovered(s)
+            ? [glass.clearActive, styles.glassEdge]
+            : variant === 'outline'
+              ? [glass.clear, styles.glassEdge]
+              : null
+          : null,
         style,
       ]}>
       {loading ? (
@@ -111,6 +125,7 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
+  glassEdge: { borderWidth: StyleSheet.hairlineWidth },
   base: {
     borderRadius: radius.md,
     borderWidth: 1,

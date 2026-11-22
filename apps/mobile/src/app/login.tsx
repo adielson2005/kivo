@@ -332,7 +332,7 @@ export default function LoginScreen() {
             {', inclusive sobre como meus dados são usados.'}
           </CheckRow>
           <Button label="Criar minha conta" loading={googleBusy} onPress={createWithGoogle} testID="google-create" />
-          <Button label="Cancelar" variant="outline" onPress={() => setGoogle(null)} />
+          <Button label="Cancelar" variant="outline" onPress={() => setGoogle(null)} glass={glassy} />
         </Sheet>
 
         <ResetSheet key={resetKey} visible={resetOpen} initialEmail={email} onClose={() => setResetOpen(false)} />
@@ -387,19 +387,6 @@ export default function LoginScreen() {
         </Text>
       </Animated.View>
 
-      {/* O que tem no app, em três blocos de vidro (o computador mostra a lista no painel ao lado). */}
-      {split || collapse ? null : (
-        <View style={styles.chips} accessibilityLabel="Aulas curtas, mini-jogos e o essencial grátis">
-          {chips.map((p) => (
-            <View key={p.label} style={[styles.chip, glassy ? glassy.panel : { backgroundColor: c.surface, borderColor: c.border }]}>
-              <p.icon size={18} color={c.accent} strokeWidth={2.3} />
-              <Text variant="small" color="textMuted" align="center" numberOfLines={1}>
-                {p.label}
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
 
       {sessionNotice ? (
         <View
@@ -561,6 +548,7 @@ export default function LoginScreen() {
             compact
             icon={ArrowRight}
             onPress={continueAsGuest}
+            glass={glassy}
             disabled={status !== 'idle'}
             style={styles.guest}
             block={false}
@@ -640,12 +628,6 @@ export default function LoginScreen() {
 }
 
 /** O que o app oferece, no painel da marca (computador). Fatos do produto, sem números que envelhecem. */
-const chips: { icon: LucideIcon; label: string }[] = [
-  { icon: BookOpen, label: 'Aulas curtas' },
-  { icon: Gamepad2, label: 'Mini-jogos' },
-  { icon: Gift, label: 'Essencial grátis' },
-];
-
 const perks: { icon: LucideIcon; label: string }[] = [
   { icon: BookOpen, label: 'Aulas de poucos minutos, no seu ritmo' },
   { icon: Gamepad2, label: 'Mini-jogos e desafios para praticar' },
@@ -742,16 +724,6 @@ const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: 400, gap: space.xl },
   card: { maxWidth: 460, borderWidth: 1, borderRadius: radius.xl, padding: space['3xl'] },
   split: { flexDirection: 'row' },
-  chips: { flexDirection: 'row', gap: space.sm, marginTop: -space.xs },
-  chip: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: space.xs,
-    paddingVertical: space.md,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
   perks: { gap: space.md, marginTop: space.lg },
   perk: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   perkIcon: {

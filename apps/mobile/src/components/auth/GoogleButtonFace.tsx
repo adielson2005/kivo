@@ -37,7 +37,7 @@ export function GoogleButtonFace({ label, busy = false, hovered = false, pressed
           opacity: disabled ? 0.45 : 1,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
-        glassy ? (hovered || pressed ? glassy.panelPressed : glassy.panel) : null,
+        glassy ? (hovered || pressed ? glassy.clearActive : glassy.clear) : null,
       ]}>
       <View style={styles.mark}>{busy ? <ActivityIndicator size="small" color={ink} /> : <GoogleMark size={19} />}</View>
       <Text variant="button" color={ink} numberOfLines={1}>

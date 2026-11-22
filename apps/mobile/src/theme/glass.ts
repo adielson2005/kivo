@@ -54,6 +54,34 @@ export const glass = {
     boxShadow: `${HIGHLIGHT}, inset 0px -1px 0px rgba(15, 23, 42, 0.03), 0px 1px 2px rgba(15, 23, 42, 0.06), 0px 4px 12px -4px rgba(15, 23, 42, 0.14)`,
     ...sheen('#FFFFFF', '#F4F5F8'),
   } as ViewStyle,
+  /**
+   * Vidro transparente, como os botões do iPhone: deixa ver o fundo, com um leve tom frio,
+   * borda fina e o reflexo (brilho) na metade de cima. Ao passar o dedo/mouse vira `clearActive`.
+   */
+  clear: {
+    backgroundColor: 'rgba(15, 23, 42, 0.035)',
+    borderColor: 'rgba(15, 23, 42, 0.08)',
+    boxShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.9), inset 0px -1px 0px rgba(15, 23, 42, 0.03)',
+    ...(web
+      ? ({
+          backdropFilter: 'blur(16px) saturate(180%)',
+          backgroundImage: 'linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0) 100%)',
+        } as ViewStyle)
+      : null),
+  } as ViewStyle,
+  /** O vidro transparente sob o dedo/mouse: fica branco e sobe um pouco. */
+  clearActive: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(15, 23, 42, 0.08)',
+    boxShadow: `${HIGHLIGHT}, 0px 1px 2px rgba(15, 23, 42, 0.05), 0px 6px 16px -6px rgba(15, 23, 42, 0.16)`,
+    ...(web ? ({ backgroundImage: 'none' } as ViewStyle) : null),
+  } as ViewStyle,
+  /** Campo de texto: branco puro, borda nítida e sombra curta (sem degradê). */
+  field: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(15, 23, 42, 0.11)',
+    boxShadow: '0px 1px 2px rgba(15, 23, 42, 0.05), 0px 4px 12px -6px rgba(15, 23, 42, 0.10)',
+  } as ViewStyle,
   /** Brilho de vidro para o botão laranja (somado à sombra dele). */
   accentGloss: 'inset 0px 1px 0px rgba(255, 255, 255, 0.38), inset 0px -2px 0px rgba(154, 58, 11, 0.12)',
 } as const;
