@@ -6,6 +6,8 @@ import { useProgress } from '@/store/progress';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 
 import PlansScreen from '@/app/plans';
+import { billing } from '@/services/billing';
+import { setPaidPlansOpen } from '@/services/config';
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
 
@@ -26,7 +28,28 @@ const wrap = (ui: ReactNode) => render(<ThemeProvider>{ui}</ThemeProvider>);
 
 beforeEach(() => {
   useProfile.setState({ ageGroup: 'adults' });
+  // Os testes de compra rodam com os planos pagos abertos; o estado fechado tem o próprio bloco.
+  setPaidPlansOpen(true);
   jest.clearAllMocks();
+});
+
+afterAll(() => setPaidPlansOpen(false));
+
+describe('Planos pagos fechados (padrão por enquanto)', () => {
+  beforeEach(() => setPaidPlansOpen(false));
+
+  it('mostra só o plano Free, sem botão de assinar', async () => {
+    await wrap(<PlansScreen />);
+    expect(screen.getByTestId('plan-card-free')).toBeTruthy();
+    for (const id of ['pro', 'high', 'max']) expect(screen.queryByTestId(`plan-card-${id}`)).toBeNull();
+    expect(screen.queryByTestId(/^plan-cta-/)).toBeNull();
+    expect(screen.getByTestId('plans-locked')).toBeTruthy();
+  });
+
+  it('o serviço não abre checkout com os planos fechados', async () => {
+    const out = await billing.checkout('pro-anual');
+    expect(out.ok).toBe(false);
+  });
 });
 
 describe('Tela de planos', () => {

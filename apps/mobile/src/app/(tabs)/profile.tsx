@@ -22,6 +22,7 @@ import { achievements } from '@/domain/achievements';
 import { ageGroups } from '@/domain/profile';
 import { useStats } from '@/hooks/useTrack';
 import { auth } from '@/services/auth';
+import { paidPlansOpen } from '@/services/config';
 import { flush } from '@/services/sync';
 import { useLibrary } from '@/store/library';
 import { type TermLanguage, type ThemePreference, usePreferences } from '@/store/preferences';
@@ -418,7 +419,7 @@ export default function ProfileScreen() {
                   subtitle="Todo o conhecimento fundamental é gratuito, para sempre."
                   meta={
                     <Text variant="caption" color="primary">
-                      Comparar planos e gerenciar assinatura
+                      {paidPlansOpen() ? 'Comparar planos e gerenciar assinatura' : 'Ver detalhes do plano'}
                     </Text>
                   }
                   onPress={() => router.push('/plans')}

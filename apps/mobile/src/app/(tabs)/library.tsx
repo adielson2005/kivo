@@ -13,6 +13,7 @@ import { Text } from '@/components/ui/Text';
 import { gameById, type GameId } from '@/content/games';
 import { type Content, useContent } from '@/content/live';
 import type { Activity } from '@/domain/activity';
+import { paidPlansOpen } from '@/services/config';
 import { useLibrary } from '@/store/library';
 import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -231,8 +232,12 @@ export default function LibraryScreen() {
           <Empty
             icon={CloudOff}
             title="Estudar sem internet"
-            body="Downloads para estudar offline fazem parte do plano Pro. Todo o conteúdo continua disponível online, de graça, no plano Free."
-            action={{ label: 'Comparar planos', onPress: () => router.push('/plans') }}
+            body={
+              paidPlansOpen()
+                ? 'Downloads para estudar offline fazem parte do plano Pro. Todo o conteúdo continua disponível online, de graça, no plano Free.'
+                : 'Downloads para estudar offline ainda não estão disponíveis. Todo o conteúdo continua online, de graça, no plano Free.'
+            }
+            action={{ label: paidPlansOpen() ? 'Comparar planos' : 'Ver meu plano', onPress: () => router.push('/plans') }}
           />
           <View style={[styles.plan, { borderColor: c.border }]}>
             <Text variant="eyebrow" color="textMuted">

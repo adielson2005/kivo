@@ -15,6 +15,7 @@ import { TabBarInsetContext } from '@/hooks/useTabBarInset';
 import { useStats } from '@/hooks/useTrack';
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
+import { paidPlansOpen } from '@/services/config';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, size, space } from '@/theme/tokens';
 
@@ -109,7 +110,7 @@ function Sidebar({ children, style, ...props }: TabListProps) {
           style={(s) => [styles.planLink, (isHovered(s) || s.pressed) && { backgroundColor: c.surfaceMuted }]}>
           <Crown size={16} color={c.textMuted} />
           <Text variant="caption" color="textMuted" style={styles.flex}>
-            Plano Free · ver planos
+            {paidPlansOpen() ? 'Plano Free · ver planos' : 'Plano Free'}
           </Text>
           <ChevronRight size={16} color={c.textSubtle} />
         </Pressable>

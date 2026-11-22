@@ -30,6 +30,7 @@ import {
   SCHOOL_SEAT_MONTHLY_CENTS,
 } from '@/content/plans';
 import { useLayout } from '@/hooks/useLayout';
+import { paidPlansOpen } from '@/services/config';
 import { billing as api, formatDate, METHOD_LABEL, type MyPlan, type Offer, type Offers, type PaidPlanId } from '@/services/billing';
 import { useProfile } from '@/store/profile';
 import { isRemoteAccount, useSession } from '@/store/session';
@@ -110,6 +111,73 @@ export default function PlansScreen() {
     if (r.ok) setInvite(r.value);
     else setNotice(r.message);
   };
+
+  // Planos pagos fechados por enquanto: só o Free, sem nenhum caminho até o pagamento.
+  if (!paidPlansOpen()) {
+    const subscriptions = mine?.subscriptions ?? [];
+    return (
+      <Screen testID="plans" width="wide" gap={space['3xl']} topBar={<TopBar title="Planos" fallbackHref="/profile" width="wide" />}>
+        {payment ? <PaymentBanner state={payment} /> : null}
+
+        <View style={[styles.freeOnly, desktop && styles.freeOnlyWide]}>
+          <View style={styles.introText}>
+            <Text variant="title" accessibilityRole="header">
+              Seu plano
+            </Text>
+            <Text variant="callout" color="textMuted">
+              Por enquanto, o Kivo Lab tem só o plano Free, e ele já traz todo o conhecimento fundamental: sem cartão e sem prazo.
+            </Text>
+          </View>
+
+          <PlanCard plan={planById('free')} billing="monthly" current onChoose={() => undefined} />
+
+          <View style={[styles.notice, { backgroundColor: c.surfaceMuted }]} testID="plans-locked">
+            <Lock size={20} color={c.textMuted} />
+            <Text variant="callout" color="textMuted" style={styles.flex}>
+              Os planos pagos estão fechados por enquanto. Nada muda no que você já tem: progresso, XP e certificados continuam seus.
+            </Text>
+          </View>
+
+          {subscriptions.length ? (
+            <Section title="Sua assinatura">
+              <ListGroup>
+                {subscriptions.map((s) => (
+                  <ListRow
+                    key={s.id}
+                    title={`${s.plan_name} · ${s.mode === 'recurring' ? 'mensal no cartão' : 'pré-pago'}`}
+                    subtitle={s.renews ? `Renova em ${formatDate(s.current_period_end)}. Cancele quando quiser.` : `Vale até ${formatDate(s.current_period_end)}.`}
+                    trailing={s.renews ? <Button label="Cancelar" variant="quiet" compact block={false} onPress={() => setCancelId(s.id)} /> : undefined}
+                  />
+                ))}
+              </ListGroup>
+            </Section>
+          ) : null}
+
+          <Section title="O que nunca é pago">
+            <View style={styles.never}>
+              {alwaysFree.map((item) => (
+                <View key={item} style={styles.neverRow}>
+                  <ShieldCheck size={20} color={c.success} />
+                  <Text variant="callout" style={styles.flex}>
+                    {item}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </Section>
+        </View>
+
+        <CancelSheet
+          id={cancelId}
+          onClose={() => setCancelId(null)}
+          onDone={async () => {
+            setCancelId(null);
+            await refresh();
+          }}
+        />
+      </Screen>
+    );
+  }
 
   return (
     <Screen testID="plans" width="wide" gap={space['3xl']} topBar={<TopBar title="Planos" fallbackHref="/profile" width="wide" />}>
@@ -781,6 +849,8 @@ const styles = StyleSheet.create({
   intro: { gap: space.lg },
   introRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space['3xl'] },
   introText: { gap: space.sm },
+  freeOnly: { gap: space['2xl'], width: '100%' },
+  freeOnlyWide: { maxWidth: 560, alignSelf: 'center' },
   billingDesktop: { width: 340 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   cardWrap: { flexGrow: 1, minWidth: 0 },

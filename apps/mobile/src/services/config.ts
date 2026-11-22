@@ -38,6 +38,19 @@ export const googleWebClientId = () => googleClientId;
 /** O botão do Google só aparece com a API e o ID do cliente configurados. */
 export const googleSignInEnabled = () => baseUrl !== null && googleClientId !== null;
 
+/**
+ * Planos pagos à venda? Fechados por enquanto: a tela de planos mostra só o Free e o app não
+ * abre o checkout do Mercado Pago. Para abrir, defina EXPO_PUBLIC_PAID_PLANS=on no build.
+ */
+let paidPlans = process.env.EXPO_PUBLIC_PAID_PLANS?.trim() === 'on';
+
+export const paidPlansOpen = () => paidPlans;
+
+/** Só para testes. */
+export function setPaidPlansOpen(open: boolean) {
+  paidPlans = open;
+}
+
 /** Só para testes. */
 export function setGoogleWebClientId(id: string | null) {
   googleClientId = id;

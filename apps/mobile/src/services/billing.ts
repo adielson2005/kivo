@@ -10,7 +10,7 @@
 import { isRemoteAccount, useSession } from '@/store/session';
 
 import { ApiError, authed, messageOf, request } from './api';
-import { apiEnabled } from './config';
+import { apiEnabled, paidPlansOpen } from './config';
 
 export type OfferKind = 'subscription' | 'payment';
 export type PayMethod = 'card' | 'pix' | 'boleto';
@@ -79,8 +79,10 @@ export const billing = {
   },
 
   /** Endereço do checkout do Mercado Pago para a oferta escolhida. */
-  checkout: (offerId: string) =>
-    attempt(async () => (await authed<{ url: string }>('/api/v1/billing/checkout', { method: 'POST', body: { offer_id: offerId } })).url),
+  checkout: (offerId: string): Promise<Result<string>> =>
+    paidPlansOpen()
+      ? attempt(async () => (await authed<{ url: string }>('/api/v1/billing/checkout', { method: 'POST', body: { offer_id: offerId } })).url)
+      : Promise.resolve({ ok: false, message: 'Os planos pagos estão fechados por enquanto.' }),
 
   checkoutStatus: (id: string) => attempt(() => authed<{ id: string; status: string }>(`/api/v1/billing/checkout/${encodeURIComponent(id)}`)),
 
