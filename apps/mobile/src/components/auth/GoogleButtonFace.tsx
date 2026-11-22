@@ -1,6 +1,7 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
+import { useGlass } from '@/theme/glass';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, size, space } from '@/theme/tokens';
 
@@ -23,7 +24,8 @@ export function GoogleButtonFace({ label, busy = false, hovered = false, pressed
   const { c, e, scheme } = useTheme();
   const dark = scheme === 'dark';
   const ink = dark ? '#E3E3E3' : c.text;
-  const bg = dark ? (hovered || pressed ? '#1F1F21' : '#131314') : hovered || pressed ? c.bg : c.surface;
+  const glassy = useGlass();
+  const bg = dark ? (hovered || pressed ? '#1F1F21' : '#131314') : hovered || pressed ? c.surfaceMuted : c.surface;
   return (
     <View
       style={[
@@ -35,6 +37,7 @@ export function GoogleButtonFace({ label, busy = false, hovered = false, pressed
           opacity: disabled ? 0.45 : 1,
           transform: [{ scale: pressed ? 0.98 : 1 }],
         },
+        glassy ? (hovered || pressed ? glassy.panelPressed : glassy.panel) : null,
       ]}>
       <View style={styles.mark}>{busy ? <ActivityIndicator size="small" color={ink} /> : <GoogleMark size={19} />}</View>
       <Text variant="button" color={ink} numberOfLines={1}>

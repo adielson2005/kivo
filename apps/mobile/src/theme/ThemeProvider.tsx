@@ -13,7 +13,6 @@ import {
   elevation,
   type ThemeColors,
   uiTone,
-  warmLight,
 } from './tokens';
 
 export type Theme = {
@@ -60,15 +59,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       {children}
     </ThemeContext>
   );
-}
-
-/**
- * Mantém o visual marfim anterior no claro (só o login usa, por enquanto). No escuro, nada muda.
- */
-export function WarmTheme({ children }: { children: ReactNode }) {
-  const theme = useTheme();
-  const value = useMemo<Theme>(() => (theme.scheme === 'light' ? { ...theme, c: warmLight } : theme), [theme]);
-  return <ThemeContext value={value}>{children}</ThemeContext>;
 }
 
 export function useTheme(): Theme {

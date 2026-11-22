@@ -5,6 +5,7 @@ import { Mascot } from '@/components/mascot/Mascot';
 import { MASCOT_RATIO } from '@/components/mascot/mascotSvg';
 import { Text } from '@/components/ui/Text';
 import type { LoginMood } from '@/domain/loginMascot';
+import { useGlass } from '@/theme/glass';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
@@ -23,6 +24,7 @@ type Props = {
  */
 export function LoginStage({ mood, mascotSize, compact = false }: Props) {
   const { c } = useTheme();
+  const glassy = useGlass();
   const m = mascotSize;
   return (
     <View style={styles.row}>
@@ -35,10 +37,10 @@ export function LoginStage({ mood, mascotSize, compact = false }: Props) {
         <Animated.View
           key={mood.line}
           entering={FadeIn.duration(200)}
-          style={[styles.bubble, { backgroundColor: c.surface, borderColor: c.border }]}
+          style={[styles.bubble, { backgroundColor: c.surface, borderColor: c.border }, glassy?.panel]}
           accessibilityLiveRegion="polite"
           testID="login-mascot-line">
-          <View style={[styles.tail, { backgroundColor: c.surface, borderColor: c.border }]} />
+          <View style={[styles.tail, { backgroundColor: c.surface, borderColor: glassy ? glassy.panel.borderColor : c.border }]} />
           <Text variant={compact ? 'caption' : 'callout'}>{mood.line}</Text>
         </Animated.View>
       </View>

@@ -14,6 +14,7 @@ import Animated from 'react-native-reanimated';
 
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
+import { useGlass } from '@/theme/glass';
 import { useTheme } from '@/theme/ThemeProvider';
 import { fontFamily, radius, size, space } from '@/theme/tokens';
 
@@ -147,14 +148,18 @@ type SegmentedProps<T extends string> = {
   label: string;
   /** md: ajustes e filtros. lg: escolha principal da tela (ex.: Entrar | Criar conta). */
   size?: 'md' | 'lg';
+  /** Vidro branco no claro (trilho afundado e lente branca), como na barra inferior. */
+  glass?: boolean;
 };
 
 /**
  * Controle segmentado no estilo do iOS: a opção escolhida é uma pílula clara que desliza com
  * mola (a mesma animação da barra inferior) e o texto encolhe de leve ao tocar.
  */
-export function Segmented<T extends string>({ options, value, onChange, label, size: sz = 'md' }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ options, value, onChange, label, size: sz = 'md', glass: useGlassLook = false }: SegmentedProps<T>) {
   const { c, e, scheme } = useTheme();
+  const glassy = useGlass();
+  const g = useGlassLook ? glassy : null;
   // Opções largas: achata pouco e quase não estica, para a pílula não passar da borda.
   const glide = useGlideTo(value, { depth: 0.08, stretch: 0.15 });
   const lg = sz === 'lg';
@@ -162,13 +167,13 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
-      style={[styles.segmented, lg && styles.segmentedLg, { backgroundColor: c.surfaceMuted }]}>
+      style={[styles.segmented, lg && styles.segmentedLg, g ? g.track : { backgroundColor: c.surfaceMuted }]}>
       <GlidePill
         glide={glide}
         style={[
           styles.segmentPill,
           lg && styles.segmentPillLg,
-          { backgroundColor: scheme === 'dark' ? c.surfacePressed : c.surface, borderColor: c.border, boxShadow: e.card },
+          g ? [g.lens, styles.lensEdge] : { backgroundColor: scheme === 'dark' ? c.surfacePressed : c.surface, borderColor: c.border, boxShadow: e.card },
         ]}
       />
       {options.map((o) => (
@@ -363,6 +368,7 @@ const styles = StyleSheet.create({
   segmentLg: { minHeight: 40, borderRadius: radius.md - 3 },
   segmentPill: { borderRadius: radius.sm, borderWidth: 1 },
   segmentPillLg: { borderRadius: radius.md - 3, borderWidth: 0 },
+  lensEdge: { borderWidth: StyleSheet.hairlineWidth },
   segmentActive: { fontFamily: fontFamily.bold },
   filters: { flexDirection: 'row', gap: space.sm },
   filtersWrap: { flexWrap: 'wrap' },

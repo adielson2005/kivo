@@ -4,6 +4,7 @@ import { Platform, StyleSheet, TextInput, type TextInputInstance, type TextInput
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { Text } from '@/components/ui/Text';
+import { useGlass } from '@/theme/glass';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, size, space, typography } from '@/theme/tokens';
 
@@ -25,6 +26,7 @@ type Props = TextInputProps & {
  */
 export function AuthField({ label, icon: Icon, error, valid = false, trailing, inputRef, onFocus, onBlur, style, ...props }: Props) {
   const { c, e, scheme } = useTheme();
+  const glassy = useGlass();
   const [focused, setFocused] = useState(false);
   const ok = valid && !error;
   const border = error ? c.danger : focused ? c.focus : c.borderStrong;
@@ -40,11 +42,9 @@ export function AuthField({ label, icon: Icon, error, valid = false, trailing, i
       <View
         style={[
           styles.box,
-          {
-            backgroundColor: c.surface,
-            borderColor: border,
-            boxShadow: focused || error ? `0px 0px 0px 4px ${ring}` : e.control,
-          },
+          glassy && !focused && !error
+            ? glassy.panel
+            : { backgroundColor: c.surface, borderColor: border, boxShadow: focused || error ? `0px 0px 0px 4px ${ring}` : e.control },
         ]}>
         <Icon size={19} color={error ? c.danger : focused ? c.focus : c.textSubtle} strokeWidth={2} />
         <TextInput

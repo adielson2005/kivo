@@ -116,57 +116,6 @@ const light = {
 export type ThemeColors = { [K in keyof typeof light]: string };
 
 /**
- * Tema claro anterior (marfim). Fica só no login, que ainda usa esse visual.
- */
-export const warmLight: ThemeColors = {
-  bg: palette.ivory100,
-  surface: palette.white,
-  surfaceMuted: palette.ivory200,
-  surfacePressed: palette.ivory300,
-  hero: palette.navy900,
-  heroRaised: palette.navy800,
-  onHero: palette.ivory100,
-  onHeroMuted: '#AEB6CC',
-  border: palette.ivory300,
-  borderStrong: palette.ivory400,
-  text: palette.graphite900,
-  textMuted: palette.graphite500,
-  textSubtle: palette.graphite400,
-  textInverse: palette.ivory100,
-  primary: palette.blue600,
-  primarySoft: palette.blue100,
-  onPrimary: palette.white,
-  accent: palette.orange500,
-  accentPressed: palette.orange600,
-  accentSoft: palette.orange100,
-  onAccent: palette.navy900,
-  brandInk: palette.navy900,
-  success: palette.teal700,
-  successFill: palette.teal500,
-  successSoft: palette.teal100,
-  danger: palette.red600,
-  dangerSoft: palette.red100,
-  warning: palette.amber700,
-  warningSoft: palette.amber100,
-  track: palette.ivory300,
-  scrim: 'rgba(6, 12, 34, 0.48)',
-  tabBar: palette.white,
-  bgSubtle: palette.ivory50,
-  focus: palette.blue500,
-  codeBg: palette.navy900,
-  codeText: '#E6E9F2',
-  codeLineNo: '#5D6A8F',
-  codeKeyword: '#FF9457',
-  codeString: '#3DD2BC',
-  codeNumber: '#F5C35B',
-  codeComment: '#7C88AD',
-  codeFn: '#7FA2FF',
-  codeLineHighlight: 'rgba(127, 162, 255, 0.14)',
-  codeLineError: 'rgba(255, 138, 142, 0.18)',
-  codeLineOk: 'rgba(61, 210, 188, 0.16)',
-};
-
-/**
  * Modo escuro no estilo do Instagram: preto puro, cinzas neutros (sem azulado), texto quase
  * branco, divisórias discretas e o azul #0095F6 nos links. O laranja da marca fica nas ações
  * principais.
