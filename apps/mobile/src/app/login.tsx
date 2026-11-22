@@ -45,7 +45,7 @@ import { auth } from '@/services/auth';
 import { apiEnabled, googleSignInEnabled } from '@/services/config';
 import { useProfile } from '@/store/profile';
 import { type Session, useSession } from '@/store/session';
-import { useTheme } from '@/theme/ThemeProvider';
+import { useTheme, WarmTheme } from '@/theme/ThemeProvider';
 import { gutter, radius, space } from '@/theme/tokens';
 
 /** Tempo da comemoração do mascote antes de entrar no app. */
@@ -62,7 +62,16 @@ const ease = { duration: 260, easing: Easing.out(Easing.cubic) };
  * anota o e-mail, tampa os olhos na senha (e espia, com alerta, se ela ficar visível),
  * ajuda no erro e comemora.
  */
-export default function LoginScreen() {
+// O login fica com o visual marfim anterior; o resto do app passou para o branco.
+export default function LoginRoute() {
+  return (
+    <WarmTheme>
+      <LoginScreen />
+    </WarmTheme>
+  );
+}
+
+function LoginScreen() {
   const router = useRouter();
   const { c, e, reduceMotion } = useTheme();
   const insets = useSafeAreaInsets();

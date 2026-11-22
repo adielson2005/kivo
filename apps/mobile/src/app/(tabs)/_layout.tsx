@@ -159,7 +159,7 @@ function SideTab({ icon: Icon, label, focused, onPress, onLayout, ...props }: Si
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: focused }}
-      style={(s) => [styles.sideTab, !focused && (isHovered(s) || s.pressed) && { backgroundColor: c.bg }]}>
+      style={(s) => [styles.sideTab, !focused && (isHovered(s) || s.pressed) && { backgroundColor: c.bgSubtle }]}>
       <Animated.View style={[styles.sideRow, press.style]}>
         <Icon size={size.icon} color={focused ? c.text : c.textMuted} strokeWidth={focused ? 2.3 : 1.9} />
         <Text variant={focused ? 'bodyStrong' : 'body'} color={focused ? c.text : c.textMuted} numberOfLines={1} maxFontSizeMultiplier={1.4}>

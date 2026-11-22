@@ -21,6 +21,8 @@ type ButtonProps = {
   loading?: boolean;
   /** Ocupa a largura disponível (padrão: true). */
   block?: boolean;
+  /** Nome lido pelo leitor de tela, quando o rótulo visível é curto demais (padrão: o rótulo). */
+  accessibilityLabel?: string;
   accessibilityHint?: string;
   testID?: string;
   style?: ViewStyle;
@@ -44,6 +46,7 @@ export function Button({
   disabled = false,
   loading = false,
   block = true,
+  accessibilityLabel,
   accessibilityHint,
   testID,
   style,
@@ -70,7 +73,7 @@ export function Button({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}

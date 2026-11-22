@@ -14,7 +14,7 @@ type Props = {
 };
 
 /**
- * A imagem da pessoa: a foto do perfil, ou a inicial do nome num quadrado marinho. Crianças
+ * A imagem da pessoa: a foto do perfil, ou a inicial do nome num círculo marinho. Crianças
  * usam o mascote (sem foto, por segurança).
  */
 export function Avatar({ size = 72, photo, testID }: Props) {
@@ -23,7 +23,7 @@ export function Avatar({ size = 72, photo, testID }: Props) {
   const saved = useProfile((s) => s.avatar);
   const kid = useProfile((s) => s.ageGroup === 'kids');
   const image = photo === undefined ? saved : photo;
-  const radius = Math.round(size * 0.24);
+  const radius = size / 2;
 
   if (kid) return <MascotHead size={size} face="happy" label="Seu avatar: o mascote da Kivo Lab" />;
   if (image) {

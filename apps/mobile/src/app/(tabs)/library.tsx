@@ -23,10 +23,10 @@ type Tab = 'saved' | 'favorites' | 'history' | 'downloads';
 function Empty({ icon: Icon, title, body, action }: { icon: LucideIcon; title: string; body: string; action?: { label: string; onPress: () => void } }) {
   const { c } = useTheme();
   return (
-    <View style={[styles.empty, { backgroundColor: c.surfaceMuted }]}>
+    <View style={[styles.empty, { backgroundColor: c.bgSubtle, borderColor: c.border }]}>
       <View style={styles.emptyArt}>
         <MascotHead size={68} face="curious" />
-        <View style={[styles.emptyBadge, { backgroundColor: c.surface, borderColor: c.surfaceMuted }]}>
+        <View style={[styles.emptyBadge, { backgroundColor: c.surface, borderColor: c.bgSubtle }]}>
           <Icon size={14} color={c.textMuted} />
         </View>
       </View>
@@ -36,7 +36,11 @@ function Empty({ icon: Icon, title, body, action }: { icon: LucideIcon; title: s
       <Text variant="callout" color="textMuted" align="center">
         {body}
       </Text>
-      {action ? <Button label={action.label} variant="outline" compact block={false} onPress={action.onPress} /> : null}
+      {action ? (
+        <View style={styles.emptyAction}>
+          <Button label={action.label} variant="outline" compact block={false} onPress={action.onPress} />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -248,7 +252,8 @@ export default function LibraryScreen() {
 
 const styles = StyleSheet.create({
   head: { gap: space.xs },
-  empty: { borderRadius: radius.lg, padding: space['2xl'], gap: space.sm, alignItems: 'center' },
+  empty: { borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', paddingVertical: space['3xl'], paddingHorizontal: space['2xl'], gap: space.sm, alignItems: 'center' },
+  emptyAction: { alignSelf: 'center', marginTop: space.sm },
   emptyArt: { marginBottom: space.xs },
   emptyBadge: {
     position: 'absolute',

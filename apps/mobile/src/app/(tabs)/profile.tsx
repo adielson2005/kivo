@@ -147,7 +147,7 @@ export default function ProfileScreen() {
             {/* Identidade */}
             <View style={styles.identityBlock}>
               <View style={styles.identity}>
-                <Avatar size={76} testID="profile-avatar" />
+                <Avatar size={64} testID="profile-avatar" />
                 <View style={styles.flex}>
                   <Text variant="title" accessibilityRole="header" numberOfLines={1}>
                     {profile.nickname || 'Seu perfil'}
@@ -161,20 +161,23 @@ export default function ProfileScreen() {
                     {age ? `${age.label} · ` : ''}Plano Free
                   </Text>
                 </View>
+                <Button
+                  label="Editar"
+                  accessibilityLabel="Editar perfil"
+                  variant="outline"
+                  compact
+                  block={false}
+                  leadingIcon={PenLine}
+                  onPress={() => router.push('/profile-edit')}
+                  testID="profile-edit-open"
+                  style={styles.editButton}
+                />
               </View>
               {profile.bio && !kids ? (
                 <Text variant="body" testID="profile-bio">
                   {profile.bio}
                 </Text>
               ) : null}
-              <Button
-                label="Editar perfil"
-                variant="outline"
-                compact
-                leadingIcon={PenLine}
-                onPress={() => router.push('/profile-edit')}
-                testID="profile-edit-open"
-              />
             </View>
 
             {/* Nível */}
@@ -539,6 +542,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   identityBlock: { gap: space.lg },
   identity: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  editButton: { alignSelf: 'center' },
   level: { borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   levelHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   levelRight: { alignItems: 'flex-end', flexShrink: 1 },

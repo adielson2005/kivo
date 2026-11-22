@@ -212,7 +212,7 @@ function Segment({
       onPress={onPress}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
-      style={(s) => [styles.segment, large && styles.segmentLg, !active && isHovered(s) && { backgroundColor: c.bg }]}>
+      style={(s) => [styles.segment, large && styles.segmentLg, !active && isHovered(s) && { backgroundColor: c.surfacePressed }]}>
       <Animated.View style={press.style}>
         <Text
           variant={large ? 'callout' : 'caption'}

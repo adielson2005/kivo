@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowRight, Flame, Target } from 'lucide-react-native';
+import { ArrowRight, ChevronRight, Flame, Target } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Badge } from '@/components/art/Badge';
@@ -85,7 +85,7 @@ export default function HomeScreen() {
                     {track.next.title}
                   </Text>
                   <Text variant="callout" color={c.onHeroMuted}>
-                    {track.stage.title} · {kindLabel[track.next.kind]} · {track.next.minutes} min
+                    {track.stage.title} · {kindLabel[track.next.kind]}
                   </Text>
                 </>
               ) : (
@@ -117,10 +117,19 @@ export default function HomeScreen() {
               ) : (
                 <Button label="Ver o mapa da trilha" icon={ArrowRight} onPress={() => router.push({ pathname: '/roadmap/[id]', params: { id: track.roadmap.id } })} />
               )}
-              <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/roadmap/[id]', params: { id: track.roadmap.id } })} hitSlop={8}>
-                <Text variant="caption" color={c.onHeroMuted} align="center">
-                  {track.roadmap.title} · {track.progress.done}/{track.progress.total} etapas · ver mapa
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel={`${track.roadmap.title}: ${track.progress.done} de ${track.progress.total} etapas. Ver mapa`}
+                onPress={() => router.push({ pathname: '/roadmap/[id]', params: { id: track.roadmap.id } })}
+                hitSlop={8}
+                style={({ pressed }) => [styles.heroFoot, { borderTopColor: 'rgba(255,255,255,0.12)' }, pressed && { opacity: 0.7 }]}>
+                <Text variant="caption" color={c.onHeroMuted} numberOfLines={1} style={styles.flex}>
+                  {track.roadmap.title} · {track.progress.done}/{track.progress.total}
                 </Text>
+                <Text variant="caption" color={c.onHero}>
+                  Ver mapa
+                </Text>
+                <ChevronRight size={16} color={c.onHero} />
               </Pressable>
             </View>
 
@@ -211,7 +220,8 @@ const styles = StyleSheet.create({
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 20 },
   path: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm },
   pathItem: { flexDirection: 'row', alignItems: 'center', flex: 1 },
-  pathFirst: { flex: 0 },
+  pathFirst: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
+  heroFoot: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingTop: space.md, marginTop: space.xs, borderTopWidth: StyleSheet.hairlineWidth },
   heroTitleCompact: { fontSize: 22, lineHeight: 28 },
   pathLine: { height: 3, flex: 1, borderRadius: 2, marginHorizontal: 4 },
   pathDot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2.5, borderColor: 'transparent' },
