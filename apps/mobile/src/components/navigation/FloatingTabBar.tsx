@@ -11,7 +11,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 /**
  * Barra inferior flutuante (celular e tablet), no estilo do iPhone: uma pílula de vidro escuro
- * (ou claro, no tema claro) solta da borda, só com ícones. A aba ativa ganha uma pílula mais
+ * (ou vidro branco, no tema claro) solta da borda, só com ícones. A aba ativa ganha uma pílula mais
  * clara que desliza até ela com mola e "estica" no caminho; o ícone encolhe ao tocar e dá um
  * pulinho ao ser escolhido. Com "reduzir movimento", tudo muda sem animação.
  */
@@ -34,16 +34,30 @@ export function useBarInset() {
 /** As abas são filhas do TabList (expo-router/ui): a pílula chega a elas por contexto. */
 export const GlideContext = createContext<Glide | null>(null);
 
+/**
+ * Claro: vidro branco, quase opaco (combina com o fundo branco). O "vidro" vem do brilho na
+ * borda de cima, do degradê suave e da sombra — não da transparência. A pílula ativa é uma
+ * lente clara com o mesmo brilho. Escuro: vidro escuro translúcido.
+ */
 function usePalette() {
   const { scheme, c } = useTheme();
   const dark = scheme === 'dark';
   return {
-    bar: dark ? 'rgba(22,23,26,0.86)' : 'rgba(255,255,255,0.84)',
-    edge: dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.08)',
-    pill: dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.065)',
+    dark,
+    bar: dark ? 'rgba(22,23,26,0.86)' : 'rgba(255,255,255,0.96)',
+    barSheen: 'linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(248,249,251,0.97) 100%)',
+    edge: dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.07)',
+    pill: dark ? 'rgba(255,255,255,0.16)' : '#EEF0F4',
+    pillSheen: 'linear-gradient(180deg, #F6F7F9 0%, #E9ECF1 100%)',
+    pillEdge: dark ? 'transparent' : 'rgba(15,23,42,0.05)',
+    pillShadow: dark
+      ? undefined
+      : 'inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(15,23,42,0.04), 0 1px 3px rgba(15,23,42,0.08)',
     active: c.text,
     idle: dark ? 'rgba(255,255,255,0.92)' : c.text,
-    shadow: dark ? '0 10px 30px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.06) inset' : '0 10px 30px rgba(20,24,40,0.16), 0 2px 6px rgba(20,24,40,0.06)',
+    shadow: dark
+      ? '0 10px 30px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.06) inset'
+      : 'inset 0 1px 0 rgba(255,255,255,1), 0 12px 32px rgba(20,24,40,0.12), 0 2px 8px rgba(20,24,40,0.06)',
   };
 }
 
@@ -61,9 +75,18 @@ export function FloatingTabBar({ children, style, ...props }: ViewProps & { chil
         style={[
           styles.bar,
           { backgroundColor: p.bar, borderColor: p.edge, boxShadow: p.shadow },
-          Platform.OS === 'web' ? ({ backdropFilter: 'blur(22px) saturate(180%)' } as object) : null,
+          Platform.OS === 'web'
+            ? ({ backdropFilter: 'blur(24px) saturate(180%)', ...(p.dark ? null : { backgroundImage: p.barSheen }) } as object)
+            : null,
         ]}>
-        <GlidePill glide={glide} style={[styles.pill, { backgroundColor: p.pill }]} />
+        <GlidePill
+          glide={glide}
+          style={[
+            styles.pill,
+            { backgroundColor: p.pill, borderColor: p.pillEdge, boxShadow: p.pillShadow },
+            Platform.OS === 'web' && !p.dark ? ({ backgroundImage: p.pillSheen } as object) : null,
+          ]}
+        />
         <GlideContext.Provider value={glide}>{children}</GlideContext.Provider>
       </View>
     </View>
@@ -156,6 +179,7 @@ const styles = StyleSheet.create({
   },
   pill: {
     borderRadius: (BAR_HEIGHT - PAD * 2) / 2,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   avatar: {
