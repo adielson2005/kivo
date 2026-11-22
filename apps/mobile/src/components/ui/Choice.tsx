@@ -167,13 +167,13 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
-      style={[styles.segmented, lg && styles.segmentedLg, g ? [g.clear, styles.lensEdge] : { backgroundColor: c.surfaceMuted }]}>
+      style={[styles.segmented, lg && styles.segmentedLg, g ? [g.whiteTrack, lg && styles.trackGlassLg] : { backgroundColor: c.surfaceMuted }]}>
       <GlidePill
         glide={glide}
         style={[
           styles.segmentPill,
           lg && styles.segmentPillLg,
-          g ? [g.lens, styles.lensEdge] : { backgroundColor: scheme === 'dark' ? c.surfacePressed : c.surface, borderColor: c.border, boxShadow: e.card },
+          g ? [g.whiteThumb, lg && styles.thumbGlassLg] : { backgroundColor: scheme === 'dark' ? c.surfacePressed : c.surface, borderColor: c.border, boxShadow: e.card },
         ]}
       />
       {options.map((o) => (
@@ -223,7 +223,7 @@ function Segment({
       style={(s) => [
         styles.segment,
         large && styles.segmentLg,
-        !active && gl && (isHovered(s) || s.pressed) && [gl.clearActive, styles.lensEdge, styles.segmentLift],
+        !active && gl && (isHovered(s) || s.pressed) && [styles.segmentHover, large && styles.thumbGlassLg],
         !active && !gl && isHovered(s) && { backgroundColor: c.surfacePressed },
       ]}>
       <Animated.View style={press.style}>
@@ -376,7 +376,10 @@ const styles = StyleSheet.create({
   segmentLg: { minHeight: 40, borderRadius: radius.md - 3 },
   segmentPill: { borderRadius: radius.sm, borderWidth: 1 },
   segmentPillLg: { borderRadius: radius.md - 3, borderWidth: 0 },
-  segmentLift: { borderRadius: radius.md - 3 },
+  // Vidro: recuo de 4 em volta e cantos concêntricos (trilho 14 = pílula 10 + 4).
+  trackGlassLg: { padding: 4, borderRadius: 14 },
+  thumbGlassLg: { borderRadius: 10 },
+  segmentHover: { backgroundColor: 'rgba(255, 255, 255, 0.85)' },
   lensEdge: { borderWidth: StyleSheet.hairlineWidth },
   segmentActive: { fontFamily: fontFamily.bold },
   filters: { flexDirection: 'row', gap: space.sm },

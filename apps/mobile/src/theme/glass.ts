@@ -82,6 +82,34 @@ export const glass = {
     borderColor: 'rgba(15, 23, 42, 0.11)',
     boxShadow: '0px 1px 2px rgba(15, 23, 42, 0.05), 0px 4px 12px -6px rgba(15, 23, 42, 0.10)',
   } as ViewStyle,
+  /**
+   * Botão branco (ex.: "Continuar com o Google"): branco puro com reflexo em cima e contorno
+   * fino. O contorno é uma sombra (não uma borda), para não ocupar espaço.
+   */
+  whiteButton: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'transparent',
+    boxShadow: `${HIGHLIGHT}, 0px 0px 0px 1px rgba(15, 23, 42, 0.09), 0px 1px 2px rgba(15, 23, 42, 0.05), 0px 4px 12px -6px rgba(15, 23, 42, 0.10)`,
+    ...(web ? ({ backgroundImage: 'none' } as ViewStyle) : null),
+  } as ViewStyle,
+  /** O botão branco sob o dedo/mouse: sobe um pouco. */
+  whiteButtonActive: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'transparent',
+    boxShadow: `${HIGHLIGHT}, 0px 0px 0px 1px rgba(15, 23, 42, 0.11), 0px 2px 4px rgba(15, 23, 42, 0.06), 0px 10px 22px -8px rgba(15, 23, 42, 0.18)`,
+    ...(web ? ({ backgroundImage: 'none' } as ViewStyle) : null),
+  } as ViewStyle,
+  /** Trilho de um seletor quase branco, com contorno que não ocupa espaço (a pílula fica centrada). */
+  whiteTrack: {
+    backgroundColor: '#F7F8FA',
+    boxShadow: 'inset 0px 0px 0px 1px rgba(15, 23, 42, 0.07), inset 0px 1px 2px rgba(15, 23, 42, 0.04)',
+  } as ViewStyle,
+  /** A pílula escolhida: branco puro, contorno e sombra iguais dos dois lados. */
+  whiteThumb: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 0,
+    boxShadow: `${HIGHLIGHT}, 0px 0px 0px 1px rgba(15, 23, 42, 0.07), 0px 2px 6px -1px rgba(15, 23, 42, 0.12)`,
+  } as ViewStyle,
   /** Brilho de vidro para o botão laranja (somado à sombra dele). */
   accentGloss: 'inset 0px 1px 0px rgba(255, 255, 255, 0.38), inset 0px -2px 0px rgba(154, 58, 11, 0.12)',
 } as const;
