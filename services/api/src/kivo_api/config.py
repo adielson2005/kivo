@@ -113,6 +113,10 @@ class Settings(BaseSettings):
     public_api_url: str | None = None
     #: Endereço do app web (para onde a pessoa volta depois de pagar). Ex.: https://kivo.vercel.app
     app_url: str | None = None
+    #: Planos pagos à venda? Fechados por padrão: novas compras recebem 403 e as ofertas saem
+    #: com `enabled: false`. Avisos (webhook), conferência e cancelamento de compras antigas
+    #: continuam funcionando. Para abrir: KIVO_PAID_PLANS_OPEN=true.
+    paid_plans_open: bool = False
     #: Compras que uma conta pode iniciar por hora (protege contra abuso e robôs).
     checkout_per_hour: int = Field(8, ge=1)
     #: Avisos do Mercado Pago aceitos por minuto, por IP (antes de conferir a assinatura).

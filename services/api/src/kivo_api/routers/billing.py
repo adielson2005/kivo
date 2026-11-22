@@ -48,6 +48,9 @@ ADULTS_ONLY = (
 )
 
 
+PAID_PLANS_CLOSED = "Os planos pagos estão fechados por enquanto."
+
+
 def signature_variant(
     secret: str, signature: str | None, request_id: str | None, query_id: str | None, body_id: str
 ) -> str:
@@ -110,7 +113,7 @@ def limited(request: Request, limiter_name: str, key: str) -> None:
 async def list_offers(request: Request) -> dict[str, Any]:
     """As ofertas com o preço do servidor (o app mostra estas, não as dele)."""
     return {
-        "enabled": request.app.state.settings.billing_enabled,
+        "enabled": request.app.state.settings.billing_enabled and request.app.state.settings.paid_plans_open,
         "offers": [
             {
                 "id": o.id,
@@ -143,6 +146,8 @@ async def checkout(
     body: CheckoutIn, request: Request, user: CurrentUser, session: SessionDep, mp: MP
 ) -> dict[str, Any]:
     """Inicia a compra de uma oferta. Devolve o endereço do checkout do Mercado Pago."""
+    if not request.app.state.settings.paid_plans_open:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail={"message": PAID_PLANS_CLOSED})
     offer = OFFERS.get(body.offer_id)
     if offer is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Oferta não encontrada."})

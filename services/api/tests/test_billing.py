@@ -99,7 +99,10 @@ class FakeMercadoPago:
 @pytest.fixture
 def settings() -> Settings:
     return make_settings(
-        mercadopago_access_token="TEST-token", mercadopago_webhook_secret=SECRET, app_url="https://app.test"
+        mercadopago_access_token="TEST-token",
+        mercadopago_webhook_secret=SECRET,
+        app_url="https://app.test",
+        paid_plans_open=True,
     )
 
 
@@ -479,3 +482,17 @@ async def test_checkout_is_rate_limited(app: FastAPI, client: AsyncClient, mp: F
         for _ in range(9)
     ]
     assert codes[:8] == [200] * 8 and codes[8] == 429
+
+
+async def test_closed_paid_plans_refuse_new_purchases(
+    app: FastAPI, client: AsyncClient, mp: FakeMercadoPago
+) -> None:
+    """Planos fechados: nenhuma compra nova chega ao Mercado Pago; as ofertas saem desligadas."""
+    app.state.settings = app.state.settings.model_copy(update={"paid_plans_open": False})
+    headers = await adult(client)
+    offers = (await client.get(f"{API}/billing/offers")).json()
+    assert offers["enabled"] is False
+    response = await client.post(f"{API}/billing/checkout", json={"offer_id": "pro-anual"}, headers=headers)
+    assert response.status_code == 403
+    assert "fechados" in response.json()["detail"]["message"]
+    assert not mp.preferences and not mp.preapprovals

@@ -8,6 +8,15 @@ certificado.
 Código: `services/api/src/kivo_api/billing/` (ofertas, cliente do Mercado Pago, regras) e
 `routers/billing.py` (rotas). App: `apps/mobile/src/app/plans.tsx` e `services/billing.ts`.
 
+## Planos fechados (situação atual)
+
+Por enquanto só o plano Free está disponível. Duas chaves, ambas desligadas por padrão:
+
+- **App:** `EXPO_PUBLIC_PAID_PLANS=on` mostra a tela completa de planos. Desligada, a tela mostra só o Free e o app nunca abre o checkout.
+- **API:** `KIVO_PAID_PLANS_OPEN=true` aceita compras novas. Desligada, `POST /billing/checkout` responde 403 e `/billing/offers` sai com `enabled: false`. Avisos (webhook), conferência e cancelamento de compras antigas continuam funcionando.
+
+Para abrir os planos, ligue as duas e publique de novo.
+
 ## Segurança
 
 | Risco | Proteção |
