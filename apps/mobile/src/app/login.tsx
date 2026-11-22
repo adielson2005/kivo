@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowRight, Eye, EyeOff, Info, LockKeyhole, Mail, UserRound, X } from 'lucide-react-native';
+import { ArrowRight, BookOpen, Eye, EyeOff, Gamepad2, Gift, Info, LockKeyhole, Mail, Route, UserRound, X, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, type TextInputInstance, View } from 'react-native';
 import Animated, {
@@ -361,14 +361,19 @@ export default function LoginScreen() {
   );
 
   const closeButton = guest ? (
-    <IconButton icon={X} label="Fechar e continuar como visitante" onPress={continueAsGuest} testID="login-close" />
+    <IconButton
+      icon={X}
+      label="Fechar e continuar como visitante"
+      onPress={continueAsGuest}
+      testID="login-close"
+    />
   ) : null;
 
   const form = (
     <Animated.View
       style={[
         styles.column,
-        card && [styles.card, glassy ? glassy.raised : { backgroundColor: c.surface, borderColor: c.border, boxShadow: e.raised }],
+        (card || split) && [styles.card, glassy ? glassy.raised : { backgroundColor: c.surface, borderColor: c.border, boxShadow: e.raised }],
         shakeStyle,
       ]}>
       {split ? null : stage}
@@ -381,6 +386,20 @@ export default function LoginScreen() {
           {signup ? 'Leva um minuto, e o essencial é grátis para sempre.' : 'Entre para continuar sua trilha de onde parou.'}
         </Text>
       </Animated.View>
+
+      {/* O que tem no app, em três blocos de vidro (o computador mostra a lista no painel ao lado). */}
+      {split || collapse ? null : (
+        <View style={styles.chips} accessibilityLabel="Aulas curtas, mini-jogos e o essencial grátis">
+          {chips.map((p) => (
+            <View key={p.label} style={[styles.chip, glassy ? glassy.panel : { backgroundColor: c.surface, borderColor: c.border }]}>
+              <p.icon size={18} color={c.accent} strokeWidth={2.3} />
+              <Text variant="small" color="textMuted" align="center" numberOfLines={1}>
+                {p.label}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
 
       {sessionNotice ? (
         <View
@@ -563,16 +582,21 @@ export default function LoginScreen() {
     // Computador: painel da marca (com o mascote, que acompanha o formulário) e o formulário.
     return (
       <KeyboardAvoidingView style={[styles.flex, styles.split, { backgroundColor: c.bg }]} testID="login">
-        <View style={[styles.brand, { backgroundColor: c.hero }]}>
-          <KivoLogo height={30} onDark />
+        <View style={[styles.brand, { backgroundColor: c.bg, borderRightColor: c.border }]}>
+          <KivoLogo height={30} />
           <View style={styles.brandStage}>{stage}</View>
           <View style={styles.brandCopy}>
-            <Text variant="display" color={c.onHero}>
+            <Text variant="display">
               Tecnologia se aprende fazendo.
             </Text>
-            <Text variant="body" color={c.onHeroMuted}>
+            <Text variant="body" color="textMuted">
               Aulas curtas, jogos e desafios para sair do zero e chegar aonde você quiser.
             </Text>
+            <View style={styles.perks}>
+              {perks.map((p) => (
+                <Perk key={p.label} icon={p.icon} label={p.label} />
+              ))}
+            </View>
           </View>
         </View>
         <View style={styles.flex}>
@@ -612,6 +636,35 @@ export default function LoginScreen() {
       </ScrollView>
       {sheets}
     </KeyboardAvoidingView>
+  );
+}
+
+/** O que o app oferece, no painel da marca (computador). Fatos do produto, sem números que envelhecem. */
+const chips: { icon: LucideIcon; label: string }[] = [
+  { icon: BookOpen, label: 'Aulas curtas' },
+  { icon: Gamepad2, label: 'Mini-jogos' },
+  { icon: Gift, label: 'Essencial grátis' },
+];
+
+const perks: { icon: LucideIcon; label: string }[] = [
+  { icon: BookOpen, label: 'Aulas de poucos minutos, no seu ritmo' },
+  { icon: Gamepad2, label: 'Mini-jogos e desafios para praticar' },
+  { icon: Route, label: 'Roadmaps para dezenas de profissões' },
+  { icon: Gift, label: 'O essencial é grátis, para sempre' },
+];
+
+function Perk({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+  const glassy = useGlass();
+  const { c } = useTheme();
+  return (
+    <View style={styles.perk}>
+      <View style={[styles.perkIcon, glassy ? glassy.panel : { backgroundColor: c.surfaceMuted, borderColor: c.border }]}>
+        <Icon size={18} color={c.accent} strokeWidth={2.2} />
+      </View>
+      <Text variant="callout" style={styles.flex}>
+        {label}
+      </Text>
+    </View>
   );
 }
 
@@ -689,7 +742,27 @@ const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: 400, gap: space.xl },
   card: { maxWidth: 460, borderWidth: 1, borderRadius: radius.xl, padding: space['3xl'] },
   split: { flexDirection: 'row' },
-  brand: { width: '42%', maxWidth: 560, padding: space['4xl'], justifyContent: 'space-between' },
+  chips: { flexDirection: 'row', gap: space.sm, marginTop: -space.xs },
+  chip: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: space.xs,
+    paddingVertical: space.md,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  perks: { gap: space.md, marginTop: space.lg },
+  perk: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  perkIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  brand: { width: '42%', maxWidth: 560, padding: space['4xl'], justifyContent: 'space-between', borderRightWidth: StyleSheet.hairlineWidth },
   brandStage: { flex: 1, justifyContent: 'center', paddingVertical: space['2xl'] },
   brandCopy: { gap: space.md, maxWidth: 420 },
   splitTop: { minHeight: 64, paddingHorizontal: space.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
