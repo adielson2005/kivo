@@ -186,7 +186,7 @@ export default function LearnScreen() {
   const provasSec = (
     <Section title="Provas">
       <Text variant="callout" color="textMuted">
-        Sem limite de tempo, com explicação a cada resposta. Dá para refazer quantas vezes quiser — e nenhuma prova depende de plano.
+        Sem limite de tempo, com explicação a cada resposta. Dá para refazer quantas vezes quiser, e nenhuma prova depende de plano.
       </Text>
       <ListGroup>
         {assessmentList.map((a) => {
@@ -279,8 +279,8 @@ export default function LearnScreen() {
             </Text>
             <View style={[styles.empty, { backgroundColor: c.surfaceMuted }]}>
               <Text variant="callout" style={styles.flex}>
-                O curso completo ({course.modules} módulos) está em produção pela equipe pedagógica. A base que ele usa — lógica,
-                variáveis e condições — já está disponível em Fundamentos de Programação.
+                O curso completo ({course.modules} módulos) está em produção pela equipe pedagógica. A base que ele usa (lógica,
+                variáveis e condições) já está disponível em Fundamentos de Programação.
               </Text>
             </View>
             <Button

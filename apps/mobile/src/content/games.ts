@@ -44,7 +44,7 @@ export const games: GameInfo[] = [
   {
     id: 'algorithm',
     title: 'Organize o Algoritmo',
-    pitch: 'Coloque os passos na ordem certa — do café ao código.',
+    pitch: 'Coloque os passos na ordem certa, do café ao código.',
     teaches: ['Sequência lógica', 'Condições', 'Repetições'],
     category: 'logic',
     status: 'available',

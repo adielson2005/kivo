@@ -33,7 +33,7 @@ const panels: { art: SceneId | 'mascot'; eyebrow: string; title: string; body: s
     art: 'blocks',
     eyebrow: 'Como funciona',
     title: 'Você pratica na hora e entende o porquê.',
-    body: 'Cada conceito vem com prática imediata e explicação para cada acerto — e para cada erro.',
+    body: 'Cada conceito vem com prática imediata e explicação para cada acerto e para cada erro.',
   },
   {
     art: 'careers',

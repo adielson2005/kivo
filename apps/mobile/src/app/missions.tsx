@@ -95,9 +95,6 @@ export default function MissionsScreen() {
 
       {tab === 'missions' ? (
         <>
-          <Text variant="callout" color="textMuted">
-            Missões são atalhos para praticar o que importa. Nada de repetir só para passar tempo na tela.
-          </Text>
           {(['daily', 'weekly', 'track'] as const).map((period) => (
             <Section key={period} eyebrow={periodLabel[period]}>
               <ListGroup>

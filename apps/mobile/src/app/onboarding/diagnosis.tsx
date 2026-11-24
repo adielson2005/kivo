@@ -32,7 +32,7 @@ export default function DiagnosisStep() {
         step={4}
         eyebrow="Diagnóstico rápido"
         title="Quer ajustar seu ponto de partida?"
-        subtitle="São 3 perguntas. Se você já sabe o básico, pulamos o que você domina. Se não souber, tudo bem — é para isso que estamos aqui."
+        subtitle="São 3 perguntas. Se você já sabe o básico, pulamos o que você domina. Se não souber, tudo bem: é para isso que estamos aqui."
         cta="Fazer o diagnóstico"
         onNext={() => setStarted(true)}
         secondary={{ label: 'Pular e começar do início', onPress: () => finish(null) }}>

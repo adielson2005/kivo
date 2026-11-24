@@ -42,7 +42,7 @@ export default function PlanStep() {
           {fundamentalsRoadmap.title}
         </Text>
         <Text variant="callout" color={c.onHeroMuted}>
-          {rec.skipBasics ? 'Começando pelos desafios — você já domina a base.' : 'Começando do zero, com exemplos do dia a dia.'}
+          {rec.skipBasics ? 'Começando pelos desafios, já que você domina a base.' : 'Começando do zero, com exemplos do dia a dia.'}
         </Text>
         {profession ? (
           <View style={[styles.then, { borderTopColor: 'rgba(255,255,255,0.12)' }]}>

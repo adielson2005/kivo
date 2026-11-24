@@ -14,6 +14,7 @@ import { useContent } from '@/content/live';
 import { type AreaId, areas } from '@/content/professions';
 import { normalize } from '@/domain/search';
 import { useLayout } from '@/hooks/useLayout';
+import { isHovered } from '@/lib/interaction';
 import { useTheme } from '@/theme/ThemeProvider';
 import { gutter, radius, space } from '@/theme/tokens';
 
@@ -72,7 +73,7 @@ export default function ExploreScreen() {
             Explorar
           </Text>
           <Text variant="callout" color="textMuted">
-            {professions.length} profissões, cada uma com roadmap, ferramentas e projetos. Todas gratuitas.
+            {professions.length} profissões, cada uma com roadmap, ferramentas e projetos.
           </Text>
         </View>
       </View>
@@ -82,19 +83,20 @@ export default function ExploreScreen() {
         accessibilityRole="button"
         accessibilityLabel={`Dicionário tecnológico, ${terms.length} termos`}
         onPress={() => router.push('/dictionary')}
-        style={({ pressed }) => [styles.dict, { backgroundColor: pressed ? c.heroRaised : c.hero }]}>
-        <View style={[styles.dictIcon, { backgroundColor: c.accent }]}>
-          <BookA size={22} color={c.onAccent} strokeWidth={2.4} />
+        style={(s) => [
+          styles.dict,
+          { backgroundColor: s.pressed || isHovered(s) ? c.surfaceMuted : c.surface, borderColor: c.border },
+        ]}>
+        <View style={[styles.dictIcon, { backgroundColor: c.surfaceMuted }]}>
+          <BookA size={20} color={c.text} strokeWidth={2} />
         </View>
         <View style={styles.flex}>
-          <Text variant="subheading" color={c.onHero}>
-            Dicionário tecnológico
-          </Text>
-          <Text variant="caption" color={c.onHeroMuted}>
-            {terms.length} termos · explicação simples e técnica · 5 idiomas
+          <Text variant="bodyStrong">Dicionário tecnológico</Text>
+          <Text variant="caption" color="textMuted">
+            {terms.length} termos em 5 idiomas
           </Text>
         </View>
-        <ChevronRight size={20} color={c.onHeroMuted} />
+        <ChevronRight size={18} color={c.textSubtle} />
       </Pressable>
 
       <View style={styles.filters}>
@@ -145,8 +147,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { gap: space.xs },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  dict: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.lg },
-  dictIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  dict: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, paddingRight: space.lg, borderRadius: radius.lg, borderWidth: 1 },
+  dictIcon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   filters: { gap: space.md },
   bleed: { marginHorizontal: -gutter },
   chips: { paddingHorizontal: gutter },

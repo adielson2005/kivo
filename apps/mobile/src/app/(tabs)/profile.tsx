@@ -213,9 +213,6 @@ export default function ProfileScreen() {
                   </View>
                 ))}
               </View>
-              <Text variant="small" color="textSubtle">
-                XP vem de conhecimento demonstrado em aulas, jogos e desafios — nunca de pagamento.
-              </Text>
             </View>
 
             {/* Conquistas */}
@@ -476,7 +473,7 @@ export default function ProfileScreen() {
       <Sheet visible={confirmDelete} onClose={() => setConfirmDelete(false)} label="Confirmar excluir conta">
         <Text variant="title">Excluir sua conta?</Text>
         <Text variant="body" color="textMuted">
-          Apaga a conta, o progresso, as conquistas e a biblioteca — no servidor e neste aparelho. Não dá para desfazer.
+          Apaga a conta, o progresso, as conquistas e a biblioteca, no servidor e neste aparelho. Não dá para desfazer.
         </Text>
         {googleOnly ? (
           <>

@@ -41,8 +41,8 @@ describe('Aula guiada pelo mascote', () => {
   it('abre com o mascote e mostra as ferramentas de apoio', async () => {
     await wrap(<LessonScreen />);
     expect(screen.getByTestId('lesson-mascot-intro')).toBeTruthy();
-    expect(screen.getByText('Pedir dica')).toBeTruthy();
-    expect(screen.getByText('Explicar de outro jeito')).toBeTruthy();
+    expect(screen.getByTestId('lesson-tools')).toHaveTextContent(/pedir dica/);
+    expect(screen.getByTestId('lesson-tools')).toHaveTextContent(/outro jeito de explicar/);
   });
 
   it('explica de outro jeito e deixa voltar uma etapa', async () => {

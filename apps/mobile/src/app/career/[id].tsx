@@ -115,10 +115,19 @@ export default function CareerScreen() {
       {/* Níveis do caminho */}
       <View style={[styles.levels, { borderColor: c.border }]}>
         {byLevel.map((l, i) => (
-          <View key={l.level} style={[styles.levelCol, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: c.border }]}>
-            <Text variant="heading">{l.count}</Text>
-            <Text variant="small" color="textMuted">
-              etapas · {l.level}
+          <View
+            key={l.level}
+            accessible
+            accessibilityLabel={`${l.count} etapas no nível ${l.level}`}
+            style={[styles.levelCol, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: c.border }]}>
+            <Text variant="heading">
+              {l.count}{' '}
+              <Text variant="small" color="textMuted">
+                etapas
+              </Text>
+            </Text>
+            <Text variant="small" color="textMuted" numberOfLines={1} adjustsFontSizeToFit>
+              {l.level}
             </Text>
           </View>
         ))}
@@ -126,7 +135,7 @@ export default function CareerScreen() {
 
       <MascotTip
         face="happy"
-        text={`Não precisa saber nada antes. O caminho de **${profession.name}** começa pelos Fundamentos, com aulas curtas, jogos e provas — no seu ritmo.`}
+        text={`Não precisa saber nada antes. O caminho de **${profession.name}** começa pelos Fundamentos, com aulas curtas, jogos e provas, no seu ritmo.`}
         testID="career-mascot"
       />
 

@@ -97,7 +97,7 @@ export default function AlgorithmGame() {
           passed
           eyebrow="Organize o Algoritmo"
           title="Algoritmos no lugar!"
-          body="Você praticou sequência, decisões e repetições — e viu um algoritmo virar código."
+          body="Você praticou sequência, decisões e repetições, e viu um algoritmo virar código."
           xp={session.xp}
           stats={[
             { label: 'fases nesta sessão', value: String(session.levels) },

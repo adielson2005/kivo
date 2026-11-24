@@ -85,7 +85,7 @@ export function QuickChallengeCard() {
             {/* O mascote reage; o texto colorido continua dizendo o resultado. */}
             <MascotHead size={36} face={correct ? 'joy' : 'curious'} />
             <Text variant="bodyStrong" color={correct ? 'success' : 'danger'} style={styles.optionText}>
-              {correct ? (xp > 0 ? `Isso! +${xp} XP` : 'Isso! Você já tinha acertado este.') : 'Ainda não — e tudo bem.'}
+              {correct ? (xp > 0 ? `Isso! +${xp} XP` : 'Isso! Você já tinha acertado este.') : 'Ainda não. Tudo bem.'}
             </Text>
           </View>
           <RichText variant="callout" color="textMuted" source={q.explanation} />

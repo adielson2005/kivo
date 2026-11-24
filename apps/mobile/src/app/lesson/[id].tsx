@@ -7,13 +7,10 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardCheck,
-  Clock,
   Lightbulb,
-  type LucideIcon,
   MessageCircle,
   RotateCcw,
   Type,
-  Volume2,
 } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -210,7 +207,7 @@ export default function LessonScreen() {
           body={
             finished.passed
               ? `Você concluiu “${lesson.title}”.`
-              : `Você acertou ${correctCount} de ${graded.length}. Para passar, são ${passMark(lesson)}. Revise os pontos abaixo e tente de novo — sem pressa.`
+              : `Você acertou ${correctCount} de ${graded.length}. Para passar, são ${passMark(lesson)}. Revise os pontos abaixo e tente de novo, sem pressa.`
           }
           xp={finished.xp}
           stats={[
@@ -330,19 +327,10 @@ export default function LessonScreen() {
       ) : null
     ) : null;
 
-  const tools: { icon: LucideIcon; text: string }[] = assessment
-    ? [
-        { icon: Clock, text: 'Sem limite de tempo' },
-        { icon: Volume2, text: 'Ouvir cada pergunta' },
-        { icon: RotateCcw, text: 'Pode tentar de novo' },
-        { icon: Type, text: 'Texto maior em Aa' },
-      ]
-    : [
-        { icon: Volume2, text: 'Ouvir o texto' },
-        { icon: Lightbulb, text: 'Pedir dica' },
-        { icon: MessageCircle, text: 'Explicar de outro jeito' },
-        { icon: Type, text: 'Texto maior em Aa' },
-      ];
+  // Uma frase simples no lugar de um quadro de "recursos".
+  const tools = assessment
+    ? 'Sem limite de tempo. Você pode ouvir cada pergunta, aumentar o texto em Aa e tentar de novo.'
+    : 'Você pode ouvir o texto, pedir dica, ver outro jeito de explicar e aumentar a letra em Aa.';
 
   return (
     <Screen
@@ -399,31 +387,19 @@ export default function LessonScreen() {
             </View>
             <View style={styles.outline}>
               {step.outline.map((o, i) => (
-                <View key={o} style={styles.outlineItem}>
-                  <Text variant="eyebrow" color="accent">
-                    {String(i + 1).padStart(2, '0')}
-                  </Text>
-                  <Text variant="callout" style={read('callout')}>
+                <View
+                  key={o}
+                  style={[styles.outlineItem, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border }]}>
+                  <View style={[styles.outlineDot, { borderColor: c.borderStrong }]} />
+                  <Text variant="callout" style={[styles.flex, read('callout')]}>
                     {o}
                   </Text>
                 </View>
               ))}
             </View>
-            <View style={[styles.tools, { borderColor: c.border }]}>
-              <Text variant="eyebrow" color="textMuted">
-                {assessment ? 'Nesta prova' : 'Nesta aula você pode'}
-              </Text>
-              <View style={styles.toolGrid}>
-                {tools.map((tool) => (
-                  <View key={tool.text} style={styles.tool}>
-                    <tool.icon size={18} color={c.primary} />
-                    <Text variant="caption" style={styles.flex}>
-                      {tool.text}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            </View>
+            <Text variant="caption" color="textMuted" testID="lesson-tools">
+              {tools}
+            </Text>
           </>
         ) : null}
 
@@ -644,11 +620,9 @@ const styles = StyleSheet.create({
   mascotStage: { borderRadius: radius.xl, borderWidth: 1, paddingVertical: space.md, alignItems: 'center', justifyContent: 'center' },
   art: { alignItems: 'center' },
   objective: { borderRadius: radius.md, padding: space.lg, gap: space.xs },
-  outline: { gap: space.sm },
-  outlineItem: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  tools: { borderWidth: 1, borderRadius: radius.md, padding: space.lg, gap: space.md },
-  toolGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md },
-  tool: { flexDirection: 'row', alignItems: 'center', gap: space.sm, width: '50%', paddingRight: space.sm },
+  outline: {},
+  outlineItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  outlineDot: { width: 8, height: 8, borderRadius: 4, borderWidth: 1.5 },
   technical: { gap: space.sm },
   techToggle: {
     flexDirection: 'row',

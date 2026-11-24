@@ -118,7 +118,7 @@ export default function MemoryGame() {
     setMessage(
       tries >= 2 && simple
         ? { text: `Dica sobre **${pair.term}**: ${simple}`, face: 'think' }
-        : { text: `Não combina — tudo bem. Leia com calma: qual frase explica **${pair.term}**?`, face: 'curious' },
+        : { text: `Não combina, tudo bem. Leia com calma: qual frase explica **${pair.term}**?`, face: 'curious' },
     );
   };
 

@@ -39,7 +39,7 @@ export default function TermScreen() {
   if (!term) {
     return (
       <Screen topBar={<TopBar title="Dicionário" fallbackHref="/dictionary" />}>
-        <MascotSay pose="think" text="Não encontrei este termo. Ele pode ter sido renomeado — volte e busque de novo." />
+        <MascotSay pose="think" text="Não encontrei este termo. Ele pode ter sido renomeado. Volte e busque de novo." />
         <Button label="Abrir o dicionário" onPress={() => router.replace('/dictionary')} />
       </Screen>
     );

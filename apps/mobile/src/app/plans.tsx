@@ -212,7 +212,7 @@ export default function PlansScreen() {
       <Text variant="callout" color="textMuted">
         {ageGroup === 'kids'
           ? 'Tudo o que você precisa para aprender já é seu. Assinaturas só podem ser feitas por um responsável.'
-          : 'Aqui ninguém compra XP, ranking ou certificado. Os planos só ampliam ferramentas — o conteúdo é o mesmo para todo mundo.'}
+          : 'Aqui ninguém compra XP, ranking ou certificado. Os planos só ampliam ferramentas. O conteúdo é o mesmo para todo mundo.'}
       </Text>
 
       <View style={styles.grid}>
@@ -366,7 +366,7 @@ export default function PlansScreen() {
                   <View style={styles.flex}>
                     <Text variant="bodyStrong">Para escolas, ONGs e empresas</Text>
                     <Text variant="caption" color="textMuted">
-                      {`${formatBRL(SCHOOL_SEAT_MONTHLY_CENTS)} por aluno por mês. A escola recebe um código e cada aluno entra com a própria conta — sem coletar dados extras dos alunos.`}
+                      {`${formatBRL(SCHOOL_SEAT_MONTHLY_CENTS)} por aluno por mês. A escola recebe um código e cada aluno entra com a própria conta, sem coletar dados extras dos alunos.`}
                     </Text>
                   </View>
                 </View>

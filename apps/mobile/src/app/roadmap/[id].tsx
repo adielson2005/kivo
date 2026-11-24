@@ -194,7 +194,7 @@ export default function RoadmapScreen() {
 
       <MascotTip
         face="happy"
-        text={`Eu fico na etapa em que você está. Toque em qualquer etapa para ver o que tem nela — a ordem é só uma sugestão.`}
+        text={`Eu fico na etapa em que você está. Toque em qualquer etapa para ver o que tem nela. A ordem é só uma sugestão.`}
         testID="roadmap-mascot"
       />
 
@@ -277,7 +277,7 @@ export default function RoadmapScreen() {
               <View style={[styles.note, { backgroundColor: c.warningSoft }]}>
                 <Text variant="callout">
                   Esta etapa está em produção pela equipe pedagógica e passa por revisão técnica antes de publicar. Ela não está bloqueada
-                  por plano — só ainda não chegou.
+                  por plano. Só ainda não chegou.
                 </Text>
               </View>
             ) : null}

@@ -192,7 +192,7 @@ export const elevation: Record<ColorScheme, Elevation> = {
     card: '0px 1px 2px rgba(11, 21, 51, 0.04), 0px 2px 8px -2px rgba(11, 21, 51, 0.06)',
     control: '0px 1px 2px rgba(11, 21, 51, 0.06)',
     raised: '0px 2px 6px rgba(11, 21, 51, 0.04), 0px 24px 48px -16px rgba(11, 21, 51, 0.16)',
-    accent: '0px 1px 2px rgba(154, 58, 11, 0.18), 0px 6px 16px -6px rgba(240, 106, 34, 0.45)',
+    accent: '0px 1px 2px rgba(154, 58, 11, 0.22)',
   },
   dark: { card: undefined, control: undefined, raised: '0px 24px 48px -16px rgba(0, 0, 0, 0.7)', accent: undefined },
 };
