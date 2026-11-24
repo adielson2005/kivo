@@ -167,6 +167,39 @@ export function GameArt({ game, width = 160, muted = false }: Props) {
           </G>
         );
       }
+      case 'binary': {
+        const t = cat.infra;
+        const lit = [true, false, true, true];
+        return (
+          <G>
+            {lit.map((on, i) => (
+              <G key={i} transform={`translate(${22 + i * 31} 22)`}>
+                <Circle cx={12} cy={16} r={13} fill={on ? palette.orange500 : surface} stroke={on ? palette.orange500 : t.ink} strokeWidth={2} />
+                <Rect x={6} y={31} width={12} height={8} rx={2} fill={t.fg} />
+                <Rect x={4} y={48} width={16} height={10} rx={3} fill={on ? t.ink : line} />
+              </G>
+            ))}
+          </G>
+        );
+      }
+      case 'trace': {
+        const t = cat.dev;
+        return (
+          <G>
+            <Rect x={14} y={12} width={92} height={76} rx={10} fill={code} />
+            {[0, 1, 2, 3].map((i) => (
+              <G key={i}>
+                {i === 1 ? <Rect x={14} y={21 + i * 15} width={92} height={13} fill={t.fg} opacity={0.3} /> : null}
+                <Rect x={24} y={25 + i * 15} width={[44, 58, 36, 50][i]} height={6} rx={3} fill={i === 1 ? t.fg : codeLine} />
+              </G>
+            ))}
+            <Rect x={114} y={30} width={34} height={40} rx={8} fill={surface} stroke={t.ink} strokeWidth={2} />
+            <Rect x={122} y={40} width={18} height={6} rx={3} fill={line} />
+            <Rect x={122} y={52} width={18} height={8} rx={3} fill={palette.orange500} />
+            <Path d="M106 42 H114" stroke={palette.orange500} strokeWidth={2.5} strokeLinecap="round" />
+          </G>
+        );
+      }
       case 'ai-review': {
         const t = cat.ai;
         return (

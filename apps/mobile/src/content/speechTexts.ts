@@ -17,7 +17,9 @@ import { serverChunks, type SpeechLang } from '@/lib/voices';
 import { algorithmLevels } from './algorithmLevels';
 import { bugHuntLevels } from './bugHuntLevels';
 import { completeCodeLevels } from './completeCodeLevels';
+import { binaryLevels } from './binaryLevels';
 import { databaseLevels } from './databaseLevels';
+import { traceLevels } from './traceLevels';
 import { diagnosisQuestions } from './diagnosis';
 import { terms } from './dictionary';
 import { legalDocs } from './legal';
@@ -114,6 +116,26 @@ export function listenTexts(): SpeechText[] {
       feedback(spoken.database.right, q.explanation);
       feedback(spoken.hint, q.hint);
     }
+  }
+
+  for (const level of binaryLevels) {
+    pt.push(spoken.gameIntro(level.title, level.story, spoken.binary.tip));
+    feedback(spoken.binary.done, level.success);
+    for (const t of level.targets) {
+      pt.push(spoken.binary.target(t.value));
+      feedback(spoken.binary.right, t.explanation);
+      feedback(spoken.hint, t.hint);
+    }
+  }
+
+  for (const level of traceLevels) {
+    pt.push(spoken.gameIntro(level.title, level.story, spoken.trace.tip));
+    for (const q of level.questions) {
+      pt.push(spoken.trace.question(q));
+      feedback(spoken.trace.right, `${q.explanation} ${spoken.trace.path(q.steps)}`);
+      feedback(spoken.hint, q.hint);
+    }
+    feedback(spoken.trace.wrong, spoken.trace.wrongBody);
   }
 
   for (const q of diagnosisQuestions) pt.push(spoken.diagnosis(q));

@@ -193,6 +193,15 @@ const fundamentals2: RoadmapStage = {
       target: { type: 'lesson', id: 'listas' },
     },
     {
+      id: 'f-siga',
+      title: 'Siga a Variável: ler código',
+      kind: 'game',
+      minutes: 8,
+      objective: 'Acompanhar o valor das variáveis linha por linha e prever o que o programa mostra.',
+      activities: ['Fase 1: o valor muda', 'Fase 2: qual caminho?', 'Fase 3: contando voltas', 'Fase 4: funções e listas'],
+      target: { type: 'game', id: 'trace', levels: ['valores', 'decisoes', 'voltas', 'funcoes'] },
+    },
+    {
       id: 'f-completar-3',
       title: 'Complete o Código: listas e contagem',
       kind: 'game',
@@ -227,6 +236,15 @@ const fundamentals2: RoadmapStage = {
       objective: 'Ler consultas SQL e achar as linhas que elas devolvem.',
       activities: ['Fase 1: a lista da turma', 'Fase 2: o estoque da loja', 'Fase 3: noite de filme', 'Fase 4: pedidos do app'],
       target: { type: 'game', id: 'database', levels: ['filtro', 'loja', 'filmes', 'pedidos'] },
+    },
+    {
+      id: 'f-binario',
+      title: 'Código Binário: bits e bytes',
+      kind: 'game',
+      minutes: 6,
+      objective: 'Entender como o computador guarda números com zeros e uns.',
+      activities: ['Fase 1: três lâmpadas', 'Fase 2: quatro lâmpadas', 'Fase 3: idades em binário', 'Fase 4: um byte inteiro'],
+      target: { type: 'game', id: 'binary', levels: ['lampadas', 'quatro', 'idades', 'byte'] },
     },
     {
       id: 'f-memoria-3',

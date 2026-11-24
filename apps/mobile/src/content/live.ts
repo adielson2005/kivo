@@ -14,13 +14,16 @@
 import { useSyncExternalStore } from 'react';
 
 import type { AlgorithmLevel } from '@/domain/games/algorithm';
+import type { BinaryLevel } from '@/domain/games/binary';
 import type { BugLevel } from '@/domain/games/bugHunt';
 import type { CompleteLevel } from '@/domain/games/completeCode';
 import type { DbLevel } from '@/domain/games/database';
 import type { LightningRound } from '@/domain/games/lightning';
 import type { MemoryLevel } from '@/domain/games/memory';
+import type { TraceLevel } from '@/domain/games/trace';
 
 import { algorithmLevels } from './algorithmLevels';
+import { binaryLevels } from './binaryLevels';
 import { bugHuntLevels } from './bugHuntLevels';
 import { buildCatalog } from './catalog';
 import { completeCodeLevels } from './completeCodeLevels';
@@ -31,6 +34,7 @@ import { lightningRounds } from './lightningRounds';
 import { memoryLevels } from './memoryLevels';
 import { type Profession, professions } from './professions';
 import { type QuickChallenge, quickChallenges } from './quickChallenges';
+import { traceLevels } from './traceLevels';
 import {
   CONTENT_KINDS,
   type ContentKind,
@@ -47,6 +51,8 @@ export type Levels = {
   memory: MemoryLevel[];
   lightning: LightningRound[];
   database: DbLevel[];
+  binary: BinaryLevel[];
+  trace: TraceLevel[];
 };
 
 export type Content = {
@@ -72,6 +78,8 @@ export const bundled: Content = {
     memory: memoryLevels,
     lightning: lightningRounds,
     database: databaseLevels,
+    binary: binaryLevels,
+    trace: traceLevels,
   },
 };
 
@@ -163,6 +171,8 @@ export function mergeCatalog(base: Content, server: ServerCatalog): Content {
       memory: levels('memory') as MemoryLevel[],
       lightning: levels('lightning') as LightningRound[],
       database: levels('database') as DbLevel[],
+      binary: levels('binary') as BinaryLevel[],
+      trace: levels('trace') as TraceLevel[],
     },
   };
 }

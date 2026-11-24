@@ -22,7 +22,7 @@ export const CONTENT_KINDS: readonly ContentKind[] = [
 ];
 
 /** Jogos com fases jogáveis (o id da fase no catálogo é `jogo:fase`). */
-export const PLAYABLE_GAMES = ['algorithm', 'bug-hunt', 'complete-code', 'memory', 'lightning', 'database'] as const;
+export const PLAYABLE_GAMES = ['algorithm', 'bug-hunt', 'complete-code', 'memory', 'lightning', 'database', 'binary', 'trace'] as const;
 export type PlayableGame = (typeof PLAYABLE_GAMES)[number];
 
 export const MAX_LEVEL_XP = 50;
@@ -46,7 +46,7 @@ const AREAS = ['dev', 'ai', 'security', 'infra', 'other'];
 const MODULE_KINDS = ['lesson', 'game', 'project', 'assessment'];
 const BUG_KINDS = ['Sintaxe', 'Lógica', 'Código de IA'];
 /** Para onde o botão "continuar" de uma aula pode levar. */
-const NEXT_PATHS = ['/game/algorithm', '/game/bug-hunt', '/game/complete-code', '/game/memory', '/game/lightning', '/game/database', '/dictionary'];
+const NEXT_PATHS = ['/game/algorithm', '/game/bug-hunt', '/game/complete-code', '/game/memory', '/game/lightning', '/game/database', '/game/binary', '/game/trace', '/dictionary'];
 const NEXT_ROUTES = ['/lesson/[id]', '/dictionary/[id]', '/roadmap/[id]', '/career/[id]'];
 const BLANK = /\{\{(\d+)\}\}/g;
 
@@ -412,6 +412,49 @@ function checkDatabase(c: Check, data: Obj) {
   c.ids(queries, 'data.queries');
 }
 
+/** Maior fileira de lâmpadas do jogo Código Binário (um byte). */
+const MAX_BITS = 8;
+
+function checkBinary(c: Check, data: Obj) {
+  c.str(data, 'concept', 'data');
+  c.text(data, 'conceptId', 'data');
+  c.str(data, 'story', 'data');
+  c.str(data, 'success', 'data');
+  const bits = data.bits;
+  const bitsOk = isInt(bits) && bits >= 1 && bits <= MAX_BITS;
+  if (!bitsOk) c.fail('data.bits');
+  const targets = c.list(data, 'targets', 'data', 1);
+  if (!targets) return;
+  targets.forEach((target, i) => {
+    const path = `data.targets.${i}`;
+    // O número cabe nas lâmpadas da fase (de 0 até todas acesas).
+    const value = target.value;
+    if (!(isInt(value) && value >= 0 && (!bitsOk || value < 2 ** (bits as number)))) c.fail(`${path}.value`);
+    c.str(target, 'hint', path);
+    c.str(target, 'explanation', path);
+  });
+  c.ids(targets, 'data.targets');
+}
+
+function checkTrace(c: Check, data: Obj) {
+  c.str(data, 'concept', 'data');
+  c.text(data, 'conceptId', 'data');
+  c.str(data, 'story', 'data');
+  c.str(data, 'success', 'data');
+  const questions = c.list(data, 'questions', 'data', 1);
+  if (!questions) return;
+  questions.forEach((question, i) => {
+    const path = `data.questions.${i}`;
+    checkCode(c, question.code, `${path}.code`);
+    c.text(question, 'ask', path);
+    checkOptions(c, question, path);
+    c.str(question, 'hint', path);
+    c.strings(question, 'steps', path);
+    c.str(question, 'explanation', path);
+  });
+  c.ids(questions, 'data.questions');
+}
+
 const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   algorithm: checkAlgorithm,
   'bug-hunt': checkBugHunt,
@@ -419,6 +462,8 @@ const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   memory: checkMemory,
   lightning: checkLightning,
   database: checkDatabase,
+  binary: checkBinary,
+  trace: checkTrace,
 };
 
 /** `jogo:fase` → as duas partes (ou null se o jogo não tem fases jogáveis). */

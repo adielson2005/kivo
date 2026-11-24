@@ -88,6 +88,24 @@ export const spoken = {
     done: 'Fase concluída!',
   },
 
+  binary: {
+    tip: 'Cada lâmpada vale o dobro da que está à direita. Toque nas lâmpadas para acender ou apagar e depois em Conferir. Comece pela maior que cabe no número.',
+    right: 'Número certo!',
+    wrong: 'Ainda não é esse número',
+    target: (value: number) => `Forme o número ${value}.`,
+    wrongBody: (formed: string, value: number) => `As lâmpadas acesas formam ${formed}. O número pedido é ${value}.`,
+    done: 'Fase concluída!',
+  },
+
+  trace: {
+    tip: 'Leia o código de cima para baixo e anote o valor de cada variável. Depois escolha o que aparece na tela. Sem tempo: pode ler quantas vezes quiser.',
+    right: 'Você seguiu certinho!',
+    wrong: 'Não é esse o resultado',
+    wrongBody: 'Leia de novo, uma linha de cada vez, anotando o valor das variáveis.',
+    question: (q: { ask: string; options: readonly Option[] }) => `${q.ask} ${numbered(q.options)}`,
+    path: (steps: readonly string[]) => (steps.length > 0 ? `Passo a passo: ${steps.join('; ')}.` : ''),
+  },
+
   memory: {
     tip: 'Toque numa palavra e depois no significado dela. Nada fica escondido e não tem tempo. Se errar, eu te dou uma dica.',
     right: 'Todas ligadas!',

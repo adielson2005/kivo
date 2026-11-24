@@ -3,7 +3,6 @@ import { ArrowRight, BookOpen, Check, ClipboardCheck, Code2, RotateCcw } from 'l
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { GameArt } from '@/components/art/GameArt';
 import { GameTile } from '@/components/learning/GameTile';
 import { ReadingSheet } from '@/components/learning/ReadingSheet';
 import { Button } from '@/components/ui/Button';
@@ -18,7 +17,7 @@ import { concepts } from '@/content/concepts';
 import { type Course, courses } from '@/content/courses';
 import { games } from '@/content/games';
 import { gradedSteps, passMark } from '@/content/lessons';
-import { assessmentsOf, useContent } from '@/content/live';
+import { assessmentsOf, levelsOf, useContent } from '@/content/live';
 import { useLayout } from '@/hooks/useLayout';
 import { useTrack } from '@/hooks/useTrack';
 import { useProgress } from '@/store/progress';
@@ -54,8 +53,12 @@ export default function LearnScreen() {
     .sort((a, b) => b.wrong - b.correct - (a.wrong - a.correct))
     .slice(0, 3);
 
+  const gameLevels = useProgress((s) => s.gameLevels);
   const available = games.filter((g) => g.status === 'available');
-  const upcoming = games.filter((g) => g.status !== 'available');
+  // Na aba, só três jogos (primeiro os que ainda têm fase por vencer); o resto fica na tela Jogos.
+  const unfinished = (id: (typeof games)[number]['id']) =>
+    Object.keys(gameLevels[id] ?? {}).length < (levelsOf(all, id)?.length ?? 0);
+  const picks = [...available.filter((g) => unfinished(g.id)), ...available.filter((g) => !unfinished(g.id))].slice(0, 3);
 
   const trail = (
     <Section title="Sua trilha">
@@ -125,35 +128,19 @@ export default function LearnScreen() {
   );
 
   const gamesSec = (
-    <Section title="Mini-jogos">
+    <Section title="Jogos">
       <View style={styles.gameGrid}>
-        {available.map((g) => (
+        {picks.map((g) => (
           <GameTile key={g.id} game={g} layout="row" />
         ))}
       </View>
-      <Text variant="caption" color="textMuted">
-        Em desenvolvimento
-      </Text>
-      <View style={styles.upcoming}>
-        {upcoming.map((g) => (
-          <View
-            key={g.id}
-            accessible
-            accessibilityLabel={`${g.title}, em desenvolvimento. ${g.pitch}`}
-            style={[styles.upcomingItem, { borderColor: c.border }]}>
-            <GameArt game={g.id} width={64} muted />
-            <View style={styles.flex}>
-              <Text variant="bodyStrong" numberOfLines={1}>
-                {g.title}
-              </Text>
-              <Text variant="small" color="textMuted" numberOfLines={1}>
-                {g.teaches.join(' · ')}
-              </Text>
-            </View>
-            <Tag label="Em breve" bg={c.surfaceMuted} fg={c.textMuted} />
-          </View>
-        ))}
-      </View>
+      <Button
+        label={`Ver os ${available.length} jogos`}
+        variant="outline"
+        icon={ArrowRight}
+        onPress={() => router.push('/games')}
+        testID="learn-all-games"
+      />
     </Section>
   );
 
@@ -307,6 +294,4 @@ const styles = StyleSheet.create({
   empty: { flexDirection: 'row', gap: space.md, padding: space.lg, borderRadius: radius.md, alignItems: 'center' },
   gameGrid: { gap: space.md },
   tag: { marginTop: space.xs },
-  upcoming: { gap: space.sm },
-  upcomingItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth },
 });

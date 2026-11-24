@@ -17,7 +17,16 @@ from .rules import LIGHTNING_GAME_ID, MAX_LIGHTNING_QUESTIONS
 from .rules import MAX_GAME_LEVEL_BASE_XP as MAX_LEVEL_XP
 
 #: Jogos com fases jogáveis (o id da fase no catálogo é `jogo:fase`).
-PLAYABLE_GAMES = ("algorithm", "bug-hunt", "complete-code", "memory", LIGHTNING_GAME_ID, "database")
+PLAYABLE_GAMES = (
+    "algorithm",
+    "bug-hunt",
+    "complete-code",
+    "memory",
+    LIGHTNING_GAME_ID,
+    "database",
+    "binary",
+    "trace",
+)
 
 LEVELS = ("Básico", "Intermediário", "Avançado")
 CODE_LANGS = ("python", "javascript", "sql", "pseudo")
@@ -56,6 +65,8 @@ NEXT_PATHS = (
     "/game/memory",
     "/game/lightning",
     "/game/database",
+    "/game/binary",
+    "/game/trace",
     "/dictionary",
 )
 NEXT_ROUTES = ("/lesson/[id]", "/dictionary/[id]", "/roadmap/[id]", "/career/[id]")
@@ -476,6 +487,53 @@ def check_database(c: Check, data: Obj) -> None:
     c.ids(queries, "data.queries")
 
 
+# Maior fileira de lâmpadas do jogo Código Binário (um byte).
+MAX_BITS = 8
+
+
+def check_binary(c: Check, data: Obj) -> None:
+    c.str_(data, "concept", "data")
+    c.text(data, "conceptId", "data")
+    c.str_(data, "story", "data")
+    c.str_(data, "success", "data")
+    bits = data.get("bits")
+    # Maior número + 1 que a fileira forma (None se a fileira estiver errada).
+    limit = 2 ** int(bits) if is_int(bits) and 1 <= bits <= MAX_BITS else None
+    if limit is None:
+        c.fail("data.bits", f"A fileira precisa de 1 a {MAX_BITS} lâmpadas.")
+    targets = c.list_(data, "targets", "data", 1)
+    if targets is None:
+        return
+    for i, target in enumerate(targets):
+        path = f"data.targets.{i}"
+        # O número cabe nas lâmpadas da fase (de 0 até todas acesas).
+        value = target.get("value")
+        if not (is_int(value) and value >= 0 and (limit is None or value < limit)):
+            c.fail(f"{path}.value", "O número precisa caber nas lâmpadas da fase.")
+        c.str_(target, "hint", path)
+        c.str_(target, "explanation", path)
+    c.ids(targets, "data.targets")
+
+
+def check_trace(c: Check, data: Obj) -> None:
+    c.str_(data, "concept", "data")
+    c.text(data, "conceptId", "data")
+    c.str_(data, "story", "data")
+    c.str_(data, "success", "data")
+    questions = c.list_(data, "questions", "data", 1)
+    if questions is None:
+        return
+    for i, question in enumerate(questions):
+        path = f"data.questions.{i}"
+        check_code(c, question.get("code"), f"{path}.code")
+        c.text(question, "ask", path)
+        check_options(c, question, path)
+        c.str_(question, "hint", path)
+        c.strings(question, "steps", path)
+        c.str_(question, "explanation", path)
+    c.ids(questions, "data.questions")
+
+
 GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "algorithm": check_algorithm,
     "bug-hunt": check_bug_hunt,
@@ -483,6 +541,8 @@ GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "memory": check_memory,
     LIGHTNING_GAME_ID: check_lightning,
     "database": check_database,
+    "binary": check_binary,
+    "trace": check_trace,
 }
 
 

@@ -149,6 +149,35 @@ function levelTemplate(game: string, id: string): Record<string, unknown> {
         queries: [{ id: 'c1', ask: '', sql: '', rows: [], hint: '', explanation: '' }],
         success: '',
       };
+    case 'binary':
+      return {
+        ...head,
+        ...about,
+        bits: 4,
+        targets: [{ id: 'n1', value: 1, hint: '', explanation: '' }],
+        success: '',
+      };
+    case 'trace':
+      return {
+        ...head,
+        ...about,
+        questions: [
+          {
+            id: 'c1',
+            code: { lang: 'python', lines: [''] },
+            ask: 'O que aparece na tela?',
+            options: [
+              { id: 'a', text: '' },
+              { id: 'b', text: '' },
+            ],
+            correct: 'a',
+            hint: '',
+            steps: [],
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
     default:
       // Ainda sem o jogo no id: o resto do modelo aparece quando o id for "jogo:fase".
       return head;

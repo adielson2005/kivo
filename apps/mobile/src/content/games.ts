@@ -12,7 +12,9 @@ export type GameId =
   | 'detective'
   | 'ui-builder'
   | 'database'
-  | 'ai-review';
+  | 'ai-review'
+  | 'binary'
+  | 'trace';
 
 /** Rotas dos jogos jogáveis. */
 export const gamePaths = {
@@ -22,6 +24,8 @@ export const gamePaths = {
   memory: '/game/memory',
   lightning: '/game/lightning',
   database: '/game/database',
+  binary: '/game/binary',
+  trace: '/game/trace',
 } as const satisfies Partial<Record<GameId, string>>;
 
 export type GamePath = (typeof gamePaths)[keyof typeof gamePaths];
@@ -86,6 +90,24 @@ export const games: GameInfo[] = [
     category: 'career',
     status: 'available',
     href: gamePaths.lightning,
+  },
+  {
+    id: 'trace',
+    title: 'Siga a Variável',
+    pitch: 'Leia o código linha por linha e descubra o que aparece na tela.',
+    teaches: ['Variáveis', 'Condições', 'Laços', 'Funções'],
+    category: 'dev',
+    status: 'available',
+    href: gamePaths.trace,
+  },
+  {
+    id: 'binary',
+    title: 'Código Binário',
+    pitch: 'Acenda as lâmpadas certas para formar cada número em zeros e uns.',
+    teaches: ['Bits e bytes', 'Sistema binário'],
+    category: 'infra',
+    status: 'available',
+    href: gamePaths.binary,
   },
   {
     id: 'network',

@@ -6,6 +6,7 @@
  * depois de mudar o conteúdo, gere de novo com UPDATE_CATALOG=1 (ver apps/admin/README.md).
  */
 import { algorithmLevels } from './algorithmLevels';
+import { binaryLevels } from './binaryLevels';
 import { bugHuntLevels } from './bugHuntLevels';
 import { completeCodeLevels } from './completeCodeLevels';
 import { databaseLevels } from './databaseLevels';
@@ -15,6 +16,7 @@ import { lightningRounds } from './lightningRounds';
 import { memoryLevels } from './memoryLevels';
 import { professions } from './professions';
 import { quickChallenges } from './quickChallenges';
+import { traceLevels } from './traceLevels';
 
 export type CatalogKind = 'lesson' | 'assessment' | 'game_level' | 'term' | 'profession' | 'quick_challenge';
 export type CatalogItem = { kind: CatalogKind; ref: string; title: string; data: unknown };
@@ -34,6 +36,8 @@ export function buildCatalog(): CatalogItem[] {
     ...levels('memory', memoryLevels),
     ...levels('lightning', lightningRounds),
     ...levels('database', databaseLevels),
+    ...levels('binary', binaryLevels),
+    ...levels('trace', traceLevels),
     ...terms.map((t) => item('term', t.id, t.name, t)),
     ...professions.map((p) => item('profession', p.id, p.name, p)),
     ...quickChallenges.map((q) => item('quick_challenge', q.id, q.question.slice(0, 200), q)),

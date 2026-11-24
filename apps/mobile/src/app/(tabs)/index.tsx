@@ -164,7 +164,7 @@ export default function HomeScreen() {
         }
         side={
           <>
-            <Section title="Mini-jogos" action={{ label: 'Ver todos', onPress: () => router.push('/learn') }}>
+            <Section title="Mini-jogos" action={{ label: 'Ver todos', onPress: () => router.push('/games') }}>
               {desktop ? (
                 // Coluna lateral: lista vertical, sem rolagem horizontal escondida.
                 <View style={styles.gameList}>

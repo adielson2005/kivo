@@ -142,6 +142,35 @@
     ]
   },
   {
+    "kind": "game_level",
+    "ref": "binary:lampadas",
+    "cases": [
+      {"name": "sem lâmpadas", "path": ["bits"], "remove": true, "error": "data.bits"},
+      {"name": "lâmpadas demais", "path": ["bits"], "value": 9, "error": "data.bits"},
+      {"name": "lâmpadas não inteiras", "path": ["bits"], "value": 2.5, "error": "data.bits"},
+      {"name": "sem números", "path": ["targets"], "value": [], "error": "data.targets"},
+      {"name": "número que não cabe nas lâmpadas", "path": ["targets", 0, "value"], "value": 8, "error": "data.targets.0.value"},
+      {"name": "número negativo", "path": ["targets", 0, "value"], "value": -1, "error": "data.targets.0.value"},
+      {"name": "zero vale", "path": ["targets", 0, "value"], "value": 0},
+      {"name": "números com o mesmo id", "path": ["targets", 1, "id"], "value": "dois", "error": "data.targets.1.id"},
+      {"name": "dica em branco", "path": ["targets", 0, "hint"], "value": ""}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "trace:valores",
+    "cases": [
+      {"name": "sem perguntas", "path": ["questions"], "value": [], "error": "data.questions"},
+      {"name": "pergunta sem código", "path": ["questions", 0, "code"], "remove": true, "error": "data.questions.0.code"},
+      {"name": "código com linguagem desconhecida", "path": ["questions", 0, "code", "lang"], "value": "cobol", "error": "data.questions.0.code.lang"},
+      {"name": "resposta certa fora das alternativas", "path": ["questions", 0, "correct"], "value": "zzz", "error": "data.questions.0.correct"},
+      {"name": "pergunta sem enunciado", "path": ["questions", 0, "ask"], "value": "", "error": "data.questions.0.ask"},
+      {"name": "passo a passo precisa ser uma lista", "path": ["questions", 0, "steps"], "value": "x = 1", "error": "data.questions.0.steps"},
+      {"name": "passo a passo vazio vale", "path": ["questions", 0, "steps"], "value": []},
+      {"name": "perguntas com o mesmo id", "path": ["questions", 1, "id"], "value": "soma", "error": "data.questions.1.id"}
+    ]
+  },
+  {
     "kind": "term",
     "ref": "algoritmo",
     "cases": [

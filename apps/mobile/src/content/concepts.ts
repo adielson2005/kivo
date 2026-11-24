@@ -20,5 +20,6 @@ export const concepts: Record<string, Concept> = {
   'ia-revisao': { id: 'ia-revisao', name: 'Revisar código gerado por IA', gameHref: '/game/bug-hunt' },
   tecnologia: { id: 'tecnologia', name: 'Vocabulário tecnológico', gameHref: '/game/memory' },
   consulta: { id: 'consulta', name: 'Consultas em tabelas (SQL)', gameHref: '/game/database' },
+  binario: { id: 'binario', name: 'Números binários (bits e bytes)', gameHref: '/game/binary' },
   lista: { id: 'lista', name: 'Listas', lessonId: 'listas', gameHref: '/game/complete-code' },
 };

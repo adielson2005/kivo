@@ -1,6 +1,9 @@
 import { parseTerms } from '@/domain/richText';
 
+import { binaryString, bitsFor, maxValue, sumText, valueOf } from '@/domain/games/binary';
+
 import { algorithmLevels } from '../algorithmLevels';
+import { binaryLevels } from '../binaryLevels';
 import { bugHuntLevels } from '../bugHuntLevels';
 import { completeCodeLevels } from '../completeCodeLevels';
 import { concepts } from '../concepts';
@@ -14,6 +17,7 @@ import { memoryLevels } from '../memoryLevels';
 import { professions } from '../professions';
 import { quickChallenges } from '../quickChallenges';
 import { allNodes, fundamentalsRoadmap, nodeStatuses, roadmapFor } from '../roadmaps';
+import { traceLevels } from '../traceLevels';
 
 const assessmentList = assessmentsOf(bundled);
 
@@ -130,6 +134,8 @@ describe('roadmaps', () => {
       memory: memoryLevels.map((l) => l.id),
       lightning: lightningRounds.map((l) => l.id),
       database: databaseLevels.map((l) => l.id),
+      binary: binaryLevels.map((l) => l.id),
+      trace: traceLevels.map((l) => l.id),
     };
     for (const n of allNodes(fundamentalsRoadmap)) {
       if (n.target?.type === 'game') {
@@ -165,9 +171,18 @@ describe('roadmaps', () => {
 });
 
 describe('novos jogos', () => {
-  it('seis jogos jogáveis, cada um com rota', () => {
+  it('oito jogos jogáveis, cada um com rota', () => {
     const playable = games.filter((g) => g.status === 'available');
-    expect(playable.map((g) => g.id).sort()).toEqual(['algorithm', 'bug-hunt', 'complete-code', 'database', 'lightning', 'memory']);
+    expect(playable.map((g) => g.id).sort()).toEqual([
+      'algorithm',
+      'binary',
+      'bug-hunt',
+      'complete-code',
+      'database',
+      'lightning',
+      'memory',
+      'trace',
+    ]);
     for (const g of playable) expect(g.href).toBeTruthy();
   });
 
@@ -210,6 +225,46 @@ describe('Banco de Dados', () => {
         expect(new Set(q.rows).size).toBe(q.rows.length);
         for (const id of q.rows) expect(ids).toContain(id);
         expect(q.sql).toContain(`FROM ${l.table.name}`);
+      }
+    }
+  });
+});
+
+describe('Código Binário', () => {
+  it('cada número cabe nas lâmpadas da fase e a fileira cresce de fase em fase', () => {
+    let bits = 0;
+    for (const l of binaryLevels) {
+      expect(l.bits).toBeGreaterThanOrEqual(bits);
+      bits = l.bits;
+      expect(concepts[l.conceptId]).toBeDefined();
+      expect(new Set(l.targets.map((t) => t.id)).size).toBe(l.targets.length);
+      for (const t of l.targets) {
+        expect(t.value).toBeGreaterThanOrEqual(0);
+        expect(t.value).toBeLessThanOrEqual(maxValue(l.bits));
+        // A explicação mostra o número certo em binário, com as lâmpadas da fase.
+        if (t.explanation.match(/[01]{3,}/)) expect(t.explanation).toContain(binaryString(bitsFor(t.value, l.bits)));
+      }
+    }
+  });
+
+  it('lâmpadas viram número e conta, nos dois sentidos', () => {
+    expect(valueOf([true, false, true])).toBe(5);
+    expect(bitsFor(10, 4)).toEqual([true, false, true, false]);
+    expect(sumText([true, false, true, false])).toBe('8 + 2 = 10');
+    expect(sumText([false, false, false])).toBe('nenhuma lâmpada acesa = 0');
+    expect(maxValue(8)).toBe(255);
+  });
+});
+
+describe('Siga a Variável', () => {
+  it('resposta válida, opções únicas, passo a passo e conceito conhecido', () => {
+    for (const l of traceLevels) {
+      expect(concepts[l.conceptId]).toBeDefined();
+      for (const q of l.questions) {
+        expect(q.options.map((o) => o.id)).toContain(q.correct);
+        expect(new Set(q.options.map((o) => o.text)).size).toBe(q.options.length);
+        expect(q.steps.length).toBeGreaterThan(0);
+        expect(q.code.lines.some((line) => line.includes('print('))).toBe(true);
       }
     }
   });
