@@ -460,6 +460,479 @@
     }
   },
   {
+    "kind": "lesson",
+    "ref": "repeticoes",
+    "title": "Repetições: faça de novo",
+    "data": {
+      "id": "repeticoes",
+      "title": "Repetições: faça de novo",
+      "subtitle": "Repetir passos sem repetir código",
+      "minutes": 5,
+      "level": "Básico",
+      "kind": "lesson",
+      "assessmentId": "prova-repeticoes",
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Repetir passos sem repetir código, usando for e while.",
+          "art": "blocks",
+          "outline": [
+            "O que é um laço",
+            "for: repetir um número de vezes",
+            "while: repetir enquanto for verdade"
+          ],
+          "say": "Hoje você vai ensinar o computador a repetir. Ele faz isso sem reclamar, mil vezes se precisar."
+        },
+        {
+          "kind": "explain",
+          "eyebrow": "O que é",
+          "title": "Repetir sem copiar e colar",
+          "art": "blocks",
+          "body": "Um [[laco|laço]] repete um bloco de passos várias vezes. Em vez de escrever a mesma linha cem vezes, você escreve uma vez e diz quantas vezes repetir.",
+          "technical": "Laços (loops) são estruturas de controle que executam um bloco enquanto uma condição for verdadeira, ou uma vez para cada item de uma sequência.",
+          "analogy": "Pense em subir uma escada. Ninguém escreve um passo para cada degrau: a instrução é \"suba um degrau\", repetida até chegar ao topo.",
+          "say": "Guarde só isto: **laço = repetir um bloco**."
+        },
+        {
+          "kind": "steps",
+          "eyebrow": "Exemplo do dia a dia",
+          "title": "Pular corda",
+          "steps": [
+            "Combinar quantos pulos fazer",
+            "Pular uma vez",
+            "Tirar 1 da conta",
+            "Voltar ao passo 2 enquanto faltar pulo",
+            "Parar e descansar"
+          ],
+          "caption": "Os passos 2 e 3 se repetem. O passo 4 decide se a repetição continua ou acaba.",
+          "say": "Repare que dois passos **se repetem** e um passo **decide quando parar**."
+        },
+        {
+          "kind": "code",
+          "eyebrow": "Demonstração",
+          "title": "for: repetir um número de vezes",
+          "body": "`range(1, 4)` gera os números 1, 2 e 3 (o 4 fica de fora). O `for` passa por cada um deles.",
+          "lang": "python",
+          "lines": [
+            "for volta in range(1, 4):",
+            "    print(\"Volta\", volta)",
+            "",
+            "# Volta 1",
+            "# Volta 2",
+            "# Volta 3"
+          ],
+          "say": "Tudo o que está **recuado** embaixo do `for` se repete a cada volta."
+        },
+        {
+          "kind": "explain",
+          "eyebrow": "Outro jeito",
+          "title": "while: repetir enquanto for verdade",
+          "body": "O `while` repete enquanto a condição for verdadeira. Ele é bom quando você não sabe quantas vezes vai repetir, como \"enquanto a bateria não estiver cheia\".",
+          "technical": "Se a condição nunca ficar falsa, o laço não termina: é o laço infinito. Por isso, algo dentro do bloco precisa mudar a cada volta.",
+          "analogy": "É como mexer o brigadeiro: enquanto não desgrudar da panela, continue mexendo. Você não sabe quantas voltas vai dar, só sabe quando parar.",
+          "say": "**for** quando você sabe quantas vezes. **while** quando depende de uma condição."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Vamos praticar",
+          "question": "Quantas vezes \"Oi\" aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "for i in range(3):",
+              "    print(\"Oi\")"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "2",
+              "feedback": "`range(3)` gera 0, 1 e 2: são três números."
+            },
+            {
+              "id": "b",
+              "text": "3"
+            },
+            {
+              "id": "c",
+              "text": "4",
+              "feedback": "O `range` para antes do 3: gera 0, 1 e 2."
+            }
+          ],
+          "correct": "b",
+          "explanation": "`range(3)` gera 0, 1 e 2. São três voltas, então \"Oi\" aparece três vezes.",
+          "hint": "Conte os números que `range(3)` gera, começando do 0 e parando antes do 3.",
+          "conceptId": "repeticao"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Tente sozinho",
+          "question": "Qual é a última coisa que este código mostra?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "energia = 3",
+              "while energia > 0:",
+              "    print(energia)",
+              "    energia = energia - 1",
+              "print(\"Fim\")"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "0",
+              "feedback": "Quando energia vira 0, a condição `energia > 0` fica falsa e o laço para antes de mostrar o 0."
+            },
+            {
+              "id": "b",
+              "text": "1",
+              "feedback": "O 1 aparece, mas não é a última coisa: depois do laço ainda vem uma linha."
+            },
+            {
+              "id": "c",
+              "text": "Fim"
+            }
+          ],
+          "correct": "c",
+          "explanation": "O laço mostra 3, 2 e 1. Quando energia chega a 0, a condição fica falsa, o laço termina e o programa segue para `print(\"Fim\")`.",
+          "hint": "Siga o valor de energia a cada volta. E não esqueça da linha que vem depois do laço.",
+          "conceptId": "repeticao"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Entenda o resultado",
+          "statement": "Um while cuja condição nunca fica falsa repete para sempre.",
+          "answer": true,
+          "explanation": "Esse é o laço infinito. Para evitar, algo dentro do bloco precisa mudar a condição, como diminuir a energia a cada volta.",
+          "hint": "Se nada muda dentro do laço, o que faria ele parar?",
+          "conceptId": "repeticao"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Laços repetem um bloco sem copiar código.",
+            "`for` repete uma vez para cada número de um `range` (ou item de uma lista).",
+            "`while` repete enquanto a condição for verdadeira."
+          ],
+          "whereToUse": "Carregar as mensagens de um chat, tocar a próxima música da playlist, conferir cada item do carrinho: tudo isso é repetição. No [[backend]], laços processam milhares de registros por segundo.",
+          "say": "Agora o computador trabalha dobrado e você escreve menos. Boa!"
+        }
+      ],
+      "next": {
+        "label": "Próxima aula: Funções",
+        "href": {
+          "pathname": "/lesson/[id]",
+          "params": {
+            "id": "funcoes"
+          }
+        }
+      }
+    }
+  },
+  {
+    "kind": "lesson",
+    "ref": "funcoes",
+    "title": "Funções: passos com nome",
+    "data": {
+      "id": "funcoes",
+      "title": "Funções: passos com nome",
+      "subtitle": "Escrever uma vez, usar sempre",
+      "minutes": 6,
+      "level": "Básico",
+      "kind": "lesson",
+      "assessmentId": "prova-funcoes",
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Criar funções para dar nome a um conjunto de passos e reutilizá-lo.",
+          "art": "computer",
+          "outline": [
+            "O que é uma função",
+            "Parâmetros: o que a função recebe",
+            "return: o que ela devolve"
+          ],
+          "say": "Função é o atalho dos programadores. Você monta uma vez e usa quantas vezes quiser."
+        },
+        {
+          "kind": "explain",
+          "eyebrow": "O que é",
+          "title": "Uma receita com nome",
+          "art": "computer",
+          "body": "Uma [[funcao|função]] junta vários passos sob um nome. Depois, sempre que precisar daqueles passos, você só chama o nome.",
+          "technical": "Funções agrupam um bloco de código reutilizável. Podem receber valores (parâmetros) e devolver um resultado (retorno).",
+          "analogy": "Pense no botão \"lavar\" da máquina de lavar. Por dentro ela enche, bate, enxágua e centrifuga, mas você só aperta um botão. A função é esse botão.",
+          "say": "Guarde só isto: **função = passos com um nome**."
+        },
+        {
+          "kind": "code",
+          "eyebrow": "Demonstração",
+          "title": "Criar e chamar uma função",
+          "body": "`def` cria a função. Dentro dos parênteses fica o que ela recebe, o **parâmetro**.",
+          "lang": "python",
+          "lines": [
+            "def boas_vindas(nome):",
+            "    print(\"Olá, \" + nome + \"!\")",
+            "",
+            "boas_vindas(\"Ana\")   # Olá, Ana!",
+            "boas_vindas(\"Rui\")   # Olá, Rui!"
+          ],
+          "say": "Escrevemos a saudação uma vez e usamos duas. Esse é o ganho."
+        },
+        {
+          "kind": "explain",
+          "eyebrow": "Por que importa",
+          "title": "Devolver um resultado com return",
+          "body": "Algumas funções só fazem algo, como mostrar na tela. Outras calculam e **devolvem** um valor com `return`, para você guardar e usar depois.",
+          "technical": "`return` encerra a função e entrega o valor a quem chamou. Em Python, uma função sem return devolve `None`.",
+          "analogy": "É como pedir um suco na lanchonete: você entrega a fruta (o parâmetro) e recebe o suco de volta (o retorno). O que fazer com o suco é decisão sua.",
+          "say": "**print** mostra na tela. **return** devolve o valor para o programa."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Vamos praticar",
+          "question": "Quanto vale `total` depois deste código?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "def triplo(n):",
+              "    return n * 3",
+              "",
+              "total = triplo(4)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "4",
+              "feedback": "4 é o valor que entra. O return devolve o resultado da conta."
+            },
+            {
+              "id": "b",
+              "text": "7",
+              "feedback": "A função multiplica, não soma."
+            },
+            {
+              "id": "c",
+              "text": "12"
+            }
+          ],
+          "correct": "c",
+          "explanation": "`triplo(4)` calcula 4 * 3 e devolve 12, que fica guardado em `total`.",
+          "hint": "Troque o `n` por 4 dentro da função e faça a conta.",
+          "conceptId": "funcao"
+        },
+        {
+          "kind": "order",
+          "eyebrow": "Tente sozinho",
+          "prompt": "Monte uma função que calcula a área de um retângulo e depois use essa função.",
+          "items": [
+            {
+              "id": "chamar",
+              "text": "print(area(3, 5))  # 15"
+            },
+            {
+              "id": "def",
+              "text": "def area(base, altura):"
+            },
+            {
+              "id": "ret",
+              "text": "return base * altura",
+              "indent": 1
+            }
+          ],
+          "solution": [
+            "def",
+            "ret",
+            "chamar"
+          ],
+          "explanation": "Primeiro a função é criada com `def`, e o `return` fica recuado dentro dela. Só depois dá para chamá-la.",
+          "hint": "A linha com `def` vem primeiro. O que fica recuado pertence à função.",
+          "conceptId": "funcao"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Entenda o resultado",
+          "statement": "Uma função só pode ser usada uma vez no programa.",
+          "answer": false,
+          "explanation": "O motivo de criar uma função é justamente reutilizar: dá para chamá-la quantas vezes quiser, com valores diferentes.",
+          "hint": "Lembre do exemplo da saudação: quantas vezes chamamos `boas_vindas`?",
+          "conceptId": "funcao"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Função é um conjunto de passos com nome.",
+            "Parâmetros são os valores que a função recebe.",
+            "`return` devolve o resultado para quem chamou."
+          ],
+          "whereToUse": "Calcular o frete, conferir um e-mail, formatar uma data: sistemas grandes são feitos de muitas funções pequenas. É assim que times de [[frontend]] e [[backend]] organizam o código.",
+          "say": "Você acabou de aprender a organizar código como gente grande."
+        }
+      ],
+      "next": {
+        "label": "Próxima aula: Listas",
+        "href": {
+          "pathname": "/lesson/[id]",
+          "params": {
+            "id": "listas"
+          }
+        }
+      }
+    }
+  },
+  {
+    "kind": "lesson",
+    "ref": "listas",
+    "title": "Listas: vários valores juntos",
+    "data": {
+      "id": "listas",
+      "title": "Listas: vários valores juntos",
+      "subtitle": "Guardar e percorrer coleções",
+      "minutes": 5,
+      "level": "Básico",
+      "kind": "lesson",
+      "assessmentId": "prova-listas",
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Guardar vários valores em uma só variável e passar por cada um deles.",
+          "art": "boxes",
+          "outline": [
+            "O que é uma lista",
+            "As posições começam no 0",
+            "Percorrer com for"
+          ],
+          "say": "Uma variável guarda um valor. Uma lista guarda vários. Vamos ver como?"
+        },
+        {
+          "kind": "explain",
+          "eyebrow": "O que é",
+          "title": "Uma fila de caixas",
+          "art": "boxes",
+          "body": "Uma lista guarda vários valores em ordem, dentro de uma única variável. Em Python, ela fica entre colchetes: `[\"arroz\", \"feijão\", \"ovo\"]`.",
+          "technical": "Listas são sequências ordenadas e mutáveis. Cada elemento tem um índice, e a lista pode crescer ou diminuir enquanto o programa roda.",
+          "analogy": "Pense na lista de compras no papel: um título só (\"compras\") e vários itens, um embaixo do outro. Dá para acrescentar, riscar e ler na ordem.",
+          "say": "Guarde só isto: **lista = vários valores em ordem**."
+        },
+        {
+          "kind": "explain",
+          "eyebrow": "Atenção",
+          "title": "A primeira posição é a 0",
+          "body": "Cada item tem uma posição, chamada índice. Em Python, a contagem começa do **0**: o primeiro item é `lista[0]` e o segundo é `lista[1]`.",
+          "technical": "Pedir um índice que não existe (como `lista[3]` numa lista de 3 itens) causa o erro `IndexError`.",
+          "analogy": "É como os andares de um prédio com térreo: o térreo é o andar 0, e só depois vem o 1º andar. Quem entra pelo térreo já está no \"zero\".",
+          "say": "O primeiro item é o **0**. Isso confunde todo mundo no começo, e tudo bem."
+        },
+        {
+          "kind": "code",
+          "eyebrow": "Demonstração",
+          "title": "Criar, acrescentar e percorrer",
+          "body": "`append` acrescenta um item no fim. O `for` passa por cada item, do primeiro ao último.",
+          "lang": "python",
+          "lines": [
+            "compras = [\"arroz\", \"feijão\"]",
+            "compras.append(\"ovo\")",
+            "",
+            "print(compras[0])   # arroz",
+            "for item in compras:",
+            "    print(item)        # arroz, feijão, ovo"
+          ],
+          "say": "Listas e laços andam juntos: o `for` visita **cada item** da lista."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Vamos praticar",
+          "question": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "cores = [\"azul\", \"verde\", \"roxo\"]",
+              "print(cores[1])"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "azul",
+              "feedback": "azul está na posição 0."
+            },
+            {
+              "id": "b",
+              "text": "verde"
+            },
+            {
+              "id": "c",
+              "text": "roxo",
+              "feedback": "roxo está na posição 2."
+            }
+          ],
+          "correct": "b",
+          "explanation": "As posições são 0, 1 e 2. `cores[1]` é o segundo item: verde.",
+          "hint": "Conte as posições começando do 0.",
+          "conceptId": "lista"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Tente sozinho",
+          "statement": "Depois de `nomes.append(\"Bia\")`, \"Bia\" vira o primeiro item da lista.",
+          "answer": false,
+          "explanation": "`append` acrescenta no **fim** da lista. O primeiro item continua sendo o da posição 0.",
+          "hint": "\"Append\" quer dizer \"acrescentar ao final\".",
+          "conceptId": "lista"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Entenda o resultado",
+          "question": "Quanto vale `soma` no fim?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "notas = [7, 5, 8]",
+              "soma = 0",
+              "for n in notas:",
+              "    soma = soma + n"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "8",
+              "feedback": "8 é só a última nota. O laço soma todas."
+            },
+            {
+              "id": "b",
+              "text": "20"
+            },
+            {
+              "id": "c",
+              "text": "3",
+              "feedback": "3 é a quantidade de notas, não a soma."
+            }
+          ],
+          "correct": "b",
+          "explanation": "O `for` passa por 7, 5 e 8, somando cada um: 0 + 7 + 5 + 8 = 20.",
+          "hint": "Siga o valor de `soma` a cada volta do laço.",
+          "conceptId": "lista"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Lista guarda vários valores em ordem, entre colchetes.",
+            "A primeira posição é a 0.",
+            "`append` acrescenta no fim; `for` percorre item por item."
+          ],
+          "whereToUse": "O feed de uma rede social, a playlist, os produtos do carrinho: tudo isso é lista. Em dados, listas viram tabelas inteiras de um [[banco-de-dados|banco de dados]].",
+          "say": "Listas aparecem em todo app que você usa. Agora você sabe como elas funcionam!"
+        }
+      ],
+      "next": {
+        "label": "Praticar com tabelas em Banco de Dados",
+        "href": "/game/database"
+      }
+    }
+  },
+  {
     "kind": "assessment",
     "ref": "checkpoint-logica",
     "title": "Checkpoint: lógica básica",
@@ -1561,6 +2034,491 @@
     }
   },
   {
+    "kind": "assessment",
+    "ref": "prova-repeticoes",
+    "title": "Prova: Repetições",
+    "data": {
+      "id": "prova-repeticoes",
+      "title": "Prova: Repetições",
+      "subtitle": "for, while e range",
+      "minutes": 5,
+      "level": "Básico",
+      "kind": "assessment",
+      "passRatio": 0.7,
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Confirmar que você sabe ler e escrever laços simples.",
+          "art": "blocks",
+          "outline": [
+            "5 questões",
+            "Explicação a cada resposta",
+            "Aprovação com 4 acertos"
+          ],
+          "say": "É uma prova curta e sem tempo. Leia com calma e ouça as perguntas se quiser. Errar aqui também ensina."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 1 de 5",
+          "question": "Para que serve um laço?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Repetir um bloco de código"
+            },
+            {
+              "id": "b",
+              "text": "Guardar um valor com nome",
+              "feedback": "Isso é uma variável."
+            },
+            {
+              "id": "c",
+              "text": "Escolher entre dois caminhos",
+              "feedback": "Isso é uma condição (if/else)."
+            }
+          ],
+          "correct": "a",
+          "explanation": "Laços (`for` e `while`) repetem um bloco sem você precisar copiar as linhas.",
+          "conceptId": "repeticao"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 2 de 5",
+          "question": "Qual é o último número mostrado?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "for i in range(5):",
+              "    print(i)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "5",
+              "feedback": "`range(5)` para antes do 5."
+            },
+            {
+              "id": "b",
+              "text": "4"
+            },
+            {
+              "id": "c",
+              "text": "0",
+              "feedback": "O 0 é o primeiro número, não o último."
+            }
+          ],
+          "correct": "b",
+          "explanation": "`range(5)` gera 0, 1, 2, 3 e 4. O último é o 4.",
+          "conceptId": "repeticao"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 3 de 5",
+          "statement": "`while` é uma boa escolha quando você não sabe quantas vezes vai repetir.",
+          "answer": true,
+          "explanation": "O `while` repete enquanto a condição for verdadeira, sem precisar saber o número de voltas antes.",
+          "conceptId": "repeticao"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 4 de 5",
+          "question": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "x = 1",
+              "while x < 8:",
+              "    x = x * 2",
+              "print(x)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "4",
+              "feedback": "Depois do 4 ainda tem uma volta: `4 < 8` é verdadeiro."
+            },
+            {
+              "id": "b",
+              "text": "8"
+            },
+            {
+              "id": "c",
+              "text": "16",
+              "feedback": "Quando x vira 8, a condição `x < 8` fica falsa e o laço para."
+            }
+          ],
+          "correct": "b",
+          "explanation": "x vai de 1 para 2, 4 e 8. Com 8, a condição fica falsa, o laço acaba e o print mostra 8.",
+          "conceptId": "repeticao"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 5 de 5",
+          "question": "Qual linha tem erro de sintaxe em Python?",
+          "options": [
+            {
+              "id": "a",
+              "text": "for i in range(3):",
+              "feedback": "Esta linha está certa: termina com dois-pontos."
+            },
+            {
+              "id": "b",
+              "text": "while x > 0"
+            },
+            {
+              "id": "c",
+              "text": "print(i)",
+              "feedback": "Esta linha está certa."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Falta o dois-pontos no fim do `while`. Toda linha que abre um bloco termina com `:`.",
+          "conceptId": "sintaxe"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Laços repetem blocos.",
+            "`range(n)` gera de 0 até n - 1.",
+            "`while` para quando a condição fica falsa."
+          ],
+          "whereToUse": "Com laços, você já consegue processar listas inteiras de dados. A próxima peça são as funções.",
+          "say": "Prova concluída! Veja o resumo do que você mostrou que sabe."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "assessment",
+    "ref": "prova-funcoes",
+    "title": "Prova: Funções",
+    "data": {
+      "id": "prova-funcoes",
+      "title": "Prova: Funções",
+      "subtitle": "def, parâmetros e return",
+      "minutes": 5,
+      "level": "Básico",
+      "kind": "assessment",
+      "passRatio": 0.7,
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Confirmar que você sabe criar, chamar e usar o resultado de uma função.",
+          "art": "computer",
+          "outline": [
+            "5 questões",
+            "Explicação a cada resposta",
+            "Aprovação com 4 acertos"
+          ],
+          "say": "É uma prova curta e sem tempo. Leia com calma e ouça as perguntas se quiser. Errar aqui também ensina."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 1 de 5",
+          "question": "Qual palavra cria uma função em Python?",
+          "options": [
+            {
+              "id": "a",
+              "text": "def"
+            },
+            {
+              "id": "b",
+              "text": "function",
+              "feedback": "`function` é do JavaScript. Em Python, é `def`."
+            },
+            {
+              "id": "c",
+              "text": "return",
+              "feedback": "`return` devolve o resultado; ele não cria a função."
+            }
+          ],
+          "correct": "a",
+          "explanation": "`def` vem de \"define\": é assim que toda função começa em Python.",
+          "conceptId": "funcao"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 2 de 5",
+          "question": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "def soma(a, b):",
+              "    return a + b",
+              "",
+              "print(soma(2, 3))"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "5"
+            },
+            {
+              "id": "b",
+              "text": "23",
+              "feedback": "São números, não textos: 2 + 3 dá 5."
+            },
+            {
+              "id": "c",
+              "text": "soma",
+              "feedback": "O print mostra o resultado da função, não o nome dela."
+            }
+          ],
+          "correct": "a",
+          "explanation": "`soma(2, 3)` devolve 2 + 3 = 5, e o print mostra esse valor.",
+          "conceptId": "funcao"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 3 de 5",
+          "statement": "Parâmetros são os valores que a função recebe entre parênteses.",
+          "answer": true,
+          "explanation": "Em `def soma(a, b)`, `a` e `b` são parâmetros: recebem os valores passados na chamada.",
+          "conceptId": "funcao"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 4 de 5",
+          "question": "Este código mostra alguma coisa na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "def ola():",
+              "    print(\"Olá\")"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "Sim, mostra \"Olá\"",
+              "feedback": "A função foi criada, mas ninguém a chamou."
+            },
+            {
+              "id": "b",
+              "text": "Não: a função foi criada, mas não foi chamada"
+            },
+            {
+              "id": "c",
+              "text": "Dá erro",
+              "feedback": "O código está certo; só falta chamar `ola()`."
+            }
+          ],
+          "correct": "b",
+          "explanation": "Criar a função só ensina os passos. Eles só rodam quando alguém chama `ola()`.",
+          "conceptId": "funcao"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 5 de 5",
+          "question": "Qual é a diferença entre print e return?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Nenhuma, são a mesma coisa",
+              "feedback": "Os dois parecem iguais às vezes, mas fazem coisas diferentes."
+            },
+            {
+              "id": "b",
+              "text": "print mostra na tela; return devolve o valor para o programa"
+            },
+            {
+              "id": "c",
+              "text": "return mostra na tela; print devolve o valor",
+              "feedback": "É o contrário."
+            }
+          ],
+          "correct": "b",
+          "explanation": "O que o print mostra, o programa não consegue reaproveitar. O que o return devolve pode ser guardado numa variável.",
+          "conceptId": "funcao"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "`def` cria a função.",
+            "Parâmetros recebem valores.",
+            "`return` devolve o resultado."
+          ],
+          "whereToUse": "Funções deixam o código curto e organizado. Elas aparecem em todas as profissões de desenvolvimento.",
+          "say": "Prova concluída! Veja o resumo do que você mostrou que sabe."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "assessment",
+    "ref": "prova-listas",
+    "title": "Prova: Listas",
+    "data": {
+      "id": "prova-listas",
+      "title": "Prova: Listas",
+      "subtitle": "Posições, append e for",
+      "minutes": 5,
+      "level": "Básico",
+      "kind": "assessment",
+      "passRatio": 0.7,
+      "steps": [
+        {
+          "kind": "intro",
+          "objective": "Confirmar que você sabe usar posições, acrescentar itens e percorrer uma lista.",
+          "art": "boxes",
+          "outline": [
+            "5 questões",
+            "Explicação a cada resposta",
+            "Aprovação com 4 acertos"
+          ],
+          "say": "É uma prova curta e sem tempo. Leia com calma e ouça as perguntas se quiser. Errar aqui também ensina."
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 1 de 5",
+          "question": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "frutas = [\"maçã\", \"uva\", \"pera\"]",
+              "print(frutas[0])"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "maçã"
+            },
+            {
+              "id": "b",
+              "text": "uva",
+              "feedback": "uva está na posição 1."
+            },
+            {
+              "id": "c",
+              "text": "pera",
+              "feedback": "pera está na posição 2."
+            }
+          ],
+          "correct": "a",
+          "explanation": "A posição 0 é a primeira: maçã.",
+          "conceptId": "lista"
+        },
+        {
+          "kind": "truefalse",
+          "eyebrow": "Questão 2 de 5",
+          "statement": "Em Python, a primeira posição de uma lista é a 1.",
+          "answer": false,
+          "explanation": "A contagem começa do 0. O primeiro item é `lista[0]`.",
+          "conceptId": "lista"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 3 de 5",
+          "question": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "n = [1, 2]",
+              "n.append(3)",
+              "print(n)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "[3, 1, 2]",
+              "feedback": "`append` acrescenta no fim, não no começo."
+            },
+            {
+              "id": "b",
+              "text": "[1, 2, 3]"
+            },
+            {
+              "id": "c",
+              "text": "[1, 2]",
+              "feedback": "`append` muda a lista: o 3 entra nela."
+            }
+          ],
+          "correct": "b",
+          "explanation": "`append(3)` coloca o 3 no fim da lista.",
+          "conceptId": "lista"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 4 de 5",
+          "question": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "pontos = [10, 20, 30]",
+              "pontos[1] = 25",
+              "print(pontos)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "[10, 25, 30]"
+            },
+            {
+              "id": "b",
+              "text": "[25, 20, 30]",
+              "feedback": "A posição 1 é o segundo item, não o primeiro."
+            },
+            {
+              "id": "c",
+              "text": "[10, 20, 25]",
+              "feedback": "A posição 1 é o segundo item, não o último."
+            }
+          ],
+          "correct": "a",
+          "explanation": "`pontos[1] = 25` troca o item da posição 1 (o 20) por 25.",
+          "conceptId": "lista"
+        },
+        {
+          "kind": "choice",
+          "eyebrow": "Questão 5 de 5",
+          "question": "Qual é o último número mostrado?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "for x in [3, 6, 9]:",
+              "    print(x * 2)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "9",
+              "feedback": "O print mostra `x * 2`, não o próprio x."
+            },
+            {
+              "id": "b",
+              "text": "18"
+            },
+            {
+              "id": "c",
+              "text": "6",
+              "feedback": "6 é o primeiro número mostrado (3 * 2)."
+            }
+          ],
+          "correct": "b",
+          "explanation": "O for passa por 3, 6 e 9. No último, mostra 9 * 2 = 18.",
+          "conceptId": "lista"
+        },
+        {
+          "kind": "summary",
+          "points": [
+            "Posições começam no 0.",
+            "`append` acrescenta no fim.",
+            "`for` passa por cada item."
+          ],
+          "whereToUse": "Com listas, laços e funções você já consegue escrever programas úteis, como uma calculadora de gorjeta.",
+          "say": "Prova concluída! Veja o resumo do que você mostrou que sabe."
+        }
+      ]
+    }
+  },
+  {
     "kind": "game_level",
     "ref": "algorithm:cafe",
     "title": "Fase 1 · Café da manhã",
@@ -1806,6 +2764,121 @@
         "rec"
       ],
       "success": "Você acabou de escrever um programa real. É o mesmo algoritmo do regador, agora numa linguagem que o computador entende.",
+      "xp": 30
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "algorithm:compras",
+    "title": "Fase 5 · Lista de compras",
+    "data": {
+      "id": "compras",
+      "title": "Fase 5 · Lista de compras",
+      "concept": "Percorrer uma lista",
+      "conceptId": "lista",
+      "story": "No mercado, você passa pela lista item por item. Monte o algoritmo, do começo ao caixa.",
+      "lang": "pseudo",
+      "blocks": [
+        {
+          "id": "pegar",
+          "text": "Pegar a lista de compras",
+          "hint": "Sem a lista em mãos, você não sabe o que procurar."
+        },
+        {
+          "id": "para",
+          "text": "PARA CADA item da lista",
+          "hint": "A repetição vem antes das ações que acontecem com cada item."
+        },
+        {
+          "id": "carrinho",
+          "text": "colocar o item no carrinho",
+          "indent": 1,
+          "hint": "Isso acontece para cada item: fica recuado dentro do PARA CADA."
+        },
+        {
+          "id": "riscar",
+          "text": "riscar o item da lista",
+          "indent": 1,
+          "hint": "Risque só depois de colocar no carrinho: assim você sabe que ele já foi pego."
+        },
+        {
+          "id": "caixa",
+          "text": "Ir ao caixa",
+          "hint": "O caixa vem uma vez só, quando a repetição termina."
+        },
+        {
+          "id": "pagar",
+          "text": "Pagar as compras",
+          "hint": "Pagar é o último passo: só depois de passar no caixa."
+        },
+        {
+          "id": "tudo",
+          "text": "Colocar no carrinho tudo o que estiver na prateleira",
+          "distractor": true,
+          "hint": "O algoritmo segue a lista: só entra no carrinho o que está escrito nela."
+        }
+      ],
+      "solution": [
+        "pegar",
+        "para",
+        "carrinho",
+        "riscar",
+        "caixa",
+        "pagar"
+      ],
+      "success": "PARA CADA é o `for` da vida real: os passos recuados acontecem uma vez para cada item da lista.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "algorithm:preco",
+    "title": "Fase 6 · Preço com desconto",
+    "data": {
+      "id": "preco",
+      "title": "Fase 6 · Preço com desconto",
+      "concept": "Funções em Python",
+      "conceptId": "funcao",
+      "story": "A loja dá 10% de desconto. Monte uma função que recebe o preço e devolve o preço final, e depois use a função.",
+      "lang": "python",
+      "blocks": [
+        {
+          "id": "def",
+          "text": "def preco_final(preco):",
+          "hint": "A função precisa existir antes de ser usada: o def vem primeiro."
+        },
+        {
+          "id": "desconto",
+          "text": "desconto = preco * 0.1",
+          "indent": 1,
+          "hint": "Primeiro calcule o desconto, dentro da função (recuado)."
+        },
+        {
+          "id": "return",
+          "text": "return preco - desconto",
+          "indent": 1,
+          "hint": "O return devolve o resultado e encerra a função: vem depois do cálculo."
+        },
+        {
+          "id": "usar",
+          "text": "print(preco_final(50))  # 45.0",
+          "hint": "Usar a função é a última linha, fora dela (sem recuo)."
+        },
+        {
+          "id": "so-desconto",
+          "text": "return desconto",
+          "indent": 1,
+          "distractor": true,
+          "hint": "Devolver só o desconto mostraria 5.0, não o preço final."
+        }
+      ],
+      "solution": [
+        "def",
+        "desconto",
+        "return",
+        "usar"
+      ],
+      "success": "A função calcula 50 * 0.1 = 5.0 de desconto e devolve 50 - 5.0 = 45.0. Agora dá para usar `preco_final` com qualquer preço.",
       "xp": 30
     }
   },
@@ -2089,6 +3162,96 @@
   },
   {
     "kind": "game_level",
+    "ref": "bug-hunt:ultimo-da-fila",
+    "title": "Fase 7 · O último da fila",
+    "data": {
+      "id": "ultimo-da-fila",
+      "title": "Fase 7 · O último da fila",
+      "lang": "python",
+      "goal": "Mostrar o último nome da fila: Caio.",
+      "lines": [
+        "fila = [\"Ana\", \"Bia\", \"Caio\"]",
+        "ultimo = fila[3]",
+        "print(ultimo)"
+      ],
+      "bugLine": 1,
+      "hints": [
+        "O erro aparece quando o programa pega um item da lista.",
+        "A lista tem 3 nomes. Se a contagem começa do 0, qual é a posição do último?"
+      ],
+      "fixes": [
+        {
+          "id": "a",
+          "line": "ultimo = fila[1]",
+          "why": "A posição 1 é a Bia, o segundo nome."
+        },
+        {
+          "id": "b",
+          "line": "ultimo = fila[2]",
+          "correct": true,
+          "why": "Com 3 itens, as posições são 0, 1 e 2. O último está na 2. (Em Python, `fila[-1]` também pega o último.)"
+        },
+        {
+          "id": "c",
+          "line": "ultimo = fila[\"3\"]",
+          "why": "Posição de lista é um número, não um texto entre aspas."
+        }
+      ],
+      "concept": "Listas",
+      "conceptId": "lista",
+      "kind": "Lógica",
+      "explanation": "Pedir uma posição que não existe gera `IndexError`. É um dos erros mais comuns com listas, porque a contagem começa do 0.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "bug-hunt:sem-return",
+    "title": "Fase 8 · A função que não devolve",
+    "data": {
+      "id": "sem-return",
+      "title": "Fase 8 · A função que não devolve",
+      "lang": "python",
+      "goal": "Calcular o dobro de 6 e mostrar 12 (mas aparece None).",
+      "lines": [
+        "def dobro(n):",
+        "    resultado = n * 2",
+        "",
+        "x = dobro(6)",
+        "print(x)"
+      ],
+      "bugLine": 1,
+      "hints": [
+        "O problema está dentro da função.",
+        "A função calcula o resultado, mas entrega ele para quem chamou?"
+      ],
+      "fixes": [
+        {
+          "id": "a",
+          "line": "    print(n * 2)",
+          "why": "Mostraria 12 na tela, mas `x` continuaria None: print mostra, não devolve."
+        },
+        {
+          "id": "b",
+          "line": "    resultado = n + n",
+          "why": "A conta também dá 12, mas o problema continua: nada é devolvido."
+        },
+        {
+          "id": "c",
+          "line": "    return n * 2",
+          "correct": true,
+          "why": "Sem `return`, a função calcula mas não entrega nada, e quem chama recebe None."
+        }
+      ],
+      "concept": "Funções",
+      "conceptId": "funcao",
+      "kind": "Lógica",
+      "explanation": "Esquecer o `return` não dá erro na hora: o programa roda, mas o valor some. Por isso esse bug é traiçoeiro.",
+      "xp": 30
+    }
+  },
+  {
+    "kind": "game_level",
     "ref": "complete-code:mensagem",
     "title": "Fase 1 · Primeira mensagem",
     "data": {
@@ -2240,6 +3403,70 @@
       ],
       "hint": "Em Python, funções começam com def. Para devolver o resultado, use return.",
       "success": "`def` cria a função e `return` devolve o resultado para quem chamou: `dobro(4)` vale 8.",
+      "xp": 30
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "complete-code:tarefas",
+    "title": "Fase 6 · Lista de tarefas",
+    "data": {
+      "id": "tarefas",
+      "title": "Fase 6 · Lista de tarefas",
+      "concept": "Listas",
+      "conceptId": "lista",
+      "story": "Crie uma lista de tarefas vazia e acrescente a primeira tarefa.",
+      "lang": "python",
+      "lines": [
+        "tarefas = {{0}}",
+        "tarefas.{{1}}(\"estudar\")",
+        "print(tarefas)  # ['estudar']"
+      ],
+      "answers": [
+        "[]",
+        "append"
+      ],
+      "bank": [
+        "append",
+        "[]",
+        "\"\"",
+        "add"
+      ],
+      "hint": "Uma lista vazia é um par de colchetes. Para acrescentar no fim, use append.",
+      "success": "`[]` cria a lista vazia e `append` acrescenta \"estudar\" no fim dela.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "complete-code:regressiva",
+    "title": "Fase 7 · Contagem regressiva",
+    "data": {
+      "id": "regressiva",
+      "title": "Fase 7 · Contagem regressiva",
+      "concept": "Laço while",
+      "conceptId": "repeticao",
+      "story": "Mostre 3, 2, 1 e depois \"Já!\".",
+      "lang": "python",
+      "lines": [
+        "n = 3",
+        "{{0}} n > 0:",
+        "    print(n)",
+        "    n = n {{1}} 1",
+        "print(\"Já!\")"
+      ],
+      "answers": [
+        "while",
+        "-"
+      ],
+      "bank": [
+        "for",
+        "while",
+        "+",
+        "-"
+      ],
+      "hint": "Para repetir enquanto uma condição for verdadeira, use while. E para contar para baixo, diminua.",
+      "success": "O `while` mostra 3, 2 e 1. Diminuir `n` a cada volta garante que o laço termina.",
       "xp": 30
     }
   },
@@ -2446,6 +3673,92 @@
         }
       ],
       "success": "Prompt bom e revisão cuidadosa: assim se trabalha bem com IA.",
+      "xp": 30
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "memory:dados",
+    "title": "Fase 6 · Dados e tabelas",
+    "data": {
+      "id": "dados",
+      "title": "Fase 6 · Dados e tabelas",
+      "concept": "Banco de dados",
+      "conceptId": "tecnologia",
+      "story": "As palavras de quem trabalha com dados. Ligue cada uma ao significado.",
+      "pairs": [
+        {
+          "id": "banco",
+          "term": "Banco de dados",
+          "meaning": "Onde um sistema guarda informações organizadas",
+          "termId": "banco-de-dados"
+        },
+        {
+          "id": "sql",
+          "term": "SQL",
+          "meaning": "A linguagem para consultar tabelas",
+          "termId": "sql"
+        },
+        {
+          "id": "chave",
+          "term": "Chave primária",
+          "meaning": "O código que identifica uma linha, sem repetir",
+          "termId": "chave-primaria"
+        },
+        {
+          "id": "api",
+          "term": "API",
+          "meaning": "O jeito de um sistema conversar com outro",
+          "termId": "api"
+        }
+      ],
+      "success": "O banco guarda, o SQL pergunta, a chave primária identifica cada linha e a API leva os dados para outros sistemas.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "memory:web",
+    "title": "Fase 7 · Como um site é feito",
+    "data": {
+      "id": "web",
+      "title": "Fase 7 · Como um site é feito",
+      "concept": "Desenvolvimento web",
+      "conceptId": "tecnologia",
+      "story": "Por trás de cada site tem várias partes. Ligue cada palavra ao que ela faz.",
+      "pairs": [
+        {
+          "id": "frontend",
+          "term": "Frontend",
+          "meaning": "A parte do site que você vê e toca",
+          "termId": "frontend"
+        },
+        {
+          "id": "backend",
+          "term": "Backend",
+          "meaning": "A parte que roda no servidor, com as regras e os dados",
+          "termId": "backend"
+        },
+        {
+          "id": "servidor",
+          "term": "Servidor",
+          "meaning": "Computador que fica ligado respondendo pedidos",
+          "termId": "servidor"
+        },
+        {
+          "id": "deploy",
+          "term": "Deploy",
+          "meaning": "Colocar uma versão nova no ar",
+          "termId": "deploy"
+        },
+        {
+          "id": "ux",
+          "term": "UX",
+          "meaning": "A experiência de quem usa o produto",
+          "termId": "ux"
+        }
+      ],
+      "success": "Você vê o frontend; ele conversa com o backend, que roda num servidor. Cada deploy coloca melhorias no ar, pensando na UX.",
       "xp": 30
     }
   },
@@ -2878,6 +4191,594 @@
           "conceptId": "ia-revisao"
         }
       ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "lightning:lacos-funcoes",
+    "title": "Rodada 5 · Laços e funções",
+    "data": {
+      "id": "lacos-funcoes",
+      "title": "Rodada 5 · Laços e funções",
+      "concept": "Repetições e funções",
+      "story": "Cinco perguntas rápidas sobre for, while e funções.",
+      "xp": 25,
+      "questions": [
+        {
+          "id": "r1",
+          "prompt": "Quantas vezes este laço roda?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "for i in range(4):",
+              "    print(i)"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "3"
+            },
+            {
+              "id": "b",
+              "text": "4"
+            }
+          ],
+          "correct": "b",
+          "explanation": "`range(4)` gera 0, 1, 2 e 3: quatro voltas.",
+          "conceptId": "repeticao"
+        },
+        {
+          "id": "r2",
+          "prompt": "Qual laço repete enquanto uma condição for verdadeira?",
+          "options": [
+            {
+              "id": "a",
+              "text": "for"
+            },
+            {
+              "id": "b",
+              "text": "while"
+            }
+          ],
+          "correct": "b",
+          "explanation": "`while` quer dizer \"enquanto\": repete até a condição ficar falsa.",
+          "conceptId": "repeticao"
+        },
+        {
+          "id": "r3",
+          "prompt": "Qual palavra devolve um valor de uma função?",
+          "options": [
+            {
+              "id": "a",
+              "text": "return"
+            },
+            {
+              "id": "b",
+              "text": "print"
+            }
+          ],
+          "correct": "a",
+          "explanation": "`return` devolve o valor para quem chamou. `print` só mostra na tela.",
+          "conceptId": "funcao"
+        },
+        {
+          "id": "r4",
+          "prompt": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "def mais_um(n):",
+              "    return n + 1",
+              "",
+              "print(mais_um(9))"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "10"
+            },
+            {
+              "id": "b",
+              "text": "9"
+            }
+          ],
+          "correct": "a",
+          "explanation": "A [[funcao|função]] recebe 9 e devolve 9 + 1 = 10.",
+          "conceptId": "funcao"
+        },
+        {
+          "id": "r5",
+          "prompt": "Um laço infinito acontece quando…",
+          "options": [
+            {
+              "id": "a",
+              "text": "a condição nunca fica falsa"
+            },
+            {
+              "id": "b",
+              "text": "o laço tem muitas linhas"
+            }
+          ],
+          "correct": "a",
+          "explanation": "Se nada dentro do laço muda a condição, ele nunca para. O tamanho do bloco não importa.",
+          "conceptId": "repeticao"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "lightning:listas-dados",
+    "title": "Rodada 6 · Listas e dados",
+    "data": {
+      "id": "listas-dados",
+      "title": "Rodada 6 · Listas e dados",
+      "concept": "Listas e consultas",
+      "story": "Cinco perguntas rápidas sobre listas e tabelas.",
+      "xp": 30,
+      "questions": [
+        {
+          "id": "d1",
+          "prompt": "O que aparece na tela?",
+          "code": {
+            "lang": "python",
+            "lines": [
+              "letras = [\"a\", \"b\", \"c\"]",
+              "print(letras[2])"
+            ]
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": "b"
+            },
+            {
+              "id": "b",
+              "text": "c"
+            }
+          ],
+          "correct": "b",
+          "explanation": "As posições são 0, 1 e 2. A posição 2 é o terceiro item: \"c\".",
+          "conceptId": "lista"
+        },
+        {
+          "id": "d2",
+          "prompt": "O append coloca o item…",
+          "options": [
+            {
+              "id": "a",
+              "text": "no começo da lista"
+            },
+            {
+              "id": "b",
+              "text": "no fim da lista"
+            }
+          ],
+          "correct": "b",
+          "explanation": "\"Append\" quer dizer \"acrescentar ao final\".",
+          "conceptId": "lista"
+        },
+        {
+          "id": "d3",
+          "prompt": "Numa consulta SQL, qual parte filtra as linhas?",
+          "options": [
+            {
+              "id": "a",
+              "text": "WHERE"
+            },
+            {
+              "id": "b",
+              "text": "SELECT"
+            }
+          ],
+          "correct": "a",
+          "explanation": "Em [[sql|SQL]], `SELECT` escolhe as colunas e `WHERE` filtra as linhas.",
+          "conceptId": "consulta"
+        },
+        {
+          "id": "d4",
+          "prompt": "O filtro WHERE idade >= 18 inclui quem tem exatamente 18?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sim"
+            },
+            {
+              "id": "b",
+              "text": "Não"
+            }
+          ],
+          "correct": "a",
+          "explanation": "`>=` quer dizer \"maior ou igual\": 18 entra.",
+          "conceptId": "consulta"
+        },
+        {
+          "id": "d5",
+          "prompt": "Com AND, a linha precisa…",
+          "options": [
+            {
+              "id": "a",
+              "text": "passar em todas as condições"
+            },
+            {
+              "id": "b",
+              "text": "passar em pelo menos uma"
+            }
+          ],
+          "correct": "a",
+          "explanation": "AND exige tudo; OR aceita qualquer uma. Por isso AND costuma devolver menos linhas.",
+          "conceptId": "consulta"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "database:filtro",
+    "title": "Fase 1 · A lista da turma",
+    "data": {
+      "id": "filtro",
+      "title": "Fase 1 · A lista da turma",
+      "concept": "Filtrar com WHERE",
+      "conceptId": "consulta",
+      "story": "A escola guarda os alunos numa tabela. Leia cada consulta e toque nas linhas que ela devolve.",
+      "table": {
+        "name": "alunos",
+        "columns": [
+          "nome",
+          "idade",
+          "cidade"
+        ],
+        "rows": [
+          {
+            "id": "ana",
+            "cells": [
+              "Ana",
+              "17",
+              "Recife"
+            ]
+          },
+          {
+            "id": "bruno",
+            "cells": [
+              "Bruno",
+              "19",
+              "Salvador"
+            ]
+          },
+          {
+            "id": "carla",
+            "cells": [
+              "Carla",
+              "18",
+              "Recife"
+            ]
+          },
+          {
+            "id": "davi",
+            "cells": [
+              "Davi",
+              "16",
+              "Natal"
+            ]
+          }
+        ]
+      },
+      "queries": [
+        {
+          "id": "recife",
+          "ask": "Quem mora em Recife?",
+          "sql": "SELECT * FROM alunos WHERE cidade = 'Recife';",
+          "rows": [
+            "ana",
+            "carla"
+          ],
+          "hint": "Olhe só a coluna cidade. Marque cada linha em que ela diz Recife.",
+          "explanation": "O WHERE é um filtro: só passam as linhas em que a condição é verdadeira. Ana e Carla moram em Recife."
+        },
+        {
+          "id": "maiores",
+          "ask": "Quem tem 18 anos ou mais?",
+          "sql": "SELECT * FROM alunos WHERE idade >= 18;",
+          "rows": [
+            "bruno",
+            "carla"
+          ],
+          "hint": "`>=` quer dizer \"maior ou igual\". Quem tem exatamente 18 também entra.",
+          "explanation": "19 e 18 passam no filtro `idade >= 18`. Carla entra porque 18 é igual a 18."
+        }
+      ],
+      "success": "Toda consulta com WHERE funciona assim: a tabela inteira passa por um filtro, e só ficam as linhas que respondem \"sim\".",
+      "xp": 20
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "database:loja",
+    "title": "Fase 2 · O estoque da loja",
+    "data": {
+      "id": "loja",
+      "title": "Fase 2 · O estoque da loja",
+      "concept": "Comparar números",
+      "conceptId": "consulta",
+      "story": "Uma loja online quer saber o que vender na promoção. Os preços estão em reais.",
+      "table": {
+        "name": "produtos",
+        "columns": [
+          "produto",
+          "preco",
+          "estoque"
+        ],
+        "rows": [
+          {
+            "id": "fone",
+            "cells": [
+              "Fone",
+              "89",
+              "12"
+            ]
+          },
+          {
+            "id": "capa",
+            "cells": [
+              "Capa",
+              "25",
+              "0"
+            ]
+          },
+          {
+            "id": "cabo",
+            "cells": [
+              "Cabo USB",
+              "19",
+              "40"
+            ]
+          },
+          {
+            "id": "mouse",
+            "cells": [
+              "Mouse",
+              "49",
+              "3"
+            ]
+          },
+          {
+            "id": "teclado",
+            "cells": [
+              "Teclado",
+              "120",
+              "0"
+            ]
+          }
+        ]
+      },
+      "queries": [
+        {
+          "id": "baratos",
+          "ask": "Quais produtos custam menos de 50 reais?",
+          "sql": "SELECT produto FROM produtos WHERE preco < 50;",
+          "rows": [
+            "capa",
+            "cabo",
+            "mouse"
+          ],
+          "hint": "Compare cada preço com 50. O sinal `<` quer dizer \"menor que\": 50 não entraria.",
+          "explanation": "25, 19 e 49 são menores que 50. O fone (89) e o teclado (120) ficam de fora."
+        },
+        {
+          "id": "esgotados",
+          "ask": "Quais produtos estão esgotados?",
+          "sql": "SELECT produto FROM produtos WHERE estoque = 0;",
+          "rows": [
+            "capa",
+            "teclado"
+          ],
+          "hint": "Esgotado quer dizer estoque zero. Olhe só a última coluna.",
+          "explanation": "Em SQL, um único `=` dentro do WHERE compara. Capa e teclado têm estoque 0."
+        },
+        {
+          "id": "promo",
+          "ask": "Quais custam menos de 50 E ainda têm estoque?",
+          "sql": "SELECT produto FROM produtos WHERE preco < 50 AND estoque > 0;",
+          "rows": [
+            "cabo",
+            "mouse"
+          ],
+          "hint": "Com AND, a linha precisa passar nos dois testes. A capa é barata, mas tem estoque?",
+          "explanation": "AND exige as duas condições. A capa custa 25, mas está esgotada, então não entra."
+        }
+      ],
+      "success": "Comparar números (`<`, `>`, `=`) é o filtro mais usado em relatórios de vendas, notas e preços.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "database:filmes",
+    "title": "Fase 3 · Noite de filme",
+    "data": {
+      "id": "filmes",
+      "title": "Fase 3 · Noite de filme",
+      "concept": "AND e OR",
+      "conceptId": "consulta",
+      "story": "O grupo vai escolher um filme. Cada pessoa pede de um jeito, e cada pedido vira uma consulta.",
+      "table": {
+        "name": "filmes",
+        "columns": [
+          "titulo",
+          "genero",
+          "ano"
+        ],
+        "rows": [
+          {
+            "id": "robo",
+            "cells": [
+              "O Robô Gentil",
+              "animação",
+              "2021"
+            ]
+          },
+          {
+            "id": "abismo",
+            "cells": [
+              "Abismo Azul",
+              "aventura",
+              "2015"
+            ]
+          },
+          {
+            "id": "sinal",
+            "cells": [
+              "Sinal Perdido",
+              "suspense",
+              "2023"
+            ]
+          },
+          {
+            "id": "pixel",
+            "cells": [
+              "Pixel e Eu",
+              "animação",
+              "2012"
+            ]
+          },
+          {
+            "id": "trilha",
+            "cells": [
+              "Trilha Norte",
+              "aventura",
+              "2022"
+            ]
+          }
+        ]
+      },
+      "queries": [
+        {
+          "id": "ou",
+          "ask": "Animação OU aventura, tanto faz.",
+          "sql": "SELECT titulo FROM filmes WHERE genero = 'animação' OR genero = 'aventura';",
+          "rows": [
+            "robo",
+            "abismo",
+            "pixel",
+            "trilha"
+          ],
+          "hint": "Com OR, basta passar em um dos testes. Só fica de fora quem não é nenhum dos dois.",
+          "explanation": "OR aceita a linha se qualquer uma das condições for verdadeira. Só o suspense ficou de fora."
+        },
+        {
+          "id": "e",
+          "ask": "Animação E lançada a partir de 2020.",
+          "sql": "SELECT titulo FROM filmes WHERE genero = 'animação' AND ano >= 2020;",
+          "rows": [
+            "robo"
+          ],
+          "hint": "Primeiro ache as animações. Depois, entre elas, veja qual é de 2020 em diante.",
+          "explanation": "As duas condições precisam ser verdadeiras. \"Pixel e Eu\" é animação, mas é de 2012."
+        },
+        {
+          "id": "recentes",
+          "ask": "Qualquer filme lançado depois de 2021.",
+          "sql": "SELECT titulo FROM filmes WHERE ano > 2021;",
+          "rows": [
+            "sinal",
+            "trilha"
+          ],
+          "hint": "`>` não inclui o próprio número: 2021 fica de fora.",
+          "explanation": "2023 e 2022 são maiores que 2021. \"O Robô Gentil\" é de 2021, então não passa no `>`."
+        }
+      ],
+      "success": "AND deixa o resultado menor (tem que passar em tudo); OR deixa maior (basta passar em um). Isso vale em SQL, em Python e em qualquer linguagem.",
+      "xp": 25
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "database:pedidos",
+    "title": "Fase 4 · Pedidos do app de entrega",
+    "data": {
+      "id": "pedidos",
+      "title": "Fase 4 · Pedidos do app de entrega",
+      "concept": "Chaves e resultado vazio",
+      "conceptId": "consulta",
+      "story": "Cada pedido guarda o número do cliente (cliente_id). Às vezes, a resposta certa é nenhuma linha.",
+      "table": {
+        "name": "pedidos",
+        "columns": [
+          "id",
+          "cliente_id",
+          "status"
+        ],
+        "rows": [
+          {
+            "id": "p101",
+            "cells": [
+              "101",
+              "7",
+              "entregue"
+            ]
+          },
+          {
+            "id": "p102",
+            "cells": [
+              "102",
+              "3",
+              "a caminho"
+            ]
+          },
+          {
+            "id": "p103",
+            "cells": [
+              "103",
+              "7",
+              "a caminho"
+            ]
+          },
+          {
+            "id": "p104",
+            "cells": [
+              "104",
+              "5",
+              "cancelado"
+            ]
+          }
+        ]
+      },
+      "queries": [
+        {
+          "id": "cliente",
+          "ask": "Quais pedidos são do cliente 7?",
+          "sql": "SELECT * FROM pedidos WHERE cliente_id = 7;",
+          "rows": [
+            "p101",
+            "p103"
+          ],
+          "hint": "Cuidado com as duas colunas de número: o filtro é no cliente_id, não no id do pedido.",
+          "explanation": "O cliente 7 fez dois pedidos. O `cliente_id` liga o pedido à tabela de clientes: é uma chave estrangeira."
+        },
+        {
+          "id": "um",
+          "ask": "Qual é o pedido número 102?",
+          "sql": "SELECT * FROM pedidos WHERE id = 102;",
+          "rows": [
+            "p102"
+          ],
+          "hint": "Agora o filtro é na coluna id. Cada pedido tem um número só dele.",
+          "explanation": "A coluna `id` é a chave primária: nunca se repete. Por isso, buscar por id devolve no máximo uma linha."
+        },
+        {
+          "id": "nenhum",
+          "ask": "Algum pedido foi devolvido?",
+          "sql": "SELECT * FROM pedidos WHERE status = 'devolvido';",
+          "rows": [],
+          "hint": "Procure a palavra \"devolvido\" na coluna status. Se ela não aparecer, confira sem marcar nada.",
+          "explanation": "Nenhuma linha tem esse status. Uma consulta pode devolver zero linhas, e isso também é uma resposta."
+        }
+      ],
+      "success": "Chave primária identifica uma linha; chave estrangeira liga tabelas. E resultado vazio não é erro: é a resposta \"nenhum\".",
+      "xp": 30
     }
   },
   {
@@ -5416,6 +7317,94 @@
       "correct": "b",
       "explanation": "Modelos de IA podem errar com confiança. Revisar e testar é parte do trabalho.",
       "conceptId": "ia-revisao"
+    }
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-while",
+    "title": "Quando o laço `while energia > 0:` para?",
+    "data": {
+      "id": "q-while",
+      "question": "Quando o laço `while energia > 0:` para?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quando energia chegar a 0"
+        },
+        {
+          "id": "b",
+          "text": "Depois de exatamente 10 voltas"
+        }
+      ],
+      "correct": "a",
+      "explanation": "O while repete enquanto a condição for verdadeira. Com energia em 0, `energia > 0` fica falsa e o laço para.",
+      "conceptId": "repeticao"
+    }
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-indice",
+    "title": "Em `nomes = [\"Ana\", \"Bia\"]`, o que é `nomes[0]`?",
+    "data": {
+      "id": "q-indice",
+      "question": "Em `nomes = [\"Ana\", \"Bia\"]`, o que é `nomes[0]`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"Bia\""
+        },
+        {
+          "id": "b",
+          "text": "\"Ana\""
+        }
+      ],
+      "correct": "b",
+      "explanation": "Em Python, a primeira posição de uma lista é a 0.",
+      "conceptId": "lista"
+    }
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-return",
+    "title": "Uma função sem `return` devolve o quê, em Python?",
+    "data": {
+      "id": "q-return",
+      "question": "Uma função sem `return` devolve o quê, em Python?",
+      "options": [
+        {
+          "id": "a",
+          "text": "None (nada)"
+        },
+        {
+          "id": "b",
+          "text": "O último número calculado"
+        }
+      ],
+      "correct": "a",
+      "explanation": "Sem return, a função até calcula, mas não entrega o resultado: quem chama recebe None.",
+      "conceptId": "funcao"
+    }
+  },
+  {
+    "kind": "quick_challenge",
+    "ref": "q-where",
+    "title": "Numa consulta SQL, para que serve o `WHERE`?",
+    "data": {
+      "id": "q-where",
+      "question": "Numa consulta SQL, para que serve o `WHERE`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Filtrar as linhas da tabela"
+        },
+        {
+          "id": "b",
+          "text": "Apagar a tabela"
+        }
+      ],
+      "correct": "a",
+      "explanation": "O WHERE só deixa passar as linhas em que a condição é verdadeira.",
+      "conceptId": "consulta"
     }
   }
 ]

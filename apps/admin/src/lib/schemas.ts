@@ -141,6 +141,14 @@ function levelTemplate(game: string, id: string): Record<string, unknown> {
       };
     case 'lightning':
       return { ...head, concept: '', story: '', questions: [{ ...question('p1'), prompt: '' }] };
+    case 'database':
+      return {
+        ...head,
+        ...about,
+        table: { name: '', columns: [''], rows: [{ id: 'a', cells: [''] }] },
+        queries: [{ id: 'c1', ask: '', sql: '', rows: [], hint: '', explanation: '' }],
+        success: '',
+      };
     default:
       // Ainda sem o jogo no id: o resto do modelo aparece quando o id for "jogo:fase".
       return head;

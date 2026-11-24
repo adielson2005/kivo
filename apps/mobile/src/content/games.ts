@@ -21,6 +21,7 @@ export const gamePaths = {
   'complete-code': '/game/complete-code',
   memory: '/game/memory',
   lightning: '/game/lightning',
+  database: '/game/database',
 } as const satisfies Partial<Record<GameId, string>>;
 
 export type GamePath = (typeof gamePaths)[keyof typeof gamePaths];
@@ -113,10 +114,11 @@ export const games: GameInfo[] = [
   {
     id: 'database',
     title: 'Banco de Dados',
-    pitch: 'Organize tabelas, chaves e relacionamentos.',
-    teaches: ['SQL', 'Chaves', 'Consultas'],
+    pitch: 'Leia a consulta e toque nas linhas da tabela que ela devolve.',
+    teaches: ['Tabelas', 'SQL', 'Filtros'],
     category: 'data',
-    status: 'in-development',
+    status: 'available',
+    href: gamePaths.database,
   },
   {
     id: 'ai-review',

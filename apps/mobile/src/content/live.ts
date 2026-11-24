@@ -16,6 +16,7 @@ import { useSyncExternalStore } from 'react';
 import type { AlgorithmLevel } from '@/domain/games/algorithm';
 import type { BugLevel } from '@/domain/games/bugHunt';
 import type { CompleteLevel } from '@/domain/games/completeCode';
+import type { DbLevel } from '@/domain/games/database';
 import type { LightningRound } from '@/domain/games/lightning';
 import type { MemoryLevel } from '@/domain/games/memory';
 
@@ -23,6 +24,7 @@ import { algorithmLevels } from './algorithmLevels';
 import { bugHuntLevels } from './bugHuntLevels';
 import { buildCatalog } from './catalog';
 import { completeCodeLevels } from './completeCodeLevels';
+import { databaseLevels } from './databaseLevels';
 import { type Term, terms } from './dictionary';
 import { type Lesson, lessons } from './lessons';
 import { lightningRounds } from './lightningRounds';
@@ -44,6 +46,7 @@ export type Levels = {
   'complete-code': CompleteLevel[];
   memory: MemoryLevel[];
   lightning: LightningRound[];
+  database: DbLevel[];
 };
 
 export type Content = {
@@ -68,6 +71,7 @@ export const bundled: Content = {
     'complete-code': completeCodeLevels,
     memory: memoryLevels,
     lightning: lightningRounds,
+    database: databaseLevels,
   },
 };
 
@@ -158,6 +162,7 @@ export function mergeCatalog(base: Content, server: ServerCatalog): Content {
       'complete-code': levels('complete-code') as CompleteLevel[],
       memory: levels('memory') as MemoryLevel[],
       lightning: levels('lightning') as LightningRound[],
+      database: levels('database') as DbLevel[],
     },
   };
 }

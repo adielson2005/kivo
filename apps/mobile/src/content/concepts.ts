@@ -14,9 +14,11 @@ export const concepts: Record<string, Concept> = {
   condicional: { id: 'condicional', name: 'Condições (se / senão)', lessonId: 'condicoes', gameHref: '/game/algorithm' },
   comparacao: { id: 'comparacao', name: 'Comparar valores (= e ==)', lessonId: 'condicoes', gameHref: '/game/bug-hunt' },
   sintaxe: { id: 'sintaxe', name: 'Sintaxe', gameHref: '/game/bug-hunt' },
-  repeticao: { id: 'repeticao', name: 'Repetições (laços)', gameHref: '/game/complete-code' },
-  funcao: { id: 'funcao', name: 'Funções', gameHref: '/game/complete-code' },
+  repeticao: { id: 'repeticao', name: 'Repetições (laços)', lessonId: 'repeticoes', gameHref: '/game/complete-code' },
+  funcao: { id: 'funcao', name: 'Funções', lessonId: 'funcoes', gameHref: '/game/complete-code' },
   inicializacao: { id: 'inicializacao', name: 'Valor inicial de variáveis', lessonId: 'variaveis' },
   'ia-revisao': { id: 'ia-revisao', name: 'Revisar código gerado por IA', gameHref: '/game/bug-hunt' },
   tecnologia: { id: 'tecnologia', name: 'Vocabulário tecnológico', gameHref: '/game/memory' },
+  consulta: { id: 'consulta', name: 'Consultas em tabelas (SQL)', gameHref: '/game/database' },
+  lista: { id: 'lista', name: 'Listas', lessonId: 'listas', gameHref: '/game/complete-code' },
 };

@@ -126,6 +126,22 @@
     ]
   },
   {
+    "kind": "game_level",
+    "ref": "database:pedidos",
+    "cases": [
+      {"name": "sem tabela", "path": ["table"], "remove": true, "error": "data.table"},
+      {"name": "tabela sem colunas", "path": ["table", "columns"], "value": [], "error": "data.table.columns"},
+      {"name": "linha com células a menos", "path": ["table", "rows", 0, "cells"], "value": ["101", "7"], "error": "data.table.rows.0.cells"},
+      {"name": "linhas com o mesmo id", "path": ["table", "rows", 1, "id"], "value": "p101", "error": "data.table.rows.1.id"},
+      {"name": "sem consultas", "path": ["queries"], "value": [], "error": "data.queries"},
+      {"name": "consulta sem SQL", "path": ["queries", 0, "sql"], "value": "", "error": "data.queries.0.sql"},
+      {"name": "resposta com linha que não existe", "path": ["queries", 0, "rows"], "value": ["p999"], "error": "data.queries.0.rows"},
+      {"name": "resposta com linha repetida", "path": ["queries", 0, "rows"], "value": ["p101", "p101"], "error": "data.queries.0.rows"},
+      {"name": "resposta vazia vale", "path": ["queries", 0, "rows"], "value": []},
+      {"name": "dica em branco", "path": ["queries", 0, "hint"], "value": ""}
+    ]
+  },
+  {
     "kind": "term",
     "ref": "algoritmo",
     "cases": [

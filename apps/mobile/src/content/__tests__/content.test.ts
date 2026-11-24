@@ -4,6 +4,7 @@ import { algorithmLevels } from '../algorithmLevels';
 import { bugHuntLevels } from '../bugHuntLevels';
 import { completeCodeLevels } from '../completeCodeLevels';
 import { concepts } from '../concepts';
+import { databaseLevels } from '../databaseLevels';
 import { terms } from '../dictionary';
 import { games } from '../games';
 import { gradedSteps, lessons, passMark } from '../lessons';
@@ -128,6 +129,7 @@ describe('roadmaps', () => {
       'complete-code': completeCodeLevels.map((l) => l.id),
       memory: memoryLevels.map((l) => l.id),
       lightning: lightningRounds.map((l) => l.id),
+      database: databaseLevels.map((l) => l.id),
     };
     for (const n of allNodes(fundamentalsRoadmap)) {
       if (n.target?.type === 'game') {
@@ -163,9 +165,9 @@ describe('roadmaps', () => {
 });
 
 describe('novos jogos', () => {
-  it('cinco jogos jogáveis, cada um com rota', () => {
+  it('seis jogos jogáveis, cada um com rota', () => {
     const playable = games.filter((g) => g.status === 'available');
-    expect(playable.map((g) => g.id).sort()).toEqual(['algorithm', 'bug-hunt', 'complete-code', 'lightning', 'memory']);
+    expect(playable.map((g) => g.id).sort()).toEqual(['algorithm', 'bug-hunt', 'complete-code', 'database', 'lightning', 'memory']);
     for (const g of playable) expect(g.href).toBeTruthy();
   });
 
@@ -192,6 +194,22 @@ describe('novos jogos', () => {
         expect(q.options.map((o) => o.id)).toContain(q.correct);
         expect(concepts[q.conceptId]).toBeDefined();
         for (const m of q.explanation.matchAll(/\[\[([a-z0-9-]+)/g)) expect(termById(m[1])).toBeDefined();
+      }
+    }
+  });
+});
+
+describe('Banco de Dados', () => {
+  it('cada resposta aponta para linhas reais, sem repetir, e cada linha tem uma célula por coluna', () => {
+    for (const l of databaseLevels) {
+      const ids = l.table.rows.map((r) => r.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const r of l.table.rows) expect(r.cells).toHaveLength(l.table.columns.length);
+      expect(concepts[l.conceptId]).toBeDefined();
+      for (const q of l.queries) {
+        expect(new Set(q.rows).size).toBe(q.rows.length);
+        for (const id of q.rows) expect(ids).toContain(id);
+        expect(q.sql).toContain(`FROM ${l.table.name}`);
       }
     }
   });

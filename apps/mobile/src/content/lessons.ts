@@ -4,6 +4,7 @@ import type { SceneId } from '@/components/art/Scenes';
 import type { CodeLang } from '@/domain/highlight';
 
 import { assessments } from './assessments';
+import { repeatAssessments, repeatLessons } from './lessonsRepetir';
 
 /**
  * Aulas como DADOS, separados da apresentação: o mesmo formato será editado
@@ -389,7 +390,7 @@ const microLessons: Lesson[] = [
 ];
 
 /** As aulas e provas que vêm com o app. Para ler o conteúdo de agora, use content/live. */
-export const lessons: Lesson[] = [...microLessons, ...assessments];
+export const lessons: Lesson[] = [...microLessons, ...repeatLessons, ...assessments, ...repeatAssessments];
 
 /** Número de questões avaliadas de uma aula. */
 export function gradedSteps(lesson: Lesson) {

@@ -83,24 +83,24 @@ describe('o que é publicado no painel aparece nas telas', () => {
     await act(async () =>
       applyCatalog({
         items: [
-          published('lesson', 'variaveis', { title: 'Funções na prática' }, 'funcoes'),
-          published('assessment', 'prova-variaveis', { title: 'Prova: Funções' }, 'prova-funcoes'),
+          published('lesson', 'variaveis', { title: 'Recursão na prática' }, 'recursao'),
+          published('assessment', 'prova-variaveis', { title: 'Prova: Recursão' }, 'prova-recursao'),
         ],
         withdrawn: [{ kind: 'assessment', ref: 'prova-condicoes' }],
       }),
     );
     expect(screen.getByText('Mais para aprender')).toBeTruthy();
-    expect(screen.getByText('Funções na prática')).toBeTruthy();
-    expect(screen.getByTestId('prova-prova-funcoes')).toBeTruthy();
+    expect(screen.getByText('Recursão na prática')).toBeTruthy();
+    expect(screen.getByTestId('prova-prova-recursao')).toBeTruthy();
     expect(screen.queryByTestId('prova-prova-condicoes')).toBeNull();
 
-    await fireEvent.press(screen.getByTestId('aula-funcoes'));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/lesson/[id]', params: { id: 'funcoes' } });
+    await fireEvent.press(screen.getByTestId('aula-recursao'));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/lesson/[id]', params: { id: 'recursao' } });
   });
 
   it('aula nova abre e funciona como as que vêm com o app', async () => {
-    applyCatalog({ items: [published('lesson', 'algoritmos', { title: 'Funções na prática' }, 'funcoes')], withdrawn: [] });
-    mockParams = { id: 'funcoes' };
+    applyCatalog({ items: [published('lesson', 'algoritmos', { title: 'Recursão na prática' }, 'recursao')], withdrawn: [] });
+    mockParams = { id: 'recursao' };
     await wrap(<LessonScreen />);
     expect(screen.getByTestId('lesson-mascot-intro')).toBeTruthy();
   });

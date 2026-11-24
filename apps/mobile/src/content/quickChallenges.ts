@@ -98,4 +98,48 @@ export const quickChallenges: QuickChallenge[] = [
     explanation: 'Modelos de IA podem errar com confiança. Revisar e testar é parte do trabalho.',
     conceptId: 'ia-revisao',
   },
+  {
+    id: 'q-while',
+    question: 'Quando o laço `while energia > 0:` para?',
+    options: [
+      { id: 'a', text: 'Quando energia chegar a 0' },
+      { id: 'b', text: 'Depois de exatamente 10 voltas' },
+    ],
+    correct: 'a',
+    explanation: 'O while repete enquanto a condição for verdadeira. Com energia em 0, `energia > 0` fica falsa e o laço para.',
+    conceptId: 'repeticao',
+  },
+  {
+    id: 'q-indice',
+    question: 'Em `nomes = ["Ana", "Bia"]`, o que é `nomes[0]`?',
+    options: [
+      { id: 'a', text: '"Bia"' },
+      { id: 'b', text: '"Ana"' },
+    ],
+    correct: 'b',
+    explanation: 'Em Python, a primeira posição de uma lista é a 0.',
+    conceptId: 'lista',
+  },
+  {
+    id: 'q-return',
+    question: 'Uma função sem `return` devolve o quê, em Python?',
+    options: [
+      { id: 'a', text: 'None (nada)' },
+      { id: 'b', text: 'O último número calculado' },
+    ],
+    correct: 'a',
+    explanation: 'Sem return, a função até calcula, mas não entrega o resultado: quem chama recebe None.',
+    conceptId: 'funcao',
+  },
+  {
+    id: 'q-where',
+    question: 'Numa consulta SQL, para que serve o `WHERE`?',
+    options: [
+      { id: 'a', text: 'Filtrar as linhas da tabela' },
+      { id: 'b', text: 'Apagar a tabela' },
+    ],
+    correct: 'a',
+    explanation: 'O WHERE só deixa passar as linhas em que a condição é verdadeira.',
+    conceptId: 'consulta',
+  },
 ];

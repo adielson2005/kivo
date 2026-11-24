@@ -57,7 +57,7 @@ describe('Organize o Algoritmo', () => {
   });
 
   it('dificuldade progressiva: sequência → condição → repetição → código', () => {
-    expect(algorithmLevels.map((l) => l.concept)).toEqual(['Sequência', 'Condição', 'Repetição', 'Condição em Python']);
+    expect(algorithmLevels.map((l) => l.concept)).toEqual(['Sequência', 'Condição', 'Repetição', 'Condição em Python', 'Percorrer uma lista', 'Funções em Python']);
     expect(algorithmLevels.slice(1).every((l) => l.blocks.some((b) => b.distractor))).toBe(true);
   });
 });

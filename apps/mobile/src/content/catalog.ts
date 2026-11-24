@@ -8,6 +8,7 @@
 import { algorithmLevels } from './algorithmLevels';
 import { bugHuntLevels } from './bugHuntLevels';
 import { completeCodeLevels } from './completeCodeLevels';
+import { databaseLevels } from './databaseLevels';
 import { terms } from './dictionary';
 import { lessons } from './lessons';
 import { lightningRounds } from './lightningRounds';
@@ -32,6 +33,7 @@ export function buildCatalog(): CatalogItem[] {
     ...levels('complete-code', completeCodeLevels),
     ...levels('memory', memoryLevels),
     ...levels('lightning', lightningRounds),
+    ...levels('database', databaseLevels),
     ...terms.map((t) => item('term', t.id, t.name, t)),
     ...professions.map((p) => item('profession', p.id, p.name, p)),
     ...quickChallenges.map((q) => item('quick_challenge', q.id, q.question.slice(0, 200), q)),

@@ -17,6 +17,7 @@ import { serverChunks, type SpeechLang } from '@/lib/voices';
 import { algorithmLevels } from './algorithmLevels';
 import { bugHuntLevels } from './bugHuntLevels';
 import { completeCodeLevels } from './completeCodeLevels';
+import { databaseLevels } from './databaseLevels';
 import { diagnosisQuestions } from './diagnosis';
 import { terms } from './dictionary';
 import { legalDocs } from './legal';
@@ -102,6 +103,16 @@ export function listenTexts(): SpeechText[] {
       feedback(spoken.lightning.right, q.explanation);
       feedback(spoken.lightning.wrong, spoken.lightning.answerWas(q));
       feedback(spoken.lightning.timeUp, spoken.lightning.answerWas(q));
+    }
+  }
+
+  for (const level of databaseLevels) {
+    pt.push(spoken.gameIntro(level.title, level.story, spoken.database.tip));
+    feedback(spoken.database.done, level.success);
+    for (const q of level.queries) {
+      pt.push(spoken.database.query(q));
+      feedback(spoken.database.right, q.explanation);
+      feedback(spoken.hint, q.hint);
     }
   }
 

@@ -76,6 +76,18 @@ export const spoken = {
     almostBody: 'As lacunas verdes estão certas e vão ficar. Troque só as vermelhas.',
   },
 
+  database: {
+    tip: 'Leia a pergunta e a consulta. Toque nas linhas da tabela que ela devolve e depois em Conferir. Às vezes a resposta é nenhuma linha.',
+    right: 'Consulta certa!',
+    wrong: 'Ainda não é esse o resultado',
+    query: (q: { ask: string; sql: string }) => `${q.ask} Em SQL: ${q.sql}`,
+    wrongBody: (missing: number, extra: number) =>
+      [missing > 0 ? `Falta${missing > 1 ? 'm' : ''} ${missing} linha${missing > 1 ? 's' : ''}.` : '', extra > 0 ? `Sobra${extra > 1 ? 'm' : ''} ${extra} linha${extra > 1 ? 's' : ''} que não passa${extra > 1 ? 'm' : ''} no filtro.` : '']
+        .filter(Boolean)
+        .join(' '),
+    done: 'Fase concluída!',
+  },
+
   memory: {
     tip: 'Toque numa palavra e depois no significado dela. Nada fica escondido e não tem tempo. Se errar, eu te dou uma dica.',
     right: 'Todas ligadas!',

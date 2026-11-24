@@ -61,16 +61,16 @@ describe('conteúdo vivo', () => {
   it('item novo entra no fim da lista, com o id do catálogo', () => {
     const merged = merge([
       created('term', 'api', 'webhook', { name: 'Webhook' }),
-      created('lesson', 'variaveis', 'funcoes', { title: 'Funções' }),
-      created('assessment', 'prova-variaveis', 'prova-funcoes', { title: 'Prova: Funções' }),
+      created('lesson', 'variaveis', 'recursao', { title: 'Recursão' }),
+      created('assessment', 'prova-variaveis', 'prova-recursao', { title: 'Prova: Recursão' }),
       created('game_level', 'memory:computador', 'memory:satelites', { title: 'Satélites' }),
       created('quick_challenge', 'q-ordem', 'q-nova'),
       created('profession', 'backend', 'devrel', { name: 'DevRel' }),
     ]);
     expect(merged.terms.at(-1)).toMatchObject({ id: 'webhook', name: 'Webhook' });
     expect(merged.lessons.slice(-2).map((l) => [l.id, l.kind])).toEqual([
-      ['funcoes', 'lesson'],
-      ['prova-funcoes', 'assessment'],
+      ['recursao', 'lesson'],
+      ['prova-recursao', 'assessment'],
     ]);
     expect(merged.levels.memory.at(-1)).toMatchObject({ id: 'satelites', title: 'Satélites' });
     expect(merged.levels.memory).toHaveLength(bundled.levels.memory.length + 1);
@@ -119,11 +119,11 @@ describe('conteúdo vivo', () => {
 
   it('aplicar o catálogo muda o que as buscas por id devolvem — e voltar ao instalado desfaz', () => {
     applyCatalog({
-      items: [edited('profession', 'backend', { name: 'Backend (novo nome)' }), created('lesson', 'variaveis', 'funcoes')],
+      items: [edited('profession', 'backend', { name: 'Backend (novo nome)' }), created('lesson', 'variaveis', 'recursao')],
       withdrawn: [{ kind: 'term', ref: 'api' }],
     });
     expect(professionById('backend')?.name).toBe('Backend (novo nome)');
-    expect(lessonById('funcoes')?.id).toBe('funcoes');
+    expect(lessonById('recursao')?.id).toBe('recursao');
     expect(termById('api')).toBeUndefined();
 
     applyCatalog(null);

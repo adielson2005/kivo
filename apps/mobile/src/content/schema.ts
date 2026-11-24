@@ -22,7 +22,7 @@ export const CONTENT_KINDS: readonly ContentKind[] = [
 ];
 
 /** Jogos com fases jogáveis (o id da fase no catálogo é `jogo:fase`). */
-export const PLAYABLE_GAMES = ['algorithm', 'bug-hunt', 'complete-code', 'memory', 'lightning'] as const;
+export const PLAYABLE_GAMES = ['algorithm', 'bug-hunt', 'complete-code', 'memory', 'lightning', 'database'] as const;
 export type PlayableGame = (typeof PLAYABLE_GAMES)[number];
 
 export const MAX_LEVEL_XP = 50;
@@ -46,7 +46,7 @@ const AREAS = ['dev', 'ai', 'security', 'infra', 'other'];
 const MODULE_KINDS = ['lesson', 'game', 'project', 'assessment'];
 const BUG_KINDS = ['Sintaxe', 'Lógica', 'Código de IA'];
 /** Para onde o botão "continuar" de uma aula pode levar. */
-const NEXT_PATHS = ['/game/algorithm', '/game/bug-hunt', '/game/complete-code', '/game/memory', '/game/lightning', '/dictionary'];
+const NEXT_PATHS = ['/game/algorithm', '/game/bug-hunt', '/game/complete-code', '/game/memory', '/game/lightning', '/game/database', '/dictionary'];
 const NEXT_ROUTES = ['/lesson/[id]', '/dictionary/[id]', '/roadmap/[id]', '/career/[id]'];
 const BLANK = /\{\{(\d+)\}\}/g;
 
@@ -370,12 +370,55 @@ function checkLightning(c: Check, data: Obj) {
   c.ids(questions, 'data.questions');
 }
 
+function checkDatabase(c: Check, data: Obj) {
+  c.str(data, 'concept', 'data');
+  c.text(data, 'conceptId', 'data');
+  c.str(data, 'story', 'data');
+  c.str(data, 'success', 'data');
+  const table = data.table;
+  let rowIds: string[] | null = null;
+  if (!isObj(table)) c.fail('data.table');
+  else {
+    c.text(table, 'name', 'data.table');
+    const columnsOk = c.strings(table, 'columns', 'data.table', 1);
+    const rows = c.list(table, 'rows', 'data.table', 1);
+    if (rows) {
+      rows.forEach((row, i) => {
+        const ok = Array.isArray(row.cells) && row.cells.every((cell) => typeof cell === 'string');
+        // Cada linha tem uma célula por coluna.
+        if (!ok || (columnsOk && (row.cells as string[]).length !== (table.columns as string[]).length)) {
+          c.fail(`data.table.rows.${i}.cells`);
+        }
+      });
+      rowIds = c.ids(rows, 'data.table.rows');
+    }
+  }
+  const queries = c.list(data, 'queries', 'data', 1);
+  if (!queries) return;
+  queries.forEach((query, i) => {
+    const path = `data.queries.${i}`;
+    c.text(query, 'ask', path);
+    c.text(query, 'sql', path);
+    c.str(query, 'hint', path);
+    c.str(query, 'explanation', path);
+    // As linhas da resposta existem na tabela, sem repetir (a resposta pode ser vazia).
+    const rows = query.rows;
+    const ok =
+      Array.isArray(rows) &&
+      rows.every((id) => typeof id === 'string' && (rowIds === null || rowIds.includes(id))) &&
+      new Set(rows).size === rows.length;
+    if (!ok) c.fail(`${path}.rows`);
+  });
+  c.ids(queries, 'data.queries');
+}
+
 const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   algorithm: checkAlgorithm,
   'bug-hunt': checkBugHunt,
   'complete-code': checkCompleteCode,
   memory: checkMemory,
   lightning: checkLightning,
+  database: checkDatabase,
 };
 
 /** `jogo:fase` → as duas partes (ou null se o jogo não tem fases jogáveis). */

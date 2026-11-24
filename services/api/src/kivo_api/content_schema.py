@@ -17,7 +17,7 @@ from .rules import LIGHTNING_GAME_ID, MAX_LIGHTNING_QUESTIONS
 from .rules import MAX_GAME_LEVEL_BASE_XP as MAX_LEVEL_XP
 
 #: Jogos com fases jogáveis (o id da fase no catálogo é `jogo:fase`).
-PLAYABLE_GAMES = ("algorithm", "bug-hunt", "complete-code", "memory", LIGHTNING_GAME_ID)
+PLAYABLE_GAMES = ("algorithm", "bug-hunt", "complete-code", "memory", LIGHTNING_GAME_ID, "database")
 
 LEVELS = ("Básico", "Intermediário", "Avançado")
 CODE_LANGS = ("python", "javascript", "sql", "pseudo")
@@ -55,6 +55,7 @@ NEXT_PATHS = (
     "/game/complete-code",
     "/game/memory",
     "/game/lightning",
+    "/game/database",
     "/dictionary",
 )
 NEXT_ROUTES = ("/lesson/[id]", "/dictionary/[id]", "/roadmap/[id]", "/career/[id]")
@@ -433,12 +434,55 @@ def check_lightning(c: Check, data: Obj) -> None:
     c.ids(questions, "data.questions")
 
 
+def check_database(c: Check, data: Obj) -> None:
+    c.str_(data, "concept", "data")
+    c.text(data, "conceptId", "data")
+    c.str_(data, "story", "data")
+    c.str_(data, "success", "data")
+    table = data.get("table")
+    row_ids: list[str] | None = None
+    if not isinstance(table, dict):
+        c.fail("data.table", "A tabela precisa de name, columns e rows.")
+    else:
+        c.text(table, "name", "data.table")
+        columns_ok = c.strings(table, "columns", "data.table", 1)
+        rows = c.list_(table, "rows", "data.table", 1)
+        if rows is not None:
+            for i, row in enumerate(rows):
+                cells = row.get("cells")
+                # Cada linha tem uma célula (texto) por coluna.
+                ok = isinstance(cells, list) and all(isinstance(cell, str) for cell in cells)
+                if not ok or (columns_ok and len(cells or []) != len(table["columns"])):
+                    c.fail(f"data.table.rows.{i}.cells", "Cada linha precisa de uma célula por coluna.")
+            row_ids = c.ids(rows, "data.table.rows")
+    queries = c.list_(data, "queries", "data", 1)
+    if queries is None:
+        return
+    for i, query in enumerate(queries):
+        path = f"data.queries.{i}"
+        c.text(query, "ask", path)
+        c.text(query, "sql", path)
+        c.str_(query, "hint", path)
+        c.str_(query, "explanation", path)
+        # As linhas da resposta existem na tabela, sem repetir (a resposta pode ser vazia).
+        answer = query.get("rows")
+        ok = (
+            isinstance(answer, list)
+            and all(isinstance(r, str) and (row_ids is None or r in row_ids) for r in answer)
+            and len(set(answer)) == len(answer)
+        )
+        if not ok:
+            c.fail(f"{path}.rows", "A resposta precisa listar ids de linhas da tabela, sem repetir.")
+    c.ids(queries, "data.queries")
+
+
 GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "algorithm": check_algorithm,
     "bug-hunt": check_bug_hunt,
     "complete-code": check_complete_code,
     "memory": check_memory,
     LIGHTNING_GAME_ID: check_lightning,
+    "database": check_database,
 }
 
 
