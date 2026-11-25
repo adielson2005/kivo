@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BrandSplash } from '@/components/brand/BrandSplash';
 import { ConsentUpdate } from '@/components/legal/ConsentUpdate';
 import { ToastHost } from '@/components/ui/ToastHost';
+import { warmUpServerVoice } from '@/lib/serverVoice';
 import { startCatalogSync } from '@/services/catalog';
 import { startSync } from '@/services/sync';
 import { useCatalog } from '@/store/catalog';
@@ -52,6 +53,8 @@ export default function RootLayout() {
   useEffect(() => (hydrated ? startSync() : undefined), [hydrated]);
   // E confere se o painel publicou conteúdo novo (o guardado já valeu ao abrir).
   useEffect(() => (hydrated ? startCatalogSync() : undefined), [hydrated]);
+  // Acorda a voz da Dora (servidor gratuito dorme): o primeiro "Ouvir" já sai na voz dela.
+  useEffect(() => warmUpServerVoice(), []);
 
   return (
     <GestureHandlerRootView style={styles.root}>

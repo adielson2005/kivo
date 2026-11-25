@@ -41,9 +41,11 @@ Quem gera é a ação **Voz da Dora** do GitHub (`.github/workflows/voz-dora.yml
 2. gera com o modelo Kokoro só o que ainda não está no banco e guarda (`python -m kivo_api.speech_warm`), em 4 máquinas ao mesmo tempo;
 3. no fim, se tudo deu certo, apaga do banco os áudios que saíram da lista (`speech_warm <lista> --limpar`): de uma voz antiga ou de um texto que mudou.
 
-Uma voz nova (outra velocidade, outro modelo: fazem parte da chave de cada áudio) gera tudo de novo: perto de 1 hora (~3.200 trechos, ~100 MB de áudio). Enquanto isso, o trecho que ainda não tem áudio sai na voz do aparelho. Depois, a ação roda sozinha a cada mudança de conteúdo do app na `main` e gera só os textos novos. Se parar no meio, a próxima continua dali.
+Uma voz nova (outra velocidade, outro modelo ou outro jeito de ler — `STYLE` em `speech.py`: fazem parte da chave de cada áudio) gera tudo de novo: perto de 1 hora (~3.200 trechos, ~100 MB de áudio). Na troca do jeito de ler, enquanto a ação gera, a API entrega o áudio anterior da mesma frase (sem cache no navegador), e a limpeza do fim apaga os antigos. Depois, a ação roda sozinha a cada mudança de conteúdo do app na `main` e gera só os textos novos. Se parar no meio, a próxima continua dali.
 
-Um trecho sem áudio (por exemplo, um texto editado no painel depois da última geração) sai na voz do aparelho, sem quebrar nada, e a Dora continua nos próximos. Rode a ação de novo para cobrir o que mudou.
+O jeito de ler: uma frase por áudio; pausa de quem lê em voz alta nas vírgulas (`CLAUSE_PAUSE`); pergunta de sim ou não sobe na sílaba tônica da última palavra (`speech.ask`, com o Praat), as perguntas abertas ("o que", "quanto"…) descem, como na fala; símbolos de código são lidos por extenso pelo app (`x * 2` → "x vezes 2", `>=` → "maior ou igual"; `speakable` em `apps/mobile/src/lib/voices.ts`).
+
+Um trecho sem áudio (por exemplo, um texto editado no painel depois da última geração) sai na voz do aparelho só naquela frase, sem cortar a que está tocando, e a Dora continua nas próximas. Rode a ação de novo para cobrir o que mudou. O app pergunta pela voz assim que abre (acorda o servidor que dorme no plano gratuito) e espera até 1 minuto pela primeira frase antes de usar a voz do aparelho.
 
 Num plano com CPU de verdade (Standard: 1 CPU, 2 GB), apague `KIVO_TTS_GENERATE` do `render.yaml`: a API gera na hora o que faltar.
 

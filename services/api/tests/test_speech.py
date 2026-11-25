@@ -16,9 +16,13 @@ from kivo_api.speech import (
     KokoroEngine,
     SpeechService,
     VoiceSettings,
+    _stress_from_end,
+    ask,
     breathe,
     cache_key,
     make_speech_engine,
+    voice_version,
+    yes_no_question,
 )
 from kivo_api.speech_warm import load_texts, part_of, prune, warm
 from support import API, make_settings
@@ -62,6 +66,7 @@ async def test_without_the_model_the_app_falls_back(client: AsyncClient) -> None
         "max_chars": 300,
         "languages": [],
         "generates": True,
+        "version": None,
     }
 
 
@@ -73,6 +78,7 @@ async def test_status_tells_the_app_the_voice_is_on(client: AsyncClient, engine:
         "max_chars": 300,
         "languages": ["pt-BR", "en-US", "es-ES", "fr-FR", "zh-CN"],
         "generates": True,
+        "version": voice_version(engine),
     }
 
 
@@ -148,6 +154,10 @@ def test_cache_key_follows_voice_speed_model_and_language() -> None:
     assert cache_key(VoiceSettings("pf_dora", 1.1), "Olá") != key
     assert cache_key(VoiceSettings("pf_dora", 1.0, "kokoro-v1.0.int8.onnx"), "Olá") != key
     assert cache_key(VoiceSettings("pm_alex", 1.0), "Olá") != key
+    # O jeito de ler (pausas, entonação) também está na chave: mudou, gera de novo.
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr("kivo_api.speech.STYLE", "outro")
+        assert cache_key(fake, "Olá") != key
 
 
 def test_each_sentence_ends_with_a_breath() -> None:
@@ -164,6 +174,55 @@ def test_each_sentence_ends_with_a_breath() -> None:
     assert breathe(silent, rate) is silent
 
 
+def test_only_yes_no_questions_go_up() -> None:
+    """Sobe só a pergunta de sim ou não; a pergunta aberta e a de escolha descem, como na fala."""
+    assert yes_no_question("Vai chover?")
+    assert yes_no_question("Você já usou um algoritmo hoje?")
+    assert yes_no_question("Leia o código. O valor muda depois da segunda linha?")
+    assert not yes_no_question("O que este código mostra na tela?")
+    assert not yes_no_question("Depois destas duas linhas, quanto vale pontos?")
+    assert not yes_no_question("Verdadeiro ou falso?")
+    assert not yes_no_question("Por que isso acontece?")
+    assert not yes_no_question("Vai chover.")
+    # Uma pergunta aberta antes não conta: vale a frase que termina em "?".
+    assert yes_no_question("Qual é a regra? Ela vale aqui?")
+
+
+def test_stressed_syllable_follows_portuguese_rules() -> None:
+    """(sílabas, tônica contada do fim): oxítonas, paroxítonas e acentuadas."""
+    assert _stress_from_end("chover") == (2, 1)
+    assert _stress_from_end("hoje") == (2, 2)
+    assert _stress_from_end("algoritmo") == (4, 2)
+    assert _stress_from_end("lâmpada") == (3, 3)
+    assert _stress_from_end("você") == (2, 1)
+    assert _stress_from_end("aqui") == (2, 1)
+    assert _stress_from_end("x") == (1, 1)
+
+
+def test_question_rises_at_the_end() -> None:
+    """Uma frase que desce no fim (como o modelo lê tudo) passa a subir na pergunta."""
+    import numpy as np
+    import parselmouth
+
+    rate = 16000
+    t = np.arange(int(1.2 * rate)) / rate
+    f0 = 230 - 60 * t / t[-1]  # desce de 230 Hz para 170 Hz, como uma afirmação
+    wave = (0.3 * np.sign(np.sin(2 * np.pi * np.cumsum(f0) / rate))).astype(np.float32)
+
+    def end_pitch(samples: np.ndarray) -> float:
+        pitch = parselmouth.Sound(samples.astype(np.float64), rate).to_pitch(pitch_floor=120)
+        hz = pitch.selected_array["frequency"]
+        return float(np.median(hz[hz > 0][-8:]))
+
+    out = ask(wave, rate, "Vai chover?")
+    assert out.dtype == wave.dtype
+    assert abs(len(out) - len(wave)) < rate * 0.05  # mesmo ritmo
+    assert end_pitch(out) > 1.5 * end_pitch(wave)
+    # Silêncio (nada para entoar): volta como veio.
+    silent = np.zeros(rate, dtype=np.float32)
+    assert ask(silent, rate, "Vai chover?") is silent
+
+
 def test_route_accepts_exactly_the_languages_the_engine_reads() -> None:
     assert set(SpeechLang.__args__) == set(LANGUAGES)
 
@@ -175,8 +234,15 @@ async def test_ready_audio_only_serves_what_is_stored(app: FastAPI, client: Asyn
     assert status.json()["available"] is True
     assert status.json()["generates"] is False
     assert status.json()["voice"] == "pf_dora"
+    # A versão da voz vai no endereço de cada áudio: mudou o som, muda o endereço.
+    version = status.json()["version"]
+    assert version == voice_version(VoiceSettings("pf_dora", 1.0))
+    assert version != voice_version(VoiceSettings("pf_dora", 1.1))
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr("kivo_api.speech.STYLE", "outro")
+        assert voice_version(VoiceSettings("pf_dora", 1.0)) != version
 
-    missing = await client.get(f"{API}/speech", params={"text": "Ainda sem áudio."})
+    missing = await client.get(f"{API}/speech", params={"text": "Ainda sem áudio.", "v": version})
     assert missing.status_code == 404
     assert "immutable" not in missing.headers.get("cache-control", "")
 
@@ -189,6 +255,29 @@ async def test_ready_audio_only_serves_what_is_stored(app: FastAPI, client: Asyn
     assert served.content == "ID3pt-BRAinda sem áudio.".encode()
     english = await client.get(f"{API}/speech", params={"text": "Hello", "lang": "en-US"})
     assert english.content == b"ID3en-USHello"
+
+
+async def test_while_the_new_style_is_generated_the_old_audio_still_plays(
+    app: FastAPI, client: AsyncClient
+) -> None:
+    """Jeito de ler novo: até a ação gerar o áudio novo, a frase sai no áudio anterior (sem cache)."""
+    voice = VoiceSettings("pf_dora", 1.0)
+    app.state.speech = SpeechService(None, voice, generates=False)
+    old_key = cache_key(voice, "Vai chover?", style="")
+    async with app.state.sessionmaker() as session:
+        session.add(SpeechAudio(key=old_key, voice="pf_dora", text="Vai chover?", audio=b"ID3antigo"))
+        await session.commit()
+
+    old = await client.get(f"{API}/speech", params={"text": "Vai chover?"})
+    assert old.status_code == 200
+    assert old.content == b"ID3antigo"
+    assert old.headers["cache-control"] == "no-cache"
+    assert "etag" not in old.headers
+
+    await warm(app.state.sessionmaker, FakeEngine(), [("pt-BR", "Vai chover?")], 300)
+    new = await client.get(f"{API}/speech", params={"text": "Vai chover?"})
+    assert new.content == b"ID3pt-BRVai chover?"
+    assert "immutable" in new.headers["cache-control"]
 
 
 async def test_warm_only_generates_what_is_missing(app: FastAPI, tmp_path: Path) -> None:

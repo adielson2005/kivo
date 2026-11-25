@@ -3,7 +3,7 @@ import * as Speech from 'expo-speech';
 import { setApiUrl } from '@/services/config';
 import { usePreferences } from '@/store/preferences';
 
-import { resetServerVoiceForTests } from '../serverVoice';
+import { resetServerVoiceForTests, warmUpServerVoice } from '../serverVoice';
 import { resetVoicesForTests, speak, stopSpeaking } from '../speech';
 
 const speakMock = Speech.speak as jest.Mock;
@@ -104,6 +104,7 @@ describe('voz do servidor (a Dora, igual em todos os sistemas e idiomas)', () =>
   let available = true;
   let languages: string[] | undefined = ['pt-BR', 'en-US', 'es-ES', 'fr-FR', 'zh-CN'];
   let generates: boolean | undefined;
+  let version: string | undefined;
 
   const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
   const texts = () => audio.__players.map((p) => new URL(p.source.uri).searchParams.get('text'));
@@ -116,9 +117,10 @@ describe('voz do servidor (a Dora, igual em todos os sistemas e idiomas)', () =>
     available = true;
     languages = ['pt-BR', 'en-US', 'es-ES', 'fr-FR', 'zh-CN'];
     generates = undefined;
+    version = undefined;
     globalThis.fetch = jest.fn(async () => {
       statusCalls += 1;
-      return { ok: true, json: async () => ({ available, voice: 'pf_dora', max_chars: 300, languages, generates }) };
+      return { ok: true, json: async () => ({ available, voice: 'pf_dora', max_chars: 300, languages, generates, version }) };
     }) as unknown as typeof fetch;
     setApiUrl('http://api.test');
   });
@@ -165,6 +167,13 @@ describe('voz do servidor (a Dora, igual em todos os sistemas e idiomas)', () =>
     player.emit({ isLoaded: true });
     expect(player.play).toHaveBeenCalled();
     expect(Speech.speak).not.toHaveBeenCalled();
+  });
+
+  it('o endereço leva a versão da voz: trocou a voz, o aparelho não toca o áudio antigo guardado', async () => {
+    version = 'abc123';
+    await speak('Oi.', 'pt-BR');
+    await flushPromises();
+    expect(new URL(audio.__players[0].source.uri).searchParams.get('v')).toBe('abc123');
   });
 
   it('português não manda o idioma: o áudio já guardado continua valendo', async () => {
@@ -233,7 +242,9 @@ describe('voz do servidor (a Dora, igual em todos os sistemas e idiomas)', () =>
       const first = speak('Oi.', 'pt-BR');
       await jest.advanceTimersByTimeAsync(0);
       await first;
-      await jest.advanceTimersByTimeAsync(20_000); // não carregou a tempo
+      await jest.advanceTimersByTimeAsync(20_000); // a primeira frase espera o servidor acordar
+      expect(speakMock).not.toHaveBeenCalled();
+      await jest.advanceTimersByTimeAsync(40_000); // não acordou a tempo
       expect(speakMock).toHaveBeenCalledTimes(1);
       await speak('De novo.', 'pt-BR');
       expect(audio.__players).toHaveLength(1);
@@ -241,6 +252,43 @@ describe('voz do servidor (a Dora, igual em todos os sistemas e idiomas)', () =>
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it('uma frase do meio sem áudio: a que toca vai até o fim, só a que falta sai no aparelho e a Dora volta', async () => {
+    generates = false;
+    const onEnd = jest.fn();
+    await speak('Primeira frase. Segunda frase. Terceira frase.', 'pt-BR', onEnd);
+    await flushPromises();
+    const [first] = audio.__players;
+    first.emit({ isLoaded: true });
+    const second = audio.__players[1];
+    second.emit({ error: 'HTTP 404' }); // a próxima não tem áudio, enquanto a primeira toca
+    expect(first.remove).not.toHaveBeenCalled();
+    expect(speakMock).not.toHaveBeenCalled();
+
+    first.emit({ didJustFinish: true });
+    await flushPromises();
+    expect(speakMock).toHaveBeenCalledTimes(1);
+    expect(speakMock.mock.calls[0][0]).toBe('Segunda frase.');
+    expect(audio.__players).toHaveLength(3); // a terceira já está baixando
+
+    options(0).onDone();
+    const third = audio.__players[2];
+    third.emit({ isLoaded: true });
+    expect(third.play).toHaveBeenCalled();
+    third.emit({ didJustFinish: true });
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(speakMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('ao abrir o app, já acorda o servidor e descobre a voz (uma vez só)', async () => {
+    warmUpServerVoice();
+    await flushPromises();
+    expect(statusCalls).toBe(1);
+    await speak('Oi.', 'pt-BR');
+    await flushPromises();
+    expect(audio.__players).toHaveLength(1);
+    expect(statusCalls).toBe(1);
   });
 
   it('parar (ou outra fala começar) encerra a voz do servidor e libera os players', async () => {

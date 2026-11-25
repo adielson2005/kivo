@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from ..deps import SessionDep, SettingsDep, client_ip
 from ..models import SpeechAudio
 from ..ratelimit import LoginLimiter
-from ..speech import LANGUAGES, SpeechService, cache_key, normalize
+from ..speech import LANGUAGES, SpeechService, cache_key, normalize, previous_keys, voice_version
 
 router = APIRouter(prefix="/speech", tags=["voz"])
 
@@ -27,6 +27,10 @@ class SpeechStatus(BaseModel):
     languages: list[str]
     #: False: só entrega áudio já guardado; trecho sem áudio responde 404.
     generates: bool
+    #: Muda quando muda a voz, a velocidade, o modelo ou o jeito de ler. O app põe no endereço
+    #: de cada áudio (`&v=`): o navegador guarda cada áudio para sempre, e sem isso continuaria
+    #: tocando a voz antiga das frases que já ouviu.
+    version: str | None = None
 
 
 @router.get("/status", response_model=SpeechStatus)
@@ -40,6 +44,7 @@ async def speech_status(request: Request, settings: SettingsDep) -> SpeechStatus
         max_chars=settings.tts_max_chars,
         languages=list(LANGUAGES) if voice else [],
         generates=service.generates,
+        version=voice_version(voice) if voice else None,
     )
 
 
@@ -53,12 +58,14 @@ async def speak(
     session: SessionDep,
     settings: SettingsDep,
     text: str = Query(min_length=1, max_length=2000, description="Trecho a ler."),
+    v: str | None = Query(None, max_length=32, description="Versão da voz (`/speech/status`)."),
     lang: SpeechLang = Query("pt-BR", description="Idioma do trecho: muda a pronúncia, não a voz."),
 ) -> Response:
     """
     Aberto (sem login), como o resto do conteúdo: visitantes também ouvem. Trechos já
     gerados saem do cache; gerar um novo é limitado por IP.
     """
+    del v  # só muda o endereço (cache do navegador); o áudio é o da voz atual
     service: SpeechService = request.app.state.speech
     voice = service.voice
     if not service.available or voice is None:
@@ -83,6 +90,13 @@ async def speak(
     if cached is not None:
         return Response(cached.audio, media_type="audio/mpeg", headers=headers)
     if not service.generates:
+        # Voz em troca (jeito de ler novo, áudios sendo gerados): o áudio anterior da mesma frase
+        # vale por enquanto, sem guardar no navegador (o novo chega logo).
+        for old in previous_keys(voice, clean, lang):
+            if (previous := await session.get(SpeechAudio, old)) is not None:
+                return Response(
+                    previous.audio, media_type="audio/mpeg", headers={"Cache-Control": "no-cache"}
+                )
         # Sem cabeçalho de cache: o áudio pode ser gerado depois (speech_warm).
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Trecho ainda sem áudio."})
 

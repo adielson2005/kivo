@@ -17,6 +17,7 @@ import asyncio
 import hashlib
 import io
 import logging
+import re
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -37,6 +38,15 @@ VOICES_FILE = "voices-v1.0.bin"
 LEAD_SECONDS = 0.03
 TAIL_SECONDS = 0.2
 SILENCE = 0.01
+#: Pausa mínima na vírgula, no ponto e vírgula e nos dois-pontos. O padrão do modelo (0,1 s)
+#: emendava as partes da frase; quem lê em voz alta para mais ou menos isto.
+CLAUSE_PAUSE = 0.2
+#: Versão do jeito de ler (pausas, entonação das perguntas). Faz parte da chave de cada áudio:
+#: mudou o jeito, a ação "Voz da Dora" gera tudo de novo.
+STYLE = "s2"
+#: Jeitos anteriores ("" = antes de existir esta versão): servem de reserva até os áudios do
+#: jeito atual ficarem prontos (`previous_keys`).
+PREVIOUS_STYLES = ("",)
 
 #: Idiomas que o app lê em voz alta (os mesmos de `SpeechLang` no app) → código da
 #: pronúncia no Kokoro.
@@ -112,8 +122,14 @@ class KokoroEngine:
         self.load()
         with self._lock:  # uma geração por vez: o modelo já usa todos os núcleos
             samples, rate = self._kokoro.create(
-                text, voice=self.voice, speed=self.speed, lang=LANGUAGES[lang]
+                text,
+                voice=self.voice,
+                speed=self.speed,
+                lang=LANGUAGES[lang],
+                clause_pause=CLAUSE_PAUSE,
             )
+        if lang == DEFAULT_LANG and yes_no_question(text):
+            samples = ask(samples, rate, text)
         buffer = io.BytesIO()
         soundfile.write(buffer, breathe(samples, rate), rate, format="MP3")
         return buffer.getvalue()
@@ -129,6 +145,84 @@ def breathe(samples: Any, rate: int) -> Any:
     lead = np.zeros(int(LEAD_SECONDS * rate), dtype=samples.dtype)
     tail = np.zeros(int(TAIL_SECONDS * rate), dtype=samples.dtype)
     return np.concatenate([lead, samples[loud[0] : loud[-1] + 1], tail])
+
+
+#: Palavras que abrem uma pergunta "aberta" (o quê, qual, quanto…). Em português, essas descem
+#: no fim; só a pergunta de sim ou não sobe ("Vai chover?").
+_WH = re.compile(
+    r"\b(o que|que|qual|quais|quanto|quanta|quantos|quantas|quando|onde|aonde|como|por que|"
+    r"porque|quem|cadê|pra que|para que)\b",
+    re.IGNORECASE,
+)
+_VOWELS = "aeiouáéíóúâêôãõàü"
+
+
+def yes_no_question(text: str) -> bool:
+    """Pergunta de sim ou não: termina em "?", sem palavra de pergunta aberta nem "ou" de escolha."""
+    t = text.strip()
+    if not t.endswith("?"):
+        return False
+    last = re.split(r"[.!?:;]\s+", t)[-1]  # só a frase da pergunta
+    return not _WH.search(last) and not re.search(r"\bou\b", last, re.IGNORECASE)
+
+
+def _stress_from_end(word: str) -> tuple[int, int]:
+    """(sílabas, sílaba tônica contada do fim: 1 = última) — regra de acentuação do português."""
+    w = word.lower()
+    syllables = max(1, len(re.findall(rf"[{_VOWELS}]+", w)))
+    for i, group in enumerate(reversed(re.findall(rf"[{_VOWELS}]+", w)), start=1):
+        if re.search("[áéíóúâêô]", group):
+            return syllables, i
+    if re.search(r"(r|l|z|x|i|is|u|us|im|ins|um|uns|ã|ãs|ão|ãos|om|ons)$", w):
+        return syllables, 1
+    return syllables, min(2, syllables)
+
+
+def ask(samples: Any, rate: int, text: str, semitones: float = 12.0) -> Any:
+    """
+    Pergunta de sim ou não sobe na sílaba tônica da última palavra, como no português falado
+    ("Vai cho-VER?", "Você usou HO-je?"). O modelo lê toda frase descendo no fim, e a pergunta
+    soava como afirmação. Ajuste de entonação com o Praat (PSOLA): a voz e o ritmo não mudam.
+    Sem o Praat instalado (extra `tts`), devolve o áudio como veio.
+    """
+    try:
+        import numpy as np
+        import parselmouth
+        from parselmouth.praat import call
+    except ImportError:  # pragma: no cover - o extra tts traz o Praat
+        return samples
+
+    words = re.findall(rf"[A-Za-z{_VOWELS}çÇ]+", text)
+    if not words:
+        return samples
+    snd = parselmouth.Sound(np.asarray(samples, dtype=np.float64), rate)
+    pitch = snd.to_pitch(time_step=0.01, pitch_floor=120, pitch_ceiling=500)
+    freq = pitch.selected_array["frequency"]
+    voiced = [pitch.xs()[i] for i in range(pitch.n_frames) if freq[i] > 0]
+    if len(voiced) < 10:
+        return samples
+    start, end = voiced[0], voiced[-1]
+    # Onde fica a última palavra e a sílaba tônica dela, pela proporção de letras (o modelo
+    # não informa o tempo de cada som).
+    letters = sum(len(w) for w in words)
+    last = words[-1]
+    word_start = end - (end - start) * len(last) / letters
+    syllables, stress = _stress_from_end(last)
+    peak = end - (end - word_start) * (stress - 1) / syllables
+    rise_from = max(start, word_start - 0.15)
+    factor = 2 ** (semitones / 12) - 1
+    manip = call(snd, "To Manipulation", 0.01, 120, 500)
+    tier = call(manip, "Extract pitch tier")
+    # Sobe até a tônica e fica lá; o que vem depois dela desce sozinho, como numa pergunta.
+    call(
+        tier,
+        "Formula",
+        f"if x <= {rise_from} then self else self * (1 + {factor} * "
+        f"(min(x, {peak}) - {rise_from}) / {max(peak - rise_from, 0.01)}) fi",
+    )
+    call([tier, manip], "Replace pitch tier")
+    out = call(manip, "Get resynthesis (overlap-add)")
+    return np.asarray(out.values[0], dtype=samples.dtype)
 
 
 def make_speech_engine(settings: Settings) -> SpeechEngine | None:
@@ -148,11 +242,28 @@ def normalize(text: str) -> str:
     return " ".join(text.split())
 
 
-def cache_key(voice: VoiceId, text: str, lang: str = DEFAULT_LANG) -> str:
-    # Trocou a voz, a velocidade ou o modelo: a chave muda e o áudio é gerado de novo.
+def cache_key(voice: VoiceId, text: str, lang: str = DEFAULT_LANG, style: str | None = None) -> str:
+    # Trocou a voz, a velocidade, o modelo ou o jeito de ler: a chave muda e o áudio é gerado
+    # de novo. `style=""`: a chave de antes de existir o jeito de ler (áudios antigos).
+    style = STYLE if style is None else style
     tag = "" if lang == DEFAULT_LANG else f"{lang}|"
-    raw = f"{voice.voice}|{voice.speed:.2f}|{voice.model_name}|{tag}{text}"
+    styled = f"{style}|" if style else ""
+    raw = f"{voice.voice}|{voice.speed:.2f}|{voice.model_name}|{styled}{tag}{text}"
     return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def voice_version(voice: VoiceId) -> str:
+    """Identifica o som de todos os áudios: voz, velocidade, modelo e jeito de ler."""
+    raw = f"{voice.voice}|{voice.speed:.2f}|{voice.model_name}|{STYLE}"
+    return hashlib.sha256(raw.encode()).hexdigest()[:12]
+
+
+def previous_keys(voice: VoiceId, text: str, lang: str = DEFAULT_LANG) -> list[str]:
+    """
+    Chaves do mesmo trecho no jeito de ler anterior. Enquanto a ação "Voz da Dora" gera os
+    áudios novos (perto de 1 hora), a API entrega o antigo em vez de deixar a frase sem a Dora.
+    """
+    return [cache_key(voice, text, lang, style) for style in PREVIOUS_STYLES]
 
 
 class SpeechService:

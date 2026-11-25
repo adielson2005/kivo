@@ -4,12 +4,13 @@
  *
  * - Só com a API configurada e a voz ligada nela (`GET /api/v1/speech/status`), e só nos
  *   idiomas que ela diz ler (um servidor antigo, sem a lista, lê só português).
- * - Toca trecho por trecho; enquanto um toca, o próximo já está sendo preparado.
- * - Se não der (sem internet, servidor fora), quem chama usa a voz do aparelho para o que
- *   faltar, e a voz do servidor descansa alguns minutos antes de tentar de novo.
- * - Servidor que só entrega áudio pronto (`generates: false`, plano gratuito): um trecho que
- *   ainda não tem áudio sai na voz do aparelho, mas a Dora continua nos próximos — só uma
- *   demora (servidor dormindo ou fora) faz a voz do servidor descansar.
+ * - Toca frase por frase; enquanto uma toca, a próxima já está sendo baixada.
+ * - O app pergunta pela voz assim que abre (`warmUpServerVoice`): no plano gratuito o servidor
+ *   "dorme", e acordá-lo leva perto de um minuto. Por isso a primeira frase espera mais.
+ * - Uma frase sem áudio pronto (`generates: false`) sai na voz do aparelho e a Dora continua na
+ *   seguinte — nunca corta a frase que está tocando nem passa o resto para o aparelho.
+ * - Só quando o servidor não responde (sem internet, fora do ar) o resto sai na voz do aparelho,
+ *   e a voz do servidor descansa um pouco antes de tentar de novo.
  */
 import { type AudioPlayer, type AudioStatus, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 
@@ -17,23 +18,31 @@ import { apiUrl } from '@/services/config';
 
 import type { SpeechLang } from './voices';
 
-/** A primeira geração de um trecho novo pode levar alguns segundos no servidor. */
+/** A primeira frase pode esperar o servidor acordar (plano gratuito). */
+const FIRST_LOAD_TIMEOUT_MS = 60_000;
+/** As outras já vêm de um servidor acordado: baixar uma frase leva menos de 1 s. */
 const LOAD_TIMEOUT_MS = 20_000;
 /** Depois de uma falha, tempo usando só a voz do aparelho. */
-const PAUSE_AFTER_FAILURE_MS = 5 * 60_000;
+const PAUSE_AFTER_FAILURE_MS = 60_000;
 
-type Status = { available: boolean; languages: string[]; generates: boolean; checkedAt: number };
-type StatusBody = { available?: unknown; languages?: unknown; generates?: unknown };
+type Status = { available: boolean; languages: string[]; generates: boolean; version: string | null; checkedAt: number };
+type StatusBody = { available?: unknown; languages?: unknown; generates?: unknown; version?: unknown };
 type StatusInfo = Omit<Status, 'checkedAt'>;
 
-const OFF: StatusInfo = { available: false, languages: [], generates: true };
+const OFF: StatusInfo = { available: false, languages: [], generates: true, version: null };
 
 let status: Status | null = null;
 let checking: Promise<Status> | null = null;
 let modeReady = false;
 
+/**
+ * Endereço do áudio de uma frase. Leva a versão da voz (`v`): o navegador e o celular guardam
+ * cada áudio para sempre, e sem ela continuariam tocando a voz antiga depois de uma troca.
+ */
 export const speechUrl = (text: string, lang: SpeechLang = 'pt-BR') =>
-  `${apiUrl()}/api/v1/speech?text=${encodeURIComponent(text)}${lang === 'pt-BR' ? '' : `&lang=${lang}`}`;
+  `${apiUrl()}/api/v1/speech?text=${encodeURIComponent(text)}${lang === 'pt-BR' ? '' : `&lang=${lang}`}${
+    status?.version ? `&v=${encodeURIComponent(status.version)}` : ''
+  }`;
 
 async function readStatus(response: Response): Promise<StatusInfo> {
   if (!response.ok) return OFF;
@@ -42,7 +51,12 @@ async function readStatus(response: Response): Promise<StatusInfo> {
     ? body.languages.filter((l): l is string => typeof l === 'string')
     : ['pt-BR'];
   // Servidor antigo, sem o campo: gera na hora.
-  return { available: body.available === true, languages, generates: body.generates !== false };
+  return {
+    available: body.available === true,
+    languages,
+    generates: body.generates !== false,
+    version: typeof body.version === 'string' ? body.version : null,
+  };
 }
 
 /**
@@ -67,12 +81,15 @@ export async function serverVoiceReady(lang: SpeechLang = 'pt-BR'): Promise<bool
 }
 
 /**
- * Um trecho não tocou. Demorou demais (servidor dormindo, fora ou lento): a voz do servidor
- * descansa. Erro rápido num servidor que só entrega áudio pronto: é um trecho sem áudio, e
- * a Dora continua nos próximos.
+ * Acorda o servidor e já descobre se a voz dele está ligada, ao abrir o app: quando a pessoa
+ * tocar em "Ouvir", a Dora responde na hora em vez de esperar o servidor acordar.
  */
-function markFailed(reason: FailReason) {
-  if (reason === 'error' && status && !status.generates) return;
+export function warmUpServerVoice() {
+  void serverVoiceReady('pt-BR');
+}
+
+/** O servidor não respondeu (dormindo demais, fora do ar, sem internet): descansa um pouco. */
+function markUnreachable() {
   status = { ...(status ?? OFF), available: false, checkedAt: Date.now() };
 }
 
@@ -91,85 +108,129 @@ async function prepareAudioMode() {
 }
 
 export type ServerPlayback = { stop: () => void };
-/** `failedAt`: o trecho que não tocou (quem chama fala dali em diante com a voz do aparelho). */
+/** `failedAt`: a frase que não tocou (quem chama fala dali em diante com a voz do aparelho). */
 export type FailReason = 'timeout' | 'error';
 export type ServerResult =
   | { kind: 'done' }
   | { kind: 'stopped' }
   | { kind: 'failed'; failedAt: number; reason: FailReason };
 
+/** Fala uma frase na voz do aparelho e avisa quando acabar (ou for interrompida). */
+export type DeviceVoice = (text: string, done: () => void) => void;
+
 /**
- * Toca os trechos em sequência, na velocidade escolhida. `onEnd` é chamado uma vez: ao
- * terminar, ao parar (`stop`) ou se um trecho falhar.
+ * Toca as frases em sequência, na velocidade escolhida. `onEnd` é chamado uma vez: ao
+ * terminar, ao parar (`stop`) ou se o servidor deixar de responder. Uma frase sem áudio pronto
+ * sai em `device`, no lugar dela, e a Dora segue na próxima.
  */
 export function playServerVoice(
   parts: string[],
   rate: number,
   lang: SpeechLang,
   onEnd: (result: ServerResult) => void,
+  device: DeviceVoice = (_text, done) => done(),
 ): ServerPlayback {
   const players = new Map<number, AudioPlayer>();
-  const timers = new Map<number, ReturnType<typeof setTimeout>>();
+  /** Frases sem áudio no servidor: saem na voz do aparelho. */
+  const missing = new Set<number>();
+  /** Frases em que o servidor falhou (só quando ele gera na hora): dali em diante, o aparelho. */
+  const broken = new Set<number>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   let stopped = false;
   let finished = false;
   let index = 0;
+  let started = -1;
+  const generates = status?.generates !== false;
 
   const release = (i: number) => {
-    clearTimeout(timers.get(i));
-    timers.delete(i);
     const player = players.get(i);
     players.delete(i);
     if (!player) return;
     player.pause();
     player.remove();
   };
-  const releaseAll = () => [...players.keys()].forEach(release);
+  const releaseAll = () => {
+    clearTimeout(timer);
+    [...players.keys()].forEach(release);
+  };
 
   const finish = (result: ServerResult) => {
     if (finished || stopped) return;
     finished = true;
     releaseAll();
-    if (result.kind === 'failed') markFailed(result.reason);
+    if (result.kind === 'failed') markUnreachable();
     onEnd(result);
   };
 
-  /** Cria o player do trecho (começa a baixar/gerar já). */
+  /** Cria o player da frase (começa a baixar já). */
   const load = (i: number) => {
-    if (i >= parts.length || players.has(i) || stopped || finished) return;
+    if (i >= parts.length || players.has(i) || missing.has(i) || broken.has(i) || stopped || finished) return;
     const player = createAudioPlayer({ uri: speechUrl(parts[i], lang) });
     player.setPlaybackRate(rate, 'high');
     players.set(i, player);
-    timers.set(
-      i,
-      setTimeout(() => {
-        if (!player.isLoaded) finish({ kind: 'failed', failedAt: i, reason: 'timeout' });
-      }, LOAD_TIMEOUT_MS),
-    );
     player.addListener('playbackStatusUpdate', (s: AudioStatus) => onStatus(i, player, s));
   };
 
-  let started = -1;
-  const onStatus = (i: number, player: AudioPlayer, s: AudioStatus) => {
+  /** A vez da frase `index`: toca se já baixou; senão espera, com prazo. */
+  const advance = () => {
     if (stopped || finished) return;
-    if (s.error) return finish({ kind: 'failed', failedAt: Math.max(i, index), reason: 'error' });
-    if (s.isLoaded) clearTimeout(timers.get(i));
-    if (i !== index) return;
-    if (s.isLoaded && started !== i) {
-      started = i;
-      player.play();
-      load(i + 1); // adianta o próximo enquanto este toca
-    }
-    if (s.didJustFinish) {
-      release(i);
-      index += 1;
-      if (index >= parts.length) return finish({ kind: 'done' });
-      const next = players.get(index);
-      if (!next) load(index);
-      else if (next.isLoaded) onStatus(index, next, { ...s, didJustFinish: false, isLoaded: true, error: null });
-    }
+    if (index >= parts.length) return finish({ kind: 'done' });
+    if (broken.has(index)) return finish({ kind: 'failed', failedAt: index, reason: 'error' });
+    if (missing.has(index)) return speakOnDevice(index);
+    load(index);
+    const player = players.get(index);
+    if (player?.isLoaded) return start(index, player);
+    clearTimeout(timer);
+    const mine = index;
+    timer = setTimeout(
+      () => {
+        if (index === mine && started !== mine) finish({ kind: 'failed', failedAt: mine, reason: 'timeout' });
+      },
+      index === 0 ? FIRST_LOAD_TIMEOUT_MS : LOAD_TIMEOUT_MS,
+    );
   };
 
-  void prepareAudioMode().then(() => load(0));
+  const start = (i: number, player: AudioPlayer) => {
+    if (started === i) return;
+    clearTimeout(timer);
+    started = i;
+    player.play();
+    load(i + 1); // adianta a próxima enquanto esta toca
+  };
+
+  const next = () => {
+    release(index);
+    index += 1;
+    advance();
+  };
+
+  const speakOnDevice = (i: number) => {
+    clearTimeout(timer);
+    started = i;
+    load(i + 1);
+    device(parts[i], () => {
+      if (stopped || finished || index !== i) return;
+      next();
+    });
+  };
+
+  const onStatus = (i: number, player: AudioPlayer, s: AudioStatus) => {
+    if (stopped || finished) return;
+    if (s.error) {
+      release(i);
+      // Servidor que gera na hora e mesmo assim falhou está com problema: dali em diante, o
+      // aparelho. Servidor que só entrega áudio pronto: só esta frase sai no aparelho.
+      (generates ? broken : missing).add(i);
+      if (i !== index) return; // a frase que está tocando segue até o fim
+      if (started === i) return next(); // falhou no meio: segue para a próxima
+      return advance();
+    }
+    if (i !== index) return;
+    if (s.isLoaded && started !== i) start(i, player);
+    if (s.didJustFinish) next();
+  };
+
+  void prepareAudioMode().then(advance);
 
   return {
     stop: () => {

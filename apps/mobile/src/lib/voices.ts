@@ -115,14 +115,43 @@ const PT_ABBREVIATIONS: [RegExp, string][] = [
 ];
 
 /**
+ * Símbolos de código lidos como uma professora leria (`x * 2` é "x vezes 2", `>=` é "maior ou
+ * igual"): sem isso, a voz pula o símbolo e a frase perde o sentido ("x 2", "SELECT FROM").
+ */
+const PT_CODE_WORDS: [RegExp, string][] = [
+  [/\bSELECT\s+\*/g, 'SELECT asterisco'],
+  [/(\w)_(?=\w)/g, '$1 '], // nome_completo → "nome completo"
+  [/\s*>=\s*/g, ' maior ou igual '],
+  [/\s*<=\s*/g, ' menor ou igual '],
+  [/\s*==\s*/g, ' igual igual '],
+  [/\s*!=\s*/g, ' diferente '],
+  [/\s+>\s+/g, ' maior que '],
+  [/\s+<\s+/g, ' menor que '],
+  [/\s+\+\s+/g, ' mais '],
+  [/\s+-\s+(?=[\w(])/g, ' menos '],
+  [/\s+\*\s+/g, ' vezes '],
+  [/\s+\/\s+/g, ' dividido por '],
+  [/\s+%\s+/g, ' resto da divisão por '],
+  [/(\d)\s*%/g, '$1 por cento'],
+  [/\s+=\s+/g, ' igual '],
+  [/(?<=[A-Za-z])\/(?=[A-Za-z])/g, ' e '], // if/else → "if e else"
+  [/@/g, ' arroba '],
+];
+
+/**
  * O texto do jeito que soa bem em voz alta: sem emojis nem símbolos de formatação, setas e
- * marcadores viram pausas, parênteses viram pausas curtas e abreviações viram palavras.
+ * marcadores viram pausas, parênteses viram pausas curtas, abreviações e símbolos de código
+ * viram palavras.
  */
 export function speakable(text: string, lang: SpeechLang = 'pt-BR'): string {
   let t = text
     .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '')
+    .replace(/\s*(→|->|=>|⇒|•|·|—|–)\s*/g, ', ');
+  if (lang === 'pt-BR') for (const [re, word] of PT_CODE_WORDS) t = t.replace(re, word);
+  t = t
     .replace(/[`*_#>|~]/g, '')
-    .replace(/\s*(→|->|=>|⇒|•|·|—|–)\s*/g, ', ')
+    // "e se…?" é pergunta: as reticências antes do ponto final somem; no meio, viram pausa.
+    .replace(/…(?=\s*[?!.])/g, '')
     .replace(/…/g, '.')
     .replace(/\s*[()[\]]\s*/g, ', ');
   if (lang === 'pt-BR') for (const [re, word] of PT_ABBREVIATIONS) t = t.replace(re, word);

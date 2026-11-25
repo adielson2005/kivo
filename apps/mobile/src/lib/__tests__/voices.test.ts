@@ -61,6 +61,26 @@ describe('texto para ouvir', () => {
     expect(speakable('Ex.: arroz, feijão etc. Leva 4 min')).toBe('por exemplo, arroz, feijão etcétera. Leva 4 minutos');
   });
 
+  it('símbolos de código viram palavras, para a frase não perder o sentido', () => {
+    expect(speakable('pontos = pontos + 5.')).toBe('pontos igual pontos mais 5.');
+    expect(speakable('`x * 2` dobra; `n / 2` divide; `length - 1` é o último.')).toBe(
+      'x vezes 2 dobra; n dividido por 2 divide; length menos 1 é o último.',
+    );
+    expect(speakable('if nota >= 6: aprovado. `10 == 10`, `a != b`, `30 > 25`, `2 < 3`.')).toBe(
+      'if nota maior ou igual 6: aprovado. 10 igual igual 10, a diferente b, 30 maior que 25, 2 menor que 3.',
+    );
+    expect(speakable("Em SQL: SELECT * FROM alunos WHERE cidade = 'Recife';")).toBe(
+      "Em SQL: SELECT asterisco FROM alunos WHERE cidade igual 'Recife';",
+    );
+    expect(speakable('Abaixo de 20%. Use preco_final. Um if/else. Escreva @ana.')).toBe(
+      'Abaixo de 20 por cento. Use preco final. Um if e else. Escreva arroba ana.',
+    );
+    // Setas continuam sendo pausas; reticências antes da interrogação somem.
+    expect(speakable('a -> b => c')).toBe('a, b, c');
+    expect(speakable('Condições: e se…?')).toBe('Condições: e se?');
+    expect(speakable('Espere… agora sim.')).toBe('Espere. agora sim.');
+  });
+
   it('abreviações do português não mexem em outros idiomas', () => {
     expect(speakable('Ex.: debug', 'en-US')).toBe('Ex.: debug');
   });

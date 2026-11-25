@@ -111,12 +111,19 @@ export async function speak(text: string, lang: SpeechLang, onEnd: () => void = 
     if (mine !== current) return end();
     // Uma frase por trecho, cada uma com o seu áudio (lib/voices, sentences).
     const serverParts = serverChunks(text, lang);
-    playback = playServerVoice(serverParts, speed, lang, (result) => {
-      playback = null;
-      if (result.kind !== 'failed' || mine !== current) return end();
-      // O servidor falhou no meio: o resto sai com a voz do aparelho, sem silêncio.
-      void speakOnDevice(serverParts.slice(result.failedAt), lang, mine, end);
-    });
+    playback = playServerVoice(
+      serverParts,
+      speed,
+      lang,
+      (result) => {
+        playback = null;
+        if (result.kind !== 'failed' || mine !== current) return end();
+        // O servidor deixou de responder: o resto sai com a voz do aparelho, sem silêncio.
+        void speakOnDevice(serverParts.slice(result.failedAt), lang, mine, end);
+      },
+      // Uma frase ainda sem áudio da Dora: só ela sai na voz do aparelho.
+      (part, done) => void speakOnDevice([part], lang, mine, done),
+    );
     return;
   }
   await speakOnDevice(parts, lang, mine, end);
