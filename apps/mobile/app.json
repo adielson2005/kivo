@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kivo Lab",
     "slug": "kivo-lab",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kivolab",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "app.kivolab.mobile",
-      "versionCode": 7,
+      "versionCode": 8,
       "adaptiveIcon": {
         "backgroundColor": "#0B1533",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

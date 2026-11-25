@@ -8,12 +8,12 @@
 
 **Novidades desta prévia**
 
-- **Visual novo, mais sofisticado:** sombras sutis em cartões e botões, títulos mais firmes, campos com foco suave e a tela de entrada reorganizada — "Continuar com o Google" primeiro, com um botão do Google no estilo do app.
-- **Entrar e criar conta com o Google:** toque em "Continuar com o Google" e escolha a conta do celular — sem senha para lembrar. Na primeira vez, o app pede seu nome e o aceite dos Termos. Se o e-mail já tem conta no Kivo Lab, o Google entra nela.
-- **Visual mais sóbrio:** interface minimalista, com cartões brancos de borda fina, ícones neutros e o laranja só nas ações principais.
-- **Modo escuro no estilo do Instagram:** fundo preto, cinzas neutros e links em azul (Perfil → Aparência → Escuro, ou siga o sistema).
-- **Ligado ao servidor de testes:** crie sua conta e entre — o perfil, as preferências e o progresso ficam salvos online e voltam em qualquer aparelho e no site.
-- **Voz da Dora em todo o app:** o "Ouvir" lê aulas, provas, dicionário (inclusive as traduções), jogos, diagnóstico e os Termos na mesma voz.
+- **Voz da Dora mais natural e sem trocar para a voz do Google:** lê frase por frase, com pausa nas vírgulas; nas perguntas de sim ou não a voz sobe no fim, como quem pergunta; código é lido por extenso ("x vezes 2", "maior ou igual"). Se uma frase ainda não tiver o áudio da Dora, só ela sai na voz do celular, e a Dora continua na seguinte.
+- **Área de jogos:** 18 jogos de lógica e programação (Robô, Portas Lógicas, Torre de Hanói, Código Secreto, Caminho Mais Curto e outros), numa tela própria aberta por Aprender ou por "Ver todos" no Início.
+- **Mais conteúdo:** aulas novas, o jogo Banco de Dados e fases novas.
+- **Editar perfil:** foto, nome, nome de usuário e "sobre você" (contas de crianças não têm foto nem nome público).
+- **Visual mais sóbrio e refinado:** barra inferior flutuante, telas mais brancas e limpas, entrada com "Continuar com o Google" primeiro.
+- **Planos:** só o plano gratuito por enquanto; o essencial continua grátis.
 
 **O que saber**
 
