@@ -178,6 +178,94 @@ function levelTemplate(game: string, id: string): Record<string, unknown> {
         ],
         success: '',
       };
+    case 'gates':
+      return {
+        ...head,
+        ...about,
+        puzzles: [{ id: 'p1', inputs: ['A', 'B'], expr: { op: 'AND', args: ['A', 'B'] }, want: true, hint: '', explanation: '' }],
+        success: '',
+      };
+    case 'guess':
+      return { ...head, ...about, rounds: [{ id: 'r1', min: 1, max: 10, secret: 7, maxTries: 4, explanation: '' }], success: '' };
+    case 'sort':
+      return { ...head, ...about, rounds: [{ id: 'r1', values: [3, 1, 2], explanation: '' }], success: '' };
+    case 'pattern':
+      return {
+        ...head,
+        ...about,
+        questions: [
+          {
+            id: 'q1',
+            sequence: ['', '', ''],
+            options: [
+              { id: 'a', text: '' },
+              { id: 'b', text: '' },
+            ],
+            correct: 'a',
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
+    case 'robot':
+      return {
+        ...head,
+        ...about,
+        maps: [
+          {
+            id: 'm1',
+            cols: 4,
+            rows: 3,
+            start: { x: 0, y: 1, dir: 'E' },
+            goal: { x: 3, y: 1 },
+            walls: [],
+            maxBlocks: 4,
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
+    case 'hanoi':
+      return { ...head, ...about, discs: 3, success: '' };
+    case 'graph':
+      return {
+        ...head,
+        ...about,
+        maps: [
+          {
+            id: 'm1',
+            nodes: [
+              { id: 'a', label: 'A', x: 0, y: 50 },
+              { id: 'b', label: 'B', x: 50, y: 0 },
+              { id: 'c', label: 'C', x: 100, y: 50 },
+            ],
+            edges: [
+              { from: 'a', to: 'b', cost: 1 },
+              { from: 'b', to: 'c', cost: 1 },
+              { from: 'a', to: 'c', cost: 3 },
+            ],
+            start: 'a',
+            end: 'c',
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
+    case 'cipher':
+      return { ...head, ...about, messages: [{ id: 'm1', plain: '', shift: 3, showKey: true, hint: '', explanation: '' }], success: '' };
+    case 'rgb':
+      return {
+        ...head,
+        ...about,
+        values: [0, 255],
+        targets: [{ id: 'c1', name: '', rgb: [255, 0, 0], explanation: '' }],
+        success: '',
+      };
+    case 'detective':
+      return { ...head, ...about, cases: [{ id: 'c1', ask: '', log: ['', ''], line: 0, hint: '', explanation: '' }], success: '' };
     default:
       // Ainda sem o jogo no id: o resto do modelo aparece quando o id for "jogo:fase".
       return head;

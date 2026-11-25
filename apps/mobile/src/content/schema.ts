@@ -22,7 +22,26 @@ export const CONTENT_KINDS: readonly ContentKind[] = [
 ];
 
 /** Jogos com fases jogáveis (o id da fase no catálogo é `jogo:fase`). */
-export const PLAYABLE_GAMES = ['algorithm', 'bug-hunt', 'complete-code', 'memory', 'lightning', 'database', 'binary', 'trace'] as const;
+export const PLAYABLE_GAMES = [
+  'algorithm',
+  'bug-hunt',
+  'complete-code',
+  'memory',
+  'lightning',
+  'database',
+  'binary',
+  'trace',
+  'gates',
+  'guess',
+  'sort',
+  'pattern',
+  'robot',
+  'hanoi',
+  'graph',
+  'cipher',
+  'rgb',
+  'detective',
+] as const;
 export type PlayableGame = (typeof PLAYABLE_GAMES)[number];
 
 export const MAX_LEVEL_XP = 50;
@@ -46,7 +65,19 @@ const AREAS = ['dev', 'ai', 'security', 'infra', 'other'];
 const MODULE_KINDS = ['lesson', 'game', 'project', 'assessment'];
 const BUG_KINDS = ['Sintaxe', 'Lógica', 'Código de IA'];
 /** Para onde o botão "continuar" de uma aula pode levar. */
-const NEXT_PATHS = ['/game/algorithm', '/game/bug-hunt', '/game/complete-code', '/game/memory', '/game/lightning', '/game/database', '/game/binary', '/game/trace', '/dictionary'];
+const NEXT_PATHS = ['/game/algorithm', '/game/bug-hunt', '/game/complete-code', '/game/memory', '/game/lightning', '/game/database', '/game/binary', '/game/trace',
+  '/game/gates',
+  '/game/guess',
+  '/game/sort',
+  '/game/pattern',
+  '/game/robot',
+  '/game/hanoi',
+  '/game/graph',
+  '/game/cipher',
+  '/game/rgb',
+  '/game/detective',
+  '/dictionary',
+];
 const NEXT_ROUTES = ['/lesson/[id]', '/dictionary/[id]', '/roadmap/[id]', '/career/[id]'];
 const BLANK = /\{\{(\d+)\}\}/g;
 
@@ -455,6 +486,293 @@ function checkTrace(c: Check, data: Obj) {
   c.ids(questions, 'data.questions');
 }
 
+/** A abertura das fases dos jogos de lógica: conceito, história e fecho. */
+function checkAbout(c: Check, data: Obj) {
+  c.str(data, 'concept', 'data');
+  c.text(data, 'conceptId', 'data');
+  c.str(data, 'story', 'data');
+  c.str(data, 'success', 'data');
+}
+
+const isIntIn = (value: unknown, min: number, max: number): value is number => isInt(value) && value >= min && value <= max;
+
+/** Lista de desafios com id único; cada um passa por `each`. */
+function checkItems(c: Check, data: Obj, key: string, each: (item: Obj, path: string) => void) {
+  const items = c.list(data, key, 'data', 1);
+  if (!items) return;
+  items.forEach((item, i) => each(item, `data.${key}.${i}`));
+  c.ids(items, `data.${key}`);
+}
+
+const GATE_OPS = ['AND', 'OR', 'XOR', 'NOT'];
+const MAX_GATE_INPUTS = 3;
+const MAX_GATE_DEPTH = 3;
+
+/** Expressão de portas: entrada conhecida, ou porta com o número certo de entradas. */
+function gateExprOk(expr: unknown, inputs: readonly string[], depth = 0): boolean {
+  if (typeof expr === 'string') return inputs.includes(expr);
+  if (!isObj(expr) || depth >= MAX_GATE_DEPTH || !GATE_OPS.includes(expr.op as string) || !Array.isArray(expr.args)) return false;
+  const arity = expr.op === 'NOT' ? 1 : 2;
+  return expr.args.length === arity && expr.args.every((arg) => gateExprOk(arg, inputs, depth + 1));
+}
+
+function gateValue(expr: unknown, values: Record<string, boolean>): boolean {
+  if (typeof expr === 'string') return values[expr] === true;
+  const e = expr as { op: string; args: unknown[] };
+  const [a = false, b = false] = e.args.map((arg) => gateValue(arg, values));
+  return e.op === 'AND' ? a && b : e.op === 'OR' ? a || b : e.op === 'XOR' ? a !== b : !a;
+}
+
+function checkGates(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'puzzles', (p, path) => {
+    const names = p.inputs;
+    const namesOk =
+      Array.isArray(names) &&
+      names.length >= 1 &&
+      names.length <= MAX_GATE_INPUTS &&
+      names.every(isText) &&
+      new Set(names).size === names.length;
+    if (!namesOk) c.fail(`${path}.inputs`);
+    if (typeof p.want !== 'boolean') c.fail(`${path}.want`);
+    if (!namesOk || !gateExprOk(p.expr, names as string[])) c.fail(`${path}.expr`);
+    else if (typeof p.want === 'boolean') {
+      // Precisa existir um jeito de ligar os interruptores que deixa a saída como pedido.
+      const inputs = names as string[];
+      const reachable = Array.from({ length: 2 ** inputs.length }, (_, n) =>
+        gateValue(p.expr, Object.fromEntries(inputs.map((name, i) => [name, ((n >> i) & 1) === 1]))),
+      ).includes(p.want);
+      if (!reachable) c.fail(`${path}.want`);
+    }
+    c.str(p, 'hint', path);
+    c.str(p, 'explanation', path);
+  });
+}
+
+const GUESS_LIMIT = 1000;
+const MAX_GUESS_TRIES = 20;
+
+function checkGuess(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'rounds', (r, path) => {
+    const rangeOk = isIntIn(r.min, 0, GUESS_LIMIT) && isIntIn(r.max, 0, GUESS_LIMIT) && r.min < r.max;
+    if (!rangeOk) c.fail(`${path}.max`);
+    if (!(isInt(r.secret) && (!rangeOk || (r.secret >= (r.min as number) && r.secret <= (r.max as number))))) c.fail(`${path}.secret`);
+    // O limite de chutes precisa dar para a busca binária (chutar sempre no meio).
+    const least = rangeOk ? Math.ceil(Math.log2((r.max as number) - (r.min as number) + 1)) : 1;
+    if (!isIntIn(r.maxTries, least, MAX_GUESS_TRIES)) c.fail(`${path}.maxTries`);
+    c.str(r, 'explanation', path);
+  });
+}
+
+const MIN_SORT = 3;
+const MAX_SORT = 7;
+
+function checkSort(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'rounds', (r, path) => {
+    const v = r.values;
+    const ok =
+      Array.isArray(v) &&
+      v.length >= MIN_SORT &&
+      v.length <= MAX_SORT &&
+      v.every((n) => isIntIn(n, 0, 999)) &&
+      new Set(v).size === v.length &&
+      // Já em ordem não é desafio.
+      v.some((n, i) => i > 0 && (v[i - 1] as number) > (n as number));
+    if (!ok) c.fail(`${path}.values`);
+    c.str(r, 'explanation', path);
+  });
+}
+
+function checkPattern(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'questions', (q, path) => {
+    const seq = q.sequence;
+    if (!(Array.isArray(seq) && seq.length >= 3 && seq.every(isText))) c.fail(`${path}.sequence`);
+    checkOptions(c, q, path);
+    c.str(q, 'hint', path);
+    c.str(q, 'explanation', path);
+  });
+}
+
+const DIRS = ['N', 'E', 'S', 'W'];
+const MAX_GRID = 6;
+const MAX_BLOCKS = 12;
+type Cell = { x: number; y: number };
+
+/** Menor programa do robô até a chegada (busca em largura), ou null se não há caminho. */
+function robotShortest(cols: number, rows: number, start: Cell & { dir: string }, goal: Cell, walls: Cell[]): number | null {
+  const step: Record<string, Cell> = { N: { x: 0, y: -1 }, E: { x: 1, y: 0 }, S: { x: 0, y: 1 }, W: { x: -1, y: 0 } };
+  const free = (x: number, y: number) => x >= 0 && y >= 0 && x < cols && y < rows && !walls.some((w) => w.x === x && w.y === y);
+  const key = (p: { x: number; y: number; dir: string }) => `${p.x},${p.y},${p.dir}`;
+  const seen = new Set([key(start)]);
+  let frontier = [start];
+  for (let depth = 0; frontier.length > 0; depth++) {
+    if (frontier.some((p) => p.x === goal.x && p.y === goal.y)) return depth;
+    const next: (Cell & { dir: string })[] = [];
+    for (const p of frontier) {
+      const i = DIRS.indexOf(p.dir);
+      const moves = [
+        { ...p, dir: DIRS[(i + 3) % 4]! },
+        { ...p, dir: DIRS[(i + 1) % 4]! },
+      ];
+      const ahead = step[p.dir] ?? { x: 0, y: 0 };
+      const ax = p.x + ahead.x;
+      const ay = p.y + ahead.y;
+      if (free(ax, ay)) moves.push({ x: ax, y: ay, dir: p.dir });
+      for (const m of moves) {
+        if (seen.has(key(m))) continue;
+        seen.add(key(m));
+        next.push(m);
+      }
+    }
+    frontier = next;
+  }
+  return null;
+}
+
+function checkRobot(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'maps', (m, path) => {
+    const sizeOk = isIntIn(m.cols, 2, MAX_GRID) && isIntIn(m.rows, 2, MAX_GRID);
+    if (!sizeOk) c.fail(`${path}.cols`);
+    const inside = (v: unknown): v is Cell =>
+      isObj(v) && sizeOk && isIntIn(v.x, 0, (m.cols as number) - 1) && isIntIn(v.y, 0, (m.rows as number) - 1);
+    const start = m.start;
+    const startOk = inside(start) && DIRS.includes((start as Obj).dir as string);
+    if (!startOk) c.fail(`${path}.start`);
+    const goalOk = inside(m.goal);
+    if (!goalOk) c.fail(`${path}.goal`);
+    const walls = m.walls;
+    const same = (a: Cell, b: unknown) => isObj(b) && a.x === b.x && a.y === b.y;
+    const wallsOk = Array.isArray(walls) && walls.every((w) => inside(w) && !same(w, start) && !same(w, m.goal));
+    if (!wallsOk) c.fail(`${path}.walls`);
+    const blocksOk = isIntIn(m.maxBlocks, 1, MAX_BLOCKS);
+    if (!blocksOk) c.fail(`${path}.maxBlocks`);
+    if (startOk && goalOk && wallsOk && blocksOk) {
+      const s = start as Cell & { dir: string };
+      if (same(s, m.goal)) c.fail(`${path}.goal`);
+      else {
+        // O programa mais curto até a chegada precisa caber no limite de blocos.
+        const least = robotShortest(m.cols as number, m.rows as number, s, m.goal as Cell, walls as Cell[]);
+        if (least === null || least > (m.maxBlocks as number)) c.fail(`${path}.maxBlocks`);
+      }
+    }
+    c.str(m, 'hint', path);
+    c.str(m, 'explanation', path);
+  });
+}
+
+const MIN_DISCS = 2;
+const MAX_DISCS = 6;
+
+function checkHanoi(c: Check, data: Obj) {
+  checkAbout(c, data);
+  if (!isIntIn(data.discs, MIN_DISCS, MAX_DISCS)) c.fail('data.discs');
+}
+
+const MIN_NODES = 3;
+const MAX_NODES = 8;
+const MAX_COST = 99;
+
+/** Menor custo entre dois pontos (Dijkstra), ou null se não há caminho. */
+function cheapestPath(nodes: string[], edges: { from: string; to: string; cost: number }[], start: string, end: string): number | null {
+  const dist = new Map(nodes.map((id) => [id, Infinity]));
+  const done = new Set<string>();
+  dist.set(start, 0);
+  for (;;) {
+    let here: string | null = null;
+    for (const [id, d] of dist) if (!done.has(id) && d < Infinity && (here === null || d < dist.get(here)!)) here = id;
+    if (here === null) return null;
+    if (here === end) return dist.get(here)!;
+    done.add(here);
+    for (const e of edges) {
+      const other = e.from === here ? e.to : e.to === here ? e.from : null;
+      if (other !== null) dist.set(other, Math.min(dist.get(other)!, dist.get(here)! + e.cost));
+    }
+  }
+}
+
+function checkGraph(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'maps', (m, path) => {
+    const nodes = c.list(m, 'nodes', path, MIN_NODES);
+    let ids: string[] | null = null;
+    if (nodes) {
+      if (nodes.length > MAX_NODES) c.fail(`${path}.nodes`);
+      nodes.forEach((n, i) => {
+        c.text(n, 'label', `${path}.nodes.${i}`);
+        if (!(isIntIn(n.x, 0, 100) && isIntIn(n.y, 0, 100))) c.fail(`${path}.nodes.${i}.x`);
+      });
+      ids = c.ids(nodes, `${path}.nodes`);
+    }
+    const edges = c.list(m, 'edges', path, 1);
+    let edgesOk = !!edges;
+    edges?.forEach((e, i) => {
+      const ends = !!ids && ids.includes(e.from as string) && ids.includes(e.to as string) && e.from !== e.to;
+      if (!ends) edgesOk = c.fail(`${path}.edges.${i}.to`);
+      if (!isIntIn(e.cost, 1, MAX_COST)) edgesOk = c.fail(`${path}.edges.${i}.cost`);
+    });
+    const endsOk = !!ids && ids.includes(m.start as string) && ids.includes(m.end as string) && m.start !== m.end;
+    if (!endsOk) c.fail(`${path}.end`);
+    else if (edgesOk && cheapestPath(ids!, edges as { from: string; to: string; cost: number }[], m.start as string, m.end as string) === null) {
+      // A chegada precisa ser alcançável a partir da largada.
+      c.fail(`${path}.end`);
+    }
+    c.str(m, 'hint', path);
+    c.str(m, 'explanation', path);
+  });
+}
+
+function checkCipher(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'messages', (m, path) => {
+    // Precisa ter pelo menos uma letra (depois de tirar acentos), senão não há o que cifrar.
+    const plain = m.plain;
+    const letters = isText(plain) && /[A-Z]/.test(plain.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase());
+    if (!letters) c.fail(`${path}.plain`);
+    if (!isIntIn(m.shift, 1, 25)) c.fail(`${path}.shift`);
+    c.optBool(m, 'showKey', path);
+    c.str(m, 'hint', path);
+    c.str(m, 'explanation', path);
+  });
+}
+
+const MAX_RGB_VALUES = 6;
+
+function checkRgb(c: Check, data: Obj) {
+  checkAbout(c, data);
+  const v = data.values;
+  const valuesOk =
+    Array.isArray(v) &&
+    v.length >= 2 &&
+    v.length <= MAX_RGB_VALUES &&
+    v.every((n) => isIntIn(n, 0, 255)) &&
+    v.every((n, i) => i === 0 || (v[i - 1] as number) < (n as number));
+  if (!valuesOk) c.fail('data.values');
+  checkItems(c, data, 'targets', (t, path) => {
+    c.text(t, 'name', path);
+    const rgb = t.rgb;
+    // Cada canal tem que ser uma das intensidades da fase, senão a cor não dá para formar.
+    const ok = Array.isArray(rgb) && rgb.length === 3 && rgb.every((n) => isIntIn(n, 0, 255) && (!valuesOk || (v as number[]).includes(n)));
+    if (!ok) c.fail(`${path}.rgb`);
+    c.optBool(t, 'hexOnly', path);
+    c.str(t, 'explanation', path);
+  });
+}
+
+function checkDetective(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'cases', (k, path) => {
+    c.text(k, 'ask', path);
+    const logOk = c.strings(k, 'log', path, 2);
+    if (!(isInt(k.line) && k.line >= 0 && (!logOk || k.line < (k.log as string[]).length))) c.fail(`${path}.line`);
+    c.str(k, 'hint', path);
+    c.str(k, 'explanation', path);
+  });
+}
+
 const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   algorithm: checkAlgorithm,
   'bug-hunt': checkBugHunt,
@@ -464,6 +782,16 @@ const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   database: checkDatabase,
   binary: checkBinary,
   trace: checkTrace,
+  gates: checkGates,
+  guess: checkGuess,
+  sort: checkSort,
+  pattern: checkPattern,
+  robot: checkRobot,
+  hanoi: checkHanoi,
+  graph: checkGraph,
+  cipher: checkCipher,
+  rgb: checkRgb,
+  detective: checkDetective,
 };
 
 /** `jogo:fase` → as duas partes (ou null se o jogo não tem fases jogáveis). */

@@ -48,7 +48,7 @@ describe('tela Jogos', () => {
 
   it('o filtro deixa só os jogos daquele tipo', async () => {
     await wrap(<GamesScreen />);
-    await fireEvent.press(screen.getByText('Computador'));
+    await fireEvent.press(screen.getByText('Sistemas'));
     expect(screen.getByTestId('game-tile-binary')).toBeTruthy();
     expect(screen.getByTestId('game-tile-database')).toBeTruthy();
     expect(screen.queryByTestId('game-tile-algorithm')).toBeNull();

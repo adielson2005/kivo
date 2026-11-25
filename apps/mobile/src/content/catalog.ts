@@ -17,6 +17,16 @@ import { memoryLevels } from './memoryLevels';
 import { professions } from './professions';
 import { quickChallenges } from './quickChallenges';
 import { traceLevels } from './traceLevels';
+import { gatesLevels } from './gatesLevels';
+import { guessLevels } from './guessLevels';
+import { sortLevels } from './sortLevels';
+import { patternLevels } from './patternLevels';
+import { robotLevels } from './robotLevels';
+import { hanoiLevels } from './hanoiLevels';
+import { graphLevels } from './graphLevels';
+import { cipherLevels } from './cipherLevels';
+import { rgbLevels } from './rgbLevels';
+import { detectiveLevels } from './detectiveLevels';
 
 export type CatalogKind = 'lesson' | 'assessment' | 'game_level' | 'term' | 'profession' | 'quick_challenge';
 export type CatalogItem = { kind: CatalogKind; ref: string; title: string; data: unknown };
@@ -38,6 +48,16 @@ export function buildCatalog(): CatalogItem[] {
     ...levels('database', databaseLevels),
     ...levels('binary', binaryLevels),
     ...levels('trace', traceLevels),
+    ...levels('gates', gatesLevels),
+    ...levels('guess', guessLevels),
+    ...levels('sort', sortLevels),
+    ...levels('pattern', patternLevels),
+    ...levels('robot', robotLevels),
+    ...levels('hanoi', hanoiLevels),
+    ...levels('graph', graphLevels),
+    ...levels('cipher', cipherLevels),
+    ...levels('rgb', rgbLevels),
+    ...levels('detective', detectiveLevels),
     ...terms.map((t) => item('term', t.id, t.name, t)),
     ...professions.map((p) => item('profession', p.id, p.name, p)),
     ...quickChallenges.map((q) => item('quick_challenge', q.id, q.question.slice(0, 200), q)),

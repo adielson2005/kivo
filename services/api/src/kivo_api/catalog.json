@@ -5470,6 +5470,2080 @@
     }
   },
   {
+    "kind": "game_level",
+    "ref": "gates:e-ou",
+    "title": "E e OU",
+    "data": {
+      "id": "e-ou",
+      "title": "E e OU",
+      "xp": 20,
+      "concept": "Lógica booleana",
+      "conceptId": "logica-booleana",
+      "story": "Todo computador decide com duas respostas: 1 (verdadeiro) ou 0 (falso). As portas E e OU juntam duas respostas numa só. Ligue os interruptores certos para acender a lâmpada.",
+      "success": "É com E e OU que um programa diz \"se tiver idade E ingresso\" ou \"se for sábado OU domingo\".",
+      "puzzles": [
+        {
+          "id": "e",
+          "inputs": [
+            "A",
+            "B"
+          ],
+          "expr": {
+            "op": "AND",
+            "args": [
+              "A",
+              "B"
+            ]
+          },
+          "want": true,
+          "hint": "Com E, as duas entradas precisam estar ligadas ao mesmo tempo.",
+          "explanation": "E só dá 1 quando as duas entradas são 1, como um cofre que pede duas chaves."
+        },
+        {
+          "id": "ou",
+          "inputs": [
+            "A",
+            "B"
+          ],
+          "expr": {
+            "op": "OR",
+            "args": [
+              "A",
+              "B"
+            ]
+          },
+          "want": true,
+          "hint": "Com OU, basta uma entrada ligada.",
+          "explanation": "OU dá 1 quando pelo menos uma entrada é 1. Ligar as duas também acende."
+        },
+        {
+          "id": "tres",
+          "inputs": [
+            "A",
+            "B",
+            "C"
+          ],
+          "expr": {
+            "op": "OR",
+            "args": [
+              {
+                "op": "AND",
+                "args": [
+                  "A",
+                  "B"
+                ]
+              },
+              "C"
+            ]
+          },
+          "want": true,
+          "hint": "O OU acende se a parte (A E B) der 1 ou se C der 1. Qual é o caminho mais curto?",
+          "explanation": "Ligar só o C já basta: o OU precisa de um lado verdadeiro. A E B ligados também funcionaria."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "gates:nao",
+    "title": "O NÃO inverte",
+    "data": {
+      "id": "nao",
+      "title": "O NÃO inverte",
+      "xp": 20,
+      "concept": "Negação",
+      "conceptId": "logica-booleana",
+      "story": "A porta NÃO troca a resposta: o que era 1 vira 0, e o que era 0 vira 1. Às vezes o desafio é apagar a lâmpada.",
+      "success": "NÃO é o \"not\" do Python e o \"!\" de muitas linguagens: \"se NÃO estiver chovendo, saia\".",
+      "puzzles": [
+        {
+          "id": "apagar",
+          "inputs": [
+            "A"
+          ],
+          "expr": {
+            "op": "NOT",
+            "args": [
+              "A"
+            ]
+          },
+          "want": false,
+          "hint": "Com tudo desligado, NÃO A dá 1. O que acontece se A for 1?",
+          "explanation": "Com A ligado, NÃO A dá 0 e a lâmpada apaga."
+        },
+        {
+          "id": "e-nao",
+          "inputs": [
+            "A",
+            "B"
+          ],
+          "expr": {
+            "op": "AND",
+            "args": [
+              "A",
+              {
+                "op": "NOT",
+                "args": [
+                  "B"
+                ]
+              }
+            ]
+          },
+          "want": true,
+          "hint": "O E precisa dos dois lados em 1: A ligado e NÃO B também em 1.",
+          "explanation": "A = 1 e B = 0: NÃO B vira 1, e 1 E 1 dá 1."
+        },
+        {
+          "id": "nem",
+          "inputs": [
+            "A",
+            "B"
+          ],
+          "expr": {
+            "op": "NOT",
+            "args": [
+              {
+                "op": "OR",
+                "args": [
+                  "A",
+                  "B"
+                ]
+              }
+            ]
+          },
+          "want": false,
+          "hint": "Primeiro resolva o que está nos parênteses. O NÃO vem por último.",
+          "explanation": "Basta ligar uma entrada: A OU B vira 1, e o NÃO transforma em 0."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "gates:xor",
+    "title": "Um ou outro",
+    "data": {
+      "id": "xor",
+      "title": "Um ou outro",
+      "xp": 25,
+      "concept": "Porta XOR",
+      "conceptId": "logica-booleana",
+      "story": "XOR é o \"ou exclusivo\": acende quando as entradas são diferentes. Parece um detalhe, mas é com ele que o processador soma números.",
+      "success": "XOR aparece na soma de bits, na criptografia e na checagem de erros em dados.",
+      "puzzles": [
+        {
+          "id": "diferentes",
+          "inputs": [
+            "A",
+            "B"
+          ],
+          "expr": {
+            "op": "XOR",
+            "args": [
+              "A",
+              "B"
+            ]
+          },
+          "want": true,
+          "hint": "Com XOR, ligar os dois não serve: só um deles.",
+          "explanation": "XOR dá 1 quando as entradas são diferentes. É a conta 1 + 0 = 1 em binário."
+        },
+        {
+          "id": "paridade",
+          "inputs": [
+            "A",
+            "B",
+            "C"
+          ],
+          "expr": {
+            "op": "XOR",
+            "args": [
+              {
+                "op": "XOR",
+                "args": [
+                  "A",
+                  "B"
+                ]
+              },
+              "C"
+            ]
+          },
+          "want": true,
+          "hint": "Conte quantas entradas estão ligadas. Uma corrente de XOR acende quando essa conta é ímpar.",
+          "explanation": "Com 1 ou 3 entradas ligadas a saída dá 1. Isso se chama paridade e ajuda a detectar dados corrompidos."
+        },
+        {
+          "id": "misto",
+          "inputs": [
+            "A",
+            "B",
+            "C"
+          ],
+          "expr": {
+            "op": "AND",
+            "args": [
+              {
+                "op": "OR",
+                "args": [
+                  "A",
+                  "B"
+                ]
+              },
+              {
+                "op": "NOT",
+                "args": [
+                  "C"
+                ]
+              }
+            ]
+          },
+          "want": true,
+          "hint": "O E pede as duas partes em 1: pelo menos um de A e B ligado, e C desligado.",
+          "explanation": "A ou B ligado deixa a primeira parte em 1; C desligado deixa NÃO C em 1."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "gates:alarme",
+    "title": "O alarme da casa",
+    "data": {
+      "id": "alarme",
+      "title": "O alarme da casa",
+      "xp": 30,
+      "concept": "Condições compostas",
+      "conceptId": "logica-booleana",
+      "story": "O alarme só toca se estiver ligado (L) e alguém abrir a porta (P) ou a janela (J). Teste o circuito como faria um técnico.",
+      "success": "Você montou a regra de um alarme de verdade. Em Python ela seria: if L and (P or J).",
+      "puzzles": [
+        {
+          "id": "porta",
+          "inputs": [
+            "L",
+            "P"
+          ],
+          "expr": {
+            "op": "AND",
+            "args": [
+              "L",
+              "P"
+            ]
+          },
+          "want": true,
+          "hint": "O alarme precisa estar ligado E a porta aberta.",
+          "explanation": "L = 1 e P = 1: alarme ligado e porta aberta, a sirene toca."
+        },
+        {
+          "id": "janela",
+          "inputs": [
+            "L",
+            "P",
+            "J"
+          ],
+          "expr": {
+            "op": "AND",
+            "args": [
+              "L",
+              {
+                "op": "OR",
+                "args": [
+                  "P",
+                  "J"
+                ]
+              }
+            ]
+          },
+          "want": true,
+          "hint": "L precisa estar ligado. Do outro lado do E, basta a porta ou a janela.",
+          "explanation": "Com L ligado, abrir a janela já dispara: a porta pode continuar fechada."
+        },
+        {
+          "id": "seletor",
+          "inputs": [
+            "A",
+            "B",
+            "C"
+          ],
+          "expr": {
+            "op": "OR",
+            "args": [
+              {
+                "op": "AND",
+                "args": [
+                  "A",
+                  {
+                    "op": "NOT",
+                    "args": [
+                      "B"
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "AND",
+                "args": [
+                  "B",
+                  "C"
+                ]
+              }
+            ]
+          },
+          "want": true,
+          "hint": "Escolha um dos dois lados do OU e faça só ele dar 1.",
+          "explanation": "Funciona A = 1 com B = 0, ou B = 1 com C = 1. Circuitos assim escolhem um caminho entre dois, como um if/else."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "guess:dez",
+    "title": "De 1 a 10",
+    "data": {
+      "id": "dez",
+      "title": "De 1 a 10",
+      "xp": 15,
+      "concept": "Busca binária",
+      "conceptId": "busca-binaria",
+      "story": "Pensei num número de 1 a 10. A cada chute eu digo se o meu é maior ou menor. Dá para achar em até 4 chutes.",
+      "success": "Cada resposta \"maior\" ou \"menor\" joga fora uma parte dos números. Quanto maior a parte descartada, mais rápido.",
+      "rounds": [
+        {
+          "id": "sete",
+          "min": 1,
+          "max": 10,
+          "secret": 7,
+          "maxTries": 4,
+          "explanation": "Chutando 5 primeiro, sobram só 6 a 10. Depois 8, e sobra 6 ou 7."
+        },
+        {
+          "id": "tres",
+          "min": 1,
+          "max": 10,
+          "secret": 3,
+          "maxTries": 4,
+          "explanation": "Começar pelo 5 divide os números em duas metades quase iguais."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "guess:cem",
+    "title": "De 1 a 100",
+    "data": {
+      "id": "cem",
+      "title": "De 1 a 100",
+      "xp": 25,
+      "concept": "Dividir pela metade",
+      "conceptId": "busca-binaria",
+      "story": "Agora são 100 números. Chutar 1, 2, 3... levaria até 100 tentativas. Chutando sempre no meio, bastam 7.",
+      "success": "Com 7 chutes no meio você acha qualquer número de 1 a 100: 100, 50, 25, 13, 7, 4, 2, 1.",
+      "rounds": [
+        {
+          "id": "sessenta",
+          "min": 1,
+          "max": 100,
+          "secret": 64,
+          "maxTries": 7,
+          "explanation": "50 é menor, 75 é maior, 62 é menor, 68 é maior... cada chute corta a faixa pela metade."
+        },
+        {
+          "id": "vinte",
+          "min": 1,
+          "max": 100,
+          "secret": 23,
+          "maxTries": 7,
+          "explanation": "Chutar no meio da faixa que sobrou, não no meio de 1 a 100, é o segredo."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "guess:mil",
+    "title": "De 1 a 1000",
+    "data": {
+      "id": "mil",
+      "title": "De 1 a 1000",
+      "xp": 30,
+      "concept": "Busca binária",
+      "conceptId": "busca-binaria",
+      "story": "Mil números, e você tem 10 chutes. Parece impossível, mas é exatamente assim que um computador procura num dicionário ou numa lista em ordem.",
+      "success": "Dobrar a lista só custa um chute a mais: um milhão de números se resolve em 20. Isso é a busca binária.",
+      "rounds": [
+        {
+          "id": "setecentos",
+          "min": 1,
+          "max": 1000,
+          "secret": 777,
+          "maxTries": 10,
+          "explanation": "500, 750, 875, 812, 781... cada resposta descarta metade do que sobrou."
+        },
+        {
+          "id": "pi",
+          "min": 1,
+          "max": 1000,
+          "secret": 314,
+          "maxTries": 10,
+          "explanation": "Mesmo sem sorte, 10 chutes no meio bastam para 1.000 números."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "sort:tres",
+    "title": "Três na fila",
+    "data": {
+      "id": "tres",
+      "title": "Três na fila",
+      "xp": 15,
+      "concept": "Ordenação",
+      "conceptId": "ordenacao",
+      "story": "A fila precisa ir do menor para o maior. Você só pode trocar dois vizinhos de lugar por vez, como um computador simples faria.",
+      "success": "Toda troca de vizinhos conserta um par fora de ordem. Por isso o mínimo de trocas é o número de pares invertidos.",
+      "rounds": [
+        {
+          "id": "a",
+          "values": [
+            3,
+            1,
+            2
+          ],
+          "explanation": "O 3 precisava descer duas casas: duas trocas."
+        },
+        {
+          "id": "b",
+          "values": [
+            2,
+            3,
+            1
+          ],
+          "explanation": "O 1 subiu duas casas, passando pelo 3 e pelo 2."
+        },
+        {
+          "id": "c",
+          "values": [
+            3,
+            2,
+            1
+          ],
+          "explanation": "Fila de trás para a frente: todos os 3 pares estavam invertidos."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "sort:cinco",
+    "title": "Cinco na fila",
+    "data": {
+      "id": "cinco",
+      "title": "Cinco na fila",
+      "xp": 25,
+      "concept": "Bubble sort",
+      "conceptId": "ordenacao",
+      "story": "Com mais números, ajuda ter um método: leve o maior até o fim, depois o segundo maior, e assim por diante.",
+      "success": "Levar o maior para o fim, uma troca de cada vez, é o bubble sort: o maior \"sobe\" como uma bolha.",
+      "rounds": [
+        {
+          "id": "a",
+          "values": [
+            4,
+            1,
+            5,
+            2,
+            3
+          ],
+          "explanation": "Cinco pares estavam invertidos: 4 com 1, 2 e 3; 5 com 2 e 3."
+        },
+        {
+          "id": "b",
+          "values": [
+            2,
+            5,
+            1,
+            4,
+            3
+          ],
+          "explanation": "Levar o 5 para o fim primeiro deixa o resto mais fácil."
+        },
+        {
+          "id": "c",
+          "values": [
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "explanation": "O pior caso: 10 trocas para 5 números. Com 100 números seriam 4.950."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "sort:sete",
+    "title": "A fila grande",
+    "data": {
+      "id": "sete",
+      "title": "A fila grande",
+      "xp": 30,
+      "concept": "Custo de ordenar",
+      "conceptId": "ordenacao",
+      "story": "Sete números e uma pergunta: quantas trocas um método simples gasta? Organize com calma, sem trocas à toa.",
+      "success": "Trocar vizinhos fica lento em listas grandes. Por isso existem métodos mais espertos, como o merge sort e o quick sort.",
+      "rounds": [
+        {
+          "id": "a",
+          "values": [
+            7,
+            3,
+            5,
+            1,
+            6,
+            2,
+            4
+          ],
+          "explanation": "Cada troca além do mínimo desfez algo que já estava certo."
+        },
+        {
+          "id": "b",
+          "values": [
+            10,
+            40,
+            20,
+            70,
+            30,
+            60,
+            50
+          ],
+          "explanation": "Quase em ordem: poucas trocas resolvem. Listas quase ordenadas são o melhor caso do bubble sort."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "pattern:numeros",
+    "title": "Números que crescem",
+    "data": {
+      "id": "numeros",
+      "title": "Números que crescem",
+      "xp": 20,
+      "concept": "Padrões",
+      "conceptId": "padroes",
+      "story": "Toda sequência tem uma regra: somar, multiplicar, alternar. Descubra a regra e diga o próximo item.",
+      "success": "Achar a regra é o primeiro passo para mandar o computador repetir: é o que um laço faz.",
+      "questions": [
+        {
+          "id": "mais-dois",
+          "sequence": [
+            "2",
+            "4",
+            "6",
+            "8"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "9"
+            },
+            {
+              "id": "b",
+              "text": "10"
+            },
+            {
+              "id": "c",
+              "text": "12"
+            }
+          ],
+          "correct": "b",
+          "hint": "Veja quanto aumenta de um número para o outro.",
+          "explanation": "Soma 2 a cada passo: 8 + 2 = 10."
+        },
+        {
+          "id": "dobro",
+          "sequence": [
+            "1",
+            "2",
+            "4",
+            "8"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "10"
+            },
+            {
+              "id": "b",
+              "text": "12"
+            },
+            {
+              "id": "c",
+              "text": "16"
+            }
+          ],
+          "correct": "c",
+          "hint": "Não é soma: compare cada número com o anterior. Ele cresce cada vez mais.",
+          "explanation": "Cada número é o dobro do anterior: 8 × 2 = 16. As potências de 2 aparecem em toda a computação."
+        },
+        {
+          "id": "menos-tres",
+          "sequence": [
+            "20",
+            "17",
+            "14",
+            "11"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "8"
+            },
+            {
+              "id": "b",
+              "text": "9"
+            },
+            {
+              "id": "c",
+              "text": "7"
+            }
+          ],
+          "correct": "a",
+          "hint": "A sequência desce. Quanto ela perde a cada passo?",
+          "explanation": "Tira 3 a cada passo: 11 − 3 = 8."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "pattern:formas",
+    "title": "Letras e formas",
+    "data": {
+      "id": "formas",
+      "title": "Letras e formas",
+      "xp": 20,
+      "concept": "Repetição",
+      "conceptId": "padroes",
+      "story": "Padrões não são só números: letras pulam, formas se alternam, blocos se repetem.",
+      "success": "Um padrão que se repete é um laço disfarçado: \"faça isto, depois aquilo, e comece de novo\".",
+      "questions": [
+        {
+          "id": "pula-uma",
+          "sequence": [
+            "A",
+            "C",
+            "E",
+            "G"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "H"
+            },
+            {
+              "id": "b",
+              "text": "I"
+            },
+            {
+              "id": "c",
+              "text": "J"
+            }
+          ],
+          "correct": "b",
+          "hint": "Pense no alfabeto: qual letra fica entre A e C?",
+          "explanation": "Pula uma letra a cada passo: A, (B), C, (D), E, (F), G, (H), I."
+        },
+        {
+          "id": "alterna",
+          "sequence": [
+            "▲",
+            "■",
+            "▲",
+            "■",
+            "▲"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "▲"
+            },
+            {
+              "id": "b",
+              "text": "■"
+            },
+            {
+              "id": "c",
+              "text": "●"
+            }
+          ],
+          "correct": "b",
+          "hint": "As formas se revezam. Qual veio depois de cada triângulo?",
+          "explanation": "Triângulo e quadrado se alternam; depois de um triângulo vem um quadrado."
+        },
+        {
+          "id": "bloco",
+          "sequence": [
+            "●",
+            "○",
+            "○",
+            "●",
+            "○",
+            "○"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "○"
+            },
+            {
+              "id": "b",
+              "text": "●"
+            },
+            {
+              "id": "c",
+              "text": "◐"
+            }
+          ],
+          "correct": "b",
+          "hint": "Procure o pedaço que se repete inteiro.",
+          "explanation": "O bloco \"●, ○, ○\" se repete; ele recomeça com ●."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "pattern:escondidas",
+    "title": "Regras escondidas",
+    "data": {
+      "id": "escondidas",
+      "title": "Regras escondidas",
+      "xp": 30,
+      "concept": "Regras compostas",
+      "conceptId": "padroes",
+      "story": "As últimas regras são mais espertas: usam os dois números anteriores, quadrados ou até números em binário.",
+      "success": "Você achou regras que matemáticos e programadores usam de verdade, de Fibonacci ao binário.",
+      "questions": [
+        {
+          "id": "fibonacci",
+          "sequence": [
+            "1",
+            "1",
+            "2",
+            "3",
+            "5",
+            "8"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "11"
+            },
+            {
+              "id": "b",
+              "text": "13"
+            },
+            {
+              "id": "c",
+              "text": "16"
+            }
+          ],
+          "correct": "b",
+          "hint": "Olhe para os dois números anteriores, juntos.",
+          "explanation": "Cada número é a soma dos dois anteriores: 5 + 8 = 13. É a sequência de Fibonacci."
+        },
+        {
+          "id": "quadrados",
+          "sequence": [
+            "1",
+            "4",
+            "9",
+            "16"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "20"
+            },
+            {
+              "id": "b",
+              "text": "25"
+            },
+            {
+              "id": "c",
+              "text": "32"
+            }
+          ],
+          "correct": "b",
+          "hint": "1 × 1, 2 × 2, 3 × 3... qual é o próximo?",
+          "explanation": "São os quadrados: 5 × 5 = 25."
+        },
+        {
+          "id": "vai-e-volta",
+          "sequence": [
+            "3",
+            "6",
+            "5",
+            "10",
+            "9"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "8"
+            },
+            {
+              "id": "b",
+              "text": "13"
+            },
+            {
+              "id": "c",
+              "text": "18"
+            }
+          ],
+          "correct": "c",
+          "hint": "São duas regras que se revezam. Compare 3 com 6 e depois 6 com 5.",
+          "explanation": "Dobra, tira 1, dobra, tira 1: 9 × 2 = 18."
+        },
+        {
+          "id": "binario",
+          "sequence": [
+            "1",
+            "10",
+            "11",
+            "100"
+          ],
+          "options": [
+            {
+              "id": "a",
+              "text": "101"
+            },
+            {
+              "id": "b",
+              "text": "110"
+            },
+            {
+              "id": "c",
+              "text": "1000"
+            }
+          ],
+          "correct": "a",
+          "hint": "Só aparecem 0 e 1. Lembra do jogo Código Binário?",
+          "explanation": "É a contagem em binário: 1, 2, 3, 4... e 5 se escreve 101."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "robot:reto",
+    "title": "Em frente",
+    "data": {
+      "id": "reto",
+      "title": "Em frente",
+      "xp": 15,
+      "concept": "Comandos em sequência",
+      "conceptId": "comandos",
+      "story": "O robô só entende três comandos: andar uma casa, virar à esquerda e virar à direita. Monte o programa inteiro e depois execute.",
+      "success": "Um programa é uma lista de comandos que o computador cumpre na ordem, um por um.",
+      "maps": [
+        {
+          "id": "direita",
+          "cols": 4,
+          "rows": 3,
+          "start": {
+            "x": 0,
+            "y": 1,
+            "dir": "E"
+          },
+          "goal": {
+            "x": 3,
+            "y": 1
+          },
+          "walls": [],
+          "maxBlocks": 4,
+          "hint": "A seta mostra para onde o robô olha. Conte as casas até a bandeira.",
+          "explanation": "Três vezes Andar: o robô já estava virado para a bandeira."
+        },
+        {
+          "id": "cima",
+          "cols": 3,
+          "rows": 4,
+          "start": {
+            "x": 1,
+            "y": 3,
+            "dir": "N"
+          },
+          "goal": {
+            "x": 1,
+            "y": 0
+          },
+          "walls": [],
+          "maxBlocks": 4,
+          "hint": "O robô olha para cima. A bandeira está três casas acima.",
+          "explanation": "Andar sempre vai para onde o robô está olhando, seja qual for o lado."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "robot:curvas",
+    "title": "Virando a esquina",
+    "data": {
+      "id": "curvas",
+      "title": "Virando a esquina",
+      "xp": 20,
+      "concept": "Direção",
+      "conceptId": "comandos",
+      "story": "Virar não sai do lugar: só muda para onde o robô olha. Pense como o robô, não como quem vê o mapa de cima.",
+      "success": "Esquerda e direita dependem de para onde o robô olha. Programar é se colocar no lugar de quem executa.",
+      "maps": [
+        {
+          "id": "descer",
+          "cols": 4,
+          "rows": 3,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "E"
+          },
+          "goal": {
+            "x": 0,
+            "y": 2
+          },
+          "walls": [],
+          "maxBlocks": 4,
+          "hint": "Quem olha para a direita e vira à direita passa a olhar para baixo.",
+          "explanation": "Virar à direita e andar duas vezes: o robô desceu sem sair da coluna."
+        },
+        {
+          "id": "esquina",
+          "cols": 4,
+          "rows": 4,
+          "start": {
+            "x": 0,
+            "y": 3,
+            "dir": "N"
+          },
+          "goal": {
+            "x": 3,
+            "y": 0
+          },
+          "walls": [],
+          "maxBlocks": 8,
+          "hint": "Suba até o topo, vire uma vez e siga em frente.",
+          "explanation": "Andar 3, virar à direita, andar 3: sete comandos, um caminho em L."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "robot:paredes",
+    "title": "Desvie das paredes",
+    "data": {
+      "id": "paredes",
+      "title": "Desvie das paredes",
+      "xp": 25,
+      "concept": "Planejar o caminho",
+      "conceptId": "comandos",
+      "story": "Agora há paredes no caminho. Se o robô tentar andar para dentro de uma, ele para. Planeje a volta antes de executar.",
+      "success": "Antes de escrever o código, quem programa planeja o caminho. Testar e ajustar faz parte.",
+      "maps": [
+        {
+          "id": "contorno",
+          "cols": 5,
+          "rows": 3,
+          "start": {
+            "x": 0,
+            "y": 1,
+            "dir": "E"
+          },
+          "goal": {
+            "x": 4,
+            "y": 1
+          },
+          "walls": [
+            {
+              "x": 2,
+              "y": 1
+            }
+          ],
+          "maxBlocks": 10,
+          "hint": "Dê a volta pela fileira de cima: vire, suba, vire de novo e siga.",
+          "explanation": "Subir antes da parede, andar por cima e descer no fim: o desvio custa alguns comandos a mais."
+        },
+        {
+          "id": "corredor",
+          "cols": 5,
+          "rows": 5,
+          "start": {
+            "x": 0,
+            "y": 4,
+            "dir": "N"
+          },
+          "goal": {
+            "x": 2,
+            "y": 2
+          },
+          "walls": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 1,
+              "y": 4
+            },
+            {
+              "x": 3,
+              "y": 0
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 3
+            }
+          ],
+          "maxBlocks": 11,
+          "hint": "A única passagem é pelo alto. Suba tudo, vire para a direita, ande e depois desça.",
+          "explanation": "Andar 4, virar, andar 2, virar e andar 2: o corredor obriga a dar a volta pelo topo."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "hanoi:dois",
+    "title": "Dois discos",
+    "data": {
+      "id": "dois",
+      "title": "Dois discos",
+      "xp": 15,
+      "discs": 2,
+      "concept": "Regras do jogo",
+      "conceptId": "recursao",
+      "story": "Leve a torre da haste Início para a haste Destino. Um disco por vez, e nunca um disco maior em cima de um menor.",
+      "success": "Com 2 discos: o pequeno vai para o meio, o grande para o destino, e o pequeno por cima. 3 movimentos."
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "hanoi:tres",
+    "title": "Três discos",
+    "data": {
+      "id": "tres",
+      "title": "Três discos",
+      "xp": 25,
+      "discs": 3,
+      "concept": "Problemas menores",
+      "conceptId": "recursao",
+      "story": "Com 3 discos, use o que aprendeu: tire os 2 de cima do caminho, mova o maior e coloque os 2 de volta por cima.",
+      "success": "Mover 3 discos é mover 2, mover o maior e mover 2 de novo. O mínimo é 7."
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "hanoi:quatro",
+    "title": "Quatro discos",
+    "data": {
+      "id": "quatro",
+      "title": "Quatro discos",
+      "xp": 35,
+      "discs": 4,
+      "concept": "Recursão",
+      "conceptId": "recursao",
+      "story": "Quatro discos: 15 movimentos no mínimo. A mesma ideia vale: a torre de 3 sai, o maior passa, a torre de 3 volta.",
+      "success": "Resolver usando o mesmo problema, só que menor, é a recursão. Muitos programas funcionam assim."
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "hanoi:cinco",
+    "title": "A torre grande",
+    "data": {
+      "id": "cinco",
+      "title": "A torre grande",
+      "xp": 45,
+      "discs": 5,
+      "concept": "Crescimento exponencial",
+      "conceptId": "recursao",
+      "story": "Cinco discos pedem 31 movimentos. Cada disco a mais dobra o trabalho. Sem pressa: você pode recomeçar quando quiser.",
+      "success": "Cada disco a mais dobra o trabalho: com 64 discos, seriam mais movimentos do que estrelas visíveis no céu."
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "graph:atalho",
+    "title": "O atalho",
+    "data": {
+      "id": "atalho",
+      "title": "O atalho",
+      "xp": 20,
+      "concept": "Grafos",
+      "conceptId": "grafos",
+      "story": "Pontos ligados por caminhos, cada caminho com um custo: isso é um grafo. Vá de A até a chegada gastando o mínimo.",
+      "success": "Escolher sempre o passo mais barato nem sempre dá a rota mais barata: é preciso somar o caminho todo.",
+      "maps": [
+        {
+          "id": "losango",
+          "nodes": [
+            {
+              "id": "a",
+              "label": "A",
+              "x": 0,
+              "y": 50
+            },
+            {
+              "id": "b",
+              "label": "B",
+              "x": 50,
+              "y": 0
+            },
+            {
+              "id": "c",
+              "label": "C",
+              "x": 50,
+              "y": 100
+            },
+            {
+              "id": "d",
+              "label": "D",
+              "x": 100,
+              "y": 50
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "cost": 2
+            },
+            {
+              "from": "b",
+              "to": "d",
+              "cost": 2
+            },
+            {
+              "from": "a",
+              "to": "c",
+              "cost": 1
+            },
+            {
+              "from": "c",
+              "to": "d",
+              "cost": 5
+            }
+          ],
+          "start": "a",
+          "end": "d",
+          "hint": "Some a rota inteira de cada lado, não só o primeiro passo.",
+          "explanation": "Por C o começo é barato (1), mas o fim custa 5. Por B são 2 + 2 = 4."
+        },
+        {
+          "id": "ponte",
+          "nodes": [
+            {
+              "id": "a",
+              "label": "A",
+              "x": 0,
+              "y": 50
+            },
+            {
+              "id": "b",
+              "label": "B",
+              "x": 33,
+              "y": 0
+            },
+            {
+              "id": "c",
+              "label": "C",
+              "x": 33,
+              "y": 100
+            },
+            {
+              "id": "d",
+              "label": "D",
+              "x": 66,
+              "y": 50
+            },
+            {
+              "id": "e",
+              "label": "E",
+              "x": 100,
+              "y": 50
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "cost": 4
+            },
+            {
+              "from": "a",
+              "to": "c",
+              "cost": 2
+            },
+            {
+              "from": "c",
+              "to": "b",
+              "cost": 1
+            },
+            {
+              "from": "b",
+              "to": "d",
+              "cost": 1
+            },
+            {
+              "from": "c",
+              "to": "d",
+              "cost": 5
+            },
+            {
+              "from": "d",
+              "to": "e",
+              "cost": 3
+            }
+          ],
+          "start": "a",
+          "end": "e",
+          "hint": "Às vezes vale passar por um ponto a mais. Olhe a ligação entre C e B.",
+          "explanation": "A → C → B → D → E custa 2 + 1 + 1 + 3 = 7, menos que ir direto de A para B (8 no total)."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "graph:entregas",
+    "title": "Entregas na cidade",
+    "data": {
+      "id": "entregas",
+      "title": "Entregas na cidade",
+      "xp": 25,
+      "concept": "Menor caminho",
+      "conceptId": "grafos",
+      "story": "Um entregador sai de A e precisa chegar a F. Os números são minutos de trânsito em cada rua. Ache a rota mais rápida.",
+      "success": "Aplicativos de mapa fazem esta conta com milhões de ruas, em menos de um segundo.",
+      "maps": [
+        {
+          "id": "bairro",
+          "nodes": [
+            {
+              "id": "a",
+              "label": "A",
+              "x": 0,
+              "y": 15
+            },
+            {
+              "id": "b",
+              "label": "B",
+              "x": 40,
+              "y": 0
+            },
+            {
+              "id": "c",
+              "label": "C",
+              "x": 80,
+              "y": 15
+            },
+            {
+              "id": "d",
+              "label": "D",
+              "x": 5,
+              "y": 100
+            },
+            {
+              "id": "e",
+              "label": "E",
+              "x": 50,
+              "y": 65
+            },
+            {
+              "id": "f",
+              "label": "F",
+              "x": 100,
+              "y": 100
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "cost": 3
+            },
+            {
+              "from": "b",
+              "to": "c",
+              "cost": 3
+            },
+            {
+              "from": "c",
+              "to": "f",
+              "cost": 6
+            },
+            {
+              "from": "a",
+              "to": "d",
+              "cost": 2
+            },
+            {
+              "from": "d",
+              "to": "e",
+              "cost": 2
+            },
+            {
+              "from": "e",
+              "to": "f",
+              "cost": 3
+            },
+            {
+              "from": "b",
+              "to": "e",
+              "cost": 4
+            },
+            {
+              "from": "e",
+              "to": "c",
+              "cost": 2
+            }
+          ],
+          "start": "a",
+          "end": "f",
+          "hint": "Descer primeiro pode compensar. Compare as rotas por B e por D.",
+          "explanation": "A → D → E → F leva 2 + 2 + 3 = 7 minutos. Por cima, o melhor seria 10."
+        },
+        {
+          "id": "zigue",
+          "nodes": [
+            {
+              "id": "a",
+              "label": "A",
+              "x": 0,
+              "y": 50
+            },
+            {
+              "id": "b",
+              "label": "B",
+              "x": 33,
+              "y": 0
+            },
+            {
+              "id": "c",
+              "label": "C",
+              "x": 33,
+              "y": 100
+            },
+            {
+              "id": "d",
+              "label": "D",
+              "x": 66,
+              "y": 0
+            },
+            {
+              "id": "e",
+              "label": "E",
+              "x": 66,
+              "y": 100
+            },
+            {
+              "id": "f",
+              "label": "F",
+              "x": 100,
+              "y": 50
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "cost": 2
+            },
+            {
+              "from": "a",
+              "to": "c",
+              "cost": 5
+            },
+            {
+              "from": "b",
+              "to": "c",
+              "cost": 1
+            },
+            {
+              "from": "b",
+              "to": "d",
+              "cost": 7
+            },
+            {
+              "from": "c",
+              "to": "e",
+              "cost": 2
+            },
+            {
+              "from": "d",
+              "to": "e",
+              "cost": 1
+            },
+            {
+              "from": "d",
+              "to": "f",
+              "cost": 1
+            },
+            {
+              "from": "e",
+              "to": "f",
+              "cost": 6
+            }
+          ],
+          "start": "a",
+          "end": "f",
+          "hint": "A rota mais barata ziguezagueia: desce, avança, sobe.",
+          "explanation": "A → B → C → E → D → F: 2 + 1 + 2 + 1 + 1 = 7. Parece volta, mas cada trecho é barato."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "graph:rede",
+    "title": "Pela internet",
+    "data": {
+      "id": "rede",
+      "title": "Pela internet",
+      "xp": 30,
+      "concept": "Roteamento",
+      "conceptId": "grafos",
+      "story": "Sua mensagem sai do computador (PC) e passa por roteadores (R) até o servidor (S). Os números são milissegundos de atraso. Escolha a rota mais rápida.",
+      "success": "Roteadores trocam informações de atraso entre si e escolhem rotas assim, para cada pacote que você envia.",
+      "maps": [
+        {
+          "id": "roteadores",
+          "nodes": [
+            {
+              "id": "pc",
+              "label": "PC",
+              "x": 0,
+              "y": 50
+            },
+            {
+              "id": "r1",
+              "label": "R1",
+              "x": 33,
+              "y": 0
+            },
+            {
+              "id": "r2",
+              "label": "R2",
+              "x": 33,
+              "y": 100
+            },
+            {
+              "id": "r3",
+              "label": "R3",
+              "x": 66,
+              "y": 0
+            },
+            {
+              "id": "r4",
+              "label": "R4",
+              "x": 66,
+              "y": 100
+            },
+            {
+              "id": "s",
+              "label": "S",
+              "x": 100,
+              "y": 50
+            }
+          ],
+          "edges": [
+            {
+              "from": "pc",
+              "to": "r1",
+              "cost": 4
+            },
+            {
+              "from": "pc",
+              "to": "r2",
+              "cost": 1
+            },
+            {
+              "from": "r1",
+              "to": "r2",
+              "cost": 2
+            },
+            {
+              "from": "r1",
+              "to": "r3",
+              "cost": 1
+            },
+            {
+              "from": "r2",
+              "to": "r4",
+              "cost": 6
+            },
+            {
+              "from": "r3",
+              "to": "r4",
+              "cost": 1
+            },
+            {
+              "from": "r3",
+              "to": "s",
+              "cost": 5
+            },
+            {
+              "from": "r4",
+              "to": "s",
+              "cost": 2
+            }
+          ],
+          "start": "pc",
+          "end": "s",
+          "hint": "Passar por mais roteadores pode ser mais rápido, se cada trecho for curto.",
+          "explanation": "PC → R2 → R1 → R3 → R4 → S: 1 + 2 + 1 + 1 + 2 = 7 ms. Cinco trechos rápidos vencem dois lentos."
+        },
+        {
+          "id": "backbone",
+          "nodes": [
+            {
+              "id": "a",
+              "label": "A",
+              "x": 0,
+              "y": 50
+            },
+            {
+              "id": "b",
+              "label": "B",
+              "x": 25,
+              "y": 0
+            },
+            {
+              "id": "c",
+              "label": "C",
+              "x": 25,
+              "y": 100
+            },
+            {
+              "id": "d",
+              "label": "D",
+              "x": 50,
+              "y": 50
+            },
+            {
+              "id": "e",
+              "label": "E",
+              "x": 75,
+              "y": 0
+            },
+            {
+              "id": "f",
+              "label": "F",
+              "x": 75,
+              "y": 100
+            },
+            {
+              "id": "g",
+              "label": "G",
+              "x": 100,
+              "y": 50
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "cost": 3
+            },
+            {
+              "from": "a",
+              "to": "c",
+              "cost": 2
+            },
+            {
+              "from": "b",
+              "to": "d",
+              "cost": 2
+            },
+            {
+              "from": "c",
+              "to": "d",
+              "cost": 4
+            },
+            {
+              "from": "b",
+              "to": "e",
+              "cost": 6
+            },
+            {
+              "from": "d",
+              "to": "e",
+              "cost": 2
+            },
+            {
+              "from": "d",
+              "to": "f",
+              "cost": 3
+            },
+            {
+              "from": "c",
+              "to": "f",
+              "cost": 7
+            },
+            {
+              "from": "e",
+              "to": "g",
+              "cost": 4
+            },
+            {
+              "from": "f",
+              "to": "g",
+              "cost": 2
+            }
+          ],
+          "start": "a",
+          "end": "g",
+          "hint": "O ponto D, no meio, liga quase tudo. Qual é o jeito mais barato de chegar até ele?",
+          "explanation": "A → B → D → F → G: 3 + 2 + 3 + 2 = 10 ms. Chegar a D por B custa 5; por C, 6."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "cipher:cesar",
+    "title": "A chave de César",
+    "data": {
+      "id": "cesar",
+      "title": "A chave de César",
+      "xp": 20,
+      "concept": "Criptografia",
+      "conceptId": "criptografia",
+      "story": "Há mais de 2.000 anos, Júlio César mandava cartas com cada letra trocada pela que vinha 3 casas depois no alfabeto. Quem tinha a chave voltava as letras. Gire a chave até o valor dado.",
+      "success": "Cifrar é transformar a mensagem com uma chave; decifrar é desfazer a transformação com a mesma chave.",
+      "messages": [
+        {
+          "id": "ola",
+          "plain": "OLA MUNDO",
+          "shift": 3,
+          "showKey": true,
+          "hint": "A chave é 3: toque em + até a chave mostrar 3.",
+          "explanation": "Com a chave 3, R volta para O, O volta para L, D volta para A."
+        },
+        {
+          "id": "senha",
+          "plain": "SENHA FORTE",
+          "shift": 1,
+          "showKey": true,
+          "hint": "Chave 1: cada letra volta uma casa. T vira S.",
+          "explanation": "A chave 1 troca cada letra pela vizinha. Simples de fazer, e simples de quebrar."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "cipher:sem-chave",
+    "title": "Sem a chave",
+    "data": {
+      "id": "sem-chave",
+      "title": "Sem a chave",
+      "xp": 25,
+      "concept": "Quebrar uma cifra",
+      "conceptId": "criptografia",
+      "story": "Agora ninguém disse a chave. Mas só existem 25 possibilidades: teste uma por uma e leia o resultado até virar português.",
+      "success": "Testar todas as chaves possíveis se chama força bruta. Com só 25 chaves, a cifra de César cai em segundos.",
+      "messages": [
+        {
+          "id": "bom-dia",
+          "plain": "BOM DIA",
+          "shift": 5,
+          "hint": "Procure uma palavra curta e comum. A chave está entre 1 e 10.",
+          "explanation": "Chave 5: G volta para B, T volta para O, R volta para M."
+        },
+        {
+          "id": "divertido",
+          "plain": "PROGRAMAR É DIVERTIDO",
+          "shift": 10,
+          "hint": "Olhe a palavra de uma letra: em português ela costuma ser E, A ou O.",
+          "explanation": "Chave 10. A palavra de uma letra só ajuda muito: as opções são poucas."
+        },
+        {
+          "id": "treze",
+          "plain": "LOGICA",
+          "shift": 13,
+          "hint": "Esta chave é a metade do alfabeto.",
+          "explanation": "Chave 13, a metade de 26: aplicar duas vezes devolve a mensagem original."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "cipher:agente",
+    "title": "Mensagens do agente",
+    "data": {
+      "id": "agente",
+      "title": "Mensagens do agente",
+      "xp": 30,
+      "concept": "Por que chaves longas",
+      "conceptId": "criptografia",
+      "story": "Você interceptou mensagens de um agente. Cada uma usa uma chave diferente. Decifre todas.",
+      "success": "Hoje a criptografia usa chaves com centenas de dígitos: testar todas levaria mais tempo do que a idade do universo.",
+      "messages": [
+        {
+          "id": "encontro",
+          "plain": "ENCONTRO AS DEZ",
+          "shift": 7,
+          "hint": "A última palavra tem três letras e pode ser um número.",
+          "explanation": "Chave 7. Palavras curtas como AS e DEZ entregam a chave rapidinho."
+        },
+        {
+          "id": "mudou",
+          "plain": "A SENHA MUDOU",
+          "shift": 20,
+          "hint": "Chaves grandes também valem. Partindo do 0, o botão de menos dá a volta para 25.",
+          "explanation": "Chave 20: andar 20 casas para a frente é o mesmo que voltar 6."
+        },
+        {
+          "id": "nunca",
+          "plain": "NUNCA COMPARTILHE SENHAS",
+          "shift": 12,
+          "hint": "A última palavra começa e termina com a mesma letra.",
+          "explanation": "Chave 12. E vale para a vida real: senha não se compartilha, nem cifrada."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "rgb:primarias",
+    "title": "Liga e desliga",
+    "data": {
+      "id": "primarias",
+      "title": "Liga e desliga",
+      "xp": 20,
+      "concept": "Cores RGB",
+      "conceptId": "cores",
+      "story": "Cada ponto da tela tem três luzinhas: vermelha, verde e azul. Aqui cada uma só liga (255) ou desliga (0). Misture para formar a cor pedida.",
+      "success": "Luz se soma: vermelho com verde dá amarelo, e as três juntas dão branco. Tinta é o contrário.",
+      "values": [
+        0,
+        255
+      ],
+      "targets": [
+        {
+          "id": "vermelho",
+          "name": "Vermelho",
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "explanation": "Só a luz vermelha acesa."
+        },
+        {
+          "id": "amarelo",
+          "name": "Amarelo",
+          "rgb": [
+            255,
+            255,
+            0
+          ],
+          "explanation": "Vermelho + verde = amarelo. Na tela, amarelo é luz vermelha e verde juntas."
+        },
+        {
+          "id": "ciano",
+          "name": "Ciano",
+          "rgb": [
+            0,
+            255,
+            255
+          ],
+          "explanation": "Verde + azul = ciano, um azul-piscina."
+        },
+        {
+          "id": "branco",
+          "name": "Branco",
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "explanation": "As três luzes no máximo formam o branco. Todas apagadas, o preto."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "rgb:meia-luz",
+    "title": "Meia luz",
+    "data": {
+      "id": "meia-luz",
+      "title": "Meia luz",
+      "xp": 25,
+      "concept": "Intensidade",
+      "conceptId": "cores",
+      "story": "Agora cada luz também pode ficar pela metade (128). Com três níveis por canal já dá para formar 27 cores.",
+      "success": "Com 256 níveis por canal, a tela forma mais de 16 milhões de cores: 256 × 256 × 256.",
+      "values": [
+        0,
+        128,
+        255
+      ],
+      "targets": [
+        {
+          "id": "laranja",
+          "name": "Laranja",
+          "rgb": [
+            255,
+            128,
+            0
+          ],
+          "explanation": "Vermelho cheio com meio verde: laranja."
+        },
+        {
+          "id": "roxo",
+          "name": "Roxo",
+          "rgb": [
+            128,
+            0,
+            255
+          ],
+          "explanation": "Azul cheio com meio vermelho puxa para o roxo."
+        },
+        {
+          "id": "cinza",
+          "name": "Cinza",
+          "rgb": [
+            128,
+            128,
+            128
+          ],
+          "explanation": "Os três canais iguais dão sempre um cinza: só muda o quanto é claro."
+        },
+        {
+          "id": "verde-escuro",
+          "name": "Verde-escuro",
+          "rgb": [
+            0,
+            128,
+            0
+          ],
+          "explanation": "Verde pela metade e o resto apagado: um verde mais escuro."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "rgb:hexadecimal",
+    "title": "Lendo o código",
+    "data": {
+      "id": "hexadecimal",
+      "title": "Lendo o código",
+      "xp": 30,
+      "concept": "Cores em hexadecimal",
+      "conceptId": "cores",
+      "story": "Quem faz sites escreve cores assim: #FF8000. São três pares, vermelho, verde e azul, em hexadecimal: 00 é apagado, 80 é a metade e FF é o máximo.",
+      "success": "Agora #RRGGBB não é mais mistério: dois dígitos para cada luz, de 00 a FF (255).",
+      "values": [
+        0,
+        128,
+        255
+      ],
+      "targets": [
+        {
+          "id": "ceu",
+          "name": "Azul-céu",
+          "rgb": [
+            0,
+            128,
+            255
+          ],
+          "hexOnly": true,
+          "explanation": "00 de vermelho, 80 de verde, FF de azul."
+        },
+        {
+          "id": "vinho",
+          "name": "Roxo-escuro",
+          "rgb": [
+            128,
+            0,
+            128
+          ],
+          "hexOnly": true,
+          "explanation": "Vermelho e azul pela metade, verde apagado."
+        },
+        {
+          "id": "amarelo-claro",
+          "name": "Amarelo-claro",
+          "rgb": [
+            255,
+            255,
+            128
+          ],
+          "hexOnly": true,
+          "explanation": "Vermelho e verde no máximo formam amarelo; um pouco de azul clareia."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "detective:login",
+    "title": "Quem entrou?",
+    "data": {
+      "id": "login",
+      "title": "Quem entrou?",
+      "xp": 20,
+      "concept": "Ler logs",
+      "conceptId": "logs",
+      "story": "Todo sistema anota o que acontece num registro, o log: a hora, o tipo do aviso e o que houve. Leia com calma e ache a pista.",
+      "success": "INFO é rotina, WARN é um alerta e ERROR é uma falha. Saber ler isso é o começo de qualquer investigação.",
+      "cases": [
+        {
+          "id": "senha",
+          "ask": "Quando a Bia errou a senha pela primeira vez?",
+          "log": [
+            "08:58 INFO  login ok          usuario=caio",
+            "09:12 WARN  senha incorreta   usuario=bia",
+            "09:13 WARN  senha incorreta   usuario=bia",
+            "09:15 INFO  login ok          usuario=bia"
+          ],
+          "line": 1,
+          "hint": "Procure a primeira linha que tem usuario=bia e \"senha incorreta\".",
+          "explanation": "Às 09:12 aparece o primeiro alerta (WARN) de senha incorreta da Bia. O log vem em ordem de horário."
+        },
+        {
+          "id": "bloqueio",
+          "ask": "Em que momento uma conta foi bloqueada?",
+          "log": [
+            "10:01 INFO  login ok          usuario=ana",
+            "10:03 WARN  senha incorreta   usuario=rui",
+            "10:03 WARN  senha incorreta   usuario=rui",
+            "10:04 WARN  senha incorreta   usuario=rui",
+            "10:04 ERROR conta bloqueada   usuario=rui",
+            "10:06 INFO  logout            usuario=ana"
+          ],
+          "line": 4,
+          "hint": "Bloqueio é mais grave que um alerta. Procure um ERROR.",
+          "explanation": "Depois de 3 senhas erradas, o sistema bloqueou a conta do Rui. Isso protege contra quem tenta adivinhar senhas."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "detective:site-caiu",
+    "title": "O site caiu",
+    "data": {
+      "id": "site-caiu",
+      "title": "O site caiu",
+      "xp": 25,
+      "concept": "Achar a causa",
+      "conceptId": "logs",
+      "story": "O site da loja ficou fora do ar por alguns minutos. O log do servidor guarda cada pedido e cada falha. Descubra o que aconteceu.",
+      "success": "O primeiro erro costuma ser a causa; os seguintes, consequência. Quem cuida de sistemas aprende a olhar para o começo.",
+      "cases": [
+        {
+          "id": "causa",
+          "ask": "Qual linha mostra a causa do problema?",
+          "log": [
+            "14:00 INFO  GET /inicio 200 (35 ms)",
+            "14:01 INFO  GET /loja 200 (41 ms)",
+            "14:02 ERROR banco de dados não responde",
+            "14:02 ERROR GET /loja 500 (5000 ms)",
+            "14:03 ERROR GET /inicio 500 (5000 ms)"
+          ],
+          "line": 2,
+          "hint": "Os erros 500 são as páginas falhando. O que falhou antes delas?",
+          "explanation": "As páginas deram erro 500 porque o banco de dados parou de responder às 14:02. Ache a primeira falha, não a mais barulhenta."
+        },
+        {
+          "id": "lenta",
+          "ask": "Qual página está lenta?",
+          "log": [
+            "16:20 INFO  GET /inicio 200 (30 ms)",
+            "16:20 INFO  GET /perfil 200 (45 ms)",
+            "16:21 INFO  GET /busca  200 (3900 ms)",
+            "16:21 INFO  GET /inicio 200 (28 ms)",
+            "16:22 INFO  GET /perfil 200 (52 ms)"
+          ],
+          "line": 2,
+          "hint": "Todas responderam 200 (sucesso). Compare o tempo entre parênteses.",
+          "explanation": "Tudo funcionou, mas /busca levou quase 4 segundos. Tempo de resposta também é sinal de problema."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "detective:suspeita",
+    "title": "Atividade suspeita",
+    "data": {
+      "id": "suspeita",
+      "title": "Atividade suspeita",
+      "xp": 30,
+      "concept": "Segurança",
+      "conceptId": "logs",
+      "story": "O time de segurança desconfia de que alguém tentou invadir contas. Os logs contam a história; ache as linhas que entregam o invasor.",
+      "success": "Sistemas de segurança fazem isso o tempo todo: comparam cada acesso com o normal e avisam quando algo foge do padrão.",
+      "cases": [
+        {
+          "id": "lugar",
+          "ask": "Qual acesso foge do normal da Lia?",
+          "log": [
+            "seg 07:40 login ok  usuario=lia  local=Recife",
+            "seg 18:05 login ok  usuario=lia  local=Recife",
+            "ter 03:12 login ok  usuario=lia  local=outro país",
+            "ter 07:38 login ok  usuario=lia  local=Recife"
+          ],
+          "line": 2,
+          "hint": "Compare o horário e o local de cada acesso com os outros.",
+          "explanation": "De madrugada e de outro país, numa conta que sempre entra de Recife: é por isso que muitos sites pedem confirmação em duas etapas."
+        },
+        {
+          "id": "forca-bruta",
+          "ask": "Qual linha mostra um programa tentando adivinhar senhas?",
+          "log": [
+            "09:00 INFO  login ok                            usuario=davi",
+            "09:00 WARN  120 senhas incorretas em 10 s      usuario=admin",
+            "09:01 INFO  logout                              usuario=davi",
+            "09:02 WARN  senha incorreta                     usuario=nina"
+          ],
+          "line": 1,
+          "hint": "Uma pessoa erra a senha uma vez ou outra. O que nenhuma pessoa conseguiria fazer?",
+          "explanation": "120 tentativas em 10 segundos não é gente digitando: é um programa chutando senhas, o ataque de força bruta."
+        }
+      ]
+    }
+  },
+  {
     "kind": "term",
     "ref": "algoritmo",
     "title": "Algoritmo",

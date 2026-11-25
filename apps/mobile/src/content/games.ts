@@ -14,7 +14,16 @@ export type GameId =
   | 'database'
   | 'ai-review'
   | 'binary'
-  | 'trace';
+  | 'trace'
+  | 'gates'
+  | 'guess'
+  | 'sort'
+  | 'pattern'
+  | 'robot'
+  | 'hanoi'
+  | 'graph'
+  | 'cipher'
+  | 'rgb';
 
 /** Rotas dos jogos jogáveis. */
 export const gamePaths = {
@@ -26,6 +35,16 @@ export const gamePaths = {
   database: '/game/database',
   binary: '/game/binary',
   trace: '/game/trace',
+  gates: '/game/gates',
+  guess: '/game/guess',
+  sort: '/game/sort',
+  pattern: '/game/pattern',
+  robot: '/game/robot',
+  hanoi: '/game/hanoi',
+  graph: '/game/graph',
+  cipher: '/game/cipher',
+  rgb: '/game/rgb',
+  detective: '/game/detective',
 } as const satisfies Partial<Record<GameId, string>>;
 
 export type GamePath = (typeof gamePaths)[keyof typeof gamePaths];
@@ -110,19 +129,110 @@ export const games: GameInfo[] = [
     href: gamePaths.binary,
   },
   {
+    id: 'database',
+    title: 'Banco de Dados',
+    pitch: 'Leia a consulta e toque nas linhas da tabela que ela devolve.',
+    teaches: ['Tabelas', 'SQL', 'Filtros'],
+    category: 'data',
+    status: 'available',
+    href: gamePaths.database,
+  },
+  {
+    id: 'robot',
+    title: 'Robô Programável',
+    pitch: 'Monte o programa com andar e virar e leve o robô até a bandeira.',
+    teaches: ['Sequência de comandos', 'Direção', 'Planejamento'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths.robot,
+  },
+  {
+    id: 'gates',
+    title: 'Portas Lógicas',
+    pitch: 'Ligue os interruptores certos para a lâmpada obedecer ao E, OU e NÃO.',
+    teaches: ['Lógica booleana', 'E, OU, NÃO, XOR'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths.gates,
+  },
+  {
+    id: 'guess',
+    title: 'Adivinhe o Número',
+    pitch: 'Ache o número escondido com poucos chutes: maior ou menor?',
+    teaches: ['Busca binária', 'Dividir o problema'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths.guess,
+  },
+  {
+    id: 'sort',
+    title: 'Ordene a Fila',
+    pitch: 'Troque vizinhos até a fila ficar em ordem, com o mínimo de trocas.',
+    teaches: ['Ordenação', 'Bubble sort'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths.sort,
+  },
+  {
+    id: 'pattern',
+    title: 'Qual Vem Depois?',
+    pitch: 'Descubra a regra da sequência e escolha o próximo item.',
+    teaches: ['Padrões', 'Raciocínio lógico'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths.pattern,
+  },
+  {
+    id: 'hanoi',
+    title: 'Torre de Hanói',
+    pitch: 'Mude a torre de haste, um disco por vez, sem pôr grande sobre pequeno.',
+    teaches: ['Recursão', 'Planejamento'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths.hanoi,
+  },
+  {
+    id: 'graph',
+    title: 'Caminho Mais Curto',
+    pitch: 'Ligue os pontos da largada à chegada pela rota mais barata.',
+    teaches: ['Grafos', 'Rotas', 'Redes'],
+    category: 'data',
+    status: 'available',
+    href: gamePaths.graph,
+  },
+  {
+    id: 'cipher',
+    title: 'Código Secreto',
+    pitch: 'Gire a chave e decifre mensagens escritas com a cifra de César.',
+    teaches: ['Criptografia', 'Chaves'],
+    category: 'security',
+    status: 'available',
+    href: gamePaths.cipher,
+  },
+  {
+    id: 'detective',
+    title: 'Detetive Digital',
+    pitch: 'Leia o registro do sistema e toque na linha que entrega a pista.',
+    teaches: ['Análise de logs', 'Segurança'],
+    category: 'security',
+    status: 'available',
+    href: gamePaths.detective,
+  },
+  {
+    id: 'rgb',
+    title: 'Mistura de Cores',
+    pitch: 'Misture vermelho, verde e azul até chegar à cor pedida.',
+    teaches: ['Cores RGB', 'Hexadecimal'],
+    category: 'design',
+    status: 'available',
+    href: gamePaths.rgb,
+  },
+  {
     id: 'network',
     title: 'Monte sua Rede',
     pitch: 'Conecte dispositivos, roteador e servidor até a rede funcionar.',
     teaches: ['IP', 'DNS', 'Roteadores'],
     category: 'infra',
-    status: 'in-development',
-  },
-  {
-    id: 'detective',
-    title: 'Detetive Digital',
-    pitch: 'Leia logs e pistas para descobrir o que aconteceu.',
-    teaches: ['Análise de logs', 'Segurança'],
-    category: 'security',
     status: 'in-development',
   },
   {
@@ -132,15 +242,6 @@ export const games: GameInfo[] = [
     teaches: ['HTML', 'CSS', 'Hierarquia visual'],
     category: 'design',
     status: 'in-development',
-  },
-  {
-    id: 'database',
-    title: 'Banco de Dados',
-    pitch: 'Leia a consulta e toque nas linhas da tabela que ela devolve.',
-    teaches: ['Tabelas', 'SQL', 'Filtros'],
-    category: 'data',
-    status: 'available',
-    href: gamePaths.database,
   },
   {
     id: 'ai-review',

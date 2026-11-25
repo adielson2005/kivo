@@ -21,6 +21,16 @@ import type { DbLevel } from '@/domain/games/database';
 import type { LightningRound } from '@/domain/games/lightning';
 import type { MemoryLevel } from '@/domain/games/memory';
 import type { TraceLevel } from '@/domain/games/trace';
+import type { GatesLevel } from '@/domain/games/gates';
+import type { GuessLevel } from '@/domain/games/guess';
+import type { SortLevel } from '@/domain/games/sort';
+import type { PatternLevel } from '@/domain/games/pattern';
+import type { RobotLevel } from '@/domain/games/robot';
+import type { HanoiLevel } from '@/domain/games/hanoi';
+import type { GraphLevel } from '@/domain/games/graph';
+import type { CipherLevel } from '@/domain/games/cipher';
+import type { RgbLevel } from '@/domain/games/rgb';
+import type { DetectiveLevel } from '@/domain/games/detective';
 
 import { algorithmLevels } from './algorithmLevels';
 import { binaryLevels } from './binaryLevels';
@@ -35,6 +45,16 @@ import { memoryLevels } from './memoryLevels';
 import { type Profession, professions } from './professions';
 import { type QuickChallenge, quickChallenges } from './quickChallenges';
 import { traceLevels } from './traceLevels';
+import { gatesLevels } from './gatesLevels';
+import { guessLevels } from './guessLevels';
+import { sortLevels } from './sortLevels';
+import { patternLevels } from './patternLevels';
+import { robotLevels } from './robotLevels';
+import { hanoiLevels } from './hanoiLevels';
+import { graphLevels } from './graphLevels';
+import { cipherLevels } from './cipherLevels';
+import { rgbLevels } from './rgbLevels';
+import { detectiveLevels } from './detectiveLevels';
 import {
   CONTENT_KINDS,
   type ContentKind,
@@ -53,6 +73,16 @@ export type Levels = {
   database: DbLevel[];
   binary: BinaryLevel[];
   trace: TraceLevel[];
+  gates: GatesLevel[];
+  guess: GuessLevel[];
+  sort: SortLevel[];
+  pattern: PatternLevel[];
+  robot: RobotLevel[];
+  hanoi: HanoiLevel[];
+  graph: GraphLevel[];
+  cipher: CipherLevel[];
+  rgb: RgbLevel[];
+  detective: DetectiveLevel[];
 };
 
 export type Content = {
@@ -80,6 +110,16 @@ export const bundled: Content = {
     database: databaseLevels,
     binary: binaryLevels,
     trace: traceLevels,
+    gates: gatesLevels,
+    guess: guessLevels,
+    sort: sortLevels,
+    pattern: patternLevels,
+    robot: robotLevels,
+    hanoi: hanoiLevels,
+    graph: graphLevels,
+    cipher: cipherLevels,
+    rgb: rgbLevels,
+    detective: detectiveLevels,
   },
 };
 
@@ -173,6 +213,16 @@ export function mergeCatalog(base: Content, server: ServerCatalog): Content {
       database: levels('database') as DbLevel[],
       binary: levels('binary') as BinaryLevel[],
       trace: levels('trace') as TraceLevel[],
+      gates: levels('gates') as GatesLevel[],
+      guess: levels('guess') as GuessLevel[],
+      sort: levels('sort') as SortLevel[],
+      pattern: levels('pattern') as PatternLevel[],
+      robot: levels('robot') as RobotLevel[],
+      hanoi: levels('hanoi') as HanoiLevel[],
+      graph: levels('graph') as GraphLevel[],
+      cipher: levels('cipher') as CipherLevel[],
+      rgb: levels('rgb') as RgbLevel[],
+      detective: levels('detective') as DetectiveLevel[],
     },
   };
 }

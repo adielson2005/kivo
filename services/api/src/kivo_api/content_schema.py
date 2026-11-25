@@ -9,7 +9,9 @@ avisar quem está editando. Os dois lados passam pelos mesmos casos de teste
 As regras garantem o formato (o app nunca quebra); se o texto está bom, quem diz é a revisão.
 """
 
+import math
 import re
+import unicodedata
 from collections.abc import Callable
 from typing import Any, TypeGuard
 
@@ -26,6 +28,16 @@ PLAYABLE_GAMES = (
     "database",
     "binary",
     "trace",
+    "gates",
+    "guess",
+    "sort",
+    "pattern",
+    "robot",
+    "hanoi",
+    "graph",
+    "cipher",
+    "rgb",
+    "detective",
 )
 
 LEVELS = ("Básico", "Intermediário", "Avançado")
@@ -67,6 +79,16 @@ NEXT_PATHS = (
     "/game/database",
     "/game/binary",
     "/game/trace",
+    "/game/gates",
+    "/game/guess",
+    "/game/sort",
+    "/game/pattern",
+    "/game/robot",
+    "/game/hanoi",
+    "/game/graph",
+    "/game/cipher",
+    "/game/rgb",
+    "/game/detective",
     "/dictionary",
 )
 NEXT_ROUTES = ("/lesson/[id]", "/dictionary/[id]", "/roadmap/[id]", "/career/[id]")
@@ -534,6 +556,409 @@ def check_trace(c: Check, data: Obj) -> None:
     c.ids(questions, "data.questions")
 
 
+def check_about(c: Check, data: Obj) -> None:
+    """A abertura das fases dos jogos de lógica: conceito, história e fecho."""
+    c.str_(data, "concept", "data")
+    c.text(data, "conceptId", "data")
+    c.str_(data, "story", "data")
+    c.str_(data, "success", "data")
+
+
+def is_int_in(value: object, low: int, high: int) -> TypeGuard[float]:
+    return is_int(value) and low <= value <= high
+
+
+def check_items(c: Check, data: Obj, key: str, each: Callable[[Obj, str], None]) -> None:
+    """Lista de desafios com id único; cada um passa por `each`."""
+    items = c.list_(data, key, "data", 1)
+    if items is None:
+        return
+    for i, item in enumerate(items):
+        each(item, f"data.{key}.{i}")
+    c.ids(items, f"data.{key}")
+
+
+GATE_OPS = ("AND", "OR", "XOR", "NOT")
+MAX_GATE_INPUTS = 3
+MAX_GATE_DEPTH = 3
+
+
+def gate_expr_ok(expr: object, inputs: list[str], depth: int = 0) -> bool:
+    """Expressão de portas: entrada conhecida, ou porta com o número certo de entradas."""
+    if isinstance(expr, str):
+        return expr in inputs
+    if not isinstance(expr, dict) or depth >= MAX_GATE_DEPTH or expr.get("op") not in GATE_OPS:
+        return False
+    args = expr.get("args")
+    arity = 1 if expr["op"] == "NOT" else 2
+    return (
+        isinstance(args, list)
+        and len(args) == arity
+        and all(gate_expr_ok(a, inputs, depth + 1) for a in args)
+    )
+
+
+def gate_value(expr: Any, values: dict[str, bool]) -> bool:
+    if isinstance(expr, str):
+        return values[expr]
+    parts = [gate_value(a, values) for a in expr["args"]]
+    op = expr["op"]
+    if op == "AND":
+        return parts[0] and parts[1]
+    if op == "OR":
+        return parts[0] or parts[1]
+    if op == "XOR":
+        return parts[0] != parts[1]
+    return not parts[0]
+
+
+def check_gates(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(p: Obj, path: str) -> None:
+        raw = p.get("inputs")
+        names: list[str] | None = (
+            raw
+            if isinstance(raw, list)
+            and 1 <= len(raw) <= MAX_GATE_INPUTS
+            and all(is_text(n) for n in raw)
+            and len(set(raw)) == len(raw)
+            else None
+        )
+        if names is None:
+            c.fail(
+                f"{path}.inputs", f"De 1 a {MAX_GATE_INPUTS} interruptores, cada um com um nome diferente."
+            )
+        want = p.get("want")
+        if not isinstance(want, bool):
+            c.fail(f"{path}.want", "Precisa ser true (acender) ou false (deixar apagada).")
+        if names is None or not gate_expr_ok(p.get("expr"), names):
+            c.fail(
+                f"{path}.expr",
+                f"Use portas AND, OR, XOR (duas entradas) e NOT (uma), até {MAX_GATE_DEPTH} níveis, "
+                "só com os interruptores da lista.",
+            )
+        elif isinstance(want, bool):
+            # Precisa existir um jeito de ligar os interruptores que deixa a saída como pedido.
+            combos = (
+                {name: bool((n >> i) & 1) for i, name in enumerate(names)} for n in range(2 ** len(names))
+            )
+            if not any(gate_value(p["expr"], v) == want for v in combos):
+                c.fail(f"{path}.want", "Nenhuma combinação de interruptores deixa a saída assim.")
+        c.str_(p, "hint", path)
+        c.str_(p, "explanation", path)
+
+    check_items(c, data, "puzzles", each)
+
+
+GUESS_LIMIT = 1000
+MAX_GUESS_TRIES = 20
+
+
+def check_guess(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(r: Obj, path: str) -> None:
+        low, high, secret = r.get("min"), r.get("max"), r.get("secret")
+        bounds = (
+            (int(low), int(high))
+            if is_int_in(low, 0, GUESS_LIMIT) and is_int_in(high, 0, GUESS_LIMIT) and low < high
+            else None
+        )
+        if bounds is None:
+            c.fail(f"{path}.max", f"De 0 a {GUESS_LIMIT}, com min menor que max.")
+        if not (is_int(secret) and (bounds is None or bounds[0] <= secret <= bounds[1])):
+            c.fail(f"{path}.secret", "O número escondido precisa estar entre min e max.")
+        # O limite de chutes precisa dar para a busca binária (chutar sempre no meio).
+        least = math.ceil(math.log2(bounds[1] - bounds[0] + 1)) if bounds else 1
+        if not is_int_in(r.get("maxTries"), least, MAX_GUESS_TRIES):
+            c.fail(
+                f"{path}.maxTries",
+                f"De {least} a {MAX_GUESS_TRIES} chutes (a busca binária precisa de {least}).",
+            )
+        c.str_(r, "explanation", path)
+
+    check_items(c, data, "rounds", each)
+
+
+MIN_SORT = 3
+MAX_SORT = 7
+
+
+def check_sort(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(r: Obj, path: str) -> None:
+        v = r.get("values")
+        ok = (
+            isinstance(v, list)
+            and MIN_SORT <= len(v) <= MAX_SORT
+            and all(is_int_in(n, 0, 999) for n in v)
+            and len(set(v)) == len(v)
+            # Já em ordem não é desafio.
+            and any(v[i - 1] > v[i] for i in range(1, len(v)))
+        )
+        if not ok:
+            c.fail(
+                f"{path}.values",
+                f"De {MIN_SORT} a {MAX_SORT} números de 0 a 999, sem repetir e fora de ordem.",
+            )
+        c.str_(r, "explanation", path)
+
+    check_items(c, data, "rounds", each)
+
+
+def check_pattern(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(q: Obj, path: str) -> None:
+        seq = q.get("sequence")
+        if not (isinstance(seq, list) and len(seq) >= 3 and all(is_text(i) for i in seq)):
+            c.fail(f"{path}.sequence", "A sequência precisa de pelo menos 3 itens, nenhum em branco.")
+        check_options(c, q, path)
+        c.str_(q, "hint", path)
+        c.str_(q, "explanation", path)
+
+    check_items(c, data, "questions", each)
+
+
+DIRS = ("N", "E", "S", "W")
+MAX_GRID = 6
+MAX_BLOCKS = 12
+STEP = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
+
+
+def robot_shortest(
+    cols: int, rows: int, start: tuple[int, int, str], goal: tuple[int, int], walls: set[tuple[int, int]]
+) -> int | None:
+    """Menor programa do robô até a chegada (busca em largura), ou None se não há caminho."""
+    seen = {start}
+    frontier = [start]
+    depth = 0
+    while frontier:
+        if any((x, y) == goal for x, y, _ in frontier):
+            return depth
+        nxt: list[tuple[int, int, str]] = []
+        for x, y, d in frontier:
+            i = DIRS.index(d)
+            moves = [(x, y, DIRS[(i + 3) % 4]), (x, y, DIRS[(i + 1) % 4])]
+            ax, ay = x + STEP[d][0], y + STEP[d][1]
+            if 0 <= ax < cols and 0 <= ay < rows and (ax, ay) not in walls:
+                moves.append((ax, ay, d))
+            for m in moves:
+                if m not in seen:
+                    seen.add(m)
+                    nxt.append(m)
+        frontier = nxt
+        depth += 1
+    return None
+
+
+def check_robot(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(m: Obj, path: str) -> None:
+        cols_raw, rows_raw = m.get("cols"), m.get("rows")
+        size = (
+            (int(cols_raw), int(rows_raw))
+            if is_int_in(cols_raw, 2, MAX_GRID) and is_int_in(rows_raw, 2, MAX_GRID)
+            else None
+        )
+        if size is None:
+            c.fail(f"{path}.cols", f"O mapa tem de 2 a {MAX_GRID} colunas e linhas.")
+
+        def cell(v: object) -> tuple[int, int] | None:
+            if size is None or not isinstance(v, dict):
+                return None
+            x, y = v.get("x"), v.get("y")
+            return (int(x), int(y)) if is_int_in(x, 0, size[0] - 1) and is_int_in(y, 0, size[1] - 1) else None
+
+        start, goal = m.get("start"), cell(m.get("goal"))
+        start_cell = cell(start)
+        start_dir = start.get("dir") if isinstance(start, dict) else None
+        if start_cell is None or start_dir not in DIRS:
+            c.fail(f"{path}.start", "A largada precisa de x, y dentro do mapa e dir (N, E, S ou W).")
+        if goal is None:
+            c.fail(f"{path}.goal", "A chegada precisa de x e y dentro do mapa.")
+        walls = m.get("walls")
+        wall_cells = [cell(w) for w in walls] if isinstance(walls, list) else [None]
+        walls_set = {w for w in wall_cells if w is not None}
+        walls_set_ok = None not in wall_cells and start_cell not in walls_set and goal not in walls_set
+        if not walls_set_ok:
+            c.fail(f"{path}.walls", "Paredes dentro do mapa, fora da largada e da chegada.")
+        max_blocks = m.get("maxBlocks")
+        blocks_ok = is_int_in(max_blocks, 1, MAX_BLOCKS)
+        if not blocks_ok:
+            c.fail(f"{path}.maxBlocks", f"De 1 a {MAX_BLOCKS} blocos.")
+        if (
+            size
+            and start_cell
+            and isinstance(start_dir, str)
+            and start_dir in DIRS
+            and goal
+            and walls_set_ok
+            and blocks_ok
+        ):
+            if start_cell == goal:
+                c.fail(f"{path}.goal", "A chegada precisa ser diferente da largada.")
+            else:
+                # O programa mais curto até a chegada precisa caber no limite de blocos.
+                least = robot_shortest(*size, (*start_cell, start_dir), goal, walls_set)
+                if least is None or least > int(max_blocks):  # type: ignore[arg-type]
+                    need = (
+                        "não há caminho até a chegada" if least is None else f"o menor programa tem {least}"
+                    )
+                    c.fail(f"{path}.maxBlocks", f"Não dá para chegar com esse limite: {need}.")
+        c.str_(m, "hint", path)
+        c.str_(m, "explanation", path)
+
+    check_items(c, data, "maps", each)
+
+
+MIN_DISCS = 2
+MAX_DISCS = 6
+
+
+def check_hanoi(c: Check, data: Obj) -> None:
+    check_about(c, data)
+    if not is_int_in(data.get("discs"), MIN_DISCS, MAX_DISCS):
+        c.fail("data.discs", f"De {MIN_DISCS} a {MAX_DISCS} discos.")
+
+
+MIN_NODES = 3
+MAX_NODES = 8
+MAX_COST = 99
+
+
+def cheapest_path(nodes: list[str], edges: list[Obj], start: str, end: str) -> int | None:
+    """Menor custo entre dois pontos (Dijkstra), ou None se não há caminho."""
+    dist: dict[str, float] = {n: math.inf for n in nodes}
+    dist[start] = 0
+    done: set[str] = set()
+    while True:
+        open_nodes = [n for n in nodes if n not in done and dist[n] < math.inf]
+        if not open_nodes:
+            return None
+        here = min(open_nodes, key=lambda n: dist[n])
+        if here == end:
+            return int(dist[here])
+        done.add(here)
+        for e in edges:
+            other = e["to"] if e["from"] == here else e["from"] if e["to"] == here else None
+            if other is not None:
+                dist[other] = min(dist[other], dist[here] + e["cost"])
+
+
+def check_graph(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(m: Obj, path: str) -> None:
+        nodes = c.list_(m, "nodes", path, MIN_NODES)
+        ids: list[str] | None = None
+        if nodes is not None:
+            if len(nodes) > MAX_NODES:
+                c.fail(f"{path}.nodes", f"No máximo {MAX_NODES} pontos.")
+            for i, n in enumerate(nodes):
+                c.text(n, "label", f"{path}.nodes.{i}")
+                if not (is_int_in(n.get("x"), 0, 100) and is_int_in(n.get("y"), 0, 100)):
+                    c.fail(f"{path}.nodes.{i}.x", "x e y vão de 0 a 100.")
+            ids = c.ids(nodes, f"{path}.nodes")
+        edges = c.list_(m, "edges", path, 1)
+        edges_ok = edges is not None
+        for i, e in enumerate(edges or []):
+            if not (
+                ids is not None
+                and e.get("from") in ids
+                and e.get("to") in ids
+                and e.get("from") != e.get("to")
+            ):
+                edges_ok = c.fail(
+                    f"{path}.edges.{i}.to", "A ligação precisa unir dois pontos diferentes do mapa."
+                )
+            if not is_int_in(e.get("cost"), 1, MAX_COST):
+                edges_ok = c.fail(f"{path}.edges.{i}.cost", f"O custo vai de 1 a {MAX_COST}.")
+        start, end = m.get("start"), m.get("end")
+        if not (ids is not None and start in ids and end in ids and start != end):
+            c.fail(f"{path}.end", "Largada e chegada precisam ser pontos diferentes do mapa.")
+        elif edges_ok and edges is not None and cheapest_path(ids, edges, start, end) is None:
+            # A chegada precisa ser alcançável a partir da largada.
+            c.fail(f"{path}.end", "Não há caminho da largada até a chegada.")
+        c.str_(m, "hint", path)
+        c.str_(m, "explanation", path)
+
+    check_items(c, data, "maps", each)
+
+
+def strip_accents(text: str) -> str:
+    return "".join(ch for ch in unicodedata.normalize("NFD", text) if not unicodedata.combining(ch))
+
+
+def check_cipher(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(m: Obj, path: str) -> None:
+        plain = m.get("plain")
+        # Precisa ter pelo menos uma letra (depois de tirar acentos), senão não há o que cifrar.
+        if not (is_text(plain) and re.search("[A-Z]", strip_accents(plain).upper())):
+            c.fail(f"{path}.plain", "A mensagem precisa ter letras.")
+        if not is_int_in(m.get("shift"), 1, 25):
+            c.fail(f"{path}.shift", "A chave vai de 1 a 25.")
+        c.opt_bool(m, "showKey", path)
+        c.str_(m, "hint", path)
+        c.str_(m, "explanation", path)
+
+    check_items(c, data, "messages", each)
+
+
+MAX_RGB_VALUES = 6
+
+
+def check_rgb(c: Check, data: Obj) -> None:
+    check_about(c, data)
+    v = data.get("values")
+    values_ok = (
+        isinstance(v, list)
+        and 2 <= len(v) <= MAX_RGB_VALUES
+        and all(is_int_in(n, 0, 255) for n in v)
+        and all(v[i - 1] < v[i] for i in range(1, len(v)))
+    )
+    if not values_ok:
+        c.fail("data.values", f"De 2 a {MAX_RGB_VALUES} intensidades de 0 a 255, em ordem crescente.")
+
+    def each(t: Obj, path: str) -> None:
+        c.text(t, "name", path)
+        rgb = t.get("rgb")
+        # Cada canal tem que ser uma das intensidades da fase, senão a cor não dá para formar.
+        ok = (
+            isinstance(rgb, list)
+            and len(rgb) == 3
+            and all(is_int_in(n, 0, 255) and (not values_ok or n in (v or [])) for n in rgb)
+        )
+        if not ok:
+            c.fail(
+                f"{path}.rgb", "Três números [vermelho, verde, azul], cada um entre as intensidades da fase."
+            )
+        c.opt_bool(t, "hexOnly", path)
+        c.str_(t, "explanation", path)
+
+    check_items(c, data, "targets", each)
+
+
+def check_detective(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(k: Obj, path: str) -> None:
+        c.text(k, "ask", path)
+        log_ok = c.strings(k, "log", path, 2)
+        line = k.get("line")
+        if not (is_int(line) and line >= 0 and (not log_ok or line < len(k["log"]))):
+            c.fail(f"{path}.line", "O número da linha da pista (a primeira é 0).")
+        c.str_(k, "hint", path)
+        c.str_(k, "explanation", path)
+
+    check_items(c, data, "cases", each)
+
+
 GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "algorithm": check_algorithm,
     "bug-hunt": check_bug_hunt,
@@ -543,6 +968,16 @@ GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "database": check_database,
     "binary": check_binary,
     "trace": check_trace,
+    "gates": check_gates,
+    "guess": check_guess,
+    "sort": check_sort,
+    "pattern": check_pattern,
+    "robot": check_robot,
+    "hanoi": check_hanoi,
+    "graph": check_graph,
+    "cipher": check_cipher,
+    "rgb": check_rgb,
+    "detective": check_detective,
 }
 
 

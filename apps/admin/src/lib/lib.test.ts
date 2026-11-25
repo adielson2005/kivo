@@ -83,7 +83,26 @@ describe('formulários', () => {
             : value;
     const refs = [
       ...KINDS.filter((kind) => kind !== 'game_level').map((kind) => [kind, 'novo'] as const),
-      ...['algorithm', 'bug-hunt', 'complete-code', 'memory', 'lightning', 'database', 'binary', 'trace'].map((game) => ['game_level', `${game}:nova`] as const),
+      ...[
+        'algorithm',
+        'bug-hunt',
+        'complete-code',
+        'memory',
+        'lightning',
+        'database',
+        'binary',
+        'trace',
+        'gates',
+        'guess',
+        'sort',
+        'pattern',
+        'robot',
+        'hanoi',
+        'graph',
+        'cipher',
+        'rgb',
+        'detective',
+      ].map((game) => ['game_level', `${game}:nova`] as const),
     ];
     for (const [kind, ref] of refs) {
       expect({ ref, problems: contentProblems(kind, ref, filled(templateFor(kind, ref))) }).toEqual({ ref, problems: [] });

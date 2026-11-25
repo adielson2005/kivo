@@ -94,6 +94,16 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="game/database" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/binary" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/trace" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/gates" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/guess" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/sort" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/pattern" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/robot" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/hanoi" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/graph" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/cipher" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/rgb" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/detective" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="games" />
           <Stack.Screen name="career/[id]" />
           <Stack.Screen name="roadmap/[id]" />

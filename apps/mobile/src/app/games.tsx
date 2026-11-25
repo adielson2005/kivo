@@ -16,16 +16,26 @@ import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
-type Filter = 'all' | 'code' | 'computer' | 'review';
+type Filter = 'all' | 'logic' | 'code' | 'computer' | 'review';
 
 /** Que tipo de treino cada jogo é (o filtro do topo). */
 const kindOf: Partial<Record<GameId, Exclude<Filter, 'all'>>> = {
-  algorithm: 'code',
+  algorithm: 'logic',
+  robot: 'logic',
+  gates: 'logic',
+  guess: 'logic',
+  sort: 'logic',
+  pattern: 'logic',
+  hanoi: 'logic',
   'bug-hunt': 'code',
   'complete-code': 'code',
   trace: 'code',
   database: 'computer',
   binary: 'computer',
+  graph: 'computer',
+  cipher: 'computer',
+  detective: 'computer',
+  rgb: 'computer',
   memory: 'review',
   lightning: 'review',
 };
@@ -72,8 +82,9 @@ export default function GamesScreen() {
         onChange={setFilter}
         options={[
           { value: 'all', label: 'Todos' },
+          { value: 'logic', label: 'Lógica' },
           { value: 'code', label: 'Código' },
-          { value: 'computer', label: 'Computador' },
+          { value: 'computer', label: 'Sistemas' },
           { value: 'review', label: 'Revisão' },
         ]}
       />

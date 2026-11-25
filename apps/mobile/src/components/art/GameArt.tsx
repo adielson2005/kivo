@@ -200,6 +200,147 @@ export function GameArt({ game, width = 160, muted = false }: Props) {
           </G>
         );
       }
+      case 'robot': {
+        const t = cat.logic;
+        return (
+          <G>
+            {[0, 1, 2, 3].map((x) =>
+              [0, 1, 2].map((y) => (
+                <Rect key={`${x}-${y}`} x={24 + x * 28} y={10 + y * 28} width={24} height={24} rx={5} fill={x === 2 && y === 1 ? t.ink : surface} stroke={line} strokeWidth={1.5} />
+              )),
+            )}
+            <Path d="M36 50 H64 V22 H120" fill="none" stroke={palette.orange500} strokeWidth={2.5} strokeDasharray="3 4" strokeLinecap="round" />
+            <Circle cx={36} cy={50} r={9} fill={palette.orange500} />
+            <Path d="M36 44 L40 52 H32 Z" fill={code} />
+            <Path d="M116 14 V30 M116 14 H126 L122 18 L126 22 H116" stroke={t.ink} strokeWidth={2} fill={t.fg} strokeLinejoin="round" />
+          </G>
+        );
+      }
+      case 'gates': {
+        const t = cat.logic;
+        return (
+          <G>
+            <Path d="M14 32 H50 M14 68 H50 M98 50 H116" stroke={t.ink} strokeWidth={2.5} strokeLinecap="round" />
+            <Path d="M50 22 H72 A28 28 0 0 1 72 78 H50 Z" fill={surface} stroke={t.ink} strokeWidth={2.5} />
+            <Circle cx={14} cy={32} r={6} fill={palette.orange500} />
+            <Circle cx={14} cy={68} r={6} fill={palette.orange500} />
+            <Circle cx={132} cy={50} r={16} fill={palette.orange500} opacity={0.25} />
+            <Circle cx={132} cy={50} r={10} fill={palette.orange500} />
+          </G>
+        );
+      }
+      case 'guess': {
+        const t = cat.logic;
+        return (
+          <G>
+            <Rect x={14} y={44} width={132} height={12} rx={6} fill={line} />
+            <Rect x={78} y={44} width={34} height={12} rx={6} fill={t.fg} />
+            <Path d="M80 30 V40 M110 30 V40" stroke={t.ink} strokeWidth={2.5} strokeLinecap="round" />
+            <Circle cx={95} cy={50} r={4} fill={code} />
+            <Rect x={56} y={66} width={48} height={26} rx={8} fill={surface} stroke={t.ink} strokeWidth={2} />
+            <Rect x={68} y={76} width={24} height={6} rx={3} fill={palette.orange500} />
+          </G>
+        );
+      }
+      case 'sort': {
+        const t = cat.logic;
+        return (
+          <G>
+            {[30, 46, 62, 78].map((w, i) => (
+              <G key={i}>
+                <Rect x={30} y={14 + i * 19} width={100} height={14} rx={5} fill={surface} stroke={line} strokeWidth={1.5} />
+                <Rect x={30} y={14 + i * 19} width={w + 20} height={14} rx={5} fill={i === 3 ? palette.orange500 : t.fg} />
+              </G>
+            ))}
+            <Path d="M140 30 V70 M134 36 L140 30 L146 36 M134 64 L140 70 L146 64" stroke={t.ink} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          </G>
+        );
+      }
+      case 'pattern': {
+        const t = cat.logic;
+        return (
+          <G>
+            {[0, 1, 2].map((i) => (
+              <Rect key={i} x={14 + i * 34} y={34} width={28} height={28} rx={7} fill={surface} stroke={t.ink} strokeWidth={2} />
+            ))}
+            <Path d="M28 42 L36 54 H20 Z" fill={t.fg} />
+            <Rect x={56} y={42} width={12} height={12} rx={2} fill={t.fg} />
+            <Path d="M96 42 L104 54 H88 Z" fill={t.fg} />
+            <Rect x={118} y={34} width={28} height={28} rx={7} fill={palette.orange500} opacity={0.2} stroke={palette.orange500} strokeWidth={2} strokeDasharray="4 3" />
+            <Rect x={126} y={46} width={12} height={4} rx={2} fill={palette.orange500} />
+          </G>
+        );
+      }
+      case 'hanoi': {
+        const t = cat.logic;
+        return (
+          <G>
+            <Rect x={12} y={84} width={136} height={6} rx={3} fill={t.ink} />
+            {[34, 80, 126].map((x) => (
+              <Rect key={x} x={x - 2.5} y={26} width={5} height={58} rx={2.5} fill={line} />
+            ))}
+            <Rect x={12} y={72} width={44} height={12} rx={5} fill={t.fg} />
+            <Rect x={18} y={60} width={32} height={12} rx={5} fill={palette.orange500} />
+            <Rect x={110} y={72} width={32} height={12} rx={5} fill={t.ink} opacity={0.4} />
+            <Rect x={68} y={30} width={24} height={12} rx={5} fill={code} />
+          </G>
+        );
+      }
+      case 'graph': {
+        const t = cat.data;
+        const pts = [
+          [20, 50],
+          [64, 18],
+          [64, 82],
+          [104, 50],
+          [140, 50],
+        ];
+        const lines = [
+          [0, 1, false],
+          [0, 2, true],
+          [2, 1, true],
+          [1, 3, true],
+          [2, 3, false],
+          [3, 4, true],
+        ] as const;
+        return (
+          <G>
+            {lines.map(([a, b, on], i) => (
+              <Line key={i} x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} stroke={on ? palette.orange500 : line} strokeWidth={on ? 4 : 2.5} strokeLinecap="round" />
+            ))}
+            {pts.map(([x, y], i) => (
+              <Circle key={i} cx={x} cy={y} r={9} fill={i === 0 || i === 4 ? t.fg : surface} stroke={t.ink} strokeWidth={2} />
+            ))}
+          </G>
+        );
+      }
+      case 'cipher': {
+        const t = cat.security;
+        return (
+          <G>
+            <Rect x={14} y={16} width={84} height={30} rx={8} fill={code} />
+            {[0, 1, 2, 3].map((i) => (
+              <Rect key={i} x={24 + i * 18} y={27} width={12} height={8} rx={2} fill={i === 1 ? palette.orange500 : codeLine} />
+            ))}
+            <Rect x={14} y={58} width={84} height={30} rx={8} fill={surface} stroke={t.ink} strokeWidth={2} />
+            {[0, 1, 2, 3].map((i) => (
+              <Rect key={i} x={24 + i * 18} y={69} width={12} height={8} rx={2} fill={t.fg} />
+            ))}
+            <Circle cx={126} cy={52} r={20} fill={surface} stroke={t.ink} strokeWidth={2.5} />
+            <Circle cx={126} cy={52} r={6} fill={palette.orange500} />
+            <Path d="M126 32 V40 M146 52 H138 M126 72 V64 M106 52 H114" stroke={t.ink} strokeWidth={2.5} strokeLinecap="round" />
+          </G>
+        );
+      }
+      case 'rgb': {
+        return (
+          <G opacity={0.92}>
+            <Circle cx={64} cy={40} r={26} fill="#E5484D" opacity={0.85} />
+            <Circle cx={96} cy={40} r={26} fill="#30A46C" opacity={0.85} />
+            <Circle cx={80} cy={66} r={26} fill="#3E63DD" opacity={0.85} />
+          </G>
+        );
+      }
       case 'ai-review': {
         const t = cat.ai;
         return (

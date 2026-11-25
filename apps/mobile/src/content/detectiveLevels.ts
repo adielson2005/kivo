@@ -1,0 +1,120 @@
+import type { DetectiveLevel } from '@/domain/games/detective';
+
+/** Detetive Digital: registros curtos, uma linha é a pista. Nomes e locais são inventados. */
+export const detectiveLevels: DetectiveLevel[] = [
+  {
+    id: 'login',
+    title: 'Quem entrou?',
+    xp: 20,
+    concept: 'Ler logs',
+    conceptId: 'logs',
+    story: 'Todo sistema anota o que acontece num registro, o log: a hora, o tipo do aviso e o que houve. Leia com calma e ache a pista.',
+    success: 'INFO é rotina, WARN é um alerta e ERROR é uma falha. Saber ler isso é o começo de qualquer investigação.',
+    cases: [
+      {
+        id: 'senha',
+        ask: 'Quando a Bia errou a senha pela primeira vez?',
+        log: [
+          '08:58 INFO  login ok          usuario=caio',
+          '09:12 WARN  senha incorreta   usuario=bia',
+          '09:13 WARN  senha incorreta   usuario=bia',
+          '09:15 INFO  login ok          usuario=bia',
+        ],
+        line: 1,
+        hint: 'Procure a primeira linha que tem usuario=bia e "senha incorreta".',
+        explanation: 'Às 09:12 aparece o primeiro alerta (WARN) de senha incorreta da Bia. O log vem em ordem de horário.',
+      },
+      {
+        id: 'bloqueio',
+        ask: 'Em que momento uma conta foi bloqueada?',
+        log: [
+          '10:01 INFO  login ok          usuario=ana',
+          '10:03 WARN  senha incorreta   usuario=rui',
+          '10:03 WARN  senha incorreta   usuario=rui',
+          '10:04 WARN  senha incorreta   usuario=rui',
+          '10:04 ERROR conta bloqueada   usuario=rui',
+          '10:06 INFO  logout            usuario=ana',
+        ],
+        line: 4,
+        hint: 'Bloqueio é mais grave que um alerta. Procure um ERROR.',
+        explanation: 'Depois de 3 senhas erradas, o sistema bloqueou a conta do Rui. Isso protege contra quem tenta adivinhar senhas.',
+      },
+    ],
+  },
+  {
+    id: 'site-caiu',
+    title: 'O site caiu',
+    xp: 25,
+    concept: 'Achar a causa',
+    conceptId: 'logs',
+    story: 'O site da loja ficou fora do ar por alguns minutos. O log do servidor guarda cada pedido e cada falha. Descubra o que aconteceu.',
+    success: 'O primeiro erro costuma ser a causa; os seguintes, consequência. Quem cuida de sistemas aprende a olhar para o começo.',
+    cases: [
+      {
+        id: 'causa',
+        ask: 'Qual linha mostra a causa do problema?',
+        log: [
+          '14:00 INFO  GET /inicio 200 (35 ms)',
+          '14:01 INFO  GET /loja 200 (41 ms)',
+          '14:02 ERROR banco de dados não responde',
+          '14:02 ERROR GET /loja 500 (5000 ms)',
+          '14:03 ERROR GET /inicio 500 (5000 ms)',
+        ],
+        line: 2,
+        hint: 'Os erros 500 são as páginas falhando. O que falhou antes delas?',
+        explanation: 'As páginas deram erro 500 porque o banco de dados parou de responder às 14:02. Ache a primeira falha, não a mais barulhenta.',
+      },
+      {
+        id: 'lenta',
+        ask: 'Qual página está lenta?',
+        log: [
+          '16:20 INFO  GET /inicio 200 (30 ms)',
+          '16:20 INFO  GET /perfil 200 (45 ms)',
+          '16:21 INFO  GET /busca  200 (3900 ms)',
+          '16:21 INFO  GET /inicio 200 (28 ms)',
+          '16:22 INFO  GET /perfil 200 (52 ms)',
+        ],
+        line: 2,
+        hint: 'Todas responderam 200 (sucesso). Compare o tempo entre parênteses.',
+        explanation: 'Tudo funcionou, mas /busca levou quase 4 segundos. Tempo de resposta também é sinal de problema.',
+      },
+    ],
+  },
+  {
+    id: 'suspeita',
+    title: 'Atividade suspeita',
+    xp: 30,
+    concept: 'Segurança',
+    conceptId: 'logs',
+    story: 'O time de segurança desconfia de que alguém tentou invadir contas. Os logs contam a história; ache as linhas que entregam o invasor.',
+    success: 'Sistemas de segurança fazem isso o tempo todo: comparam cada acesso com o normal e avisam quando algo foge do padrão.',
+    cases: [
+      {
+        id: 'lugar',
+        ask: 'Qual acesso foge do normal da Lia?',
+        log: [
+          'seg 07:40 login ok  usuario=lia  local=Recife',
+          'seg 18:05 login ok  usuario=lia  local=Recife',
+          'ter 03:12 login ok  usuario=lia  local=outro país',
+          'ter 07:38 login ok  usuario=lia  local=Recife',
+        ],
+        line: 2,
+        hint: 'Compare o horário e o local de cada acesso com os outros.',
+        explanation: 'De madrugada e de outro país, numa conta que sempre entra de Recife: é por isso que muitos sites pedem confirmação em duas etapas.',
+      },
+      {
+        id: 'forca-bruta',
+        ask: 'Qual linha mostra um programa tentando adivinhar senhas?',
+        log: [
+          '09:00 INFO  login ok                            usuario=davi',
+          '09:00 WARN  120 senhas incorretas em 10 s      usuario=admin',
+          '09:01 INFO  logout                              usuario=davi',
+          '09:02 WARN  senha incorreta                     usuario=nina',
+        ],
+        line: 1,
+        hint: 'Uma pessoa erra a senha uma vez ou outra. O que nenhuma pessoa conseguiria fazer?',
+        explanation: '120 tentativas em 10 segundos não é gente digitando: é um programa chutando senhas, o ataque de força bruta.',
+      },
+    ],
+  },
+];

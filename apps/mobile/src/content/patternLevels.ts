@@ -1,0 +1,120 @@
+import type { PatternLevel } from '@/domain/games/pattern';
+
+const opts = (...texts: string[]) => texts.map((text, i) => ({ id: String.fromCharCode(97 + i), text }));
+
+/** Qual Vem Depois?: sequências com uma regra escondida. */
+export const patternLevels: PatternLevel[] = [
+  {
+    id: 'numeros',
+    title: 'Números que crescem',
+    xp: 20,
+    concept: 'Padrões',
+    conceptId: 'padroes',
+    story: 'Toda sequência tem uma regra: somar, multiplicar, alternar. Descubra a regra e diga o próximo item.',
+    success: 'Achar a regra é o primeiro passo para mandar o computador repetir: é o que um laço faz.',
+    questions: [
+      {
+        id: 'mais-dois',
+        sequence: ['2', '4', '6', '8'],
+        options: opts('9', '10', '12'),
+        correct: 'b',
+        hint: 'Veja quanto aumenta de um número para o outro.',
+        explanation: 'Soma 2 a cada passo: 8 + 2 = 10.',
+      },
+      {
+        id: 'dobro',
+        sequence: ['1', '2', '4', '8'],
+        options: opts('10', '12', '16'),
+        correct: 'c',
+        hint: 'Não é soma: compare cada número com o anterior. Ele cresce cada vez mais.',
+        explanation: 'Cada número é o dobro do anterior: 8 × 2 = 16. As potências de 2 aparecem em toda a computação.',
+      },
+      {
+        id: 'menos-tres',
+        sequence: ['20', '17', '14', '11'],
+        options: opts('8', '9', '7'),
+        correct: 'a',
+        hint: 'A sequência desce. Quanto ela perde a cada passo?',
+        explanation: 'Tira 3 a cada passo: 11 − 3 = 8.',
+      },
+    ],
+  },
+  {
+    id: 'formas',
+    title: 'Letras e formas',
+    xp: 20,
+    concept: 'Repetição',
+    conceptId: 'padroes',
+    story: 'Padrões não são só números: letras pulam, formas se alternam, blocos se repetem.',
+    success: 'Um padrão que se repete é um laço disfarçado: "faça isto, depois aquilo, e comece de novo".',
+    questions: [
+      {
+        id: 'pula-uma',
+        sequence: ['A', 'C', 'E', 'G'],
+        options: opts('H', 'I', 'J'),
+        correct: 'b',
+        hint: 'Pense no alfabeto: qual letra fica entre A e C?',
+        explanation: 'Pula uma letra a cada passo: A, (B), C, (D), E, (F), G, (H), I.',
+      },
+      {
+        id: 'alterna',
+        sequence: ['▲', '■', '▲', '■', '▲'],
+        options: opts('▲', '■', '●'),
+        correct: 'b',
+        hint: 'As formas se revezam. Qual veio depois de cada triângulo?',
+        explanation: 'Triângulo e quadrado se alternam; depois de um triângulo vem um quadrado.',
+      },
+      {
+        id: 'bloco',
+        sequence: ['●', '○', '○', '●', '○', '○'],
+        options: opts('○', '●', '◐'),
+        correct: 'b',
+        hint: 'Procure o pedaço que se repete inteiro.',
+        explanation: 'O bloco "●, ○, ○" se repete; ele recomeça com ●.',
+      },
+    ],
+  },
+  {
+    id: 'escondidas',
+    title: 'Regras escondidas',
+    xp: 30,
+    concept: 'Regras compostas',
+    conceptId: 'padroes',
+    story: 'As últimas regras são mais espertas: usam os dois números anteriores, quadrados ou até números em binário.',
+    success: 'Você achou regras que matemáticos e programadores usam de verdade, de Fibonacci ao binário.',
+    questions: [
+      {
+        id: 'fibonacci',
+        sequence: ['1', '1', '2', '3', '5', '8'],
+        options: opts('11', '13', '16'),
+        correct: 'b',
+        hint: 'Olhe para os dois números anteriores, juntos.',
+        explanation: 'Cada número é a soma dos dois anteriores: 5 + 8 = 13. É a sequência de Fibonacci.',
+      },
+      {
+        id: 'quadrados',
+        sequence: ['1', '4', '9', '16'],
+        options: opts('20', '25', '32'),
+        correct: 'b',
+        hint: '1 × 1, 2 × 2, 3 × 3... qual é o próximo?',
+        explanation: 'São os quadrados: 5 × 5 = 25.',
+      },
+      {
+        id: 'vai-e-volta',
+        sequence: ['3', '6', '5', '10', '9'],
+        options: opts('8', '13', '18'),
+        correct: 'c',
+        hint: 'São duas regras que se revezam. Compare 3 com 6 e depois 6 com 5.',
+        explanation: 'Dobra, tira 1, dobra, tira 1: 9 × 2 = 18.',
+      },
+      {
+        id: 'binario',
+        sequence: ['1', '10', '11', '100'],
+        options: opts('101', '110', '1000'),
+        correct: 'a',
+        hint: 'Só aparecem 0 e 1. Lembra do jogo Código Binário?',
+        explanation: 'É a contagem em binário: 1, 2, 3, 4... e 5 se escreve 101.',
+      },
+    ],
+  },
+];

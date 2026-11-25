@@ -2,9 +2,7 @@ import { parseTerms } from '@/domain/richText';
 
 import { binaryString, bitsFor, maxValue, sumText, valueOf } from '@/domain/games/binary';
 
-import { algorithmLevels } from '../algorithmLevels';
 import { binaryLevels } from '../binaryLevels';
-import { bugHuntLevels } from '../bugHuntLevels';
 import { completeCodeLevels } from '../completeCodeLevels';
 import { concepts } from '../concepts';
 import { databaseLevels } from '../databaseLevels';
@@ -17,6 +15,7 @@ import { memoryLevels } from '../memoryLevels';
 import { professions } from '../professions';
 import { quickChallenges } from '../quickChallenges';
 import { allNodes, fundamentalsRoadmap, nodeStatuses, roadmapFor } from '../roadmaps';
+import { PLAYABLE_GAMES, type PlayableGame } from '../schema';
 import { traceLevels } from '../traceLevels';
 
 const assessmentList = assessmentsOf(bundled);
@@ -127,19 +126,12 @@ describe('aulas', () => {
 
 describe('roadmaps', () => {
   it('alvos de jogos apontam para fases reais', () => {
-    const ids = {
-      algorithm: algorithmLevels.map((l) => l.id),
-      'bug-hunt': bugHuntLevels.map((l) => l.id),
-      'complete-code': completeCodeLevels.map((l) => l.id),
-      memory: memoryLevels.map((l) => l.id),
-      lightning: lightningRounds.map((l) => l.id),
-      database: databaseLevels.map((l) => l.id),
-      binary: binaryLevels.map((l) => l.id),
-      trace: traceLevels.map((l) => l.id),
-    };
+    const ids: Record<string, string[]> = Object.fromEntries(
+      Object.entries(bundled.levels).map(([game, list]) => [game, list.map((l: { id: string }) => l.id)]),
+    );
     for (const n of allNodes(fundamentalsRoadmap)) {
       if (n.target?.type === 'game') {
-        const known = ids[n.target.id as keyof typeof ids];
+        const known = ids[n.target.id];
         for (const lv of n.target.levels) expect(known).toContain(lv);
       }
       if (n.target?.type === 'lesson') expect(lessons.map((l) => l.id)).toContain(n.target.id);
@@ -171,18 +163,11 @@ describe('roadmaps', () => {
 });
 
 describe('novos jogos', () => {
-  it('oito jogos jogáveis, cada um com rota', () => {
+  it('dezoito jogos jogáveis, cada um com rota e fases', () => {
     const playable = games.filter((g) => g.status === 'available');
-    expect(playable.map((g) => g.id).sort()).toEqual([
-      'algorithm',
-      'binary',
-      'bug-hunt',
-      'complete-code',
-      'database',
-      'lightning',
-      'memory',
-      'trace',
-    ]);
+    expect(playable).toHaveLength(18);
+    expect(playable.map((g) => g.id).sort()).toEqual([...PLAYABLE_GAMES].sort());
+    for (const g of playable) expect(bundled.levels[g.id as PlayableGame].length).toBeGreaterThan(0);
     for (const g of playable) expect(g.href).toBeTruthy();
   });
 

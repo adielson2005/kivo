@@ -8,6 +8,7 @@
  */
 import type { AlgorithmLevel } from '@/domain/games/algorithm';
 import type { BugLevel } from '@/domain/games/bugHunt';
+import { exprText, type GatePuzzle } from '@/domain/games/gates';
 import type { LightningQuestion } from '@/domain/games/lightning';
 
 type Option = { text: string };
@@ -104,6 +105,83 @@ export const spoken = {
     wrongBody: 'Leia de novo, uma linha de cada vez, anotando o valor das variáveis.',
     question: (q: { ask: string; options: readonly Option[] }) => `${q.ask} ${numbered(q.options)}`,
     path: (steps: readonly string[]) => (steps.length > 0 ? `Passo a passo: ${steps.join('; ')}.` : ''),
+  },
+
+  gates: {
+    tip: 'Ligue e desligue os interruptores e toque em Conferir. E: as duas entradas ligadas. OU: pelo menos uma. NÃO: inverte. XOR: só uma das duas.',
+    right: 'Circuito certo!',
+    wrong: 'A lâmpada não ficou como pedido',
+    goal: (p: Pick<GatePuzzle, 'expr' | 'want'>) => `${p.want ? 'Acenda' : 'Deixe apagada'} a lâmpada. Saída: ${exprText(p.expr)}.`,
+    wrongBody: (values: string, out: boolean) => `Com ${values}, a saída dá ${out ? 1 : 0}. Teste outra combinação.`,
+  },
+
+  guess: {
+    tip: 'Pensei num número. Digite um chute e eu digo se é maior ou menor. Chutar sempre no meio do que sobra acha o número mais rápido.',
+    right: 'Achou!',
+    ask: (r: { min: number; max: number }) => `Adivinhe o número de ${r.min} a ${r.max}.`,
+    higher: (n: number) => `É maior que ${n}.`,
+    lower: (n: number) => `É menor que ${n}.`,
+    range: (lo: number, hi: number) => `Agora está entre ${lo} e ${hi}.`,
+    out: (lo: number, hi: number) => `Esse já está fora: o número está entre ${lo} e ${hi}.`,
+  },
+
+  sort: {
+    tip: 'Toque no botão entre dois números para trocar os dois de lugar. Deixe a fila do menor para o maior com o mínimo de trocas.',
+    right: 'Fila em ordem!',
+  },
+
+  cipher: {
+    tip: 'Cada letra da mensagem andou algumas casas no alfabeto. Gire a chave com menos e mais até a mensagem fazer sentido e toque em Conferir.',
+    right: 'Mensagem decifrada!',
+    wrong: 'Ainda não é a chave',
+    wrongBody: 'O texto decifrado ainda não forma palavras. Tente outra chave.',
+  },
+
+  rgb: {
+    tip: 'Toda cor da tela é uma mistura de vermelho, verde e azul. Ajuste os três canais até a sua cor ficar igual à pedida e toque em Conferir.',
+    right: 'Cor certa!',
+    wrong: 'Ainda não é essa cor',
+    target: (t: { name: string; hexOnly?: boolean }, code: string) =>
+      t.hexOnly ? `Forme a cor do código ${code.split('').join(' ')}.` : `Forme a cor ${t.name}.`,
+    wrongBody: (channels: string) => `Confira ${channels.includes(' e ') ? 'os canais' : 'o canal'} ${channels}.`,
+  },
+
+  pattern: {
+    tip: 'Olhe a sequência e descubra a regra que leva de um item ao seguinte. Depois escolha o que vem depois.',
+    right: 'Achou a regra!',
+    wrong: 'Não segue a regra',
+    wrongBody: 'Compare cada item com o anterior: o que muda de um para o outro?',
+    question: (q: { sequence: readonly string[]; options: readonly Option[] }) => `${q.sequence.join(', ')}. O que vem depois? ${numbered(q.options)}`,
+  },
+
+  robot: {
+    tip: 'Monte o programa com os blocos Andar, Virar à esquerda e Virar à direita. Depois toque em Executar e veja o robô seguir cada comando, na ordem.',
+    right: 'O robô chegou!',
+    crash: 'O robô bateu',
+    crashBody: 'Ele parou na frente de uma parede ou da borda. Veja para onde ele estava virado e ajuste o programa.',
+    short: 'Não chegou à bandeira',
+    shortBody: 'O programa acabou antes. Veja onde o robô parou e continue o caminho dali.',
+  },
+
+  hanoi: {
+    tip: 'Leve todos os discos para a última haste. Toque numa haste para pegar o disco de cima e em outra para soltar. Um disco nunca fica sobre um menor.',
+    right: 'Torre completa!',
+    illegal: 'Um disco maior não pode ficar sobre um menor.',
+  },
+
+  graph: {
+    tip: 'Toque nos pontos, um vizinho de cada vez, para montar o caminho da largada até a chegada. O número em cada ligação é o custo. Ache o caminho mais barato.',
+    right: 'Caminho mais barato!',
+    wrong: 'Existe um caminho mais barato',
+    wrongBody: (cost: number) => `Seu caminho custa ${cost}. Tente outra rota.`,
+  },
+
+  detective: {
+    tip: 'Leia o registro do sistema, linha por linha, e toque na linha que responde à pergunta.',
+    right: 'Pista encontrada!',
+    wrong: 'Essa linha não responde',
+    wrongBody: 'Leia a pergunta de novo e procure o que ela pede: um horário, um usuário, um erro.',
+    question: (q: { ask: string; log: readonly string[] }) => `${q.ask} ${q.log.map((l, i) => `Linha ${i + 1}: ${l}`).join('. ')}.`,
   },
 
   memory: {

@@ -11,6 +11,7 @@
  */
 import { speechFor } from '@/domain/lessonSpeech';
 import { plainText } from '@/domain/richText';
+import { hex } from '@/domain/games/rgb';
 import { spoken } from '@/domain/spoken';
 import { serverChunks, type SpeechLang } from '@/lib/voices';
 
@@ -20,6 +21,16 @@ import { completeCodeLevels } from './completeCodeLevels';
 import { binaryLevels } from './binaryLevels';
 import { databaseLevels } from './databaseLevels';
 import { traceLevels } from './traceLevels';
+import { cipherLevels } from './cipherLevels';
+import { detectiveLevels } from './detectiveLevels';
+import { gatesLevels } from './gatesLevels';
+import { graphLevels } from './graphLevels';
+import { guessLevels } from './guessLevels';
+import { hanoiLevels } from './hanoiLevels';
+import { patternLevels } from './patternLevels';
+import { rgbLevels } from './rgbLevels';
+import { robotLevels } from './robotLevels';
+import { sortLevels } from './sortLevels';
 import { diagnosisQuestions } from './diagnosis';
 import { terms } from './dictionary';
 import { legalDocs } from './legal';
@@ -137,6 +148,45 @@ export function listenTexts(): SpeechText[] {
     }
     feedback(spoken.trace.wrong, spoken.trace.wrongBody);
   }
+
+  // Jogos de lógica: abertura de cada fase, o que cada desafio pede e os retornos fixos.
+  const intro = (levels: readonly { title: string; story: string }[], tip: string) => {
+    for (const level of levels) pt.push(spoken.gameIntro(level.title, level.story, tip));
+  };
+  intro(gatesLevels, spoken.gates.tip);
+  for (const p of gatesLevels.flatMap((l) => l.puzzles)) {
+    pt.push(spoken.gates.goal(p));
+    feedback(spoken.hint, p.hint);
+  }
+  intro(guessLevels, spoken.guess.tip);
+  for (const r of guessLevels.flatMap((l) => l.rounds)) pt.push(spoken.guess.ask(r));
+  intro(sortLevels, spoken.sort.tip);
+  intro(patternLevels, spoken.pattern.tip);
+  for (const q of patternLevels.flatMap((l) => l.questions)) {
+    pt.push(spoken.pattern.question(q));
+    feedback(spoken.pattern.right, q.explanation);
+    feedback(spoken.pattern.wrong, spoken.pattern.wrongBody);
+    feedback(spoken.hint, q.hint);
+  }
+  intro(robotLevels, spoken.robot.tip);
+  for (const m of robotLevels.flatMap((l) => l.maps)) feedback(spoken.hint, m.hint);
+  feedback(spoken.robot.crash, spoken.robot.crashBody);
+  feedback(spoken.robot.short, spoken.robot.shortBody);
+  intro(hanoiLevels, spoken.hanoi.tip);
+  intro(graphLevels, spoken.graph.tip);
+  for (const m of graphLevels.flatMap((l) => l.maps)) feedback(spoken.hint, m.hint);
+  intro(cipherLevels, spoken.cipher.tip);
+  for (const m of cipherLevels.flatMap((l) => l.messages)) feedback(spoken.hint, m.hint);
+  feedback(spoken.cipher.wrong, spoken.cipher.wrongBody);
+  intro(rgbLevels, spoken.rgb.tip);
+  for (const t of rgbLevels.flatMap((l) => l.targets)) pt.push(spoken.rgb.target(t, hex(t.rgb)));
+  intro(detectiveLevels, spoken.detective.tip);
+  for (const k of detectiveLevels.flatMap((l) => l.cases)) {
+    pt.push(spoken.detective.question(k));
+    feedback(spoken.detective.right, k.explanation);
+    feedback(spoken.hint, k.hint);
+  }
+  feedback(spoken.detective.wrong, spoken.detective.wrongBody);
 
   for (const q of diagnosisQuestions) pt.push(spoken.diagnosis(q));
 

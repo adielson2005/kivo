@@ -171,6 +171,118 @@
     ]
   },
   {
+    "kind": "game_level",
+    "ref": "gates:e-ou",
+    "cases": [
+      {"name": "sem desafios", "path": ["puzzles"], "value": [], "error": "data.puzzles"},
+      {"name": "porta desconhecida", "path": ["puzzles", 0, "expr", "op"], "value": "NAND", "error": "data.puzzles.0.expr"},
+      {"name": "NOT com duas entradas", "path": ["puzzles", 0, "expr"], "value": {"op": "NOT", "args": ["A", "B"]}, "error": "data.puzzles.0.expr"},
+      {"name": "entrada fora da lista", "path": ["puzzles", 0, "expr", "args", 1], "value": "Z", "error": "data.puzzles.0.expr"},
+      {"name": "interruptores repetidos", "path": ["puzzles", 0, "inputs"], "value": ["A", "A"], "error": "data.puzzles.0.inputs"},
+      {"name": "interruptores demais", "path": ["puzzles", 0, "inputs"], "value": ["A", "B", "C", "D"], "error": "data.puzzles.0.inputs"},
+      {"name": "saída impossível", "path": ["puzzles", 0, "expr"], "value": {"op": "AND", "args": ["A", {"op": "NOT", "args": ["A"]}]}, "error": "data.puzzles.0.want"},
+      {"name": "saída precisa ser true ou false", "path": ["puzzles", 0, "want"], "value": 1, "error": "data.puzzles.0.want"},
+      {"name": "pedir a lâmpada apagada vale", "path": ["puzzles", 0, "want"], "value": false}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "guess:dez",
+    "cases": [
+      {"name": "sem rodadas", "path": ["rounds"], "value": [], "error": "data.rounds"},
+      {"name": "número fora da faixa", "path": ["rounds", 0, "secret"], "value": 11, "error": "data.rounds.0.secret"},
+      {"name": "faixa ao contrário", "path": ["rounds", 0, "min"], "value": 20, "error": "data.rounds.0.max"},
+      {"name": "chutes de menos para a busca binária", "path": ["rounds", 0, "maxTries"], "value": 3, "error": "data.rounds.0.maxTries"},
+      {"name": "chutes de sobra valem", "path": ["rounds", 0, "maxTries"], "value": 8}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "sort:tres",
+    "cases": [
+      {"name": "fila já em ordem", "path": ["rounds", 0, "values"], "value": [1, 2, 3], "error": "data.rounds.0.values"},
+      {"name": "números repetidos", "path": ["rounds", 0, "values"], "value": [3, 3, 1], "error": "data.rounds.0.values"},
+      {"name": "fila curta demais", "path": ["rounds", 0, "values"], "value": [2, 1], "error": "data.rounds.0.values"},
+      {"name": "fila longa demais", "path": ["rounds", 0, "values"], "value": [8, 7, 6, 5, 4, 3, 2, 1], "error": "data.rounds.0.values"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "pattern:numeros",
+    "cases": [
+      {"name": "sequência curta", "path": ["questions", 0, "sequence"], "value": ["1", "2"], "error": "data.questions.0.sequence"},
+      {"name": "item em branco na sequência", "path": ["questions", 0, "sequence", 1], "value": "", "error": "data.questions.0.sequence"},
+      {"name": "resposta fora das alternativas", "path": ["questions", 0, "correct"], "value": "z", "error": "data.questions.0.correct"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "robot:reto",
+    "cases": [
+      {"name": "sem mapas", "path": ["maps"], "value": [], "error": "data.maps"},
+      {"name": "mapa grande demais", "path": ["maps", 0, "cols"], "value": 7, "error": "data.maps.0.cols"},
+      {"name": "direção desconhecida", "path": ["maps", 0, "start", "dir"], "value": "X", "error": "data.maps.0.start"},
+      {"name": "chegada fora do mapa", "path": ["maps", 0, "goal"], "value": {"x": 9, "y": 0}, "error": "data.maps.0.goal"},
+      {"name": "parede em cima da chegada", "path": ["maps", 0, "walls"], "value": [{"x": 3, "y": 1}], "error": "data.maps.0.walls"},
+      {"name": "blocos de menos para chegar", "path": ["maps", 0, "maxBlocks"], "value": 2, "error": "data.maps.0.maxBlocks"},
+      {"name": "parede que fecha o caminho", "path": ["maps", 0, "walls"], "value": [{"x": 2, "y": 0}, {"x": 2, "y": 1}, {"x": 2, "y": 2}], "error": "data.maps.0.maxBlocks"},
+      {"name": "parede no caminho pede mais blocos", "path": ["maps", 0, "walls"], "value": [{"x": 2, "y": 1}], "error": "data.maps.0.maxBlocks"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "hanoi:dois",
+    "cases": [
+      {"name": "sem discos", "path": ["discs"], "remove": true, "error": "data.discs"},
+      {"name": "um disco só", "path": ["discs"], "value": 1, "error": "data.discs"},
+      {"name": "discos demais", "path": ["discs"], "value": 7, "error": "data.discs"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "graph:atalho",
+    "cases": [
+      {"name": "poucos pontos", "path": ["maps", 0, "nodes"], "value": [{"id": "a", "label": "A", "x": 0, "y": 0}], "error": "data.maps.0.nodes"},
+      {"name": "ligação para ponto que não existe", "path": ["maps", 0, "edges", 0, "to"], "value": "z", "error": "data.maps.0.edges.0.to"},
+      {"name": "custo zero", "path": ["maps", 0, "edges", 0, "cost"], "value": 0, "error": "data.maps.0.edges.0.cost"},
+      {"name": "chegada igual à largada", "path": ["maps", 0, "end"], "value": "a", "error": "data.maps.0.end"},
+      {"name": "chegada sem caminho", "path": ["maps", 0, "edges"], "value": [{"from": "a", "to": "b", "cost": 1}], "error": "data.maps.0.end"},
+      {"name": "posição fora do quadro", "path": ["maps", 0, "nodes", 0, "x"], "value": 150, "error": "data.maps.0.nodes.0.x"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "cipher:cesar",
+    "cases": [
+      {"name": "mensagem sem letras", "path": ["messages", 0, "plain"], "value": "123 !", "error": "data.messages.0.plain"},
+      {"name": "chave zero", "path": ["messages", 0, "shift"], "value": 0, "error": "data.messages.0.shift"},
+      {"name": "chave grande demais", "path": ["messages", 0, "shift"], "value": 26, "error": "data.messages.0.shift"},
+      {"name": "mostrar a chave é true ou false", "path": ["messages", 0, "showKey"], "value": "sim", "error": "data.messages.0.showKey"},
+      {"name": "acentos valem", "path": ["messages", 0, "plain"], "value": "ÁGUA"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "rgb:primarias",
+    "cases": [
+      {"name": "intensidade fora da fase", "path": ["targets", 0, "rgb"], "value": [128, 0, 0], "error": "data.targets.0.rgb"},
+      {"name": "cor com dois canais", "path": ["targets", 0, "rgb"], "value": [255, 0], "error": "data.targets.0.rgb"},
+      {"name": "intensidades fora de ordem", "path": ["values"], "value": [255, 0], "error": "data.values"},
+      {"name": "uma intensidade só", "path": ["values"], "value": [255], "error": "data.values"},
+      {"name": "cor sem nome", "path": ["targets", 0, "name"], "value": "", "error": "data.targets.0.name"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "detective:login",
+    "cases": [
+      {"name": "sem casos", "path": ["cases"], "value": [], "error": "data.cases"},
+      {"name": "pista fora do log", "path": ["cases", 0, "line"], "value": 9, "error": "data.cases.0.line"},
+      {"name": "log curto demais", "path": ["cases", 0, "log"], "value": ["uma linha"], "error": "data.cases.0.log"},
+      {"name": "caso sem pergunta", "path": ["cases", 0, "ask"], "value": "", "error": "data.cases.0.ask"}
+    ]
+  },
+  {
     "kind": "term",
     "ref": "algoritmo",
     "cases": [
