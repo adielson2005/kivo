@@ -57,7 +57,7 @@ function Round({ run }: { run: GameRun<GatesLevel> }) {
   const shown = result !== null;
   const lampOn = shown && out;
   const footer = solved ? (
-    <SolvedPanel run={run} title={spoken.gates.right} body={`${valuesText(puzzle.inputs, values)}. ${puzzle.explanation}`} />
+    <SolvedPanel run={run} title={spoken.gates.right} body={spoken.gates.solved(valuesText(puzzle.inputs, values), puzzle.explanation)} />
   ) : result === 'wrong' ? (
     <MissPanel
       tries={tries}

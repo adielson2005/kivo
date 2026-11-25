@@ -102,6 +102,7 @@ async def test_new_speech_has_a_global_ceiling() -> None:
     class Engine:
         voice = "pf_dora"
         speed = 1.0
+        model_name = "kokoro-v1.0.fp16.onnx"
 
         def load(self) -> None:
             pass

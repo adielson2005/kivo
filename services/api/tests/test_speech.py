@@ -12,13 +12,15 @@ from kivo_api.models import SpeechAudio
 from kivo_api.routers.speech import SpeechLang
 from kivo_api.speech import (
     LANGUAGES,
+    MODEL_FILE,
     KokoroEngine,
     SpeechService,
     VoiceSettings,
+    breathe,
     cache_key,
     make_speech_engine,
 )
-from kivo_api.speech_warm import load_texts, part_of, warm
+from kivo_api.speech_warm import load_texts, part_of, prune, warm
 from support import API, make_settings
 
 
@@ -27,6 +29,7 @@ class FakeEngine:
 
     voice = "pf_dora"
     speed = 1.0
+    model_name = MODEL_FILE
 
     def __init__(self) -> None:
         self.calls: list[str] = []
@@ -136,15 +139,29 @@ async def test_same_voice_in_every_language(app: FastAPI, client: AsyncClient, e
     assert len(engine.calls) == 2
 
 
-def test_portuguese_keeps_the_cache_key_it_had() -> None:
-    """O áudio em português já guardado no banco continua valendo depois dos outros idiomas."""
-    import hashlib
-
+def test_cache_key_follows_voice_speed_model_and_language() -> None:
+    """Trocou a voz, a velocidade ou o modelo: é outro áudio (gerado de novo)."""
     fake = FakeEngine()
-    old = hashlib.sha256("pf_dora|1.00|Olá".encode()).hexdigest()
-    assert cache_key(fake, "Olá") == old
-    assert cache_key(fake, "Olá", "pt-BR") == old
-    assert cache_key(fake, "Olá", "en-US") != old
+    key = cache_key(fake, "Olá")
+    assert key == cache_key(fake, "Olá", "pt-BR") == cache_key(VoiceSettings("pf_dora", 1.0), "Olá")
+    assert cache_key(fake, "Olá", "en-US") != key
+    assert cache_key(VoiceSettings("pf_dora", 1.1), "Olá") != key
+    assert cache_key(VoiceSettings("pf_dora", 1.0, "kokoro-v1.0.int8.onnx"), "Olá") != key
+    assert cache_key(VoiceSettings("pm_alex", 1.0), "Olá") != key
+
+
+def test_each_sentence_ends_with_a_breath() -> None:
+    """Silêncio das pontas cortado: começo curto e uma pausa de fim de frase."""
+    import numpy as np
+
+    rate = 1000
+    voice = np.full(500, 0.5, dtype=np.float32)
+    raw = np.concatenate([np.zeros(200, dtype=np.float32), voice, np.zeros(40, dtype=np.float32)])
+    out = breathe(raw, rate)
+    assert len(out) == 30 + 500 + 200
+    assert not out[:30].any() and out[30:530].all() and not out[530:].any()
+    silent = np.zeros(100, dtype=np.float32)
+    assert breathe(silent, rate) is silent
 
 
 def test_route_accepts_exactly_the_languages_the_engine_reads() -> None:
@@ -188,6 +205,23 @@ async def test_warm_only_generates_what_is_missing(app: FastAPI, tmp_path: Path)
     assert load_texts(path) == [("en-US", "Hi"), ("pt-BR", "Oi")]
 
 
+async def test_clean_removes_only_audio_off_the_list(app: FastAPI) -> None:
+    """Depois de trocar a voz, o áudio antigo sai do banco; o da lista fica."""
+    old = FakeEngine()
+    old.speed = 1.0
+    await warm(app.state.sessionmaker, old, [("pt-BR", "Um."), ("pt-BR", "Dois.")], 300)
+    new = VoiceSettings("pf_dora", 1.1)
+    fresh = FakeEngine()
+    fresh.speed = 1.1
+    await warm(app.state.sessionmaker, fresh, [("pt-BR", "Um.")], 300)
+
+    assert await prune(app.state.sessionmaker, new, [], 300) == 0  # lista vazia: não apaga nada
+    assert await prune(app.state.sessionmaker, new, [("pt-BR", "Um.")], 300) == 2
+    async with app.state.sessionmaker() as session:
+        keys = set(await session.scalars(select(SpeechAudio.key)))
+    assert keys == {cache_key(new, "Um.")}
+
+
 def test_parts_split_the_list_without_gaps() -> None:
     texts = [("pt-BR", str(i)) for i in range(10)]
     parts = [part_of(texts, k, 4) for k in range(1, 5)]
@@ -223,7 +257,7 @@ def test_ready_audio_only_does_not_load_the_model(tmp_path: Path) -> None:
 def test_engine_needs_the_model_files(tmp_path: Path) -> None:
     assert make_speech_engine(make_settings()) is None
     assert make_speech_engine(make_settings(tts_model_dir=tmp_path)) is None  # pasta sem o modelo
-    with pytest.raises(FileNotFoundError, match=r"kokoro-v1.0.int8.onnx"):
+    with pytest.raises(FileNotFoundError, match=r"kokoro-v1.0.fp16.onnx"):
         KokoroEngine(tmp_path, "pm_alex", 1.0)
 
 

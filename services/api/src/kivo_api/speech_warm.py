@@ -3,6 +3,7 @@ Gera de antemão os áudios da voz do app e guarda no banco, para um servidor qu
 voz (KIVO_TTS_GENERATE=false, como no plano gratuito do Render):
 
     python -m kivo_api.speech_warm falas.json [parte/partes]
+    python -m kivo_api.speech_warm falas.json --limpar
 
 `falas.json` é a lista de trechos que o app pode ler, gerada pelo app:
 `SPEECH_TEXTS_OUT=falas.json jest speechTexts` (em apps/mobile). Roda onde houver o modelo
@@ -12,6 +13,10 @@ GitHub "Voz da Dora" faz tudo isso sozinha (ver docs/deploy.md).
 Pode rodar quantas vezes quiser: só gera o que ainda não está no banco, e guarda aos
 poucos — se parar no meio, a próxima vez continua dali. Com `2/4`, fica só com a 2ª de 4
 partes da lista: várias máquinas dividem o trabalho.
+
+`--limpar` não gera nada: apaga do banco os áudios que não estão na lista (de uma voz,
+velocidade ou modelo antigo, ou de um texto que mudou). Sem isso, cada troca de voz deixaria
+uma cópia inteira esquecida no banco. Rode depois de gerar tudo.
 """
 
 import asyncio
@@ -23,14 +28,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from .config import get_settings
 from .db import make_engine, make_sessionmaker
 from .models import SpeechAudio
-from .speech import LANGUAGES, KokoroEngine, SpeechEngine, cache_key, normalize
+from .speech import LANGUAGES, KokoroEngine, SpeechEngine, VoiceId, VoiceSettings, cache_key, normalize
 
 #: Guarda no banco a cada tantos áudios novos.
 BATCH = 20
@@ -75,6 +80,39 @@ async def _store(sessionmaker: async_sessionmaker[AsyncSession], rows: list[Spee
         await session.commit()
 
 
+def _wanted(
+    voice: VoiceId, texts: Iterable[tuple[str, str]], max_chars: int
+) -> tuple[dict[str, tuple[str, str]], int]:
+    """Chave de cada trecho válido → (idioma, texto); e quantos trechos ficaram de fora."""
+    wanted: dict[str, tuple[str, str]] = {}
+    invalid = 0
+    for lang, raw in texts:
+        text = normalize(raw)
+        if lang not in LANGUAGES or not text or len(text) > max_chars:
+            invalid += 1
+            continue
+        wanted.setdefault(cache_key(voice, text, lang), (lang, text))
+    return wanted, invalid
+
+
+async def prune(
+    sessionmaker: async_sessionmaker[AsyncSession],
+    voice: VoiceId,
+    texts: Iterable[tuple[str, str]],
+    max_chars: int,
+) -> int:
+    """Apaga os áudios que não estão na lista. Lista vazia: não apaga nada."""
+    keep = set(_wanted(voice, texts, max_chars)[0])
+    if not keep:
+        return 0
+    async with sessionmaker() as session:
+        stale = [key for key in await session.scalars(select(SpeechAudio.key)) if key not in keep]
+        for i in range(0, len(stale), 500):
+            await session.execute(delete(SpeechAudio).where(SpeechAudio.key.in_(stale[i : i + 500])))
+        await session.commit()
+    return len(stale)
+
+
 async def warm(
     sessionmaker: async_sessionmaker[AsyncSession],
     engine: SpeechEngine,
@@ -87,13 +125,7 @@ async def warm(
     gerado (minutos por lote): a rede pode derrubar em silêncio uma conexão parada.
     """
     result = WarmResult()
-    wanted: dict[str, tuple[str, str]] = {}
-    for lang, raw in texts:
-        text = normalize(raw)
-        if lang not in LANGUAGES or not text or len(text) > max_chars:
-            result.invalid += 1
-            continue
-        wanted.setdefault(cache_key(engine, text, lang), (lang, text))
+    wanted, result.invalid = _wanted(engine, texts, max_chars)
 
     have: set[str] = set()
     keys = list(wanted)
@@ -123,12 +155,23 @@ async def warm(
     return result
 
 
-async def main(path: Path, part: tuple[int, int] | None = None) -> int:
+async def main(path: Path, part: tuple[int, int] | None = None, clean: bool = False) -> int:
     settings = get_settings()
+    if clean:
+        voice = VoiceSettings(settings.tts_voice, settings.tts_speed, settings.tts_model_file)
+        db = make_engine(settings.database_url, pooled=False)
+        try:
+            removed = await prune(make_sessionmaker(db), voice, load_texts(path), settings.tts_max_chars)
+        finally:
+            await db.dispose()
+        print(f"Limpeza: {removed} áudios fora da lista apagados.")
+        return 0
     if settings.tts_model_dir is None:
         print("Defina KIVO_TTS_MODEL_DIR com a pasta do modelo Kokoro.", file=sys.stderr)
         return 2
-    engine = KokoroEngine(settings.tts_model_dir, settings.tts_voice, settings.tts_speed)
+    engine = KokoroEngine(
+        settings.tts_model_dir, settings.tts_voice, settings.tts_speed, settings.tts_model_file
+    )
     texts = load_texts(path)
     if part:
         texts = part_of(texts, *part)
@@ -146,8 +189,11 @@ async def main(path: Path, part: tuple[int, int] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
-        print("Uso: python -m kivo_api.speech_warm <falas.json> [parte/partes]", file=sys.stderr)
+    args = sys.argv[1:]
+    if len(args) not in (1, 2):
+        print("Uso: python -m kivo_api.speech_warm <falas.json> [parte/partes | --limpar]", file=sys.stderr)
         raise SystemExit(2)
-    chosen = tuple(int(n) for n in sys.argv[2].split("/")) if len(sys.argv) == 3 else None
-    raise SystemExit(asyncio.run(main(Path(sys.argv[1]), chosen if chosen and len(chosen) == 2 else None)))
+    clean = args[1:] == ["--limpar"]
+    chosen = tuple(int(n) for n in args[1].split("/")) if len(args) == 2 and not clean else None
+    part = (chosen[0], chosen[1]) if chosen and len(chosen) == 2 else None
+    raise SystemExit(asyncio.run(main(Path(args[0]), part, clean)))

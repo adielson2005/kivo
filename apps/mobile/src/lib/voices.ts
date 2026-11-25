@@ -27,7 +27,7 @@ type Profile = {
 
 export const VOICE_PROFILES: Record<SpeechLang, Profile> = {
   'pt-BR': {
-    rate: 0.96,
+    rate: 1,
     pitch: 1,
     preferred: ['luciana', 'francisca', 'thalita', 'google português do brasil', 'pt-br-x-afs', 'pt-br-x-pte', 'pt-br-language'],
   },
@@ -137,29 +137,26 @@ export function speakable(text: string, lang: SpeechLang = 'pt-BR'): string {
 /**
  * Divide em trechos curtos, nas pausas naturais (fim de frase, depois vírgula). Trechos
  * longos fazem alguns navegadores cortarem a fala no meio, e o Android tem limite de tamanho.
- * `firstMax` deixa o primeiro trecho menor: na voz do servidor, ele fica pronto mais rápido
- * e a fala começa logo, enquanto o resto é preparado.
  */
-export function chunks(text: string, max = 220, firstMax = max): string[] {
-  const sentences = text.match(/[^.!?;:]+[.!?;:]*\s*/g) ?? [];
+export function chunks(text: string, max = 220): string[] {
+  const pieces = text.match(/[^.!?;:]+[.!?;:]*\s*/g) ?? [];
   const out: string[] = [];
   let current = '';
-  const limit = () => (out.length === 0 ? firstMax : max);
   const push = (piece: string) => {
-    if ((current + piece).trim().length > limit() && current.trim()) {
+    if ((current + piece).trim().length > max && current.trim()) {
       out.push(current.trim());
       current = '';
     }
     current += piece;
   };
-  for (const sentence of sentences) {
-    if (sentence.trim().length <= limit()) {
+  for (const sentence of pieces) {
+    if (sentence.trim().length <= max) {
       push(sentence);
       continue;
     }
     // Frase muito longa: quebra nas vírgulas e, se ainda precisar, entre palavras.
     for (const part of sentence.match(/[^,]+,?\s*/g) ?? []) {
-      if (part.trim().length <= limit()) push(part);
+      if (part.trim().length <= max) push(part);
       else for (const word of part.trim().split(' ')) push(`${word} `);
     }
   }
@@ -167,14 +164,38 @@ export function chunks(text: string, max = 220, firstMax = max): string[] {
   return out;
 }
 
-/** Tamanho dos trechos da voz do servidor (a API aceita até 300 caracteres). */
+/** Tamanho máximo de um trecho da voz do servidor (a API aceita até 300 caracteres). */
 export const SERVER_CHUNK = 220;
-/** Primeiro trecho curto: fica pronto rápido no servidor e a fala começa logo. */
-export const SERVER_FIRST_CHUNK = 80;
+
+/**
+ * Uma frase por trecho, inteira: a voz entona a frase do começo ao fim, e cada frase tem o
+ * seu áudio guardado. Cortar no meio (como antes, no primeiro trecho) fazia a voz "fechar" a
+ * frase onde ela não acabava; juntar uma frase que muda (um número, uma contagem) com uma
+ * fixa deixava a fixa sem áudio pronto, e ela saía na voz do aparelho.
+ *
+ * Fim de frase é `.`, `!` ou `?` seguido de espaço (não o ponto de "2.000"). Só uma frase maior
+ * que `max` é dividida, nas vírgulas e pausas dela.
+ */
+export function sentences(text: string, max = SERVER_CHUNK): string[] {
+  const out: string[] = [];
+  let start = 0;
+  const add = (piece: string) => {
+    const s = piece.trim();
+    if (!s) return;
+    if (s.length <= max) out.push(s);
+    else out.push(...chunks(s, max));
+  };
+  for (const end of text.matchAll(/[.!?]+(?=\s|$)/g)) {
+    const stop = (end.index ?? 0) + end[0].length;
+    add(text.slice(start, stop));
+    start = stop;
+  }
+  add(text.slice(start));
+  return out;
+}
 
 /**
  * Os trechos que a voz do servidor pede, um áudio cada: os mesmos no app e na lista de
  * falas que gera os áudios de antemão (content/speechTexts.ts).
  */
-export const serverChunks = (text: string, lang: SpeechLang = 'pt-BR') =>
-  chunks(speakable(text, lang), SERVER_CHUNK, SERVER_FIRST_CHUNK);
+export const serverChunks = (text: string, lang: SpeechLang = 'pt-BR') => sentences(speakable(text, lang));

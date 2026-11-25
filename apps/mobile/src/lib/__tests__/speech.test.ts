@@ -46,7 +46,7 @@ describe('leitura em voz alta', () => {
     await speak('Oi.', 'pt-BR');
     usePreferences.setState({ voiceSpeed: 0.85 });
     await speak('Hello.', 'en-US');
-    expect(options(0)).toMatchObject({ rate: 0.96, volume: 1, useApplicationAudioSession: false });
+    expect(options(0)).toMatchObject({ rate: 1, volume: 1, useApplicationAudioSession: false });
     expect(options(1).rate).toBeCloseTo(0.9 * 0.85);
   });
 
@@ -131,7 +131,8 @@ describe('voz do servidor (a Dora, igual em todos os sistemas e idiomas)', () =>
   it('toca os trechos em ordem, adiantando o próximo, sem usar a voz do aparelho', async () => {
     const onEnd = jest.fn();
     usePreferences.setState({ voiceSpeed: 1.15 });
-    await speak('Primeira frase. '.repeat(14) + 'Segunda parte, no fim.', 'pt-BR', onEnd);
+    // Uma frase por trecho: duas frases, dois áudios.
+    await speak('Primeira frase, inteira num áudio só. Segunda parte, no fim.', 'pt-BR', onEnd);
     await flushPromises();
 
     const [first] = audio.__players;

@@ -109,7 +109,7 @@ export async function speak(text: string, lang: SpeechLang, onEnd: () => void = 
 
   if (await serverVoiceReady(lang)) {
     if (mine !== current) return end();
-    // Primeiro trecho curto: fica pronto rápido no servidor e a fala começa logo.
+    // Uma frase por trecho, cada uma com o seu áudio (lib/voices, sentences).
     const serverParts = serverChunks(text, lang);
     playback = playServerVoice(serverParts, speed, lang, (result) => {
       playback = null;

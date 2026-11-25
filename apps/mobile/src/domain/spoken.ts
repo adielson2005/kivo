@@ -16,6 +16,9 @@ type Option = { text: string };
 /** "Opção 1: …. Opção 2: …" — as alternativas na ordem da tela. */
 const numbered = (options: readonly Option[]) => options.map((o, i) => `Opção ${i + 1}: ${o.text}`).join('. ');
 
+/** "1 troca", "3 trocas". */
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
 /** Título com o XP ganho, como aparece na tela. */
 export const withXp = (title: string, gained: number) => (gained > 0 ? `${title} +${gained} XP` : title);
 
@@ -113,6 +116,7 @@ export const spoken = {
     wrong: 'A lâmpada não ficou como pedido',
     goal: (p: Pick<GatePuzzle, 'expr' | 'want'>) => `${p.want ? 'Acenda' : 'Deixe apagada'} a lâmpada. Saída: ${exprText(p.expr)}.`,
     wrongBody: (values: string, out: boolean) => `Com ${values}, a saída dá ${out ? 1 : 0}. Teste outra combinação.`,
+    solved: (values: string, explanation: string) => `${values}. ${explanation}`,
   },
 
   guess: {
@@ -123,11 +127,15 @@ export const spoken = {
     lower: (n: number) => `É menor que ${n}.`,
     range: (lo: number, hi: number) => `Agora está entre ${lo} e ${hi}.`,
     out: (lo: number, hi: number) => `Esse já está fora: o número está entre ${lo} e ${hi}.`,
+    solved: (r: { secret: number; maxTries: number; explanation: string }, tries: number) =>
+      `O número era ${r.secret}. Você chutou ${count(tries, 'vez', 'vezes')} (dá para achar em até ${r.maxTries}). ${r.explanation}`,
   },
 
   sort: {
     tip: 'Toque no botão entre dois números para trocar os dois de lugar. Deixe a fila do menor para o maior com o mínimo de trocas.',
     right: 'Fila em ordem!',
+    solved: (swaps: number, best: number, explanation: string) =>
+      `${swaps === best ? `Em ${count(swaps, 'troca', 'trocas')}, o mínimo possível.` : `Em ${count(swaps, 'troca', 'trocas')}; dava em ${best}.`} ${explanation}`,
   },
 
   cipher: {
@@ -135,6 +143,7 @@ export const spoken = {
     right: 'Mensagem decifrada!',
     wrong: 'Ainda não é a chave',
     wrongBody: 'O texto decifrado ainda não forma palavras. Tente outra chave.',
+    solved: (shift: number, example: string, explanation: string) => `A chave era ${shift} (${example}). ${explanation}`,
   },
 
   rgb: {
@@ -144,6 +153,7 @@ export const spoken = {
     target: (t: { name: string; hexOnly?: boolean }, code: string) =>
       t.hexOnly ? `Forme a cor do código ${code.split('').join(' ')}.` : `Forme a cor ${t.name}.`,
     wrongBody: (channels: string) => `Confira ${channels.includes(' e ') ? 'os canais' : 'o canal'} ${channels}.`,
+    solved: (name: string, code: string, explanation: string) => `${name}: ${code}. ${explanation}`,
   },
 
   pattern: {
@@ -161,12 +171,15 @@ export const spoken = {
     crashBody: 'Ele parou na frente de uma parede ou da borda. Veja para onde ele estava virado e ajuste o programa.',
     short: 'Não chegou à bandeira',
     shortBody: 'O programa acabou antes. Veja onde o robô parou e continue o caminho dali.',
+    solved: (commands: number, explanation: string) => `Programa com ${count(commands, 'comando', 'comandos')}. ${explanation}`,
   },
 
   hanoi: {
     tip: 'Leve todos os discos para a última haste. Toque numa haste para pegar o disco de cima e em outra para soltar. Um disco nunca fica sobre um menor.',
     right: 'Torre completa!',
     illegal: 'Um disco maior não pode ficar sobre um menor.',
+    solved: (moves: number, best: number) =>
+      moves === best ? `Em ${moves} movimentos, o mínimo possível.` : `Em ${moves} movimentos; o mínimo é ${best}.`,
   },
 
   graph: {
@@ -174,6 +187,7 @@ export const spoken = {
     right: 'Caminho mais barato!',
     wrong: 'Existe um caminho mais barato',
     wrongBody: (cost: number) => `Seu caminho custa ${cost}. Tente outra rota.`,
+    solved: (labels: readonly string[], cost: number, explanation: string) => `${labels.join(' → ')}: custo ${cost}. ${explanation}`,
   },
 
   detective: {

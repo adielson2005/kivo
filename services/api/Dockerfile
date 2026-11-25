@@ -14,12 +14,12 @@ WORKDIR /app
 # então usa a voz do aparelho.
 ARG KIVO_TTS=1
 ARG TTS_BASE=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
-ARG TTS_MODEL_SHA256=6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb
+ARG TTS_MODEL_SHA256=c1610a859f3bdea01107e73e50100685af38fff88f5cd8e5c56df109ec880204
 ARG TTS_VOICES_SHA256=bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d
 RUN mkdir -p /opt/voice \
     && if [ "$KIVO_TTS" = "1" ]; then \
-      python -c "import sys, urllib.request as u; [u.urlretrieve(f'{sys.argv[1]}/{n}', f'/opt/voice/{n}') for n in ('kokoro-v1.0.int8.onnx', 'voices-v1.0.bin')]" "$TTS_BASE" \
-      && echo "$TTS_MODEL_SHA256  /opt/voice/kokoro-v1.0.int8.onnx" | sha256sum -c - \
+      python -c "import sys, urllib.request as u; [u.urlretrieve(f'{sys.argv[1]}/{n}', f'/opt/voice/{n}') for n in ('kokoro-v1.0.fp16.onnx', 'voices-v1.0.bin')]" "$TTS_BASE" \
+      && echo "$TTS_MODEL_SHA256  /opt/voice/kokoro-v1.0.fp16.onnx" | sha256sum -c - \
       && echo "$TTS_VOICES_SHA256  /opt/voice/voices-v1.0.bin" | sha256sum -c - ; \
     fi
 

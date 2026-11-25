@@ -76,7 +76,7 @@ function Round({ run }: { run: GameRun<HanoiLevel> }) {
     <SolvedPanel
       run={run}
       title={spoken.hanoi.right}
-      body={moves === best ? `Em ${moves} movimentos, o mínimo possível.` : `Em ${moves} movimentos; o mínimo é ${best}.`}
+      body={spoken.hanoi.solved(moves, best)}
     />
   ) : (
     <Button label="Recomeçar a torre" variant="outline" leadingIcon={RotateCcw} onPress={restart} disabled={moves === 0} testID="hanoi-reset" />

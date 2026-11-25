@@ -7,7 +7,9 @@ name: Voz da Dora
 #
 # Precisa do segredo KIVO_DATABASE_URL (Settings → Secrets and variables → Actions): o
 # endereço EXTERNO do banco do servidor. Sem ele, a ação não faz nada.
-# Só gera o que falta: a primeira vez leva perto de 1 hora; depois, só os textos novos.
+# Só gera o que falta, em 4 máquinas ao mesmo tempo (cada uma com uma parte da lista). Uma
+# voz nova (outra velocidade, outro modelo) gera tudo de novo: perto de 1 hora. Depois, só os
+# textos novos. No fim, apaga do banco os áudios que saíram da lista.
 on:
   workflow_dispatch:
   push:
@@ -17,6 +19,10 @@ on:
       - apps/mobile/src/domain/spoken.ts
       - apps/mobile/src/domain/lessonSpeech.ts
       - apps/mobile/src/lib/voices.ts
+      - services/api/src/kivo_api/speech.py
+      - services/api/src/kivo_api/speech_warm.py
+      - services/api/src/kivo_api/config.py
+      - .github/workflows/voz-dora.yml
 
 permissions:
   contents: read
@@ -25,18 +31,20 @@ concurrency:
   group: voz-dora
   cancel-in-progress: false
 
+env:
+  KIVO_DATABASE_URL: ${{ secrets.KIVO_DATABASE_URL }}
+  # O texto dos Termos inclui o e-mail de contato: o mesmo do app.
+  EXPO_PUBLIC_PRIVACY_EMAIL: ${{ vars.KIVO_PRIVACY_EMAIL }}
+  # A mesma voz, velocidade e modelo do servidor (padrões da API): é o que identifica cada áudio.
+  KIVO_TTS_VOICE: ${{ vars.KIVO_TTS_VOICE || 'pf_dora' }}
+  KIVO_TTS_MODEL_DIR: ${{ github.workspace }}/voice
+
 jobs:
-  warm:
-    name: Gerar e guardar os áudios
+  list:
+    name: Lista do que o app lê
     runs-on: ubuntu-latest
-    timeout-minutes: 180
-    env:
-      KIVO_DATABASE_URL: ${{ secrets.KIVO_DATABASE_URL }}
-      # O texto dos Termos inclui o e-mail de contato: o mesmo do app.
-      EXPO_PUBLIC_PRIVACY_EMAIL: ${{ vars.KIVO_PRIVACY_EMAIL }}
-      # A mesma voz e velocidade do servidor (padrões da API): é o que identifica cada áudio.
-      KIVO_TTS_VOICE: ${{ vars.KIVO_TTS_VOICE || 'pf_dora' }}
-      KIVO_TTS_MODEL_DIR: ${{ github.workspace }}/voice
+    outputs:
+      ok: ${{ steps.db.outputs.ok }}
     steps:
       - name: Banco configurado?
         id: db
@@ -61,35 +69,72 @@ jobs:
         run: pnpm install --frozen-lockfile --filter @kivo/mobile...
 
       # A lista sai do próprio app: os mesmos trechos que o botão "Ouvir" pede ao servidor.
-      - name: Lista do que o app lê
+      - name: Gerar a lista
         if: steps.db.outputs.ok == 'true'
         env:
           SPEECH_TEXTS_OUT: ${{ github.workspace }}/falas.json
         run: |
           pnpm --filter @kivo/mobile exec jest --ci src/content/__tests__/speechTexts.test.ts
           node -e "const l=require(process.env.SPEECH_TEXTS_OUT); console.log(l.length + ' trechos')"
-
       - if: steps.db.outputs.ok == 'true'
-        uses: actions/setup-python@v5
+        uses: actions/upload-artifact@v4
+        with:
+          name: falas
+          path: falas.json
+          retention-days: 3
+
+  warm:
+    name: Gerar e guardar (parte ${{ matrix.part }} de 4)
+    needs: list
+    if: needs.list.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: falas
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - if: steps.db.outputs.ok == 'true'
-        working-directory: services/api
+      - working-directory: services/api
         run: pip install ".[tts]"
 
       # O mesmo modelo da imagem Docker, conferido pelo SHA-256.
       - name: Modelo de voz (Kokoro)
-        if: steps.db.outputs.ok == 'true'
         run: |
           BASE=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
           mkdir -p "$KIVO_TTS_MODEL_DIR"
-          curl -fsSL -o "$KIVO_TTS_MODEL_DIR/kokoro-v1.0.int8.onnx" "$BASE/kokoro-v1.0.int8.onnx"
+          curl -fsSL -o "$KIVO_TTS_MODEL_DIR/kokoro-v1.0.fp16.onnx" "$BASE/kokoro-v1.0.fp16.onnx"
           curl -fsSL -o "$KIVO_TTS_MODEL_DIR/voices-v1.0.bin" "$BASE/voices-v1.0.bin"
-          echo "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb  $KIVO_TTS_MODEL_DIR/kokoro-v1.0.int8.onnx" | sha256sum -c -
+          echo "c1610a859f3bdea01107e73e50100685af38fff88f5cd8e5c56df109ec880204  $KIVO_TTS_MODEL_DIR/kokoro-v1.0.fp16.onnx" | sha256sum -c -
           echo "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  $KIVO_TTS_MODEL_DIR/voices-v1.0.bin" | sha256sum -c -
 
       - name: Gerar o que falta e guardar no banco
-        if: steps.db.outputs.ok == 'true'
         working-directory: services/api
-        run: python -m kivo_api.speech_warm "$GITHUB_WORKSPACE/falas.json"
+        run: python -m kivo_api.speech_warm "$GITHUB_WORKSPACE/falas.json" ${{ matrix.part }}/4
+
+  clean:
+    name: Apagar os áudios fora da lista
+    needs: [list, warm]
+    # Só depois de todas as partes darem certo: nunca apaga sem a voz nova estar no banco.
+    if: needs.list.outputs.ok == 'true' && needs.warm.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: falas
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - working-directory: services/api
+        run: pip install .
+      - working-directory: services/api
+        run: python -m kivo_api.speech_warm "$GITHUB_WORKSPACE/falas.json" --limpar

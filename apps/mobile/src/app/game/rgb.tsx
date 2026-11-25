@@ -58,7 +58,7 @@ function Round({ run }: { run: GameRun<RgbLevel> }) {
   };
 
   const footer = solved ? (
-    <SolvedPanel run={run} title={spoken.rgb.right} body={`${target.name}: ${code}. ${target.explanation}`} />
+    <SolvedPanel run={run} title={spoken.rgb.right} body={spoken.rgb.solved(target.name, code, target.explanation)} />
   ) : result === 'wrong' ? (
     <MissPanel
       tries={tries}

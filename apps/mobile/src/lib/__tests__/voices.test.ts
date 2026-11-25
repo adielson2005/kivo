@@ -1,4 +1,4 @@
-import { chunks, pickVoice, scoreVoice, speakable, type VoiceInfo } from '../voices';
+import { chunks, pickVoice, scoreVoice, sentences, serverChunks, speakable, type VoiceInfo } from '../voices';
 
 const v = (identifier: string, language: string, quality = 'Default', name = identifier): VoiceInfo => ({
   identifier,
@@ -76,13 +76,25 @@ describe('texto para ouvir', () => {
   });
 });
 
-describe('primeiro trecho curto (a voz do servidor começa logo)', () => {
-  it('o primeiro trecho respeita o limite menor; os outros, o normal', () => {
-    const text = 'Variável é uma caixinha com nome, que guarda um valor para usar depois. ' + 'Outra frase longa, com vírgulas e mais palavras para preencher o trecho. '.repeat(5);
-    const parts = chunks(text, 220, 80);
-    expect(parts[0].length).toBeLessThanOrEqual(80);
-    expect(parts.slice(1).every((p) => p.length <= 220)).toBe(true);
-    expect(parts.some((p) => p.length > 80)).toBe(true);
-    expect(parts.join(' ').replace(/\s+/g, ' ')).toBe(text.trim().replace(/\s+/g, ' '));
+describe('voz do servidor: uma frase inteira por trecho', () => {
+  it('nunca corta uma frase no meio, nem no ponto de um número', () => {
+    const first = 'Há mais de 2.000 anos, Júlio César mandava cartas com cada letra trocada pela que vinha 3 casas depois.';
+    expect(sentences(`${first} Gire a chave! Pronto?`)).toEqual([first, 'Gire a chave!', 'Pronto?']);
+    expect(sentences('Sem ponto no fim')).toEqual(['Sem ponto no fim']);
+    expect(sentences('')).toEqual([]);
+  });
+
+  it('a frase que muda fica separada da fixa (a fixa tem áudio pronto)', () => {
+    const fixed = 'O mínimo de movimentos é 2 elevado ao número de discos, menos 1.';
+    expect(serverChunks(`Em 9 movimentos; o mínimo é 7. ${fixed}`)[1]).toBe(fixed);
+    expect(serverChunks(`Em 7 movimentos, o mínimo possível. ${fixed}`)[1]).toBe(fixed);
+  });
+
+  it('só divide uma frase maior que o limite, sem perder nada', () => {
+    const long = `${'palavra, '.repeat(40)}fim.`;
+    const parts = sentences(`Curta. ${long}`, 120);
+    expect(parts[0]).toBe('Curta.');
+    expect(parts.slice(1).every((p) => p.length <= 120)).toBe(true);
+    expect(parts.slice(1).join(' ').replace(/\s+/g, ' ')).toBe(long.trim());
   });
 });

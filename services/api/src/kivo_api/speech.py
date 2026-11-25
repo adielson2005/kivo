@@ -9,7 +9,7 @@ licença Apache 2.0), para soar igual no computador, no Android e no iPhone.
 - Sem o modelo instalado (`KIVO_TTS_MODEL_DIR` vazio), a rota responde 503 e o app usa a
   voz do aparelho — nada quebra.
 
-O modelo (`kokoro-v1.0.int8.onnx` e `voices-v1.0.bin`) é baixado na imagem Docker; ver
+O modelo (`kokoro-v1.0.fp16.onnx` e `voices-v1.0.bin`) é baixado na imagem Docker; ver
 services/api/README.md. As dependências ficam no extra `tts` (`pip install .[tts]`).
 """
 
@@ -26,8 +26,17 @@ from .config import Settings
 
 logger = logging.getLogger("kivo_api.speech")
 
-MODEL_FILE = "kokoro-v1.0.int8.onnx"
+#: O modelo em meia precisão (fp16): mais nítido que o comprimido (int8), que deixava a fala
+#: um pouco "chiada". Outro arquivo: `KIVO_TTS_MODEL_FILE`.
+MODEL_FILE = "kokoro-v1.0.fp16.onnx"
 VOICES_FILE = "voices-v1.0.bin"
+
+#: Cada trecho é uma frase; o app toca um atrás do outro. Uma respiração no fim de cada um
+#: (como entre duas frases ditas por alguém) e quase nada no começo: sem isso, as frases
+#: ficavam coladas, e o ritmo soava de máquina.
+LEAD_SECONDS = 0.03
+TAIL_SECONDS = 0.2
+SILENCE = 0.01
 
 #: Idiomas que o app lê em voz alta (os mesmos de `SpeechLang` no app) → código da
 #: pronúncia no Kokoro.
@@ -42,7 +51,7 @@ DEFAULT_LANG = "pt-BR"
 
 
 class VoiceId(Protocol):
-    """Voz e velocidade: o que identifica um áudio (junto com o texto e o idioma)."""
+    """Voz, velocidade e modelo: o que identifica um áudio (junto com o texto e o idioma)."""
 
     @property
     def voice(self) -> str: ...
@@ -50,16 +59,21 @@ class VoiceId(Protocol):
     @property
     def speed(self) -> float: ...
 
+    @property
+    def model_name(self) -> str: ...
+
 
 @dataclass(frozen=True)
 class VoiceSettings:
     voice: str
     speed: float
+    model_name: str = MODEL_FILE
 
 
 class SpeechEngine(Protocol):
     voice: str
     speed: float
+    model_name: str
 
     def load(self) -> None: ...
 
@@ -71,14 +85,15 @@ class SpeechEngine(Protocol):
 class KokoroEngine:
     """Kokoro via ONNX Runtime (CPU). Carrega o modelo na primeira vez (ou em `load`)."""
 
-    def __init__(self, model_dir: Path, voice: str, speed: float) -> None:
-        self.model = model_dir / MODEL_FILE
+    def __init__(self, model_dir: Path, voice: str, speed: float, model_file: str = MODEL_FILE) -> None:
+        self.model = model_dir / model_file
         self.voices = model_dir / VOICES_FILE
         missing = [p.name for p in (self.model, self.voices) if not p.is_file()]
         if missing:
             raise FileNotFoundError(f"Modelo de voz incompleto em {model_dir}: falta {', '.join(missing)}")
         self.voice = voice
         self.speed = speed
+        self.model_name = model_file
         self._kokoro: Any = None
         self._lock = threading.Lock()
 
@@ -100,15 +115,29 @@ class KokoroEngine:
                 text, voice=self.voice, speed=self.speed, lang=LANGUAGES[lang]
             )
         buffer = io.BytesIO()
-        soundfile.write(buffer, samples, rate, format="MP3")
+        soundfile.write(buffer, breathe(samples, rate), rate, format="MP3")
         return buffer.getvalue()
+
+
+def breathe(samples: Any, rate: int) -> Any:
+    """Corta o silêncio das pontas e deixa um começo curto e uma pausa de fim de frase."""
+    import numpy as np
+
+    loud = np.flatnonzero(np.abs(samples) > SILENCE)
+    if not len(loud):
+        return samples
+    lead = np.zeros(int(LEAD_SECONDS * rate), dtype=samples.dtype)
+    tail = np.zeros(int(TAIL_SECONDS * rate), dtype=samples.dtype)
+    return np.concatenate([lead, samples[loud[0] : loud[-1] + 1], tail])
 
 
 def make_speech_engine(settings: Settings) -> SpeechEngine | None:
     if settings.tts_model_dir is None or not settings.tts_generate:
         return None
     try:
-        return KokoroEngine(settings.tts_model_dir, settings.tts_voice, settings.tts_speed)
+        return KokoroEngine(
+            settings.tts_model_dir, settings.tts_voice, settings.tts_speed, settings.tts_model_file
+        )
     except FileNotFoundError as error:
         logger.warning("Voz do servidor desligada: %s", error)
         return None
@@ -120,9 +149,9 @@ def normalize(text: str) -> str:
 
 
 def cache_key(voice: VoiceId, text: str, lang: str = DEFAULT_LANG) -> str:
-    # Português mantém a chave de antes (sem o idioma): o que já está guardado continua valendo.
+    # Trocou a voz, a velocidade ou o modelo: a chave muda e o áudio é gerado de novo.
     tag = "" if lang == DEFAULT_LANG else f"{lang}|"
-    raw = f"{voice.voice}|{voice.speed:.2f}|{tag}{text}"
+    raw = f"{voice.voice}|{voice.speed:.2f}|{voice.model_name}|{tag}{text}"
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
@@ -147,7 +176,7 @@ class SpeechService:
     def from_settings(cls, settings: Settings) -> "SpeechService":
         return cls(
             make_speech_engine(settings),
-            VoiceSettings(settings.tts_voice, settings.tts_speed),
+            VoiceSettings(settings.tts_voice, settings.tts_speed, settings.tts_model_file),
             generates=settings.tts_generate,
         )
 

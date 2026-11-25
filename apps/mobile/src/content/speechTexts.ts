@@ -9,9 +9,15 @@
  * Os textos vêm das mesmas funções que as telas usam (domain/spoken.ts, domain/lessonSpeech.ts):
  * o que falta aqui é lido pela voz do aparelho, sem quebrar nada.
  */
+import { sumText } from '@/domain/games/binary';
+import { keyExample } from '@/domain/games/cipher';
+import { combinations, evaluate, valuesText } from '@/domain/games/gates';
+import { cheapest, type GraphMap, pathCost } from '@/domain/games/graph';
+import { minMoves } from '@/domain/games/hanoi';
+import { CHANNELS, hex, rgbText } from '@/domain/games/rgb';
+import { inversions } from '@/domain/games/sort';
 import { speechFor } from '@/domain/lessonSpeech';
 import { plainText } from '@/domain/richText';
-import { hex } from '@/domain/games/rgb';
 import { spoken } from '@/domain/spoken';
 import { serverChunks, type SpeechLang } from '@/lib/voices';
 
@@ -39,6 +45,32 @@ import { lightningRounds } from './lightningRounds';
 import { memoryLevels } from './memoryLevels';
 
 export type SpeechText = { lang: SpeechLang; text: string };
+
+/** Quantas contagens acima do mínimo (trocas, movimentos, chutes) ganham áudio pronto. */
+const EXTRA_COUNTS = 25;
+const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
+
+/** Todos os caminhos sem repetir ponto, da largada até a chegada. */
+function paths(map: GraphMap): string[][] {
+  const out: string[][] = [];
+  const walk = (path: string[]) => {
+    const here = path[path.length - 1];
+    if (here === map.end) return void out.push(path);
+    for (const e of map.edges) {
+      const next = e.from === here ? e.to : e.to === here ? e.from : null;
+      if (next !== null && !path.includes(next)) walk([...path, next]);
+    }
+  };
+  walk([map.start]);
+  return out;
+}
+
+/** "Verde", "Vermelho e Azul"…: cada grupo de canais que pode estar fora da cor pedida. */
+const channelGroups = () =>
+  range(1, 7).map((mask) => {
+    const names = CHANNELS.filter((_, i) => (mask >> i) & 1);
+    return names.length <= 1 ? names[0] : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+  });
 
 /** Os textos inteiros, como cada botão "Ouvir" os entrega (antes de dividir). */
 export function listenTexts(): SpeechText[] {
@@ -127,6 +159,12 @@ export function listenTexts(): SpeechText[] {
       feedback(spoken.database.right, q.explanation);
       feedback(spoken.hint, q.hint);
     }
+    const rows = level.table.rows.length;
+    for (const missing of range(0, rows)) {
+      for (const extra of range(0, rows - missing)) {
+        if (missing + extra > 0) feedback(spoken.database.wrong, spoken.database.wrongBody(missing, extra));
+      }
+    }
   }
 
   for (const level of binaryLevels) {
@@ -136,6 +174,12 @@ export function listenTexts(): SpeechText[] {
       pt.push(spoken.binary.target(t.value));
       feedback(spoken.binary.right, t.explanation);
       feedback(spoken.hint, t.hint);
+    }
+    // Cada jeito de deixar as lâmpadas acesas (até 8 lâmpadas: 256 jeitos).
+    const bits = level.bits;
+    for (const mask of range(0, 2 ** bits - 1)) {
+      const on = Array.from({ length: bits }, (_, i) => ((mask >> (bits - 1 - i)) & 1) === 1);
+      for (const t of level.targets) feedback(spoken.binary.wrong, spoken.binary.wrongBody(sumText(on), t.value));
     }
   }
 
@@ -149,18 +193,32 @@ export function listenTexts(): SpeechText[] {
     feedback(spoken.trace.wrong, spoken.trace.wrongBody);
   }
 
-  // Jogos de lógica: abertura de cada fase, o que cada desafio pede e os retornos fixos.
-  const intro = (levels: readonly { title: string; story: string }[], tip: string) => {
-    for (const level of levels) pt.push(spoken.gameIntro(level.title, level.story, tip));
+  // Jogos de lógica: abertura de cada fase, o que cada desafio pede e os retornos. Os retornos
+  // que mudam na partida (contagens, combinações, caminhos) entram em todas as variações
+  // possíveis, ou nas mais comuns: cada frase tem o seu áudio.
+  const intro = (levels: readonly { title: string; story: string; success: string }[], tip: string) => {
+    for (const level of levels) pt.push(spoken.gameIntro(level.title, level.story, tip), level.success);
   };
   intro(gatesLevels, spoken.gates.tip);
   for (const p of gatesLevels.flatMap((l) => l.puzzles)) {
     pt.push(spoken.gates.goal(p));
     feedback(spoken.hint, p.hint);
+    for (const values of combinations(p.inputs)) {
+      const text = valuesText(p.inputs, values);
+      feedback(spoken.gates.right, spoken.gates.solved(text, p.explanation));
+      feedback(spoken.gates.wrong, spoken.gates.wrongBody(text, evaluate(p.expr, values)));
+    }
   }
   intro(guessLevels, spoken.guess.tip);
-  for (const r of guessLevels.flatMap((l) => l.rounds)) pt.push(spoken.guess.ask(r));
+  for (const r of guessLevels.flatMap((l) => l.rounds)) {
+    pt.push(spoken.guess.ask(r));
+    for (const tries of range(1, r.maxTries + EXTRA_COUNTS)) feedback(spoken.guess.right, spoken.guess.solved(r, tries));
+  }
   intro(sortLevels, spoken.sort.tip);
+  for (const r of sortLevels.flatMap((l) => l.rounds)) {
+    const best = inversions(r.values);
+    for (const swaps of range(best, best + EXTRA_COUNTS)) feedback(spoken.sort.right, spoken.sort.solved(swaps, best, r.explanation));
+  }
   intro(patternLevels, spoken.pattern.tip);
   for (const q of patternLevels.flatMap((l) => l.questions)) {
     pt.push(spoken.pattern.question(q));
@@ -169,17 +227,42 @@ export function listenTexts(): SpeechText[] {
     feedback(spoken.hint, q.hint);
   }
   intro(robotLevels, spoken.robot.tip);
-  for (const m of robotLevels.flatMap((l) => l.maps)) feedback(spoken.hint, m.hint);
+  for (const m of robotLevels.flatMap((l) => l.maps)) {
+    feedback(spoken.hint, m.hint);
+    for (const n of range(1, m.maxBlocks)) feedback(spoken.robot.right, spoken.robot.solved(n, m.explanation));
+  }
   feedback(spoken.robot.crash, spoken.robot.crashBody);
   feedback(spoken.robot.short, spoken.robot.shortBody);
   intro(hanoiLevels, spoken.hanoi.tip);
+  pt.push(spoken.hanoi.illegal);
+  for (const level of hanoiLevels) {
+    const best = minMoves(level.discs);
+    for (const moves of range(best, best + EXTRA_COUNTS)) feedback(spoken.hanoi.right, spoken.hanoi.solved(moves, best));
+  }
   intro(graphLevels, spoken.graph.tip);
-  for (const m of graphLevels.flatMap((l) => l.maps)) feedback(spoken.hint, m.hint);
+  for (const m of graphLevels.flatMap((l) => l.maps)) {
+    feedback(spoken.hint, m.hint);
+    const best = cheapest(m);
+    const label = (id: string) => m.nodes.find((n) => n.id === id)?.label ?? id;
+    for (const path of paths(m)) {
+      const cost = pathCost(m, path);
+      if (cost === best) feedback(spoken.graph.right, spoken.graph.solved(path.map(label), cost, m.explanation));
+      else feedback(spoken.graph.wrong, spoken.graph.wrongBody(cost));
+    }
+  }
   intro(cipherLevels, spoken.cipher.tip);
-  for (const m of cipherLevels.flatMap((l) => l.messages)) feedback(spoken.hint, m.hint);
+  for (const m of cipherLevels.flatMap((l) => l.messages)) {
+    feedback(spoken.hint, m.hint);
+    feedback(spoken.cipher.right, spoken.cipher.solved(m.shift, keyExample(m.shift), m.explanation));
+  }
   feedback(spoken.cipher.wrong, spoken.cipher.wrongBody);
   intro(rgbLevels, spoken.rgb.tip);
-  for (const t of rgbLevels.flatMap((l) => l.targets)) pt.push(spoken.rgb.target(t, hex(t.rgb)));
+  for (const t of rgbLevels.flatMap((l) => l.targets)) {
+    pt.push(spoken.rgb.target(t, hex(t.rgb)));
+    feedback(spoken.rgb.right, spoken.rgb.solved(t.name, hex(t.rgb), t.explanation));
+    feedback(spoken.hint, `Pedido: ${rgbText(t.rgb)}.`);
+  }
+  for (const channels of channelGroups()) feedback(spoken.rgb.wrong, spoken.rgb.wrongBody(channels));
   intro(detectiveLevels, spoken.detective.tip);
   for (const k of detectiveLevels.flatMap((l) => l.cases)) {
     pt.push(spoken.detective.question(k));

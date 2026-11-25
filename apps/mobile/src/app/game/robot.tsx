@@ -97,7 +97,7 @@ function Round({ run }: { run: GameRun<RobotLevel> }) {
     <SolvedPanel
       run={run}
       title={spoken.robot.right}
-      body={`Programa com ${program.length} ${program.length === 1 ? 'comando' : 'comandos'}. ${map.explanation}`}
+      body={spoken.robot.solved(program.length, map.explanation)}
     />
   ) : finished ? (
     <MissPanel

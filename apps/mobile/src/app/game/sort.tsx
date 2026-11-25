@@ -55,7 +55,7 @@ function Round({ run }: { run: GameRun<SortLevel> }) {
     <SolvedPanel
       run={run}
       title={spoken.sort.right}
-      body={`${swaps === best ? `Em ${swaps} trocas, o mínimo possível.` : `Em ${swaps} trocas; dava em ${best}.`} ${round.explanation}`}
+      body={spoken.sort.solved(swaps, best, round.explanation)}
     />
   ) : (
     <Button label="Recomeçar a fila" variant="outline" leadingIcon={RotateCcw} onPress={restart} disabled={swaps === 0} testID="sort-reset" />

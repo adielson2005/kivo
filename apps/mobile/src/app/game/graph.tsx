@@ -75,7 +75,7 @@ function Round({ run }: { run: GameRun<GraphLevel> }) {
 
   const label = (id: string) => map.nodes.find((n) => n.id === id)?.label ?? id;
   const footer = solved ? (
-    <SolvedPanel run={run} title={spoken.graph.right} body={`${path.map(label).join(' → ')}: custo ${cost}. ${map.explanation}`} />
+    <SolvedPanel run={run} title={spoken.graph.right} body={spoken.graph.solved(path.map(label), cost, map.explanation)} />
   ) : result === 'wrong' ? (
     <MissPanel
       tries={tries}

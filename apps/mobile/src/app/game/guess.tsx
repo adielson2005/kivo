@@ -76,7 +76,7 @@ function Round({ run }: { run: GameRun<GuessLevel> }) {
     <SolvedPanel
       run={run}
       title={spoken.guess.right}
-      body={`O número era ${round.secret}. Você chutou ${guesses.length} ${guesses.length === 1 ? 'vez' : 'vezes'} (dá para achar em até ${round.maxTries}). ${round.explanation}`}
+      body={spoken.guess.solved(round, guesses.length)}
     />
   ) : (
     <View style={styles.pad} accessibilityLabel="Teclado numérico">

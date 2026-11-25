@@ -56,7 +56,7 @@ function Round({ run }: { run: GameRun<CipherLevel> }) {
   };
 
   const footer = solved ? (
-    <SolvedPanel run={run} title={spoken.cipher.right} body={`A chave era ${message.shift} (${keyExample(message.shift)}). ${message.explanation}`} />
+    <SolvedPanel run={run} title={spoken.cipher.right} body={spoken.cipher.solved(message.shift, keyExample(message.shift), message.explanation)} />
   ) : result === 'wrong' ? (
     <MissPanel tries={tries} title={spoken.cipher.wrong} body={spoken.cipher.wrongBody} hint={message.hint} onRetry={() => setResult(null)} />
   ) : (

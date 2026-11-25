@@ -37,10 +37,11 @@ Gerar voz pede CPU e ~310 MB de memória só para o modelo — o plano gratuito 
 
 Quem gera é a ação **Voz da Dora** do GitHub (`.github/workflows/voz-dora.yml`):
 
-1. monta, a partir do próprio app, a lista de tudo o que o botão "Ouvir" lê (aulas, provas, dicionário com as traduções, jogos, diagnóstico, Termos e Política), nos mesmos trechos que o app pede ao servidor (`apps/mobile/src/content/speechTexts.ts`);
-2. gera com o modelo Kokoro só o que ainda não está no banco e guarda (`python -m kivo_api.speech_warm`).
+1. monta, a partir do próprio app, a lista de tudo o que o botão "Ouvir" lê (aulas, provas, dicionário com as traduções, jogos, diagnóstico, Termos e Política), nos mesmos trechos que o app pede ao servidor: uma frase por trecho, incluindo as variações dos retornos dos jogos (contagens, combinações, caminhos) — `apps/mobile/src/content/speechTexts.ts`;
+2. gera com o modelo Kokoro só o que ainda não está no banco e guarda (`python -m kivo_api.speech_warm`), em 4 máquinas ao mesmo tempo;
+3. no fim, se tudo deu certo, apaga do banco os áudios que saíram da lista (`speech_warm <lista> --limpar`): de uma voz antiga ou de um texto que mudou.
 
-A primeira vez leva perto de 1 hora (~1.100 trechos, ~35 MB de áudio). Depois, roda sozinha a cada mudança de conteúdo do app na `main` e gera só os textos novos. Se parar no meio, a próxima continua dali.
+Uma voz nova (outra velocidade, outro modelo: fazem parte da chave de cada áudio) gera tudo de novo: perto de 1 hora (~3.200 trechos, ~100 MB de áudio). Enquanto isso, o trecho que ainda não tem áudio sai na voz do aparelho. Depois, a ação roda sozinha a cada mudança de conteúdo do app na `main` e gera só os textos novos. Se parar no meio, a próxima continua dali.
 
 Um trecho sem áudio (por exemplo, um texto editado no painel depois da última geração) sai na voz do aparelho, sem quebrar nada, e a Dora continua nos próximos. Rode a ação de novo para cobrir o que mudou.
 
