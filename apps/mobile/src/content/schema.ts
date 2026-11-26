@@ -1079,14 +1079,14 @@ function bstDepth(values: readonly number[]): number {
     let depth = 1;
     if (nodes.length) {
       let at = 0;
-      for (;;) {
+      for (let node = nodes[at]; node; node = nodes[at]) {
         depth += 1;
-        const side = v < nodes[at].v ? 'l' : 'r';
-        if (nodes[at][side] < 0) {
-          nodes[at][side] = nodes.length;
+        const side = v < node.v ? 'l' : 'r';
+        if (node[side] < 0) {
+          node[side] = nodes.length;
           break;
         }
-        at = nodes[at][side];
+        at = node[side];
       }
     }
     nodes.push({ v, l: -1, r: -1 });
