@@ -31,5 +31,8 @@ export const concepts: Record<string, Concept> = {
   criptografia: { id: 'criptografia', name: 'Criptografia', gameHref: '/game/cipher' },
   logs: { id: 'logs', name: 'Ler logs de sistemas', gameHref: '/game/detective' },
   cores: { id: 'cores', name: 'Cores no computador (RGB)', gameHref: '/game/rgb' },
+  redes: { id: 'redes', name: 'Redes: IP, DNS e roteador', gameHref: '/game/network' },
+  interfaces: { id: 'interfaces', name: 'Montar telas (HTML e componentes)', gameHref: '/game/ui-builder' },
+  'ia-critica': { id: 'ia-critica', name: 'Usar IA com olho crítico', gameHref: '/game/ai-review' },
   lista: { id: 'lista', name: 'Listas', lessonId: 'listas', gameHref: '/game/complete-code' },
 };

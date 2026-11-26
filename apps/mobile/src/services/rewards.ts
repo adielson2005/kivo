@@ -16,6 +16,7 @@ import { gameLevelXp, levelInfo, XP_RULES } from '@/domain/levels';
 import { missionProgress, missions, periodStart } from '@/domain/missions';
 import { dayKey } from '@/domain/streak';
 import { uuid } from '@/lib/id';
+import { playLevelPassed } from '@/lib/sounds';
 import { isoLocal } from '@/lib/time';
 import { useLibrary } from '@/store/library';
 import { snapshot, useProgress } from '@/store/progress';
@@ -154,6 +155,8 @@ export const rewards = {
     const levels = Object.keys(useProgress.getState().gameLevels[gameId] ?? {});
     for (const node of nodesCompletedByGame(gameId, levels)) completeNode(node.id, now);
     settle(before, now);
+    // Fase passada: o barulhinho (nunca ao restaurar o histórico do servidor).
+    if (!replaying) playLevelPassed();
     return gained;
   },
 

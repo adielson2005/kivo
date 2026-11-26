@@ -27,6 +27,9 @@ import { graphLevels } from './graphLevels';
 import { cipherLevels } from './cipherLevels';
 import { rgbLevels } from './rgbLevels';
 import { detectiveLevels } from './detectiveLevels';
+import { networkLevels } from './networkLevels';
+import { uiBuilderLevels } from './uiBuilderLevels';
+import { aiReviewLevels } from './aiReviewLevels';
 
 export type CatalogKind = 'lesson' | 'assessment' | 'game_level' | 'term' | 'profession' | 'quick_challenge';
 export type CatalogItem = { kind: CatalogKind; ref: string; title: string; data: unknown };
@@ -58,6 +61,9 @@ export function buildCatalog(): CatalogItem[] {
     ...levels('cipher', cipherLevels),
     ...levels('rgb', rgbLevels),
     ...levels('detective', detectiveLevels),
+    ...levels('network', networkLevels),
+    ...levels('ui-builder', uiBuilderLevels),
+    ...levels('ai-review', aiReviewLevels),
     ...terms.map((t) => item('term', t.id, t.name, t)),
     ...professions.map((p) => item('profession', p.id, p.name, p)),
     ...quickChallenges.map((q) => item('quick_challenge', q.id, q.question.slice(0, 200), q)),

@@ -31,7 +31,10 @@ export default function SubjectScreen() {
     );
   }
 
-  const [lesson] = videosOf(subject.id, 'aula');
+  const lessons = videosOf(subject.id, 'aula');
+  // Em destaque: a primeira aula ainda não assistida (todas vistas: a primeira, para rever).
+  const lesson = lessons.find((v) => !watched[v.id]) ?? lessons[0];
+  const started = lessons.some((v) => watched[v.id]);
   const curiosities = videosOf(subject.id, 'curiosidade');
   const open = (videoId: string) => router.push({ pathname: '/video/[id]', params: { id: videoId } });
 
@@ -50,7 +53,7 @@ export default function SubjectScreen() {
       </View>
 
       {lesson ? (
-        <Section title="Videoaula">
+        <Section title={started ? 'Próxima aula' : 'Comece por aqui'}>
           <Pressable
             testID={`subject-video-${lesson.id}`}
             accessibilityRole="button"
@@ -76,6 +79,31 @@ export default function SubjectScreen() {
               </View>
             </View>
           </Pressable>
+        </Section>
+      ) : null}
+
+      {lessons.length > 1 ? (
+        <Section title="Aulas">
+          <ListGroup>
+            {lessons.map((v, i) => {
+              const seen = !!watched[v.id];
+              return (
+                <ListRow
+                  key={v.id}
+                  testID={`subject-lesson-${v.id}`}
+                  title={v.title}
+                  subtitle={`Aula ${i + 1} · ${videoMinutes(v)} min`}
+                  leading={
+                    <IconTile bg={seen ? c.successSoft : c.surfaceMuted}>
+                      {seen ? <Check size={18} color={c.success} strokeWidth={3} /> : <Play size={16} color={c.text} />}
+                    </IconTile>
+                  }
+                  meta={seen ? <Tag label="Assistida" bg={c.successSoft} fg={c.success} style={styles.tag} /> : null}
+                  onPress={() => open(v.id)}
+                />
+              );
+            })}
+          </ListGroup>
         </Section>
       ) : null}
 

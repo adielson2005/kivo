@@ -43,7 +43,9 @@ describe('tela Jogos', () => {
     await wrap(<GamesScreen />);
     for (const g of available) expect(screen.getByTestId(`game-tile-${g.id}`)).toBeTruthy();
     expect(screen.getByTestId('games-progress')).toHaveTextContent(/^0 de \d+ fases$/);
-    expect(screen.getAllByText('Em breve').length).toBeGreaterThan(1);
+    // Todos os jogos do catálogo já são jogáveis: não sobra "Em breve".
+    expect(games.every((g) => g.status === 'available')).toBe(true);
+    expect(screen.queryAllByText('Em breve')).toHaveLength(0);
   });
 
   it('o filtro deixa só os jogos daquele tipo', async () => {

@@ -45,10 +45,13 @@ beforeEach(() => {
 });
 
 describe('videoaulas: conteúdo', () => {
-  it('cada tecnologia é uma matéria com uma aula e curiosidades', () => {
+  it('cada tecnologia é uma matéria com aulas em sequência e curiosidades', () => {
     expect(subjects.map((s) => s.id)).toEqual(courses.map((c) => c.id));
     for (const s of subjects) {
-      expect(videosOf(s.id, 'aula')).toHaveLength(1);
+      const aulas = videosOf(s.id, 'aula');
+      expect(aulas.length).toBeGreaterThanOrEqual(3);
+      // A introdução abre a matéria.
+      expect(aulas[0].id).toBe(`${s.id}-aula`);
       expect(videosOf(s.id, 'curiosidade').length).toBeGreaterThanOrEqual(2);
     }
     expect(new Set(videoLessons.map((v) => v.id)).size).toBe(videoLessons.length);
@@ -69,10 +72,21 @@ describe('videoaulas: telas', () => {
   it('a matéria mostra a videoaula e as curiosidades', async () => {
     mockParams = { id: 'python' };
     await wrap(<SubjectScreen />);
-    expect(screen.getByText('O que é Python')).toBeTruthy();
+    // A introdução aparece em destaque e na lista de aulas.
+    expect(screen.getAllByText('O que é Python')).toHaveLength(2);
+    expect(screen.getByText('Comece por aqui')).toBeTruthy();
     expect(screen.getByText('O nome não vem da cobra')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('subject-video-python-aula'));
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/video/[id]', params: { id: 'python-aula' } });
+    expect(screen.getByTestId('subject-lesson-python-funcoes')).toBeTruthy();
+  });
+
+  it('a aula em destaque é a próxima ainda não assistida', async () => {
+    useVideos.getState().markWatched('python-aula');
+    mockParams = { id: 'python' };
+    await wrap(<SubjectScreen />);
+    expect(screen.getByText('Próxima aula')).toBeTruthy();
+    expect(screen.getByTestId('subject-video-python-listas')).toBeTruthy();
   });
 
   it('o mascote fala cena por cena, com legenda, e marca a aula como assistida', async () => {
@@ -98,6 +112,25 @@ describe('videoaulas: telas', () => {
     expect(screen.getByText('Aula concluída!')).toBeTruthy();
     expect(useVideos.getState().watched[video.id]).toBeTruthy();
     expect(screen.queryByTestId('mascot-mouth-X')).toBeNull();
+    view.unmount();
+    jest.useRealTimers();
+  });
+
+  it('no fim de uma aula, o botão leva à aula seguinte da matéria', async () => {
+    jest.useFakeTimers();
+    const video = videoById('sql-ordenar')!;
+    mockParams = { id: video.id };
+    const view = await wrap(<VideoLessonScreen />);
+    await fireEvent.press(screen.getByTestId('video-play'));
+    for (let i = 1; i < video.scenes.length; i++) {
+      await act(async () => {
+        mockEnds[i - 1]();
+        jest.advanceTimersByTime(500);
+      });
+    }
+    await act(async () => mockEnds[video.scenes.length - 1]());
+    await fireEvent.press(screen.getByTestId('video-next-lesson'));
+    expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/video/[id]', params: { id: 'sql-contar' } });
     view.unmount();
     jest.useRealTimers();
   });

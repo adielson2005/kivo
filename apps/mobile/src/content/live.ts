@@ -31,6 +31,9 @@ import type { GraphLevel } from '@/domain/games/graph';
 import type { CipherLevel } from '@/domain/games/cipher';
 import type { RgbLevel } from '@/domain/games/rgb';
 import type { DetectiveLevel } from '@/domain/games/detective';
+import type { NetworkLevel } from '@/domain/games/network';
+import type { UiLevel } from '@/domain/games/uiBuilder';
+import type { AiReviewLevel } from '@/domain/games/aiReview';
 
 import { algorithmLevels } from './algorithmLevels';
 import { binaryLevels } from './binaryLevels';
@@ -55,6 +58,9 @@ import { graphLevels } from './graphLevels';
 import { cipherLevels } from './cipherLevels';
 import { rgbLevels } from './rgbLevels';
 import { detectiveLevels } from './detectiveLevels';
+import { networkLevels } from './networkLevels';
+import { uiBuilderLevels } from './uiBuilderLevels';
+import { aiReviewLevels } from './aiReviewLevels';
 import {
   CONTENT_KINDS,
   type ContentKind,
@@ -83,6 +89,9 @@ export type Levels = {
   cipher: CipherLevel[];
   rgb: RgbLevel[];
   detective: DetectiveLevel[];
+  network: NetworkLevel[];
+  'ui-builder': UiLevel[];
+  'ai-review': AiReviewLevel[];
 };
 
 export type Content = {
@@ -120,6 +129,9 @@ export const bundled: Content = {
     cipher: cipherLevels,
     rgb: rgbLevels,
     detective: detectiveLevels,
+    network: networkLevels,
+    'ui-builder': uiBuilderLevels,
+    'ai-review': aiReviewLevels,
   },
 };
 
@@ -223,6 +235,9 @@ export function mergeCatalog(base: Content, server: ServerCatalog): Content {
       cipher: levels('cipher') as CipherLevel[],
       rgb: levels('rgb') as RgbLevel[],
       detective: levels('detective') as DetectiveLevel[],
+      network: levels('network') as NetworkLevel[],
+      'ui-builder': levels('ui-builder') as UiLevel[],
+      'ai-review': levels('ai-review') as AiReviewLevel[],
     },
   };
 }

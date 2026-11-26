@@ -266,6 +266,47 @@ function levelTemplate(game: string, id: string): Record<string, unknown> {
       };
     case 'detective':
       return { ...head, ...about, cases: [{ id: 'c1', ask: '', log: ['', ''], line: 0, hint: '', explanation: '' }], success: '' };
+    case 'network':
+      return {
+        ...head,
+        ...about,
+        targets: [
+          { id: 'd1', name: '', kind: 'laptop', ip: '192.168.0.10' },
+          { id: 'd2', name: '', kind: 'internet' },
+        ],
+        routes: [{ prefix: '*', to: 'd2' }],
+        dns: [],
+        packets: [{ id: 'p1', what: '', to: '192.168.0.10', hint: '', explanation: '' }],
+        success: '',
+      };
+    case 'ui-builder':
+      return {
+        ...head,
+        ...about,
+        screens: [{ id: 't1', brief: '', target: ['title', 'text', 'button'], extra: [], sketch: true, hint: '', explanation: '' }],
+        success: '',
+      };
+    case 'ai-review':
+      return {
+        ...head,
+        ...about,
+        cases: [
+          {
+            id: 'c1',
+            prompt: '',
+            reply: '',
+            ask: '',
+            options: [
+              { id: 'a', text: '' },
+              { id: 'b', text: '' },
+            ],
+            correct: 'a',
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
     default:
       // Ainda sem o jogo no id: o resto do modelo aparece quando o id for "jogo:fase".
       return head;

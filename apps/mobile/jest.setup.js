@@ -39,6 +39,7 @@ jest.mock('expo-audio', () => {
         player.playing = false;
       }),
       remove: jest.fn(),
+      seekTo: jest.fn(() => Promise.resolve()),
       setPlaybackRate: jest.fn((rate) => {
         player.rate = rate;
       }),

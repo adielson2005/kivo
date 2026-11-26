@@ -38,6 +38,9 @@ PLAYABLE_GAMES = (
     "cipher",
     "rgb",
     "detective",
+    "network",
+    "ui-builder",
+    "ai-review",
 )
 
 LEVELS = ("Básico", "Intermediário", "Avançado")
@@ -89,6 +92,9 @@ NEXT_PATHS = (
     "/game/cipher",
     "/game/rgb",
     "/game/detective",
+    "/game/network",
+    "/game/ui-builder",
+    "/game/ai-review",
     "/dictionary",
 )
 NEXT_ROUTES = ("/lesson/[id]", "/dictionary/[id]", "/roadmap/[id]", "/career/[id]")
@@ -959,6 +965,134 @@ def check_detective(c: Check, data: Obj) -> None:
     check_items(c, data, "cases", each)
 
 
+NET_KINDS = ("laptop", "phone", "printer", "tv", "server", "office", "internet")
+
+
+def is_ip(value: object) -> TypeGuard[str]:
+    """IPv4: quatro números de 0 a 255 separados por ponto."""
+    if not isinstance(value, str):
+        return False
+    parts = value.split(".")
+    return len(parts) == 4 and all(re.fullmatch(r"[0-9]{1,3}", p) and int(p) <= 255 for p in parts)
+
+
+def is_ip_prefix(value: object) -> bool:
+    """Começo de IP ("10.0.1.") ou `*` (qualquer outro)."""
+    if value == "*":
+        return True
+    if not isinstance(value, str) or not value.endswith("."):
+        return False
+    parts = value[:-1].split(".")
+    return len(parts) <= 3 and all(re.fullmatch(r"[0-9]{1,3}", p) and int(p) <= 255 for p in parts)
+
+
+def check_network(c: Check, data: Obj) -> None:
+    check_about(c, data)
+    targets = c.list_(data, "targets", "data", 2)
+    ids = c.ids(targets, "data.targets") if targets is not None else None
+    ips: list[str] = []
+    for i, t in enumerate(targets or []):
+        path = f"data.targets.{i}"
+        c.text(t, "name", path)
+        c.one_of(t, "kind", path, NET_KINDS)
+        # IP é opcional (as saídas do roteador não têm), mas não repete.
+        if "ip" not in t:
+            continue
+        ip = t["ip"]
+        if not is_ip(ip) or ip in ips:
+            c.fail(f"{path}.ip", "IP no formato 192.168.0.10, sem repetir.")
+        else:
+            ips.append(ip)
+    routes = c.list_(data, "routes", "data")
+    for i, r in enumerate(routes or []):
+        if not is_ip_prefix(r.get("prefix")):
+            c.fail(f"data.routes.{i}.prefix", 'Começo de IP terminado em ponto (ex.: "10.0.1.") ou "*".')
+        if ids is None or r.get("to") not in ids:
+            c.fail(f"data.routes.{i}.to", "Precisa ser o id de um dos destinos.")
+    dns = c.list_(data, "dns", "data")
+    names: list[str] = []
+    for i, d in enumerate(dns or []):
+        name = d.get("name")
+        # Nomes em minúsculas, sem repetir.
+        if not is_text(name) or name != name.strip().lower() or name in names:
+            c.fail(f"data.dns.{i}.name", "Nome em minúsculas, sem repetir.")
+        else:
+            names.append(name)
+        if not is_ip(d.get("ip")):
+            c.fail(f"data.dns.{i}.ip", "IP no formato 192.168.0.10.")
+
+    def each(p: Obj, path: str) -> None:
+        c.str_(p, "what", path)
+        c.str_(p, "hint", path)
+        c.str_(p, "explanation", path)
+        to = p.get("to")
+        if not is_text(to):
+            c.fail(f"{path}.to", "Para onde vai o pacote: um IP ou um nome da agenda.")
+            return
+        if targets is None or ids is None or routes is None or dns is None:
+            return
+        # Todo pacote precisa ter para onde ir: um aparelho com o IP, ou uma regra do roteador.
+        key = to.strip().lower()
+        ip = key if is_ip(key) else next((d.get("ip") for d in dns if d.get("name") == key), None)
+        reaches = is_ip(ip) and (
+            any(t.get("ip") == ip for t in targets)
+            or any(
+                (r.get("prefix") == "*" or (isinstance(r.get("prefix"), str) and ip.startswith(r["prefix"])))
+                and r.get("to") in ids
+                for r in routes
+            )
+        )
+        if not reaches:
+            c.fail(f"{path}.to", "O pacote não tem para onde ir: nenhum aparelho, regra ou nome combina.")
+
+    check_items(c, data, "packets", each)
+
+
+UI_BLOCKS = ("header", "nav", "title", "text", "image", "list", "input", "button", "link", "footer")
+MIN_UI_BLOCKS = 2
+MAX_UI_BLOCKS = 8
+MAX_UI_EXTRA = 4
+
+
+def ui_blocks(value: object, low: int, high: int) -> bool:
+    return isinstance(value, list) and low <= len(value) <= high and all(b in UI_BLOCKS for b in value)
+
+
+def check_ui_builder(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(s: Obj, path: str) -> None:
+        c.text(s, "brief", path)
+        if not ui_blocks(s.get("target"), MIN_UI_BLOCKS, MAX_UI_BLOCKS):
+            c.fail(
+                f"{path}.target",
+                f"De {MIN_UI_BLOCKS} a {MAX_UI_BLOCKS} peças, entre: {_options(UI_BLOCKS)}.",
+            )
+        if not ui_blocks(s.get("extra"), 0, MAX_UI_EXTRA):
+            c.fail(f"{path}.extra", f"Até {MAX_UI_EXTRA} peças a mais, entre: {_options(UI_BLOCKS)}.")
+        c.opt_bool(s, "sketch", path)
+        c.str_(s, "hint", path)
+        c.str_(s, "explanation", path)
+
+    check_items(c, data, "screens", each)
+
+
+def check_ai_review(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(k: Obj, path: str) -> None:
+        c.text(k, "prompt", path)
+        c.text(k, "reply", path)
+        if "code" in k:
+            c.strings(k, "code", path, 1)
+        c.text(k, "ask", path)
+        check_options(c, k, path)
+        c.str_(k, "hint", path)
+        c.str_(k, "explanation", path)
+
+    check_items(c, data, "cases", each)
+
+
 GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "algorithm": check_algorithm,
     "bug-hunt": check_bug_hunt,
@@ -978,6 +1112,9 @@ GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "cipher": check_cipher,
     "rgb": check_rgb,
     "detective": check_detective,
+    "network": check_network,
+    "ui-builder": check_ui_builder,
+    "ai-review": check_ai_review,
 }
 
 

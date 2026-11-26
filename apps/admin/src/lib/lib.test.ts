@@ -102,6 +102,9 @@ describe('formulários', () => {
         'cipher',
         'rgb',
         'detective',
+        'network',
+        'ui-builder',
+        'ai-review',
       ].map((game) => ['game_level', `${game}:nova`] as const),
     ];
     for (const [kind, ref] of refs) {

@@ -373,6 +373,7 @@ describe('tudo da conta guardado no banco (preferências, biblioteca, consentime
         theme: 'dark',
         reduce_motion: false,
         haptics: true,
+        sounds: false,
         notifications: false,
         competition: true,
         term_language: 'es',
@@ -383,7 +384,7 @@ describe('tudo da conta guardado no banco (preferências, biblioteca, consentime
       library: { saved_professions: [], favorite_lessons: ['algoritmos'], favorite_terms: ['api'], term_history: ['api'] },
     });
     await auth.signIn({ email: ANA.email, password: ANA.password });
-    expect(usePreferences.getState()).toMatchObject({ theme: 'dark', termLanguage: 'es', readingScale: 1.15, voiceSpeed: 1.15 });
+    expect(usePreferences.getState()).toMatchObject({ theme: 'dark', termLanguage: 'es', readingScale: 1.15, voiceSpeed: 1.15, sounds: false });
     expect(useLibrary.getState()).toMatchObject({ favoriteLessons: ['algoritmos'], favoriteTerms: ['api'], termHistory: ['api'] });
     // Veio da conta: nada para reenviar.
     expect(api.calls.some((c) => c.path === '/api/v1/me/preferences' || c.path === '/api/v1/me/library')).toBe(false);

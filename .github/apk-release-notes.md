@@ -8,9 +8,11 @@
 
 **Novidades desta prévia**
 
-- **Videoaulas com o mascote:** cada tecnologia virou uma matéria (Python, JavaScript, TypeScript, HTML, CSS e SQL), com uma videoaula e curiosidades. O mascote explica mexendo a boca junto com a voz, e o quadro mostra o código de cada cena, com legenda. Fica em Aprender → Matérias.
+- **Videoaulas com o mascote:** cada tecnologia virou uma matéria (Python, JavaScript, TypeScript, HTML, CSS e SQL), com três aulas em sequência e curiosidades: 36 vídeos no total. O mascote explica mexendo a boca junto com a voz, e o quadro mostra o código de cada cena, com legenda. No fim de uma aula, um botão leva à próxima. Fica em Aprender → Matérias.
 - **Voz nova, de um menino adolescente, no app inteiro:** a mesma voz em todo "Ouvir", em todas as telas; lê frase por frase, com pausa nas vírgulas, e nas perguntas de sim ou não a voz sobe no fim. Se uma frase ainda não tiver áudio pronto, só ela sai na voz do celular.
-- **Área de jogos:** 18 jogos de lógica e programação (Robô, Portas Lógicas, Torre de Hanói, Código Secreto, Caminho Mais Curto e outros), numa tela própria aberta por Aprender ou por "Ver todos" no Início.
+- **Área de jogos:** 21 jogos de lógica e programação (Robô, Portas Lógicas, Torre de Hanói, Código Secreto, Caminho Mais Curto e outros), numa tela própria aberta por Aprender ou por "Ver todos" no Início.
+- **Três jogos novos:** Monte sua Rede (IP, DNS e roteador), Construtor de Interfaces (montar telas com as etiquetas do HTML) e Desafio de IA (conferir fatos, contas, código e cuidar dos dados pessoais).
+- **Barulhinho ao passar de fase:** um sininho curto toca a cada fase concluída. Dá para desligar em Perfil → "Sons dos jogos".
 - **Mais conteúdo:** aulas novas, o jogo Banco de Dados e fases novas.
 - **Editar perfil:** foto, nome, nome de usuário e "sobre você" (contas de crianças não têm foto nem nome público).
 - **Visual mais sóbrio e refinado:** barra inferior flutuante, telas mais brancas e limpas, entrada com "Continuar com o Google" primeiro.

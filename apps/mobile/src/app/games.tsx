@@ -36,6 +36,9 @@ const kindOf: Partial<Record<GameId, Exclude<Filter, 'all'>>> = {
   cipher: 'computer',
   detective: 'computer',
   rgb: 'computer',
+  network: 'computer',
+  'ui-builder': 'code',
+  'ai-review': 'computer',
   memory: 'review',
   lightning: 'review',
 };

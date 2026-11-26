@@ -45,6 +45,9 @@ export const gamePaths = {
   cipher: '/game/cipher',
   rgb: '/game/rgb',
   detective: '/game/detective',
+  network: '/game/network',
+  'ui-builder': '/game/ui-builder',
+  'ai-review': '/game/ai-review',
 } as const satisfies Partial<Record<GameId, string>>;
 
 export type GamePath = (typeof gamePaths)[keyof typeof gamePaths];
@@ -233,23 +236,26 @@ export const games: GameInfo[] = [
     pitch: 'Conecte dispositivos, roteador e servidor até a rede funcionar.',
     teaches: ['IP', 'DNS', 'Roteadores'],
     category: 'infra',
-    status: 'in-development',
+    status: 'available',
+    href: gamePaths.network,
   },
   {
     id: 'ui-builder',
     title: 'Construtor de Interfaces',
-    pitch: 'Monte uma tela organizando componentes.',
-    teaches: ['HTML', 'CSS', 'Hierarquia visual'],
+    pitch: 'Monte telas de app e de site, peça por peça, do jeito que o cliente pediu.',
+    teaches: ['HTML', 'Componentes', 'Hierarquia visual'],
     category: 'design',
-    status: 'in-development',
+    status: 'available',
+    href: gamePaths['ui-builder'],
   },
   {
     id: 'ai-review',
     title: 'Desafio de IA',
-    pitch: 'Avalie uma resposta de IA e melhore a instrução.',
-    teaches: ['Prompts', 'Pensamento crítico'],
+    pitch: 'Confira a resposta de uma IA: fatos, contas, código e dados pessoais.',
+    teaches: ['Prompts', 'Pensamento crítico', 'Privacidade'],
     category: 'ai',
-    status: 'in-development',
+    status: 'available',
+    href: gamePaths['ai-review'],
   },
 ];
 

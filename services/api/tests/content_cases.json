@@ -283,6 +283,42 @@
     ]
   },
   {
+    "kind": "game_level",
+    "ref": "network:rotas",
+    "cases": [
+      {"name": "IP fora do formato", "path": ["dns", 0, "ip"], "value": "10.0.2", "error": "data.dns.0.ip"},
+      {"name": "regra para destino que não existe", "path": ["routes", 0, "to"], "value": "garagem", "error": "data.routes.0.to"},
+      {"name": "começo de IP sem ponto no fim", "path": ["routes", 0, "prefix"], "value": "10.0.1", "error": "data.routes.0.prefix"},
+      {"name": "pacote sem destino possível", "path": ["routes"], "value": [{"prefix": "10.0.1.", "to": "escritorio"}], "error": "data.packets.0.to"},
+      {"name": "nome que a agenda não conhece", "path": ["packets", 2, "to"], "value": "caixa.mercado", "error": "data.packets.2.to"},
+      {"name": "destino de tipo desconhecido", "path": ["targets", 0, "kind"], "value": "geladeira", "error": "data.targets.0.kind"},
+      {"name": "nome da agenda em maiúsculas", "path": ["dns", 0, "name"], "value": "Caixa.Loja", "error": "data.dns.0.name"},
+      {"name": "um destino só", "path": ["targets"], "value": [{"id": "internet", "name": "Internet", "kind": "internet"}], "error": "data.targets"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "ui-builder:pecas",
+    "cases": [
+      {"name": "peça desconhecida", "path": ["screens", 0, "target", 0], "value": "carrossel", "error": "data.screens.0.target"},
+      {"name": "tela de uma peça só", "path": ["screens", 0, "target"], "value": ["title"], "error": "data.screens.0.target"},
+      {"name": "peças a mais demais", "path": ["screens", 0, "extra"], "value": ["nav", "nav", "nav", "nav", "nav"], "error": "data.screens.0.extra"},
+      {"name": "sem pedido", "path": ["screens", 0, "brief"], "value": "", "error": "data.screens.0.brief"},
+      {"name": "rascunho tem que ser sim ou não", "path": ["screens", 0, "sketch"], "value": "não", "error": "data.screens.0.sketch"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "ai-review:cuidado",
+    "cases": [
+      {"name": "resposta certa fora das opções", "path": ["cases", 0, "correct"], "value": "z", "error": "data.cases.0.correct"},
+      {"name": "sem resposta da IA", "path": ["cases", 0, "reply"], "value": "", "error": "data.cases.0.reply"},
+      {"name": "código vazio", "path": ["cases", 1, "code"], "value": [], "error": "data.cases.1.code"},
+      {"name": "código é opcional", "path": ["cases", 1, "code"], "remove": true},
+      {"name": "uma opção só", "path": ["cases", 0, "options"], "value": [{"id": "a", "text": "Sim"}], "error": "data.cases.0.options"}
+    ]
+  },
+  {
     "kind": "term",
     "ref": "algoritmo",
     "cases": [

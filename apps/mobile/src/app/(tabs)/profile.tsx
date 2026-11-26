@@ -298,6 +298,13 @@ export default function ProfileScreen() {
                   testID="pref-reduce-motion"
                 />
                 <SwitchRow title="Retorno tátil" subtitle="Vibração leve ao acertar e errar" value={prefs.haptics} onChange={(v) => prefs.set({ haptics: v })} />
+                <SwitchRow
+                  title="Sons dos jogos"
+                  subtitle="Um barulhinho ao passar de fase"
+                  value={prefs.sounds}
+                  onChange={(v) => prefs.set({ sounds: v })}
+                  testID="pref-sounds"
+                />
               </ListGroup>
             </Section>
 

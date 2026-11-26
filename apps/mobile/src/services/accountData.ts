@@ -26,6 +26,8 @@ export type ServerPreferences = {
   theme: ThemePreference;
   reduce_motion: boolean;
   haptics: boolean;
+  /** Servidor de antes desta opção não manda: vale ligado. */
+  sounds?: boolean;
   notifications: boolean;
   competition: boolean;
   term_language: TermLanguage;
@@ -81,6 +83,7 @@ export function preferencesForServer(): ServerPreferences {
     theme: p.theme,
     reduce_motion: p.reduceMotion,
     haptics: p.haptics,
+    sounds: p.sounds,
     notifications: p.notifications,
     competition: p.competition,
     term_language: p.termLanguage,
@@ -143,6 +146,7 @@ function applyFromServer(user: ServerUser, docs: { profile: boolean; preferences
       usePreferences.getState().set({
         reduceMotion: prefs.reduce_motion,
         haptics: prefs.haptics,
+        sounds: prefs.sounds ?? true,
         notifications: prefs.notifications,
         competition: prefs.competition,
         termLanguage: prefs.term_language,

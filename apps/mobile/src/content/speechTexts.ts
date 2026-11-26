@@ -15,6 +15,7 @@ import { combinations, evaluate, valuesText } from '@/domain/games/gates';
 import { cheapest, type GraphMap, pathCost } from '@/domain/games/graph';
 import { minMoves } from '@/domain/games/hanoi';
 import { CHANNELS, hex, rgbText } from '@/domain/games/rgb';
+import { MAX_UI_BLOCKS } from '@/domain/games/uiBuilder';
 import { inversions } from '@/domain/games/sort';
 import { speechFor } from '@/domain/lessonSpeech';
 import { plainText } from '@/domain/richText';
@@ -33,7 +34,10 @@ import { gatesLevels } from './gatesLevels';
 import { graphLevels } from './graphLevels';
 import { guessLevels } from './guessLevels';
 import { hanoiLevels } from './hanoiLevels';
+import { aiReviewLevels } from './aiReviewLevels';
+import { networkLevels } from './networkLevels';
 import { patternLevels } from './patternLevels';
+import { uiBuilderLevels } from './uiBuilderLevels';
 import { rgbLevels } from './rgbLevels';
 import { robotLevels } from './robotLevels';
 import { sortLevels } from './sortLevels';
@@ -271,6 +275,28 @@ export function listenTexts(): SpeechText[] {
     feedback(spoken.hint, k.hint);
   }
   feedback(spoken.detective.wrong, spoken.detective.wrongBody);
+  intro(networkLevels, spoken.network.tip);
+  for (const p of networkLevels.flatMap((l) => l.packets)) {
+    pt.push(spoken.network.question(p));
+    feedback(spoken.network.right, p.explanation);
+    feedback(spoken.hint, p.hint);
+  }
+  feedback(spoken.network.wrong, spoken.network.wrongBody);
+  intro(uiBuilderLevels, spoken.uiBuilder.tip);
+  for (const s of uiBuilderLevels.flatMap((l) => l.screens)) {
+    pt.push(s.brief);
+    feedback(spoken.uiBuilder.right, s.explanation);
+    feedback(spoken.hint, s.hint);
+  }
+  feedback(spoken.uiBuilder.wrong, spoken.uiBuilder.wrongStart);
+  for (let n = 1; n < MAX_UI_BLOCKS; n++) feedback(spoken.uiBuilder.wrong, spoken.uiBuilder.wrongBody(n));
+  intro(aiReviewLevels, spoken.aiReview.tip);
+  for (const k of aiReviewLevels.flatMap((l) => l.cases)) {
+    pt.push(spoken.aiReview.question(k));
+    feedback(spoken.aiReview.right, k.explanation);
+    feedback(spoken.hint, k.hint);
+  }
+  feedback(spoken.aiReview.wrong, spoken.aiReview.wrongBody);
 
   for (const q of diagnosisQuestions) pt.push(spoken.diagnosis(q));
 

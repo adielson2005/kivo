@@ -107,6 +107,9 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="game/cipher" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/rgb" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/detective" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/network" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/ui-builder" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/ai-review" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="games" />
           <Stack.Screen name="subject/[id]" />
           <Stack.Screen name="video/[id]" />

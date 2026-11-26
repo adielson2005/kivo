@@ -198,6 +198,31 @@ export const spoken = {
     question: (q: { ask: string; log: readonly string[] }) => `${q.ask} ${q.log.map((l, i) => `Linha ${i + 1}: ${l}`).join('. ')}.`,
   },
 
+  network: {
+    tip: 'Você é o roteador. Leia para onde vai o pacote e toque no destino certo. Se vier um nome, procure o número dele na agenda de nomes.',
+    right: 'Pacote entregue!',
+    wrong: 'Endereço errado',
+    wrongBody: 'Esse destino não tem o endereço do pacote. Compare os números de novo, com calma.',
+    question: (p: { what: string; to: string }) => `Pacote: ${p.what}. Para: ${p.to}. Para onde o roteador manda?`,
+  },
+
+  uiBuilder: {
+    tip: 'Toque nas peças da caixa para montar a tela, de cima para baixo. Tocou na peça errada? Toque nela na tela para tirar. Depois confira.',
+    right: 'Tela montada!',
+    wrong: 'A tela ficou diferente',
+    wrongBody: (position: number) => `Até a peça ${position} está tudo certo. Dali para baixo, a tela não bate com o pedido.`,
+    wrongStart: 'Já a primeira peça não bate com o pedido. Comece de novo pelo topo.',
+  },
+
+  aiReview: {
+    tip: 'Leia o pedido e a resposta da IA com olho de revisor. Depois escolha a opção certa. A IA ajuda, mas quem confere é você.',
+    right: 'Olho de revisor!',
+    wrong: 'Não é isso',
+    wrongBody: 'Leia de novo o pedido e a resposta, devagar, e compare os dois.',
+    question: (k: { prompt: string; reply: string; code?: readonly string[]; ask: string; options: readonly Option[] }) =>
+      `Pedido: ${k.prompt} Resposta da IA: ${k.reply}${k.code?.length ? ' E veio um trecho de código.' : ''} ${k.ask} ${numbered(k.options)}`,
+  },
+
   memory: {
     tip: 'Toque numa palavra e depois no significado dela. Nada fica escondido e não tem tempo. Se errar, eu te dou uma dica.',
     right: 'Todas ligadas!',

@@ -2,8 +2,8 @@
  * Videoaulas: o mascote explica, falando com a voz do app e mexendo a boca junto com ela,
  * enquanto o quadro ao lado mostra o código, a lista ou o número da cena.
  *
- * Cada tecnologia é uma matéria (as mesmas de `courses`), com uma aula de introdução e
- * aulas de curiosidades. A fala (`say`) é o que a voz lê; o quadro (`board`) é o que aparece.
+ * Cada tecnologia é uma matéria (as mesmas de `courses`), com as aulas em sequência (a
+ * primeira é a introdução; as seguintes estão em videoLessonsMore.ts) e as curiosidades. A fala (`say`) é o que a voz lê; o quadro (`board`) é o que aparece.
  * As falas entram na lista de áudios gerados de antemão (content/speechTexts.ts).
  *
  * Escreva a fala como se conversasse com alguém da sua idade: frases curtas, uma ideia por
@@ -13,6 +13,7 @@ import type { MascotFace, MascotPose } from '@/components/mascot/mascotSvg';
 import type { CodeLang } from '@/domain/highlight';
 
 import { type Course, courses } from './courses';
+import { moreVideoLessons } from './videoLessonsMore';
 
 export type Board =
   | { kind: 'title'; title: string; subtitle?: string }
@@ -38,7 +39,7 @@ export type Subject = Course;
 /** As matérias: uma por tecnologia, na ordem dos cursos. */
 export const subjects: Subject[] = courses;
 
-export const videoLessons: VideoLesson[] = [
+const firstVideoLessons: VideoLesson[] = [
   // ── Python ──────────────────────────────────────────────────────────────
   {
     id: 'python-aula',
@@ -592,6 +593,9 @@ export const videoLessons: VideoLesson[] = [
     ],
   },
 ];
+
+/** Todas as videoaulas, matéria por matéria: a introdução vem antes das aulas seguintes. */
+export const videoLessons: VideoLesson[] = [...firstVideoLessons, ...moreVideoLessons];
 
 export const videoById = (id: string) => videoLessons.find((v) => v.id === id);
 export const subjectById = (id: string) => subjects.find((s) => s.id === id);

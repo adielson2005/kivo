@@ -15,6 +15,8 @@ type PreferencesState = {
   /** Reduz animações além da preferência do sistema. */
   reduceMotion: boolean;
   haptics: boolean;
+  /** Barulhinho ao passar de fase nos jogos. */
+  sounds: boolean;
   notifications: boolean;
   /** Ranking e elementos de competição (opcional, desligado para crianças). */
   competition: boolean;
@@ -35,6 +37,7 @@ export const usePreferences = create<PreferencesState>()(
       theme: 'system',
       reduceMotion: false,
       haptics: true,
+      sounds: true,
       notifications: false,
       competition: true,
       termLanguage: 'en',

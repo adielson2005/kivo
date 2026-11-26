@@ -84,6 +84,8 @@ class Preferences(BaseModel):
     theme: Literal["system", "light", "dark"] = "system"
     reduce_motion: bool = False
     haptics: bool = True
+    #: Barulhinho ao passar de fase nos jogos.
+    sounds: bool = True
     notifications: bool = False
     #: Ranking e competição (desligado para crianças).
     competition: bool = True

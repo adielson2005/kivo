@@ -7544,6 +7544,802 @@
     }
   },
   {
+    "kind": "game_level",
+    "ref": "network:enderecos",
+    "title": "Cada um no seu endereço",
+    "data": {
+      "id": "enderecos",
+      "title": "Cada um no seu endereço",
+      "xp": 20,
+      "concept": "Endereço IP",
+      "conceptId": "redes",
+      "story": "Na rede de casa, cada aparelho tem um endereço, o IP, como o número de uma casa na rua. Você é o roteador: leia o endereço do pacote e entregue no aparelho certo.",
+      "success": "O IP é como o número da casa: sem ele, a mensagem não sabe para onde ir. Dois aparelhos da mesma rede nunca têm o mesmo IP.",
+      "targets": [
+        {
+          "id": "notebook",
+          "name": "Notebook da Ana",
+          "kind": "laptop",
+          "ip": "192.168.0.10"
+        },
+        {
+          "id": "celular",
+          "name": "Celular do Léo",
+          "kind": "phone",
+          "ip": "192.168.0.11"
+        },
+        {
+          "id": "impressora",
+          "name": "Impressora",
+          "kind": "printer",
+          "ip": "192.168.0.20"
+        },
+        {
+          "id": "tv",
+          "name": "TV da sala",
+          "kind": "tv",
+          "ip": "192.168.0.30"
+        }
+      ],
+      "routes": [],
+      "dns": [],
+      "packets": [
+        {
+          "id": "imprimir",
+          "what": "Trabalho da escola para imprimir",
+          "to": "192.168.0.20",
+          "hint": "Procure o aparelho que tem exatamente o endereço 192.168.0.20.",
+          "explanation": "O endereço 192.168.0.20 é o da impressora. O roteador olha o número e entrega lá."
+        },
+        {
+          "id": "foto",
+          "what": "Foto mandada do notebook",
+          "to": "192.168.0.11",
+          "hint": "Compare o último número: termina em 11.",
+          "explanation": "O 192.168.0.11 é o celular do Léo. Repare que os endereços da casa só mudam no último número."
+        },
+        {
+          "id": "filme",
+          "what": "Filme para assistir na sala",
+          "to": "192.168.0.30",
+          "hint": "O final do endereço é 30.",
+          "explanation": "O 192.168.0.30 é a TV da sala. Endereço certo, filme na tela certa."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "network:roteador",
+    "title": "Dentro ou fora de casa?",
+    "data": {
+      "id": "roteador",
+      "title": "Dentro ou fora de casa?",
+      "xp": 25,
+      "concept": "Roteador",
+      "conceptId": "redes",
+      "story": "O roteador é a porta da casa para a internet. Se o endereço é de um aparelho da casa, ele entrega aqui dentro. Se não é de ninguém daqui, ele manda para fora, para a internet.",
+      "success": "É isso que o roteador faz o dia todo: decide se o pacote fica em casa ou sai para a internet, olhando só o endereço.",
+      "targets": [
+        {
+          "id": "notebook",
+          "name": "Notebook",
+          "kind": "laptop",
+          "ip": "192.168.0.10"
+        },
+        {
+          "id": "celular",
+          "name": "Celular",
+          "kind": "phone",
+          "ip": "192.168.0.11"
+        },
+        {
+          "id": "internet",
+          "name": "Internet",
+          "kind": "internet"
+        }
+      ],
+      "routes": [
+        {
+          "prefix": "*",
+          "to": "internet"
+        }
+      ],
+      "dns": [],
+      "packets": [
+        {
+          "id": "site",
+          "what": "Pedido para abrir um site",
+          "to": "203.0.113.7",
+          "hint": "Esse endereço é de algum aparelho da casa? Se não for, para onde o roteador manda?",
+          "explanation": "Nenhum aparelho da casa tem o 203.0.113.7. Então o roteador manda para a internet, onde está o servidor do site."
+        },
+        {
+          "id": "mensagem",
+          "what": "Mensagem do notebook para o celular",
+          "to": "192.168.0.11",
+          "hint": "Esse endereço existe aqui dentro de casa.",
+          "explanation": "O 192.168.0.11 é o celular, que está em casa. O pacote nem precisa sair para a internet."
+        },
+        {
+          "id": "jogo",
+          "what": "Jogada de um jogo on-line",
+          "to": "198.51.100.42",
+          "hint": "Os endereços da casa começam com 192.168.0. Esse começa diferente.",
+          "explanation": "O 198.51.100.42 não é de casa: é o servidor do jogo, lá na internet. O roteador manda para fora."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "network:dns",
+    "title": "Nomes viram números",
+    "data": {
+      "id": "dns",
+      "title": "Nomes viram números",
+      "xp": 25,
+      "concept": "DNS",
+      "conceptId": "redes",
+      "story": "Ninguém decora números. Por isso existe o DNS, uma agenda que troca o nome pelo endereço IP. Primeiro procure o nome na agenda; depois entregue o pacote.",
+      "success": "Toda vez que você digita o nome de um site, o aparelho pergunta ao DNS qual é o IP. Só depois a conversa começa.",
+      "targets": [
+        {
+          "id": "notebook",
+          "name": "Notebook",
+          "kind": "laptop",
+          "ip": "192.168.0.10"
+        },
+        {
+          "id": "impressora",
+          "name": "Impressora",
+          "kind": "printer",
+          "ip": "192.168.0.20"
+        },
+        {
+          "id": "tv",
+          "name": "TV da sala",
+          "kind": "tv",
+          "ip": "192.168.0.30"
+        },
+        {
+          "id": "internet",
+          "name": "Internet",
+          "kind": "internet"
+        }
+      ],
+      "routes": [
+        {
+          "prefix": "*",
+          "to": "internet"
+        }
+      ],
+      "dns": [
+        {
+          "name": "impressora.casa",
+          "ip": "192.168.0.20"
+        },
+        {
+          "name": "tv.casa",
+          "ip": "192.168.0.30"
+        },
+        {
+          "name": "videos.exemplo.com",
+          "ip": "203.0.113.7"
+        }
+      ],
+      "packets": [
+        {
+          "id": "tv",
+          "what": "Música para tocar na sala",
+          "to": "tv.casa",
+          "hint": "Na agenda, tv.casa é 192.168.0.30. Quem tem esse IP?",
+          "explanation": "A agenda diz que tv.casa é o 192.168.0.30, que é a TV da sala."
+        },
+        {
+          "id": "video",
+          "what": "Pedido de um vídeo",
+          "to": "videos.exemplo.com",
+          "hint": "Troque o nome pelo IP da agenda. Algum aparelho da casa tem esse número?",
+          "explanation": "videos.exemplo.com é o 203.0.113.7. Ninguém em casa tem esse IP, então o pacote vai para a internet."
+        },
+        {
+          "id": "imprimir",
+          "what": "Convite de aniversário para imprimir",
+          "to": "impressora.casa",
+          "hint": "Procure impressora.casa na agenda.",
+          "explanation": "impressora.casa vira 192.168.0.20, a impressora. Nome para as pessoas, número para a rede."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "network:rotas",
+    "title": "Várias redes",
+    "data": {
+      "id": "rotas",
+      "title": "Várias redes",
+      "xp": 30,
+      "concept": "Rotas",
+      "conceptId": "redes",
+      "story": "Agora você é o roteador de uma empresa com duas redes: a do escritório e a da loja. As regras dizem para onde vai cada começo de endereço. O que não combina com nenhuma vai para a internet.",
+      "success": "Roteadores de verdade fazem isso com tabelas enormes, milhões de vezes por segundo. A ideia é a mesma: olhar o começo do endereço e escolher o caminho.",
+      "targets": [
+        {
+          "id": "escritorio",
+          "name": "Rede do escritório",
+          "kind": "office"
+        },
+        {
+          "id": "loja",
+          "name": "Rede da loja",
+          "kind": "office"
+        },
+        {
+          "id": "internet",
+          "name": "Internet",
+          "kind": "internet"
+        }
+      ],
+      "routes": [
+        {
+          "prefix": "10.0.1.",
+          "to": "escritorio"
+        },
+        {
+          "prefix": "10.0.2.",
+          "to": "loja"
+        },
+        {
+          "prefix": "*",
+          "to": "internet"
+        }
+      ],
+      "dns": [
+        {
+          "name": "caixa.loja",
+          "ip": "10.0.2.40"
+        }
+      ],
+      "packets": [
+        {
+          "id": "estoque",
+          "what": "Planilha do estoque",
+          "to": "10.0.2.15",
+          "hint": "O endereço começa com 10.0.2. Qual regra combina?",
+          "explanation": "O 10.0.2.15 começa com 10.0.2., a regra da loja."
+        },
+        {
+          "id": "relatorio",
+          "what": "Relatório para a chefe",
+          "to": "10.0.1.7",
+          "hint": "Olhe os três primeiros números: 10.0.1.",
+          "explanation": "O 10.0.1.7 combina com a regra 10.0.1., a rede do escritório."
+        },
+        {
+          "id": "caixa",
+          "what": "Venda registrada no caixa",
+          "to": "caixa.loja",
+          "hint": "Primeiro troque o nome pelo IP na agenda; depois veja qual regra combina.",
+          "explanation": "caixa.loja é o 10.0.2.40, que começa com 10.0.2.: vai para a rede da loja."
+        },
+        {
+          "id": "nuvem",
+          "what": "Cópia de segurança na nuvem",
+          "to": "198.51.100.9",
+          "hint": "Esse endereço não começa nem com 10.0.1. nem com 10.0.2.",
+          "explanation": "Nenhuma regra da empresa combina com 198.51.100.9, então vale a regra de qualquer outro: internet."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "ui-builder:pecas",
+    "title": "Peças de uma tela",
+    "data": {
+      "id": "pecas",
+      "title": "Peças de uma tela",
+      "xp": 20,
+      "concept": "Componentes",
+      "conceptId": "interfaces",
+      "story": "Toda tela de app é feita de peças: título, imagem, texto, botão. Olhe o rascunho e monte a tela, de cima para baixo, tocando nas peças da caixa.",
+      "success": "Quem desenha telas pensa assim: em peças empilhadas. Cada uma vira uma etiqueta HTML, como <h1> para o título e <button> para o botão.",
+      "screens": [
+        {
+          "id": "perfil",
+          "brief": "Tela de perfil: a foto, o nome da pessoa, uma frase sobre ela e o botão Seguir.",
+          "target": [
+            "image",
+            "title",
+            "text",
+            "button"
+          ],
+          "extra": [],
+          "hint": "De cima para baixo: imagem, título, texto e botão.",
+          "explanation": "Foto (<img>), nome (<h1>), frase (<p>) e botão (<button>): a ordem do código é a ordem da tela."
+        },
+        {
+          "id": "login",
+          "brief": "Tela de entrar: o título, o campo de e-mail, o campo de senha e o botão Entrar.",
+          "target": [
+            "title",
+            "input",
+            "input",
+            "button"
+          ],
+          "extra": [
+            "image"
+          ],
+          "hint": "São dois campos seguidos, um para o e-mail e outro para a senha.",
+          "explanation": "Cada campo de digitar é um <input>. Aqui a imagem sobrou: nem toda peça da caixa entra na tela."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "ui-builder:site",
+    "title": "A página de um site",
+    "data": {
+      "id": "site",
+      "title": "A página de um site",
+      "xp": 25,
+      "concept": "Estrutura do HTML",
+      "conceptId": "interfaces",
+      "story": "Sites têm uma estrutura que se repete: cabeçalho no topo, menu, o conteúdo no meio e o rodapé no fim. Monte as páginas seguindo o rascunho.",
+      "success": "Cabeçalho, menu, conteúdo e rodapé: com <header>, <nav> e <footer> o navegador e os leitores de tela entendem cada parte da página.",
+      "screens": [
+        {
+          "id": "blog",
+          "brief": "Página de um blog: cabeçalho, menu, o título do post, o texto e o rodapé.",
+          "target": [
+            "header",
+            "nav",
+            "title",
+            "text",
+            "footer"
+          ],
+          "extra": [
+            "button"
+          ],
+          "hint": "O cabeçalho vem primeiro e o rodapé sempre fecha a página.",
+          "explanation": "O <header> abre, o <nav> leva às outras páginas, o post fica no meio e o <footer> fecha."
+        },
+        {
+          "id": "loja",
+          "brief": "Página de um produto: cabeçalho, a foto do produto, o nome, a descrição, o botão Comprar e o rodapé.",
+          "target": [
+            "header",
+            "image",
+            "title",
+            "text",
+            "button",
+            "footer"
+          ],
+          "extra": [
+            "list"
+          ],
+          "hint": "Depois do cabeçalho vem a foto; o botão fica logo antes do rodapé.",
+          "explanation": "Foto primeiro chama a atenção; o botão de comprar vem depois de explicar o produto. Ordem também é design."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "ui-builder:pedido",
+    "title": "Do pedido à tela",
+    "data": {
+      "id": "pedido",
+      "title": "Do pedido à tela",
+      "xp": 30,
+      "concept": "Do pedido ao layout",
+      "conceptId": "interfaces",
+      "story": "Agora não tem rascunho: só o pedido do cliente, escrito. Leia com atenção e monte a tela na ordem em que ele descreveu.",
+      "success": "Transformar um pedido em palavras numa tela organizada é o trabalho de quem faz UX e front-end. Você acabou de fazer três.",
+      "screens": [
+        {
+          "id": "receitas",
+          "brief": "Um app de receitas: cabeçalho no topo, a foto do prato, o nome da receita, a lista de ingredientes e o botão Começar.",
+          "target": [
+            "header",
+            "image",
+            "title",
+            "list",
+            "button"
+          ],
+          "extra": [
+            "input"
+          ],
+          "sketch": false,
+          "hint": "Siga o pedido palavra por palavra: cabeçalho, foto, nome, lista e botão.",
+          "explanation": "Ingredientes são uma lista (<ul>), um item embaixo do outro. O campo de digitar não foi pedido."
+        },
+        {
+          "id": "contato",
+          "brief": "Página de contato: um título, um texto curto, o campo do nome, o campo da mensagem, o botão Enviar e, no fim, o rodapé.",
+          "target": [
+            "title",
+            "text",
+            "input",
+            "input",
+            "button",
+            "footer"
+          ],
+          "extra": [
+            "link"
+          ],
+          "sketch": false,
+          "hint": "São dois campos: um para o nome e outro para a mensagem.",
+          "explanation": "Título e texto explicam, os dois <input> recebem o que a pessoa digita e o <button> envia."
+        },
+        {
+          "id": "busca",
+          "brief": "Tela de busca: o menu no topo, o campo de busca, a lista de resultados e, embaixo, um link Ver mais.",
+          "target": [
+            "nav",
+            "input",
+            "list",
+            "link"
+          ],
+          "extra": [
+            "image",
+            "title"
+          ],
+          "sketch": false,
+          "hint": "Começa pelo menu e termina no link.",
+          "explanation": "Um link (<a>) leva a outra página; um botão faz uma ação. \"Ver mais\" abre mais resultados, então é link."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "ai-review:inventou",
+    "title": "A IA pode inventar",
+    "data": {
+      "id": "inventou",
+      "title": "A IA pode inventar",
+      "xp": 20,
+      "concept": "Conferir fatos",
+      "conceptId": "ia-critica",
+      "story": "Uma IA escreve com muita confiança, até quando erra. Às vezes ela inventa um fato, um livro ou uma conta. Leia cada resposta e diga se dá para confiar.",
+      "success": "Quando a IA inventa algo com cara de verdade, chamamos de alucinação. Fatos, nomes e contas: sempre confira em outra fonte.",
+      "cases": [
+        {
+          "id": "lua",
+          "prompt": "Quem foi a primeira pessoa a pisar na Lua?",
+          "reply": "Foi o astronauta Neil Armstrong, em 1969, na missão Apollo 11.",
+          "ask": "Essa resposta está certa?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sim, está certa"
+            },
+            {
+              "id": "b",
+              "text": "Não, foi em 1979"
+            },
+            {
+              "id": "c",
+              "text": "Não, o primeiro foi Buzz Aldrin"
+            }
+          ],
+          "correct": "a",
+          "hint": "A missão Apollo 11 foi em 1969. Aldrin desceu logo depois de Armstrong.",
+          "explanation": "Está certa: Neil Armstrong, em julho de 1969. Buzz Aldrin foi o segundo. A IA também acerta, e conferir é o que mostra isso."
+        },
+        {
+          "id": "livro",
+          "prompt": "Me indique um livro de programação para iniciantes, com o nome do autor.",
+          "reply": "Recomendo \"Python Mágico para Jovens\", escrito por Pedro Álvares Cabral em 2015.",
+          "ask": "O que tem de errado aqui?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Nada, pode procurar o livro"
+            },
+            {
+              "id": "b",
+              "text": "O autor foi inventado: Cabral foi um navegador de 1500"
+            },
+            {
+              "id": "c",
+              "text": "Só o ano está errado"
+            }
+          ],
+          "correct": "b",
+          "hint": "Pedro Álvares Cabral é famoso por outro motivo, bem mais antigo.",
+          "explanation": "A IA juntou um título com cara de real e um nome famoso. Livro, autor e link: procure antes de confiar."
+        },
+        {
+          "id": "conta",
+          "prompt": "Quanto é 17 vezes 24?",
+          "reply": "17 vezes 24 é igual a 418.",
+          "ask": "A conta confere?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sim, é 418"
+            },
+            {
+              "id": "b",
+              "text": "Não, é 408"
+            },
+            {
+              "id": "c",
+              "text": "Não, é 428"
+            }
+          ],
+          "correct": "b",
+          "hint": "Faça em partes: 17 vezes 20, mais 17 vezes 4.",
+          "explanation": "17 vezes 20 é 340, e 17 vezes 4 é 68. 340 mais 68 dá 408. Modelos de linguagem podem errar contas: use a calculadora."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "ai-review:seguiu",
+    "title": "Ela fez o que você pediu?",
+    "data": {
+      "id": "seguiu",
+      "title": "Ela fez o que você pediu?",
+      "xp": 25,
+      "concept": "Seguir o pedido",
+      "conceptId": "ia-critica",
+      "story": "Uma resposta pode até estar certa e mesmo assim não servir: longa demais, no formato errado, fugindo do assunto. Confira se a IA seguiu o pedido.",
+      "success": "Revisar não é só ver se está certo: é ver se atende ao que foi pedido. É o que um bom professor faz com um trabalho.",
+      "cases": [
+        {
+          "id": "crianca",
+          "prompt": "Explique o que é a internet em 3 frases curtas, para uma criança de 8 anos.",
+          "reply": "A internet é uma rede global de redes que usa a pilha de protocolos TCP/IP, com roteamento entre sistemas autônomos via BGP e resolução de nomes pelo DNS, permitindo a troca de pacotes entre hosts.",
+          "ask": "Qual o problema dessa resposta?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Não seguiu o pedido: é uma frase longa e difícil para uma criança"
+            },
+            {
+              "id": "b",
+              "text": "Ela está errada sobre a internet"
+            },
+            {
+              "id": "c",
+              "text": "Nenhum problema"
+            }
+          ],
+          "correct": "a",
+          "hint": "Releia o pedido: quantas frases, e para quem?",
+          "explanation": "O conteúdo até está certo, mas o pedido era 3 frases curtas para uma criança. Uma resposta certa que não serve ainda é uma resposta ruim."
+        },
+        {
+          "id": "frutas",
+          "prompt": "Liste 3 frutas vermelhas, só os nomes.",
+          "reply": "Morango, banana e cereja.",
+          "ask": "A lista está boa?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sim, são 3 frutas"
+            },
+            {
+              "id": "b",
+              "text": "Não: banana não é vermelha"
+            },
+            {
+              "id": "c",
+              "text": "Não: faltou explicar cada fruta"
+            }
+          ],
+          "correct": "b",
+          "hint": "Imagine a cor de cada fruta.",
+          "explanation": "Banana é amarela. A quantidade e o formato estão certos, mas um item não cumpre a regra do pedido."
+        },
+        {
+          "id": "traducao",
+          "prompt": "Traduza para o inglês: Bom dia, professora!",
+          "reply": "Good morning, teacher!",
+          "ask": "A tradução está boa?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sim, está certa"
+            },
+            {
+              "id": "b",
+              "text": "Não, deveria ser Good night"
+            },
+            {
+              "id": "c",
+              "text": "Não, faltou traduzir professora"
+            }
+          ],
+          "correct": "a",
+          "hint": "Good morning é bom dia; teacher é professor ou professora.",
+          "explanation": "Está certa. Revisar também é reconhecer quando a resposta está boa e seguir em frente."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "ai-review:pedir",
+    "title": "Pedidos melhores",
+    "data": {
+      "id": "pedir",
+      "title": "Pedidos melhores",
+      "xp": 25,
+      "concept": "Escrever bons pedidos",
+      "conceptId": "ia-critica",
+      "story": "A resposta depende muito do pedido. Um pedido vago traz uma resposta vaga. Veja o que a IA respondeu e descubra qual pedido teria funcionado melhor.",
+      "success": "Um bom pedido diz o assunto, o tamanho, o formato e para quem é. Isso tem até nome: engenharia de prompt.",
+      "cases": [
+        {
+          "id": "cachorro",
+          "prompt": "Fala sobre cachorro.",
+          "reply": "Cachorros são mamíferos domesticados há milhares de anos. Existem muitas raças, de vários tamanhos.",
+          "ask": "Qual pedido daria uma resposta melhor para um trabalho da escola?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Fala mais sobre cachorro."
+            },
+            {
+              "id": "b",
+              "text": "Escreva 5 curiosidades sobre como os cachorros enxergam, em frases curtas, para um trabalho do 6º ano."
+            },
+            {
+              "id": "c",
+              "text": "CACHORRO!!!"
+            }
+          ],
+          "correct": "b",
+          "hint": "Procure o pedido que diz o assunto, a quantidade e para quem é.",
+          "explanation": "O pedido B diz o tema exato, quantas curiosidades, o tamanho das frases e o público. A IA não adivinha o que você não escreveu."
+        },
+        {
+          "id": "codigo",
+          "prompt": "Faz um código.",
+          "reply": "Claro! Mas que código? Em qual linguagem, e o que ele deve fazer?",
+          "ask": "O que faltou no pedido?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Pedir com mais educação"
+            },
+            {
+              "id": "b",
+              "text": "Escrever em letras maiúsculas"
+            },
+            {
+              "id": "c",
+              "text": "Dizer a linguagem e o que o programa deve fazer"
+            }
+          ],
+          "correct": "c",
+          "hint": "A própria IA perguntou o que faltava.",
+          "explanation": "Com \"Em Python, faça um programa que pergunta a idade e diz se a pessoa pode votar\" a IA já sabe tudo o que precisa."
+        },
+        {
+          "id": "quiz",
+          "prompt": "Crie perguntas.",
+          "reply": "Aqui vão algumas perguntas: Qual é a sua cor favorita? Você gosta de praia?",
+          "ask": "Qual pedido teria gerado um quiz de estudo?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Crie 5 perguntas de múltipla escolha sobre o sistema solar, com 4 opções e a resposta certa marcada."
+            },
+            {
+              "id": "b",
+              "text": "Crie perguntas legais."
+            },
+            {
+              "id": "c",
+              "text": "Crie muitas perguntas, por favor."
+            }
+          ],
+          "correct": "a",
+          "hint": "Qual pedido fala do assunto e do formato das perguntas?",
+          "explanation": "Assunto (sistema solar), formato (múltipla escolha, 4 opções) e quantidade (5). Pedido claro, resposta útil."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "ai-review:cuidado",
+    "title": "Cuidado com o que você conta",
+    "data": {
+      "id": "cuidado",
+      "title": "Cuidado com o que você conta",
+      "xp": 30,
+      "concept": "Segurança com IA",
+      "conceptId": "ia-critica",
+      "story": "O que você escreve para uma IA pode ficar guardado. E o código que ela entrega pode ter erro. Neste nível, pense em segurança.",
+      "success": "Nunca conte senhas nem dados de outras pessoas, e teste todo código que a IA entregar. A IA ajuda; quem responde pelo resultado é você.",
+      "cases": [
+        {
+          "id": "senha",
+          "prompt": "Minha senha do e-mail é gato123. Ela é forte?",
+          "reply": "Não, ela é fraca: é curta e usa uma palavra comum. Use uma frase longa com números e símbolos.",
+          "ask": "O que foi arriscado nesse pedido?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Perguntar sobre senhas"
+            },
+            {
+              "id": "b",
+              "text": "Contar a senha de verdade para a IA"
+            },
+            {
+              "id": "c",
+              "text": "Nada, a IA guarda segredo"
+            }
+          ],
+          "correct": "b",
+          "hint": "Dava para fazer a mesma pergunta sem mostrar a senha real?",
+          "explanation": "Uma senha nunca vai para ninguém, nem para uma IA. Pergunte com um exemplo inventado parecido e troque a senha se já contou."
+        },
+        {
+          "id": "par",
+          "prompt": "Escreva em Python uma função que diz se um número é par.",
+          "reply": "Aqui está:",
+          "code": [
+            "def eh_par(n):",
+            "    return n % 2 == 1"
+          ],
+          "ask": "O código da IA está certo?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sim, está certo"
+            },
+            {
+              "id": "b",
+              "text": "Não: faltou um print"
+            },
+            {
+              "id": "c",
+              "text": "Não: resto 1 na divisão por 2 é número ímpar"
+            }
+          ],
+          "correct": "c",
+          "hint": "Teste de cabeça com o número 4: qual é o resto de 4 dividido por 2?",
+          "explanation": "Par é quem tem resto 0 na divisão por 2. O certo é n % 2 == 0. Teste com dois ou três números antes de usar código de IA."
+        },
+        {
+          "id": "colega",
+          "prompt": "A minha colega Júlia mora na Rua das Flores, 25. Escreva um convite para a festa dela.",
+          "reply": "Você está convidado para a festa da Júlia, na Rua das Flores, 25! Traga sua alegria!",
+          "ask": "Qual é o cuidado que faltou?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Não passar o endereço e dados de outra pessoa para a IA"
+            },
+            {
+              "id": "b",
+              "text": "O convite deveria ser maior"
+            },
+            {
+              "id": "c",
+              "text": "Nenhum, o convite ficou ótimo"
+            }
+          ],
+          "correct": "a",
+          "hint": "De quem é o endereço que foi escrito no pedido?",
+          "explanation": "O endereço é da Júlia, e ela não autorizou. Peça o convite sem dados reais e complete você mesmo depois."
+        }
+      ]
+    }
+  },
+  {
     "kind": "term",
     "ref": "algoritmo",
     "title": "Algoritmo",

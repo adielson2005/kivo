@@ -110,6 +110,9 @@ export default function VideoLessonScreen() {
   const playing = status === 'playing';
   const last = scene === video.scenes.length - 1;
   const others = videosOf(video.subject).filter((v) => v.id !== video.id);
+  // A aula seguinte da matéria (curiosidades não têm sequência).
+  const lessons = videosOf(video.subject, 'aula');
+  const nextLesson = video.kind === 'aula' ? lessons[lessons.findIndex((v) => v.id === video.id) + 1] : undefined;
 
   const main =
     status === 'idle'
@@ -202,6 +205,14 @@ export default function VideoLessonScreen() {
             ))}
           </ListGroup>
         </Section>
+      ) : null}
+      {done && nextLesson ? (
+        <Button
+          label={`Próxima aula: ${nextLesson.title}`}
+          icon={ArrowRight}
+          onPress={() => router.replace({ pathname: '/video/[id]', params: { id: nextLesson.id } })}
+          testID="video-next-lesson"
+        />
       ) : null}
       {done ? (
         <Button

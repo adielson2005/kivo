@@ -15,6 +15,7 @@ PREFERENCES = {
     "theme": "dark",
     "reduce_motion": True,
     "haptics": False,
+    "sounds": False,
     "notifications": False,
     "competition": False,
     "term_language": "fr",

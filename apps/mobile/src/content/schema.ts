@@ -41,6 +41,9 @@ export const PLAYABLE_GAMES = [
   'cipher',
   'rgb',
   'detective',
+  'network',
+  'ui-builder',
+  'ai-review',
 ] as const;
 export type PlayableGame = (typeof PLAYABLE_GAMES)[number];
 
@@ -76,6 +79,9 @@ const NEXT_PATHS = ['/game/algorithm', '/game/bug-hunt', '/game/complete-code', 
   '/game/cipher',
   '/game/rgb',
   '/game/detective',
+  '/game/network',
+  '/game/ui-builder',
+  '/game/ai-review',
   '/dictionary',
 ];
 const NEXT_ROUTES = ['/lesson/[id]', '/dictionary/[id]', '/roadmap/[id]', '/career/[id]'];
@@ -773,6 +779,96 @@ function checkDetective(c: Check, data: Obj) {
   });
 }
 
+const NET_KINDS = ['laptop', 'phone', 'printer', 'tv', 'server', 'office', 'internet'];
+
+const isIp = (value: unknown): value is string =>
+  typeof value === 'string' && value.split('.').length === 4 && value.split('.').every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255);
+
+/** Começo de IP ("10.0.1.") ou `*` (qualquer outro). */
+const isIpPrefix = (value: unknown): boolean => {
+  if (value === '*') return true;
+  if (typeof value !== 'string' || !value.endsWith('.')) return false;
+  const parts = value.slice(0, -1).split('.');
+  return parts.length <= 3 && parts.every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255);
+};
+
+function checkNetwork(c: Check, data: Obj) {
+  checkAbout(c, data);
+  const targets = c.list(data, 'targets', 'data', 2);
+  const ids = targets ? c.ids(targets, 'data.targets') : null;
+  const ips: string[] = [];
+  targets?.forEach((t, i) => {
+    const path = `data.targets.${i}`;
+    c.text(t, 'name', path);
+    c.oneOf(t, 'kind', path, NET_KINDS);
+    // IP é opcional (as saídas do roteador não têm), mas não repete.
+    if (t.ip === undefined) return;
+    if (!isIp(t.ip) || ips.includes(t.ip)) c.fail(`${path}.ip`);
+    else ips.push(t.ip);
+  });
+  const routes = c.list(data, 'routes', 'data');
+  routes?.forEach((r, i) => {
+    if (!isIpPrefix(r.prefix)) c.fail(`data.routes.${i}.prefix`);
+    if (!ids?.includes(r.to as string)) c.fail(`data.routes.${i}.to`);
+  });
+  const dns = c.list(data, 'dns', 'data');
+  const names: string[] = [];
+  dns?.forEach((d, i) => {
+    // Nomes em minúsculas, sem repetir.
+    if (!isText(d.name) || d.name !== d.name.trim().toLowerCase() || names.includes(d.name)) c.fail(`data.dns.${i}.name`);
+    else names.push(d.name);
+    if (!isIp(d.ip)) c.fail(`data.dns.${i}.ip`);
+  });
+  checkItems(c, data, 'packets', (p, path) => {
+    c.str(p, 'what', path);
+    c.str(p, 'hint', path);
+    c.str(p, 'explanation', path);
+    if (!isText(p.to)) return void c.fail(`${path}.to`);
+    if (!targets || !ids || !routes || !dns) return;
+    // Todo pacote precisa ter para onde ir: um aparelho com o IP, ou uma regra do roteador.
+    const to = p.to.trim().toLowerCase();
+    const ip = isIp(to) ? to : dns.find((d) => d.name === to)?.ip;
+    const reaches =
+      isIp(ip) &&
+      (targets.some((t) => t.ip === ip) ||
+        routes.some((r) => (r.prefix === '*' || (typeof r.prefix === 'string' && ip.startsWith(r.prefix))) && ids.includes(r.to as string)));
+    if (!reaches) c.fail(`${path}.to`);
+  });
+}
+
+const UI_BLOCKS = ['header', 'nav', 'title', 'text', 'image', 'list', 'input', 'button', 'link', 'footer'];
+const MIN_UI_BLOCKS = 2;
+const MAX_UI_BLOCKS = 8;
+const MAX_UI_EXTRA = 4;
+
+const uiBlocks = (value: unknown, min: number, max: number) =>
+  Array.isArray(value) && value.length >= min && value.length <= max && value.every((b) => UI_BLOCKS.includes(b as string));
+
+function checkUiBuilder(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'screens', (s, path) => {
+    c.text(s, 'brief', path);
+    if (!uiBlocks(s.target, MIN_UI_BLOCKS, MAX_UI_BLOCKS)) c.fail(`${path}.target`);
+    if (!uiBlocks(s.extra, 0, MAX_UI_EXTRA)) c.fail(`${path}.extra`);
+    c.optBool(s, 'sketch', path);
+    c.str(s, 'hint', path);
+    c.str(s, 'explanation', path);
+  });
+}
+
+function checkAiReview(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'cases', (k, path) => {
+    c.text(k, 'prompt', path);
+    c.text(k, 'reply', path);
+    if (k.code !== undefined) c.strings(k, 'code', path, 1);
+    c.text(k, 'ask', path);
+    checkOptions(c, k, path);
+    c.str(k, 'hint', path);
+    c.str(k, 'explanation', path);
+  });
+}
+
 const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   algorithm: checkAlgorithm,
   'bug-hunt': checkBugHunt,
@@ -792,6 +888,9 @@ const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   cipher: checkCipher,
   rgb: checkRgb,
   detective: checkDetective,
+  network: checkNetwork,
+  'ui-builder': checkUiBuilder,
+  'ai-review': checkAiReview,
 };
 
 /** `jogo:fase` → as duas partes (ou null se o jogo não tem fases jogáveis). */
