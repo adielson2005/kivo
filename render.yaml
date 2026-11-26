@@ -34,8 +34,8 @@ services:
       # Endereços do app web e do painel, em JSON. Ex.: ["https://kivo-web.onrender.com"]
       - key: KIVO_CORS_ORIGINS
         sync: false
-      # Voz da Dora: o plano gratuito não tem CPU nem memória para gerar voz. A API só entrega
-      # os áudios que a ação "Voz da Dora" do GitHub gerou e guardou no banco (docs/deploy.md).
+      # Voz do app: o plano gratuito não tem CPU nem memória para gerar voz. A API só entrega
+      # os áudios que a ação "Voz do app" do GitHub gerou e guardou no banco (docs/deploy.md).
       # Num plano Standard ou maior, apague esta linha: a API passa a gerar o que faltar.
       - key: KIVO_TTS_GENERATE
         value: "false"

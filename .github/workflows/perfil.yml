@@ -4,7 +4,7 @@ name: Perfil de uma conta
 # administrador quando o provedor não tem terminal (plano gratuito do Render, Vercel).
 # Depois do primeiro administrador, os perfis se mudam pelo painel.
 #
-# Usa o segredo KIVO_DATABASE_URL (o endereço EXTERNO do banco), o mesmo da ação "Voz da Dora".
+# Usa o segredo KIVO_DATABASE_URL (o endereço EXTERNO do banco), o mesmo da ação "Voz do app".
 on:
   workflow_dispatch:
     inputs:

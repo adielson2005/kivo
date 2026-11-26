@@ -22,6 +22,9 @@ type Props = {
 const LANG_LABEL: Record<CodeLang, string> = {
   python: 'Python',
   javascript: 'JavaScript',
+  typescript: 'TypeScript',
+  html: 'HTML',
+  css: 'CSS',
   sql: 'SQL',
   pseudo: 'Pseudocódigo',
 };

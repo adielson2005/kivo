@@ -53,7 +53,7 @@ export default function RootLayout() {
   useEffect(() => (hydrated ? startSync() : undefined), [hydrated]);
   // E confere se o painel publicou conteúdo novo (o guardado já valeu ao abrir).
   useEffect(() => (hydrated ? startCatalogSync() : undefined), [hydrated]);
-  // Acorda a voz da Dora (servidor gratuito dorme): o primeiro "Ouvir" já sai na voz dela.
+  // Acorda a voz do app (servidor gratuito dorme): o primeiro "Ouvir" já sai nela.
   useEffect(() => warmUpServerVoice(), []);
 
   return (
@@ -108,6 +108,8 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="game/rgb" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/detective" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="games" />
+          <Stack.Screen name="subject/[id]" />
+          <Stack.Screen name="video/[id]" />
           <Stack.Screen name="career/[id]" />
           <Stack.Screen name="roadmap/[id]" />
           <Stack.Screen name="dictionary/index" />

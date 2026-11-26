@@ -12,6 +12,7 @@ from sqlalchemy import (
     Integer,
     LargeBinary,
     String,
+    Text,
     UniqueConstraint,
     Uuid,
     func,
@@ -210,6 +211,8 @@ class SpeechAudio(Base):
     voice: Mapped[str] = mapped_column(String(32))
     text: Mapped[str] = mapped_column(String(1000))
     audio: Mapped[bytes] = mapped_column(LargeBinary)
+    #: Formas da boca do mascote ao longo do áudio (lipsync.py), em JSON. Vazio: o app improvisa.
+    mouth: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
 
 

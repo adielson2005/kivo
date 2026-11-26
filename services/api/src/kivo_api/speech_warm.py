@@ -8,7 +8,7 @@ voz (KIVO_TTS_GENERATE=false, como no plano gratuito do Render):
 `falas.json` é a lista de trechos que o app pode ler, gerada pelo app:
 `SPEECH_TEXTS_OUT=falas.json jest speechTexts` (em apps/mobile). Roda onde houver o modelo
 (KIVO_TTS_MODEL_DIR) e aponta para o banco do servidor (KIVO_DATABASE_URL). A ação do
-GitHub "Voz da Dora" faz tudo isso sozinha (ver docs/deploy.md).
+GitHub "Voz do app" faz tudo isso sozinha (ver docs/deploy.md).
 
 Pode rodar quantas vezes quiser: só gera o que ainda não está no banco, e guarda aos
 poucos — se parar no meio, a próxima vez continua dali. Com `2/4`, fica só com a 2ª de 4
@@ -34,6 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from .config import get_settings
 from .db import make_engine, make_sessionmaker
+from .lipsync import mouth_from_audio
 from .models import SpeechAudio
 from .speech import LANGUAGES, KokoroEngine, SpeechEngine, VoiceId, VoiceSettings, cache_key, normalize
 
@@ -46,6 +47,8 @@ class WarmResult:
     generated: int = 0
     already: int = 0
     invalid: int = 0
+    #: Áudios que já existiam e ganharam a boca do mascote agora.
+    mouths: int = 0
 
 
 def load_texts(path: Path) -> list[tuple[str, str]]:
@@ -76,7 +79,9 @@ async def _store(sessionmaker: async_sessionmaker[AsyncSession], rows: list[Spee
     async with sessionmaker() as session:
         for row in rows:
             if await session.get(SpeechAudio, row.key) is None:
-                session.add(SpeechAudio(key=row.key, voice=row.voice, text=row.text, audio=row.audio))
+                session.add(
+                    SpeechAudio(key=row.key, voice=row.voice, text=row.text, audio=row.audio, mouth=row.mouth)
+                )
         await session.commit()
 
 
@@ -143,7 +148,8 @@ async def warm(
     batch: list[SpeechAudio] = []
     for n, (key, lang, text) in enumerate(missing, start=1):
         audio = await asyncio.to_thread(engine.synthesize, text, lang)
-        batch.append(SpeechAudio(key=key, voice=engine.voice, text=text, audio=audio))
+        mouth = await asyncio.to_thread(mouth_from_audio, audio)
+        batch.append(SpeechAudio(key=key, voice=engine.voice, text=text, audio=audio, mouth=mouth))
         result.generated += 1
         if len(batch) == BATCH or n == len(missing):
             await _store(sessionmaker, batch)
@@ -152,7 +158,26 @@ async def warm(
                 elapsed = time.monotonic() - started
                 left = elapsed / n * (len(missing) - n)
                 print(f"  {n}/{len(missing)} gerados e guardados (faltam ~{left / 60:.0f} min)", flush=True)
+    result.mouths = await add_mouths(sessionmaker, [key for key in keys if key in have])
     return result
+
+
+async def add_mouths(sessionmaker: async_sessionmaker[AsyncSession], keys: list[str]) -> int:
+    """Calcula a boca do mascote dos áudios guardados antes de ela existir (coluna vazia)."""
+    done = 0
+    for i in range(0, len(keys), BATCH):
+        page = keys[i : i + BATCH]
+        async with sessionmaker() as session:
+            rows = list(
+                await session.scalars(
+                    select(SpeechAudio).where(SpeechAudio.key.in_(page), SpeechAudio.mouth.is_(None))
+                )
+            )
+            for row in rows:
+                row.mouth = await asyncio.to_thread(mouth_from_audio, row.audio)
+                done += row.mouth is not None
+            await session.commit()
+    return done
 
 
 async def main(path: Path, part: tuple[int, int] | None = None, clean: bool = False) -> int:
@@ -183,6 +208,7 @@ async def main(path: Path, part: tuple[int, int] | None = None, clean: bool = Fa
         await db.dispose()
     print(
         f"Pronto: {result.generated} áudios novos, {result.already} já estavam no banco"
+        + (f" ({result.mouths} ganharam a boca do mascote)" if result.mouths else "")
         + (f", {result.invalid} trechos ignorados (idioma ou tamanho inválido)." if result.invalid else ".")
     )
     return 0

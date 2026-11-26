@@ -13,7 +13,7 @@ type Props = {
   /** Texto a ler (aceita a marcação das aulas; ela é removida antes de falar). */
   text: string;
   label?: string;
-  /** Idioma do texto: muda a pronúncia; a voz é sempre a da Dora (padrão: português). */
+  /** Idioma do texto: muda a pronúncia; a voz é sempre a do app (padrão: português). */
   lang?: SpeechLang;
   /** Só o ícone (ex.: ao lado de uma palavra em outro idioma). Precisa de `accessibilityLabel`. */
   compact?: boolean;

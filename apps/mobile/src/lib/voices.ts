@@ -29,7 +29,8 @@ export const VOICE_PROFILES: Record<SpeechLang, Profile> = {
   'pt-BR': {
     rate: 1,
     pitch: 1,
-    preferred: ['luciana', 'francisca', 'thalita', 'google português do brasil', 'pt-br-x-afs', 'pt-br-x-pte', 'pt-br-language'],
+    // Vozes masculinas primeiro: a voz do app é a de um menino (a do servidor); só sem ela vem a do aparelho.
+    preferred: ['antonio', 'felipe', 'daniel', 'luciana', 'francisca', 'thalita', 'google português do brasil', 'pt-br-x-afs', 'pt-br-language'],
   },
   'en-US': {
     rate: 0.9,

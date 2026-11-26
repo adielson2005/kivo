@@ -1,5 +1,5 @@
 import { type Href, useRouter } from 'expo-router';
-import { ArrowRight, BookOpen, Check, ClipboardCheck, Code2, RotateCcw } from 'lucide-react-native';
+import { ArrowRight, BookOpen, Check, ClipboardCheck, Clapperboard, RotateCcw } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -11,16 +11,16 @@ import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Screen } from '@/components/ui/Screen';
 import { Section, Tag, TextLink } from '@/components/ui/Section';
-import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { concepts } from '@/content/concepts';
-import { type Course, courses } from '@/content/courses';
 import { games } from '@/content/games';
 import { gradedSteps, passMark } from '@/content/lessons';
 import { assessmentsOf, levelsOf, useContent } from '@/content/live';
+import { subjects, videosOf } from '@/content/videoLessons';
 import { useLayout } from '@/hooks/useLayout';
 import { useTrack } from '@/hooks/useTrack';
 import { useProgress } from '@/store/progress';
+import { useVideos } from '@/store/videos';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
@@ -37,7 +37,7 @@ export default function LearnScreen() {
   const conceptStats = useProgress((s) => s.concepts);
   const completedLessons = useProgress((s) => s.completedLessons);
   const [reading, setReading] = useState(false);
-  const [course, setCourse] = useState<Course | null>(null);
+  const watched = useVideos((s) => s.watched);
   const { desktop } = useLayout();
   const all = useContent();
   const assessmentList = assessmentsOf(all);
@@ -198,22 +198,30 @@ export default function LearnScreen() {
     </Section>
   );
 
-  const coursesSec = (
-    <Section title="Cursos de linguagens">
+  const subjectsSec = (
+    <Section title="Matérias">
+      <Text variant="callout" color="textMuted">
+        Uma matéria por tecnologia, com videoaula do mascote e curiosidades.
+      </Text>
       <ListGroup>
-        {courses.map((co) => (
-          <ListRow
-            key={co.id}
-            title={co.name}
-            subtitle={`${co.kind} · ${co.blurb}`}
-            leading={
-              <IconTile bg={tone('dev').soft}>
-                <Code2 size={18} color={tone('dev').ink} />
-              </IconTile>
-            }
-            onPress={() => setCourse(co)}
-          />
-        ))}
+        {subjects.map((sub) => {
+          const list = videosOf(sub.id);
+          const seen = list.filter((v) => watched[v.id]).length;
+          return (
+            <ListRow
+              key={sub.id}
+              testID={`subject-${sub.id}`}
+              title={sub.name}
+              subtitle={`${sub.kind} · ${list.length} vídeos${seen ? ` · ${seen} assistidos` : ''}`}
+              leading={
+                <IconTile bg={tone('dev').soft}>
+                  <Clapperboard size={18} color={tone('dev').ink} />
+                </IconTile>
+              }
+              onPress={() => router.push({ pathname: '/subject/[id]', params: { id: sub.id } })}
+            />
+          );
+        })}
       </ListGroup>
     </Section>
   );
@@ -233,10 +241,10 @@ export default function LearnScreen() {
           main={
             <>
               {trail}
+              {subjectsSec}
               {reviewSec}
               {lessonsSec}
               {provasSec}
-              {coursesSec}
             </>
           }
           side={gamesSec}
@@ -244,43 +252,16 @@ export default function LearnScreen() {
       ) : (
         <>
           {trail}
+          {subjectsSec}
           {reviewSec}
           {gamesSec}
           {lessonsSec}
           {provasSec}
-          {coursesSec}
         </>
       )}
 
       <ReadingSheet visible={reading} onClose={() => setReading(false)} />
 
-      <Sheet visible={!!course} onClose={() => setCourse(null)} label={course?.name ?? 'Curso'}>
-        {course ? (
-          <>
-            <Text variant="eyebrow" color="textMuted">
-              {course.kind}
-            </Text>
-            <Text variant="title">{course.name}</Text>
-            <Text variant="body" color="textMuted">
-              {course.blurb}
-            </Text>
-            <View style={[styles.empty, { backgroundColor: c.surfaceMuted }]}>
-              <Text variant="callout" style={styles.flex}>
-                O curso completo ({course.modules} módulos) está em produção pela equipe pedagógica. A base que ele usa (lógica,
-                variáveis e condições) já está disponível em Fundamentos de Programação.
-              </Text>
-            </View>
-            <Button
-              label="Ir para Fundamentos"
-              icon={ArrowRight}
-              onPress={() => {
-                setCourse(null);
-                router.push({ pathname: '/roadmap/[id]', params: { id: 'fundamentos' } });
-              }}
-            />
-          </>
-        ) : null}
-      </Sheet>
     </Screen>
   );
 }
@@ -291,7 +272,6 @@ const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   track: { borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  empty: { flexDirection: 'row', gap: space.md, padding: space.lg, borderRadius: radius.md, alignItems: 'center' },
   gameGrid: { gap: space.md },
   tag: { marginTop: space.xs },
 });

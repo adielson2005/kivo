@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy import func, select
 
+from kivo_api.lipsync import mouth_cues, mouth_from_audio, smooth, to_cues, vowel_shape
 from kivo_api.models import SpeechAudio
 from kivo_api.routers.speech import SpeechLang
 from kivo_api.speech import (
@@ -15,12 +16,15 @@ from kivo_api.speech import (
     MODEL_FILE,
     KokoroEngine,
     SpeechService,
+    Timbre,
     VoiceSettings,
     _stress_from_end,
     ask,
     breathe,
     cache_key,
     make_speech_engine,
+    reshape,
+    voice_tag,
     voice_version,
     yes_no_question,
 )
@@ -260,10 +264,10 @@ async def test_ready_audio_only_serves_what_is_stored(app: FastAPI, client: Asyn
 async def test_while_the_new_style_is_generated_the_old_audio_still_plays(
     app: FastAPI, client: AsyncClient
 ) -> None:
-    """Jeito de ler novo: até a ação gerar o áudio novo, a frase sai no áudio anterior (sem cache)."""
-    voice = VoiceSettings("pf_dora", 1.0)
+    """Voz nova: até a ação gerar o áudio novo, a frase sai na voz anterior (sem cache)."""
+    voice = VoiceSettings("kivo", 1.0)
     app.state.speech = SpeechService(None, voice, generates=False)
-    old_key = cache_key(voice, "Vai chover?", style="")
+    old_key = cache_key(VoiceSettings("pf_dora", 1.0), "Vai chover?", style="s2")
     async with app.state.sessionmaker() as session:
         session.add(SpeechAudio(key=old_key, voice="pf_dora", text="Vai chover?", audio=b"ID3antigo"))
         await session.commit()
@@ -274,7 +278,9 @@ async def test_while_the_new_style_is_generated_the_old_audio_still_plays(
     assert old.headers["cache-control"] == "no-cache"
     assert "etag" not in old.headers
 
-    await warm(app.state.sessionmaker, FakeEngine(), [("pt-BR", "Vai chover?")], 300)
+    fake = FakeEngine()
+    fake.voice = "kivo"
+    await warm(app.state.sessionmaker, fake, [("pt-BR", "Vai chover?")], 300)
     new = await client.get(f"{API}/speech", params={"text": "Vai chover?"})
     assert new.content == b"ID3pt-BRVai chover?"
     assert "immutable" in new.headers["cache-control"]
@@ -355,11 +361,14 @@ MODEL_DIR = os.environ.get("KIVO_TEST_TTS_MODEL_DIR")
 
 @pytest.mark.skipif(not MODEL_DIR, reason="defina KIVO_TEST_TTS_MODEL_DIR com o modelo Kokoro")
 def test_real_voice_speaks_portuguese_as_mp3() -> None:
-    engine = KokoroEngine(Path(str(MODEL_DIR)), "pf_dora", 1.0)
+    engine = KokoroEngine(Path(str(MODEL_DIR)), "kivo", 1.0)
     audio = engine.synthesize("Olá! Um algoritmo é uma receita de passos.")
     # MP3: começa com a etiqueta ID3 ou com o sincronismo de quadro (0xFFE).
     assert audio[:3] == b"ID3" or (audio[0] == 0xFF and audio[1] & 0xE0 == 0xE0)
     assert len(audio) > 5_000
+    # A boca do mascote sai do próprio MP3 e abre nas vogais.
+    mouth = mouth_from_audio(audio)
+    assert mouth is not None and '"A"' in mouth and '"X"' in mouth
 
 
 @pytest.mark.skipif(not MODEL_DIR, reason="defina KIVO_TEST_TTS_MODEL_DIR com o modelo Kokoro")
@@ -368,3 +377,77 @@ def test_real_voice_reads_every_app_language(lang: str) -> None:
     engine = KokoroEngine(Path(str(MODEL_DIR)), "pf_dora", 1.0)
     text = {"en-US": "Algorithm", "es-ES": "Algoritmo", "fr-FR": "Algorithme", "zh-CN": "算法"}[lang]
     assert len(engine.synthesize(text, lang)) > 1_000
+
+
+def test_the_app_voice_is_a_teenage_boy_made_from_a_kokoro_voice() -> None:
+    """`kivo` sai da voz masculina do Kokoro; a receita entra na chave (mudou, gera de novo)."""
+    assert voice_tag("pf_dora") == "pf_dora"
+    assert voice_tag("kivo").startswith("kivo=pm_alex/")
+    assert cache_key(VoiceSettings("kivo", 1.1), "Olá") != cache_key(VoiceSettings("pm_alex", 1.1), "Olá")
+    assert make_settings().tts_voice == "kivo"
+
+
+def test_the_timbre_makes_the_voice_younger() -> None:
+    """A altura média vai para a da receita e a duração não muda."""
+    import numpy as np
+    import parselmouth
+
+    rate = 24_000
+    t = np.arange(rate) / rate
+    adult = (np.sign(np.sin(2 * np.pi * 120 * t)) * 0.3).astype(np.float32)
+    young = reshape(adult, rate, Timbre("pm_alex", formant=1.09, pitch=165.0, spread=1.2))
+    assert len(young) == len(adult)
+    pitch = parselmouth.Sound(young.astype(np.float64), rate).to_pitch().selected_array["frequency"]
+    assert 150 < float(np.median(pitch[pitch > 0])) < 180
+    assert reshape(adult, rate, Timbre("pf_dora")) is adult
+
+
+def test_mouth_shapes_follow_the_vowels() -> None:
+    assert vowel_shape(750, 1300) == "A"
+    assert vowel_shape(480, 2000) == "E"
+    assert vowel_shape(480, 950) == "O"
+    assert vowel_shape(320, 2300) == "I"
+    assert vowel_shape(330, 850) == "U"
+    # Uma forma de um quadro só entre duas iguais some; a boca termina fechada.
+    assert smooth(["A", "C", "A", "A", "X"]) == ["A", "A", "A", "A", "X"]
+    assert to_cues(["X", "A", "A", "O"], frame=0.04) == [(0, "X"), (40, "A"), (120, "O"), (160, "X")]
+
+
+def test_silence_keeps_the_mouth_closed_and_a_voice_opens_it() -> None:
+    import numpy as np
+
+    rate = 24_000
+    t = np.arange(rate) / rate
+    voice = np.sign(np.sin(2 * np.pi * 160 * t)) * 0.3
+    samples = np.concatenate([np.zeros(rate // 2), voice, np.zeros(rate // 2)])
+    cues = mouth_cues(samples, rate)
+    assert cues[0] == (0, "X") and cues[-1][1] == "X"
+    assert any(shape != "X" for _, shape in cues)
+    assert all(400 <= ms <= 1600 for ms, shape in cues if shape != "X")
+    assert mouth_from_audio(b"isto nao e mp3") is None
+
+
+async def test_the_mouth_of_a_stored_audio_comes_with_long_cache(app: FastAPI, client: AsyncClient) -> None:
+    voice = VoiceSettings("kivo", 1.0)
+    app.state.speech = SpeechService(None, voice, generates=False)
+    async with app.state.sessionmaker() as session:
+        session.add(
+            SpeechAudio(
+                key=cache_key(voice, "Oi."),
+                voice="kivo",
+                text="Oi.",
+                audio=b"ID3",
+                mouth='[[0,"X"],[40,"A"],[200,"X"]]',
+            )
+        )
+        session.add(
+            SpeechAudio(key=cache_key(voice, "Sem boca."), voice="kivo", text="Sem boca.", audio=b"ID3")
+        )
+        await session.commit()
+
+    got = await client.get(f"{API}/speech/mouth", params={"text": "Oi.", "v": "abc"})
+    assert got.status_code == 200
+    assert got.json() == {"cues": [[0, "X"], [40, "A"], [200, "X"]]}
+    assert "immutable" in got.headers["cache-control"]
+    assert (await client.get(f"{API}/speech/mouth", params={"text": "Sem boca."})).status_code == 404
+    assert (await client.get(f"{API}/speech/mouth", params={"text": "Nunca lido."})).status_code == 404

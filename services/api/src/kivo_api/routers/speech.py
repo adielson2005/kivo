@@ -1,5 +1,7 @@
 """Voz do app: áudio da leitura em voz alta, na mesma voz em todos os idiomas (ver speech.py)."""
 
+import asyncio
+import json
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
@@ -7,6 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy.exc import IntegrityError
 
 from ..deps import SessionDep, SettingsDep, client_ip
+from ..lipsync import mouth_from_audio
 from ..models import SpeechAudio
 from ..ratelimit import LoginLimiter
 from ..speech import LANGUAGES, SpeechService, cache_key, normalize, previous_keys, voice_version
@@ -113,9 +116,42 @@ async def speak(
     total.fail("todos")
 
     audio = await service.generate(key, clean, lang)
-    session.add(SpeechAudio(key=key, voice=voice.voice, text=clean, audio=audio))
+    mouth = await asyncio.to_thread(mouth_from_audio, audio)
+    session.add(SpeechAudio(key=key, voice=voice.voice, text=clean, audio=audio, mouth=mouth))
     try:
         await session.commit()
     except IntegrityError:
         await session.rollback()  # outro pedido guardou o mesmo trecho antes
     return Response(audio, media_type="audio/mpeg", headers=headers)
+
+
+class SpeechMouth(BaseModel):
+    #: `[[ms, forma], …]`: a forma da boca do mascote a partir de cada instante (lipsync.py).
+    cues: list[tuple[int, str]]
+
+
+@router.get("/mouth", response_model=SpeechMouth)
+async def mouth(
+    request: Request,
+    response: Response,
+    session: SessionDep,
+    text: str = Query(min_length=1, max_length=2000, description="Trecho já lido em voz alta."),
+    v: str | None = Query(None, max_length=32, description="Versão da voz (`/speech/status`)."),
+    lang: SpeechLang = Query("pt-BR"),
+) -> SpeechMouth:
+    """
+    A boca do mascote para o áudio do trecho (videoaulas): o app desenha cada forma no
+    instante certo do áudio. Só existe para áudio já guardado; sem ela, o app improvisa.
+    """
+    del v
+    service: SpeechService = request.app.state.speech
+    voice = service.voice
+    if not service.available or voice is None:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, detail={"message": "Voz do servidor desligada."}
+        )
+    stored = await session.get(SpeechAudio, cache_key(voice, normalize(text), lang))
+    if stored is None or not stored.mouth:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Trecho ainda sem boca."})
+    response.headers["Cache-Control"] = FOREVER
+    return SpeechMouth(cues=[(int(ms), str(shape)) for ms, shape in json.loads(stored.mouth)])

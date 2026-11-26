@@ -8,10 +8,23 @@ import { haptic } from '@/lib/haptics';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
-import { defaultFace, MASCOT_RATIO, type MascotFace, type MascotPose, mascotLayers, mascotSvg } from './mascotSvg';
+import {
+  defaultFace,
+  MASCOT_RATIO,
+  type MascotFace,
+  type MascotPose,
+  mascotLayers,
+  mascotSvg,
+  MOUTH_SHAPES,
+  type MouthShape,
+  mouthSvg,
+} from './mascotSvg';
 import { ORIGIN, useMascotMotion } from './useMascotMotion';
 
-export type { MascotFace, MascotPose };
+export type { MascotFace, MascotPose, MouthShape };
+
+/** As bocas já prontas (trocam até 25 vezes por segundo enquanto o mascote fala). */
+const MOUTHS = Object.fromEntries(MOUTH_SHAPES.map((m) => [m, mouthSvg(m)])) as Record<MouthShape, string>;
 
 const poseLabel: Record<MascotPose, string> = {
   thumbsUp: 'fazendo sinal de positivo',
@@ -40,6 +53,8 @@ type MascotProps = {
   interactive?: boolean;
   /** Pose "cover": afasta as mãos para espiar (ex.: senha visível). */
   peek?: boolean;
+  /** Boca de quem fala (videoaulas), acompanhando a voz. Sem ela, o rosto de sempre. */
+  mouth?: MouthShape | null;
   style?: ViewStyle;
 };
 
@@ -58,6 +73,7 @@ export function Mascot({
   motion = true,
   interactive = true,
   peek = false,
+  mouth = null,
   style,
 }: MascotProps) {
   const { reduceMotion } = useTheme();
@@ -95,6 +111,11 @@ export function Mascot({
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transformOrigin: ORIGIN.head }, m.head]}>
           <SvgXml xml={layers.head} width={w} height={size} />
           {layer(layers.eyes, 'eyes', m.eyes, ORIGIN.eyes)}
+          {mouth ? (
+            <View pointerEvents="none" style={StyleSheet.absoluteFill} testID={`mascot-mouth-${mouth}`}>
+              <SvgXml xml={MOUTHS[mouth]} width={w} height={size} />
+            </View>
+          ) : null}
         </Animated.View>
         {layer(layers.props, 'props')}
         {layers.front.map((xml, i) => layer(xml, `front-${i}`, i === 0 ? m.frontA : m.frontB, i === 0 ? originA : ORIGIN.right))}

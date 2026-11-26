@@ -1,8 +1,9 @@
-name: Voz da Dora
+name: Voz do app
 
-# Gera os áudios da voz do app (Dora) para tudo o que o app lê e guarda no banco do servidor.
+# Gera os áudios da voz do app (o menino `kivo`) e a boca do mascote de cada um (lipsync.py)
+# para tudo o que o app lê, e guarda no banco do servidor.
 # Para servidores que não geram voz (KIVO_TTS_GENERATE=false, como no plano gratuito do
-# Render): eles só entregam o que já está no banco. Ver docs/deploy.md, "Voz da Dora no plano
+# Render): eles só entregam o que já está no banco. Ver docs/deploy.md, "Voz do app no plano
 # gratuito".
 #
 # Precisa do segredo KIVO_DATABASE_URL (Settings → Secrets and variables → Actions): o
@@ -21,6 +22,7 @@ on:
       - apps/mobile/src/lib/voices.ts
       - services/api/src/kivo_api/speech.py
       - services/api/src/kivo_api/speech_warm.py
+      - services/api/src/kivo_api/lipsync.py
       - services/api/src/kivo_api/config.py
       - .github/workflows/voz-dora.yml
 
@@ -36,7 +38,7 @@ env:
   # O texto dos Termos inclui o e-mail de contato: o mesmo do app.
   EXPO_PUBLIC_PRIVACY_EMAIL: ${{ vars.KIVO_PRIVACY_EMAIL }}
   # A mesma voz, velocidade e modelo do servidor (padrões da API): é o que identifica cada áudio.
-  KIVO_TTS_VOICE: ${{ vars.KIVO_TTS_VOICE || 'pf_dora' }}
+  KIVO_TTS_VOICE: ${{ vars.KIVO_TTS_VOICE || 'kivo' }}
   KIVO_TTS_MODEL_DIR: ${{ github.workspace }}/voice
 
 jobs:
@@ -82,6 +84,30 @@ jobs:
           name: falas
           path: falas.json
           retention-days: 3
+
+      # O deploy (Render e Vercel) aplica as migrações. Antes de gravar, espera o banco chegar
+      # à versão do código (ex.: a coluna da boca do mascote), sem migrar daqui: duas migrações
+      # ao mesmo tempo no mesmo banco brigariam.
+      - if: steps.db.outputs.ok == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Esperar o banco na versão nova
+        if: steps.db.outputs.ok == 'true'
+        working-directory: services/api
+        run: |
+          pip install .
+          for i in $(seq 1 80); do
+            if python -m alembic current 2>/dev/null | grep -q "(head)"; then
+              echo "Banco na versão nova."
+              exit 0
+            fi
+            echo "Esperando o deploy migrar o banco ($i)..."
+            sleep 15
+          done
+          echo "O banco não chegou à versão nova em 20 minutos (o deploy falhou?)." >&2
+          exit 1
 
   warm:
     name: Gerar e guardar (parte ${{ matrix.part }} de 4)

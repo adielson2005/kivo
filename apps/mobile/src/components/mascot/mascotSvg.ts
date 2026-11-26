@@ -139,6 +139,54 @@ function eyes(face: MascotFace): string {
   }
 }
 
+/**
+ * Formas da boca de quem fala (videoaulas), as mesmas que a API calcula do áudio
+ * (services/api/src/kivo_api/lipsync.py): X fechada, C dentes quase juntos, A bem aberta,
+ * E aberta e larga, O aberta e redonda, I estreita e larga, U pequena e redonda.
+ */
+export type MouthShape = 'X' | 'C' | 'A' | 'E' | 'O' | 'I' | 'U';
+export const MOUTH_SHAPES: readonly MouthShape[] = ['X', 'C', 'A', 'E', 'O', 'I', 'U'];
+
+/** Centro da boca no visor, abaixo dos olhos. */
+const MOUTH = { x: 100, y: 121 };
+
+function mouthShape(shape: MouthShape): string {
+  const { x, y } = MOUTH;
+  // Mesmo brilho dos olhos: halo azul por fora, linha clara, dentro escuro.
+  const open = (rx: number, ry: number, tongue = false) =>
+    `<ellipse cx="${x}" cy="${y + ry / 3}" rx="${rx + 2.5}" ry="${ry + 2.5}" fill="${C.blue}" opacity="0.4"/>` +
+    `<ellipse cx="${x}" cy="${y + ry / 3}" rx="${rx}" ry="${ry}" fill="${C.navy900}" stroke="${C.glow}" stroke-width="2.6"/>` +
+    (tongue ? `<ellipse cx="${x}" cy="${r1(y + ry / 3 + ry * 0.5)}" rx="${r1(rx * 0.55)}" ry="${r1(ry * 0.32)}" fill="${C.orange}" opacity="0.85"/>` : '');
+  switch (shape) {
+    case 'X':
+      return (
+        `<path d="M${x - 10} ${y - 2} Q${x} ${y + 5} ${x + 10} ${y - 2}" fill="none" stroke="${C.blue}" stroke-width="8" stroke-linecap="round" opacity="0.45"/>` +
+        `<path d="M${x - 10} ${y - 2} Q${x} ${y + 5} ${x + 10} ${y - 2}" fill="none" stroke="${C.glow}" stroke-width="3.6" stroke-linecap="round"/>`
+      );
+    case 'C':
+      return (
+        `<rect x="${x - 12.5}" y="${y - 5.5}" width="25" height="11" rx="5.5" fill="${C.blue}" opacity="0.4"/>` +
+        `<rect x="${x - 10.5}" y="${y - 3.5}" width="21" height="7" rx="3.5" fill="${C.glow}"/>` +
+        `<path d="M${x - 8} ${y} H${x + 8}" stroke="${C.navy800}" stroke-width="1.4" stroke-linecap="round"/>`
+      );
+    case 'A':
+      return open(9.5, 9, true);
+    case 'E':
+      return open(12, 5.5, true);
+    case 'O':
+      return open(7, 8.5);
+    case 'I':
+      return open(11, 3.2);
+    case 'U':
+      return open(4.8, 5.4);
+  }
+}
+
+/** A boca sozinha, no mesmo viewBox do corpo inteiro (camada por cima da cabeça). */
+export function mouthSvg(shape: MouthShape): string {
+  return svg(MASCOT_VIEWBOX.full, mouthShape(shape));
+}
+
 /** Cabeça sem os olhos (os olhos são uma camada própria, para piscar). */
 function headBase(): string {
   return `

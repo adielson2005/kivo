@@ -1,21 +1,24 @@
 /**
- * Voz do servidor: o áudio vem da API do Kivo Lab (modelo de voz neural), sempre na voz da
- * Dora, em todos os idiomas do app, e por isso soa igual no computador, no Android e no iPhone.
+ * Voz do servidor: o áudio vem da API do Kivo Lab (modelo de voz neural), sempre na mesma voz
+ * (a do menino do app), em todos os idiomas do app, e por isso soa igual no computador, no Android e no iPhone.
  *
  * - Só com a API configurada e a voz ligada nela (`GET /api/v1/speech/status`), e só nos
  *   idiomas que ela diz ler (um servidor antigo, sem a lista, lê só português).
  * - Toca frase por frase; enquanto uma toca, a próxima já está sendo baixada.
  * - O app pergunta pela voz assim que abre (`warmUpServerVoice`): no plano gratuito o servidor
  *   "dorme", e acordá-lo leva perto de um minuto. Por isso a primeira frase espera mais.
- * - Uma frase sem áudio pronto (`generates: false`) sai na voz do aparelho e a Dora continua na
- *   seguinte — nunca corta a frase que está tocando nem passa o resto para o aparelho.
+ * - Uma frase sem áudio pronto (`generates: false`) sai na voz do aparelho e a voz do app continua
+ *   na seguinte — nunca corta a frase que está tocando nem passa o resto para o aparelho.
  * - Só quando o servidor não responde (sem internet, fora do ar) o resto sai na voz do aparelho,
  *   e a voz do servidor descansa um pouco antes de tentar de novo.
+ * - Com a boca do mascote na tela (videoaulas, lib/mouth), cada frase traz também as marcas da
+ *   boca, e ela acompanha o áudio que está tocando.
  */
 import { type AudioPlayer, type AudioStatus, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 
 import { apiUrl } from '@/services/config';
 
+import { fetchCues, mouthWanted, startTalking, stopTalking } from './mouth';
 import type { SpeechLang } from './voices';
 
 /** A primeira frase pode esperar o servidor acordar (plano gratuito). */
@@ -43,6 +46,10 @@ export const speechUrl = (text: string, lang: SpeechLang = 'pt-BR') =>
   `${apiUrl()}/api/v1/speech?text=${encodeURIComponent(text)}${lang === 'pt-BR' ? '' : `&lang=${lang}`}${
     status?.version ? `&v=${encodeURIComponent(status.version)}` : ''
   }`;
+
+/** Marcas da boca do mascote para o áudio de uma frase (mesma versão da voz). */
+export const mouthUrl = (text: string, lang: SpeechLang = 'pt-BR') =>
+  speechUrl(text, lang).replace('/api/v1/speech?', '/api/v1/speech/mouth?');
 
 async function readStatus(response: Response): Promise<StatusInfo> {
   if (!response.ok) return OFF;
@@ -82,7 +89,7 @@ export async function serverVoiceReady(lang: SpeechLang = 'pt-BR'): Promise<bool
 
 /**
  * Acorda o servidor e já descobre se a voz dele está ligada, ao abrir o app: quando a pessoa
- * tocar em "Ouvir", a Dora responde na hora em vez de esperar o servidor acordar.
+ * tocar em "Ouvir", a voz responde na hora em vez de esperar o servidor acordar.
  */
 export function warmUpServerVoice() {
   void serverVoiceReady('pt-BR');
@@ -121,7 +128,7 @@ export type DeviceVoice = (text: string, done: () => void) => void;
 /**
  * Toca as frases em sequência, na velocidade escolhida. `onEnd` é chamado uma vez: ao
  * terminar, ao parar (`stop`) ou se o servidor deixar de responder. Uma frase sem áudio pronto
- * sai em `device`, no lugar dela, e a Dora segue na próxima.
+ * sai em `device`, no lugar dela, e a voz do servidor segue na próxima.
  */
 export function playServerVoice(
   parts: string[],
@@ -151,6 +158,7 @@ export function playServerVoice(
   };
   const releaseAll = () => {
     clearTimeout(timer);
+    stopTalking();
     [...players.keys()].forEach(release);
   };
 
@@ -168,6 +176,7 @@ export function playServerVoice(
     const player = createAudioPlayer({ uri: speechUrl(parts[i], lang) });
     player.setPlaybackRate(rate, 'high');
     players.set(i, player);
+    if (mouthWanted()) void fetchCues(mouthUrl(parts[i], lang)); // adianta as marcas da boca
     player.addListener('playbackStatusUpdate', (s: AudioStatus) => onStatus(i, player, s));
   };
 
@@ -195,10 +204,14 @@ export function playServerVoice(
     clearTimeout(timer);
     started = i;
     player.play();
+    // As marcas pedidas antes (ao baixar) servem; se ainda não existiam, o áudio já está pronto
+    // agora e elas também.
+    startTalking(player, mouthWanted() ? fetchCues(mouthUrl(parts[i], lang)) : null);
     load(i + 1); // adianta a próxima enquanto esta toca
   };
 
   const next = () => {
+    stopTalking();
     release(index);
     index += 1;
     advance();

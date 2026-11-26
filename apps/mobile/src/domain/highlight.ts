@@ -1,4 +1,4 @@
-export type CodeLang = 'python' | 'javascript' | 'sql' | 'pseudo';
+export type CodeLang = 'python' | 'javascript' | 'typescript' | 'html' | 'css' | 'sql' | 'pseudo';
 export type TokenKind = 'plain' | 'keyword' | 'string' | 'number' | 'comment' | 'fn';
 export type Token = { text: string; kind: TokenKind };
 
@@ -11,6 +11,12 @@ const KEYWORDS: Record<CodeLang, Set<string>> = {
     'const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'of', 'in', 'true',
     'false', 'null', 'undefined', 'new', 'class', 'import', 'from', 'export', 'async', 'await',
   ]),
+  typescript: new Set([
+    'const', 'let', 'function', 'return', 'if', 'else', 'for', 'of', 'true', 'false', 'null',
+    'new', 'class', 'import', 'from', 'export', 'type', 'interface', 'number', 'string', 'boolean',
+  ]),
+  html: new Set(['html', 'head', 'body', 'title', 'h1', 'h2', 'p', 'a', 'img', 'ul', 'li', 'div', 'button', 'href', 'src', 'alt']),
+  css: new Set(['color', 'background', 'font', 'size', 'margin', 'padding', 'display', 'flex', 'border', 'width', 'height']),
   sql: new Set([
     'SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'ORDER', 'BY', 'GROUP', 'INSERT', 'INTO', 'VALUES',
     'UPDATE', 'SET', 'DELETE', 'JOIN', 'ON', 'AS', 'LIMIT', 'NOT', 'NULL',
@@ -21,6 +27,9 @@ const KEYWORDS: Record<CodeLang, Set<string>> = {
 const COMMENT: Record<CodeLang, string> = {
   python: '#',
   javascript: '//',
+  typescript: '//',
+  html: '<!--',
+  css: '/*',
   sql: '--',
   pseudo: '//',
 };

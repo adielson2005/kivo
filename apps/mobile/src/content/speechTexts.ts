@@ -1,9 +1,9 @@
 /**
  * Tudo o que o app pode ler em voz alta, já dividido nos trechos que a voz do servidor pede.
  *
- * Serve para gerar os áudios da Dora de antemão: no plano gratuito, o servidor não tem
- * força para gerar voz, então só entrega o que já está no banco (ver docs/deploy.md, "Voz da
- * Dora no plano gratuito"). A lista sai daqui com `SPEECH_TEXTS_OUT=<arquivo> jest speechTexts`
+ * Serve para gerar os áudios da voz do app de antemão: no plano gratuito, o servidor não tem
+ * força para gerar voz, então só entrega o que já está no banco (ver docs/deploy.md, "Voz do
+ * app no plano gratuito"). A lista sai daqui com `SPEECH_TEXTS_OUT=<arquivo> jest speechTexts`
  * e vai para `python -m kivo_api.speech_warm <arquivo>`.
  *
  * Os textos vêm das mesmas funções que as telas usam (domain/spoken.ts, domain/lessonSpeech.ts):
@@ -43,6 +43,7 @@ import { legalDocs } from './legal';
 import { lessons } from './lessons';
 import { lightningRounds } from './lightningRounds';
 import { memoryLevels } from './memoryLevels';
+import { videoTexts } from './videoLessons';
 
 export type SpeechText = { lang: SpeechLang; text: string };
 
@@ -74,7 +75,7 @@ const channelGroups = () =>
 
 /** Os textos inteiros, como cada botão "Ouvir" os entrega (antes de dividir). */
 export function listenTexts(): SpeechText[] {
-  const pt: string[] = [spoken.sample];
+  const pt: string[] = [spoken.sample, ...videoTexts()];
   const other: SpeechText[] = [];
   const feedback = (title: string, body: string) => pt.push(spoken.feedback(title, body));
 

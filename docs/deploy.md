@@ -24,18 +24,18 @@ O arquivo [`render.yaml`](../render.yaml) descreve banco, API, painel e app web.
    | `kivo-admin` | `KIVO_API_URL` | `https://kivo-api.onrender.com` |
    | `kivo-web` | `EXPO_PUBLIC_API_URL` | `https://kivo-api.onrender.com` |
 
-4. **Segredo do banco no GitHub:** no Render, abra **kivo-db → Connect** e copie a **External Database URL**. No GitHub, em **Settings → Secrets and variables → Actions → New repository secret**, crie `KIVO_DATABASE_URL` com ela (acrescente `?sslmode=require` no fim). As ações "Voz da Dora" e "Perfil de uma conta" usam esse segredo; ele nunca aparece nos registros.
+4. **Segredo do banco no GitHub:** no Render, abra **kivo-db → Connect** e copie a **External Database URL**. No GitHub, em **Settings → Secrets and variables → Actions → New repository secret**, crie `KIVO_DATABASE_URL` com ela (acrescente `?sslmode=require` no fim). As ações "Voz do app" e "Perfil de uma conta" usam esse segredo; ele nunca aparece nos registros.
 5. **Primeiro administrador:** crie uma conta pelo app web e, no GitHub, rode **Actions → Perfil de uma conta → Run workflow** com o seu e-mail e o perfil `admin`. (Num plano pago do Render, dá também pelo **kivo-api → Shell**: `python -m kivo_api.manage set-role voce@exemplo.com admin`.) Depois disso, os perfis se mudam pelo painel.
-6. **Voz da Dora:** rode **Actions → Voz da Dora → Run workflow** (ver abaixo).
+6. **Voz do app:** rode **Actions → Voz do app → Run workflow** (ver abaixo).
 7. Confira: `https://kivo-api.onrender.com/health` responde `{"status":"ok"}`, `/health/db` confirma o banco e `/api/v1/speech/status` mostra `"available": true`.
 
 > O plano gratuito do Render "dorme" sem uso (a primeira visita demora ~1 min; nesse meio-tempo o app usa a voz do aparelho) e o banco gratuito expira depois de um tempo (veja o prazo no painel do Render). Para uso real, troque `plan: free` por um plano pago no `render.yaml`.
 
-### Voz da Dora no plano gratuito
+### Voz do app no plano gratuito
 
 Gerar voz pede CPU e ~310 MB de memória só para o modelo — o plano gratuito (0,1 CPU, 512 MB) não dá conta. Por isso, no `render.yaml`, a API roda com `KIVO_TTS_GENERATE=false`: **não gera voz, só entrega o áudio já guardado no banco**, o que é leve.
 
-Quem gera é a ação **Voz da Dora** do GitHub (`.github/workflows/voz-dora.yml`):
+Quem gera é a ação **Voz do app** do GitHub (`.github/workflows/voz-dora.yml`):
 
 1. monta, a partir do próprio app, a lista de tudo o que o botão "Ouvir" lê (aulas, provas, dicionário com as traduções, jogos, diagnóstico, Termos e Política), nos mesmos trechos que o app pede ao servidor: uma frase por trecho, incluindo as variações dos retornos dos jogos (contagens, combinações, caminhos) — `apps/mobile/src/content/speechTexts.ts`;
 2. gera com o modelo Kokoro só o que ainda não está no banco e guarda (`python -m kivo_api.speech_warm`), em 4 máquinas ao mesmo tempo;
@@ -45,7 +45,7 @@ Uma voz nova (outra velocidade, outro modelo ou outro jeito de ler — `STYLE` e
 
 O jeito de ler: uma frase por áudio; pausa de quem lê em voz alta nas vírgulas (`CLAUSE_PAUSE`); pergunta de sim ou não sobe na sílaba tônica da última palavra (`speech.ask`, com o Praat), as perguntas abertas ("o que", "quanto"…) descem, como na fala; símbolos de código são lidos por extenso pelo app (`x * 2` → "x vezes 2", `>=` → "maior ou igual"; `speakable` em `apps/mobile/src/lib/voices.ts`).
 
-Um trecho sem áudio (por exemplo, um texto editado no painel depois da última geração) sai na voz do aparelho só naquela frase, sem cortar a que está tocando, e a Dora continua nas próximas. Rode a ação de novo para cobrir o que mudou. O app pergunta pela voz assim que abre (acorda o servidor que dorme no plano gratuito) e espera até 1 minuto pela primeira frase antes de usar a voz do aparelho.
+Um trecho sem áudio (por exemplo, um texto editado no painel depois da última geração) sai na voz do aparelho só naquela frase, sem cortar a que está tocando, e a voz do app continua nas próximas. Rode a ação de novo para cobrir o que mudou. O app pergunta pela voz assim que abre (acorda o servidor que dorme no plano gratuito) e espera até 1 minuto pela primeira frase antes de usar a voz do aparelho.
 
 Num plano com CPU de verdade (Standard: 1 CPU, 2 GB), apague `KIVO_TTS_GENERATE` do `render.yaml`: a API gera na hora o que faltar.
 
@@ -102,10 +102,10 @@ O [`vercel.json`](../vercel.json) da raiz descreve três serviços num domínio 
 | Variável | Valor |
 |---|---|
 | `KIVO_ENV` | `staging` (servidor de teste, o padrão na Vercel) ou `prod` |
-| `KIVO_DATABASE_URL` | PostgreSQL. Pode ser o **mesmo banco do Render** (a *External Database URL* do `kivo-db`, com `?sslmode=require` no fim): o site da Vercel passa a ter as mesmas contas e os áudios da Dora. Ou um Neon pela integração da Vercel (URL com *pooling*). Use um banco separado para as prévias, senão os deploys de prévia migram o banco de produção. |
+| `KIVO_DATABASE_URL` | PostgreSQL. Pode ser o **mesmo banco do Render** (a *External Database URL* do `kivo-db`, com `?sslmode=require` no fim): o site da Vercel passa a ter as mesmas contas e os áudios da voz do app. Ou um Neon pela integração da Vercel (URL com *pooling*). Use um banco separado para as prévias, senão os deploys de prévia migram o banco de produção. |
 | `KIVO_JWT_SECRET` | 32+ caracteres (`python -c "import secrets; print(secrets.token_urlsafe(48))"`) |
 | `KIVO_TRUSTED_PROXY_HOPS` | `1` (a Vercel anota o IP de quem chama no `X-Forwarded-For`) |
-| `KIVO_TTS_GENERATE` | `false`: a função não gera voz; entrega os áudios da Dora já guardados no banco (ver "Voz da Dora no plano gratuito"). |
+| `KIVO_TTS_GENERATE` | `false`: a função não gera voz; entrega os áudios da voz do app já guardados no banco (ver "Voz do app no plano gratuito"). |
 | `KIVO_GOOGLE_CLIENT_IDS` e `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | entrar com Google (ver "Entrar com Google") |
 | `EXPO_PUBLIC_PRIVACY_EMAIL` | contato do encarregado de dados (LGPD) |
 
@@ -114,7 +114,7 @@ Não defina `KIVO_API_URL` (é o binding) nem `KIVO_ALLOWED_HOSTS` (o painel cha
 **Limites de rodar a API como função:**
 
 - Os limites de tentativas (senha, cadastro, voz) ficam na memória de cada instância. Com várias instâncias, valem por instância, então ficam mais frouxos que num servidor único (Render, Docker). Para limites exatos, o próximo passo é um armazenamento compartilhado (ex.: Redis).
-- A voz neural (Kokoro) não roda na Vercel: o extra `tts` e o modelo não são instalados. Com `KIVO_TTS_GENERATE=false` e um banco que já tem os áudios (a ação "Voz da Dora"), o site lê na voz da Dora; trecho sem áudio sai na voz do aparelho.
+- A voz neural (Kokoro) não roda na Vercel: o extra `tts` e o modelo não são instalados. Com `KIVO_TTS_GENERATE=false` e um banco que já tem os áudios (a ação "Voz do app"), o site lê na voz do app; trecho sem áudio sai na voz do aparelho.
 - O app para Android/iOS continua apontando para uma API por endereço completo (`EXPO_PUBLIC_API_URL=https://<seu-domínio>`).
 
 Local: `vercel dev` sobe os três serviços juntos e injeta o binding.
@@ -147,8 +147,8 @@ Local: `vercel dev` sobe os três serviços juntos e injeta o binding.
 | `KIVO_ALLOWED_HOSTS` | recomendado | Lista JSON dos endereços da API (ex.: `["kivo-api.onrender.com"]`). Chamadas com outro `Host` são recusadas. |
 | `KIVO_MAX_BODY_BYTES` | não | Tamanho máximo de uma requisição (padrão 1 MB). |
 | `KIVO_GOOGLE_CLIENT_IDS` | para entrar com Google | Lista JSON com o ID do cliente OAuth "Web" do Google Cloud (ver "Entrar com Google"). Vazio: o botão some e a rota responde 503. |
-| `KIVO_TTS_GENERATE` | não | `false`: a API não gera voz, só entrega os áudios já guardados (plano gratuito; ver "Voz da Dora no plano gratuito"). Padrão: `true`. |
-| `KIVO_TTS_VOICE` | não | Voz do app (em todos os idiomas): `pf_dora` (padrão, feminina), `pm_alex` ou `pm_santa` (masculinas). O modelo já vem na imagem (`KIVO_TTS_MODEL_DIR=/opt/voice`). |
+| `KIVO_TTS_GENERATE` | não | `false`: a API não gera voz, só entrega os áudios já guardados (plano gratuito; ver "Voz do app no plano gratuito"). Padrão: `true`. |
+| `KIVO_TTS_VOICE` | não | Voz do app (em todos os idiomas): `kivo` (padrão: menino adolescente, a voz `pm_alex` rejuvenescida pelo Praat, ver `speech.TIMBRES`), `pf_dora` (feminina, a voz até 2026-11-25), `pm_alex` ou `pm_santa` (masculinas). O modelo já vem na imagem (`KIVO_TTS_MODEL_DIR=/opt/voice`). |
 | `KIVO_TRUSTED_PROXY_HOPS` | não | Quantos proxies de confiança há na frente da API (a imagem usa `1`, o do provedor). O IP de quem chama é lido da direita do `X-Forwarded-For`: o começo do cabeçalho quem chama inventa, então nunca vale para os limites de tentativas. Use `0` se a API ficar exposta direto. |
 
 ### Painel

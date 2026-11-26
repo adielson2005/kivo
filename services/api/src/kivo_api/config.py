@@ -88,11 +88,12 @@ class Settings(BaseSettings):
     # Voz do app em português (leitura em voz alta), gerada aqui com o modelo Kokoro.
     # Sem a pasta do modelo, /speech responde 503 e o app usa a voz do aparelho.
     tts_model_dir: Path | None = None
-    #: Vozes do Kokoro em português: pf_dora (feminina, a do app), pm_alex e pm_santa (masculinas).
-    tts_voice: str = "pf_dora"
-    #: 1,1: o ritmo de quem conversa (em 1,0 a Dora lia devagar, como quem dita).
+    #: Voz do app: `kivo` (menino adolescente, a padrão; ver speech.TIMBRES) ou uma voz do
+    #: Kokoro em português: pf_dora (feminina), pm_alex e pm_santa (masculinas).
+    tts_voice: str = "kivo"
+    #: 1,1: o ritmo de quem conversa (em 1,0 a voz lia devagar, como quem dita).
     tts_speed: float = Field(1.1, ge=0.5, le=2.0)
-    #: O arquivo do modelo na pasta (o mesmo da imagem Docker e da ação "Voz da Dora").
+    #: O arquivo do modelo na pasta (o mesmo da imagem Docker e da ação "Voz do app").
     tts_model_file: str = "kokoro-v1.0.fp16.onnx"
     tts_max_chars: int = Field(300, ge=20, le=1000)
     #: Trechos novos (fora do cache) que um mesmo IP pode pedir por minuto.

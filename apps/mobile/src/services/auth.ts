@@ -19,6 +19,7 @@ import { TERMS_VERSION } from '@/content/legal';
 import { type FieldErrors, nameFromEmail, normalizeEmail, validateAuth } from '@/domain/auth';
 import { useConsent } from '@/store/consent';
 import { useLibrary } from '@/store/library';
+import { useVideos } from '@/store/videos';
 import { useProfile } from '@/store/profile';
 import { isRemoteAccount, type Session, useSession } from '@/store/session';
 import { useSync } from '@/store/sync';
@@ -187,6 +188,7 @@ export const auth = {
     // O que é pessoal também sai daqui: está na conta e volta ao entrar. Os ajustes do aparelho ficam.
     useProfile.getState().reset();
     useLibrary.getState().reset();
+    useVideos.getState().reset();
     useConsent.getState().reset();
     useSession.getState().signOut();
     return { ok: true };

@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 
 import { usePreferences } from '@/store/preferences';
 
+import { startTalking, stopTalking } from './mouth';
 import { playServerVoice, type ServerPlayback, serverVoiceReady } from './serverVoice';
 import { chunks, pickVoice, serverChunks, speakable, type SpeechLang, VOICE_PROFILES } from './voices';
 
@@ -11,8 +12,8 @@ import { chunks, pickVoice, serverChunks, speakable, type SpeechLang, VOICE_PROF
  * Leitura em voz alta. Ajuda quem tem dislexia, baixa visão, cansa lendo ou aprende
  * melhor ouvindo.
  *
- * - A voz do app é a Dora, a voz neural do servidor (lib/serverVoice): a mesma em todos os
- *   sistemas e em todos os idiomas (o idioma muda só a pronúncia).
+ * - A voz do app é a voz neural do servidor (lib/serverVoice), a de um menino adolescente: a
+ *   mesma em todos os sistemas e em todos os idiomas (o idioma muda só a pronúncia).
  * - Só sem a voz do servidor (sem API, sem internet ou se ele falhar): o leitor do próprio
  *   aparelho, com uma voz fixa por idioma (lib/voices), para nunca ficar mudo.
  * - Um trecho por vez; sai da tela ou o app vai para o fundo, a leitura para.
@@ -82,6 +83,7 @@ let playback: ServerPlayback | null = null;
 /** Para qualquer leitura em andamento. */
 export function stopSpeaking() {
   current += 1;
+  stopTalking();
   const active = playback;
   playback = null;
   active?.stop();
@@ -121,7 +123,7 @@ export async function speak(text: string, lang: SpeechLang, onEnd: () => void = 
         // O servidor deixou de responder: o resto sai com a voz do aparelho, sem silêncio.
         void speakOnDevice(serverParts.slice(result.failedAt), lang, mine, end);
       },
-      // Uma frase ainda sem áudio da Dora: só ela sai na voz do aparelho.
+      // Uma frase ainda sem áudio no servidor: só ela sai na voz do aparelho.
       (part, done) => void speakOnDevice([part], lang, mine, done),
     );
     return;
@@ -143,13 +145,22 @@ async function speakOnDevice(parts: string[], lang: SpeechLang, mine: number, en
       pitch,
       volume: 1,
       useApplicationAudioSession: false,
+      // A boca do mascote (videoaulas) mexe enquanto a voz do aparelho fala.
+      onStart: () => startTalking(null),
       // No navegador, interromper encerra o trecho atual como "terminado": se outra fala já
       // começou, este também conta como fim.
       onDone: () => {
+        stopTalking();
         if (i === parts.length - 1 || mine !== current) end();
       },
-      onStopped: end,
-      onError: end,
+      onStopped: () => {
+        stopTalking();
+        end();
+      },
+      onError: () => {
+        stopTalking();
+        end();
+      },
     });
   });
 }

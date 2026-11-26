@@ -2,8 +2,8 @@
  * O que cada botão "Ouvir" lê, num lugar só.
  *
  * As telas montam o texto daqui, e `content/speechTexts.ts` usa as mesmas funções para
- * listar tudo o que o app pode ler: com essa lista, os áudios da Dora são gerados antes
- * (ver docs/deploy.md, "Voz da Dora no plano gratuito"). Mudou um texto aqui, a lista
+ * listar tudo o que o app pode ler: com essa lista, os áudios da voz do app são gerados antes
+ * (ver docs/deploy.md, "Voz do app no plano gratuito"). Mudou um texto aqui, a lista
  * acompanha sozinha.
  */
 import type { AlgorithmLevel } from '@/domain/games/algorithm';

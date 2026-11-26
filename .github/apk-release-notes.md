@@ -8,7 +8,8 @@
 
 **Novidades desta prévia**
 
-- **Voz da Dora mais natural e sem trocar para a voz do Google:** lê frase por frase, com pausa nas vírgulas; nas perguntas de sim ou não a voz sobe no fim, como quem pergunta; código é lido por extenso ("x vezes 2", "maior ou igual"). Se uma frase ainda não tiver o áudio da Dora, só ela sai na voz do celular, e a Dora continua na seguinte.
+- **Videoaulas com o mascote:** cada tecnologia virou uma matéria (Python, JavaScript, TypeScript, HTML, CSS e SQL), com uma videoaula e curiosidades. O mascote explica mexendo a boca junto com a voz, e o quadro mostra o código de cada cena, com legenda. Fica em Aprender → Matérias.
+- **Voz nova, de um menino adolescente, no app inteiro:** a mesma voz em todo "Ouvir", em todas as telas; lê frase por frase, com pausa nas vírgulas, e nas perguntas de sim ou não a voz sobe no fim. Se uma frase ainda não tiver áudio pronto, só ela sai na voz do celular.
 - **Área de jogos:** 18 jogos de lógica e programação (Robô, Portas Lógicas, Torre de Hanói, Código Secreto, Caminho Mais Curto e outros), numa tela própria aberta por Aprender ou por "Ver todos" no Início.
 - **Mais conteúdo:** aulas novas, o jogo Banco de Dados e fases novas.
 - **Editar perfil:** foto, nome, nome de usuário e "sobre você" (contas de crianças não têm foto nem nome público).
@@ -19,7 +20,7 @@
 
 - É uma prévia de testes, assinada com uma chave de teste — não é a versão da Google Play.
 - Feito para celulares Android modernos (64 bits, arm64). Não roda em emulador x86.
-- Precisa de internet para a conta e para a voz da Dora. Sem internet, o app continua funcionando e lê com a voz do próprio celular.
+- Precisa de internet para a conta e para a voz do app. Sem internet, o app continua funcionando e lê com a voz do próprio celular.
 - O servidor de testes "dorme" quando ninguém usa: o primeiro acesso depois de um tempo pode levar cerca de 1 minuto.
 - Uma conta criada só no aparelho, nas prévias anteriores, não vai para o servidor: crie a conta de novo.
 - Assinaturas não estão ativas: nada é cobrado.

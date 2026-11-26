@@ -2,8 +2,9 @@
 Voz do app: a leitura em voz alta é gerada aqui, com o modelo Kokoro (neural, aberto,
 licença Apache 2.0), para soar igual no computador, no Android e no iPhone.
 
-- Uma voz só no app inteiro (a Dora, `pf_dora`), em todos os idiomas que ele lê: a
-  pronúncia segue o idioma do trecho, a voz é sempre a mesma.
+- Uma voz só no app inteiro, em todos os idiomas que ele lê: a pronúncia segue o idioma do
+  trecho, a voz é sempre a mesma. A padrão é a `kivo`, um menino adolescente: a voz masculina
+  `pm_alex` do Kokoro com o timbre e a altura de alguém mais jovem (`TIMBRES`, Praat).
 - Roda na própria API, sem mandar texto para serviços de fora.
 - Cada trecho é gerado uma vez e guardado no banco (`speech_audio`); depois sai na hora.
 - Sem o modelo instalado (`KIVO_TTS_MODEL_DIR` vazio), a rota responde 503 e o app usa a
@@ -42,11 +43,60 @@ SILENCE = 0.01
 #: emendava as partes da frase; quem lê em voz alta para mais ou menos isto.
 CLAUSE_PAUSE = 0.2
 #: Versão do jeito de ler (pausas, entonação das perguntas). Faz parte da chave de cada áudio:
-#: mudou o jeito, a ação "Voz da Dora" gera tudo de novo.
+#: mudou o jeito, a ação "Voz do app" gera tudo de novo.
 STYLE = "s2"
-#: Jeitos anteriores ("" = antes de existir esta versão): servem de reserva até os áudios do
-#: jeito atual ficarem prontos (`previous_keys`).
-PREVIOUS_STYLES = ("",)
+#: Vozes e jeitos anteriores (voz, jeito): servem de reserva até os áudios da voz atual ficarem
+#: prontos (`previous_keys`). A Dora (`pf_dora`) foi a voz do app até 2026-11-25.
+PREVIOUS_VOICES: tuple[tuple[str, str], ...] = (("pf_dora", "s2"),)
+
+
+@dataclass(frozen=True)
+class Timbre:
+    """
+    Uma voz do app feita a partir de uma voz do Kokoro (`base`): o Praat ("Change gender")
+    muda o tamanho do trato vocal (`formant`, 1,09 = 9% menor, de alguém mais novo), a altura
+    média da voz (`pitch`, em Hz) e o quanto ela sobe e desce (`spread`). A duração não muda.
+    """
+
+    base: str
+    formant: float = 1.0
+    pitch: float | None = None
+    spread: float = 1.0
+
+    @property
+    def plain(self) -> bool:
+        return self.formant == 1.0 and self.pitch is None and self.spread == 1.0
+
+
+#: `kivo`: menino adolescente, sem voz fina (a amostra "3" que o dono do app escolheu).
+TIMBRES: dict[str, Timbre] = {"kivo": Timbre("pm_alex", formant=1.09, pitch=165.0, spread=1.2)}
+
+
+def timbre_of(voice: str) -> Timbre:
+    """A receita da voz: uma das `TIMBRES` ou a própria voz do Kokoro, sem mudança."""
+    return TIMBRES.get(voice, Timbre(voice))
+
+
+def voice_tag(voice: str) -> str:
+    """A voz como entra na chave dos áudios: com a receita, para que mudá-la gere tudo de novo."""
+    t = timbre_of(voice)
+    return voice if t.plain else f"{voice}={t.base}/{t.formant:g}/{t.pitch:g}/{t.spread:g}"
+
+
+def reshape(samples: Any, rate: int, timbre: Timbre) -> Any:
+    """Aplica o timbre (Praat). Sem o Praat instalado, devolve a voz de base."""
+    if timbre.plain:
+        return samples
+    try:
+        import numpy as np
+        import parselmouth
+        from parselmouth.praat import call
+    except ImportError:  # pragma: no cover - o extra tts traz o Praat
+        return samples
+    sound = parselmouth.Sound(np.asarray(samples, dtype=np.float64), rate)
+    out = call(sound, "Change gender", 75, 400, timbre.formant, timbre.pitch or 0.0, timbre.spread, 1.0)
+    return np.asarray(out.values[0], dtype=samples.dtype)
+
 
 #: Idiomas que o app lê em voz alta (os mesmos de `SpeechLang` no app) → código da
 #: pronúncia no Kokoro.
@@ -113,7 +163,7 @@ class KokoroEngine:
                 from kokoro_onnx import Kokoro  # pesado: só quando a voz está ligada
 
                 self._kokoro = Kokoro(str(self.model), str(self.voices))
-                if self.voice not in self._kokoro.get_voices():
+                if timbre_of(self.voice).base not in self._kokoro.get_voices():
                     raise ValueError(f"Voz {self.voice!r} não existe neste modelo.")
 
     def synthesize(self, text: str, lang: str = DEFAULT_LANG) -> bytes:
@@ -123,11 +173,12 @@ class KokoroEngine:
         with self._lock:  # uma geração por vez: o modelo já usa todos os núcleos
             samples, rate = self._kokoro.create(
                 text,
-                voice=self.voice,
+                voice=timbre_of(self.voice).base,
                 speed=self.speed,
                 lang=LANGUAGES[lang],
                 clause_pause=CLAUSE_PAUSE,
             )
+        samples = reshape(samples, rate, timbre_of(self.voice))
         if lang == DEFAULT_LANG and yes_no_question(text):
             samples = ask(samples, rate, text)
         buffer = io.BytesIO()
@@ -248,22 +299,27 @@ def cache_key(voice: VoiceId, text: str, lang: str = DEFAULT_LANG, style: str | 
     style = STYLE if style is None else style
     tag = "" if lang == DEFAULT_LANG else f"{lang}|"
     styled = f"{style}|" if style else ""
-    raw = f"{voice.voice}|{voice.speed:.2f}|{voice.model_name}|{styled}{tag}{text}"
+    raw = f"{voice_tag(voice.voice)}|{voice.speed:.2f}|{voice.model_name}|{styled}{tag}{text}"
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
 def voice_version(voice: VoiceId) -> str:
     """Identifica o som de todos os áudios: voz, velocidade, modelo e jeito de ler."""
-    raw = f"{voice.voice}|{voice.speed:.2f}|{voice.model_name}|{STYLE}"
+    raw = f"{voice_tag(voice.voice)}|{voice.speed:.2f}|{voice.model_name}|{STYLE}"
     return hashlib.sha256(raw.encode()).hexdigest()[:12]
 
 
 def previous_keys(voice: VoiceId, text: str, lang: str = DEFAULT_LANG) -> list[str]:
     """
-    Chaves do mesmo trecho no jeito de ler anterior. Enquanto a ação "Voz da Dora" gera os
-    áudios novos (perto de 1 hora), a API entrega o antigo em vez de deixar a frase sem a Dora.
+    Chaves do mesmo trecho na voz (ou no jeito de ler) anterior. Enquanto a ação "Voz do app"
+    gera os áudios novos (perto de 1 hora), a API entrega o antigo em vez de deixar a frase
+    na voz do aparelho.
     """
-    return [cache_key(voice, text, lang, style) for style in PREVIOUS_STYLES]
+    return [
+        cache_key(VoiceSettings(old, voice.speed, voice.model_name), text, lang, style)
+        for old, style in PREVIOUS_VOICES
+        if (old, style) != (voice.voice, STYLE)
+    ]
 
 
 class SpeechService:
