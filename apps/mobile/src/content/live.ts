@@ -34,6 +34,15 @@ import type { DetectiveLevel } from '@/domain/games/detective';
 import type { NetworkLevel } from '@/domain/games/network';
 import type { UiLevel } from '@/domain/games/uiBuilder';
 import type { AiReviewLevel } from '@/domain/games/aiReview';
+import type { PasswordLevel } from '@/domain/games/password';
+import type { PhishingLevel } from '@/domain/games/phishing';
+import type { StackLevel } from '@/domain/games/stack';
+import type { FlowLevel } from '@/domain/games/flow';
+import type { PixelLevel } from '@/domain/games/pixels';
+import type { TerminalLevel } from '@/domain/games/terminal';
+import type { TypesLevel } from '@/domain/games/types';
+import type { BstLevel } from '@/domain/games/bst';
+import type { StatesLevel } from '@/domain/games/states';
 
 import { algorithmLevels } from './algorithmLevels';
 import { binaryLevels } from './binaryLevels';
@@ -61,6 +70,15 @@ import { detectiveLevels } from './detectiveLevels';
 import { networkLevels } from './networkLevels';
 import { uiBuilderLevels } from './uiBuilderLevels';
 import { aiReviewLevels } from './aiReviewLevels';
+import { passwordLevels } from './passwordLevels';
+import { phishingLevels } from './phishingLevels';
+import { stackLevels } from './stackLevels';
+import { flowLevels } from './flowLevels';
+import { pixelLevels } from './pixelLevels';
+import { terminalLevels } from './terminalLevels';
+import { typesLevels } from './typesLevels';
+import { bstLevels } from './bstLevels';
+import { statesLevels } from './statesLevels';
 import {
   CONTENT_KINDS,
   type ContentKind,
@@ -92,6 +110,15 @@ export type Levels = {
   network: NetworkLevel[];
   'ui-builder': UiLevel[];
   'ai-review': AiReviewLevel[];
+  password: PasswordLevel[];
+  phishing: PhishingLevel[];
+  stack: StackLevel[];
+  flow: FlowLevel[];
+  pixels: PixelLevel[];
+  terminal: TerminalLevel[];
+  types: TypesLevel[];
+  bst: BstLevel[];
+  states: StatesLevel[];
 };
 
 export type Content = {
@@ -132,6 +159,15 @@ export const bundled: Content = {
     network: networkLevels,
     'ui-builder': uiBuilderLevels,
     'ai-review': aiReviewLevels,
+    password: passwordLevels,
+    phishing: phishingLevels,
+    stack: stackLevels,
+    flow: flowLevels,
+    pixels: pixelLevels,
+    terminal: terminalLevels,
+    types: typesLevels,
+    bst: bstLevels,
+    states: statesLevels,
   },
 };
 
@@ -238,6 +274,15 @@ export function mergeCatalog(base: Content, server: ServerCatalog): Content {
       network: levels('network') as NetworkLevel[],
       'ui-builder': levels('ui-builder') as UiLevel[],
       'ai-review': levels('ai-review') as AiReviewLevel[],
+      password: levels('password') as PasswordLevel[],
+      phishing: levels('phishing') as PhishingLevel[],
+      stack: levels('stack') as StackLevel[],
+      flow: levels('flow') as FlowLevel[],
+      pixels: levels('pixels') as PixelLevel[],
+      terminal: levels('terminal') as TerminalLevel[],
+      types: levels('types') as TypesLevel[],
+      bst: levels('bst') as BstLevel[],
+      states: levels('states') as StatesLevel[],
     },
   };
 }

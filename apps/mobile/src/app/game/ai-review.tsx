@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CodeBlock } from '@/components/learning/CodeBlock';
-import { GameScreen, MissPanel, SolvedPanel, useGameRun, type GameRun } from '@/components/learning/GameShell';
+import { GameScreen, MissPanel, SolvedPanel, useGameRun, useShuffledOptions, type GameRun } from '@/components/learning/GameShell';
 import { ListenButton } from '@/components/learning/ListenButton';
 import { OptionCard } from '@/components/ui/Choice';
 import { Text } from '@/components/ui/Text';
@@ -27,7 +27,7 @@ export default function AiReviewGame() {
 function Round({ run }: { run: GameRun<AiReviewLevel> }) {
   const { c } = useTheme();
   const { read } = useReading();
-  const item = run.level.cases[run.item];
+  const item = useShuffledOptions(run.level.cases[run.index]);
   const [chosen, setChosen] = useState<string | null>(null);
   const [wrong, setWrong] = useState<string[]>([]);
   const solved = chosen === item.correct;

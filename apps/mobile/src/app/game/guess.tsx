@@ -28,7 +28,7 @@ export default function GuessGame() {
 function Round({ run }: { run: GameRun<GuessLevel> }) {
   const { c } = useTheme();
   const { read } = useReading();
-  const round = run.level.rounds[run.item];
+  const round = run.level.rounds[run.index];
   const [typed, setTyped] = useState('');
   const [range, setRange] = useState({ lo: round.min, hi: round.max });
   const [guesses, setGuesses] = useState<{ n: number; clue: 'higher' | 'lower' | 'right' }[]>([]);

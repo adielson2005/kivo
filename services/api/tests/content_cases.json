@@ -356,5 +356,89 @@
       {"name": "sem conceito", "path": ["conceptId"], "value": "", "error": "data.conceptId"},
       {"name": "explicação em branco", "path": ["explanation"], "value": ""}
     ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "stack:pilha",
+    "cases": [
+      {"name": "tirar de uma pilha vazia", "path": ["puzzles", 0, "ops"], "value": ["-", "A", "B", "-"], "error": "data.puzzles.0.ops"},
+      {"name": "item repetido", "path": ["puzzles", 0, "ops"], "value": ["A", "A", "-", "-"], "error": "data.puzzles.0.ops"},
+      {"name": "uma saída só", "path": ["puzzles", 0, "ops"], "value": ["A", "B", "-"], "error": "data.puzzles.0.ops"},
+      {"name": "nem pilha nem fila", "path": ["puzzles", 0, "mode"], "value": "roda", "error": "data.puzzles.0.mode"},
+      {"name": "virar fila continua valendo", "path": ["puzzles", 0, "mode"], "value": "fila"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "flow:decidir",
+    "cases": [
+      {"name": "decisão sem a resposta do desafio", "path": ["charts", 0, "nodes", 1, "answer"], "remove": true, "error": "data.charts.0.nodes.1.answer"},
+      {"name": "seta para um bloco que não existe", "path": ["charts", 0, "nodes", 0, "next"], "value": "sumiu", "error": "data.charts.0.nodes.0.next"},
+      {"name": "início que não existe", "path": ["charts", 0, "start"], "value": "sumiu", "error": "data.charts.0.start"},
+      {"name": "laço sem fim", "path": ["charts", 0, "nodes", 2, "yes"], "value": "q1", "error": "data.charts.0.nodes"},
+      {"name": "outra resposta, outro fim", "path": ["charts", 0, "nodes", 2, "answer"], "value": false}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "pixels:formas",
+    "cases": [
+      {"name": "linha com outro número", "path": ["arts", 0, "rows", 1], "value": "121", "error": "data.arts.0.rows"},
+      {"name": "linhas de tamanhos diferentes", "path": ["arts", 0, "rows", 1], "value": "1111", "error": "data.arts.0.rows"},
+      {"name": "desenho em branco", "path": ["arts", 0, "rows"], "value": ["000", "000", "000"], "error": "data.arts.0.rows"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "terminal:pastas",
+    "cases": [
+      {"name": "arquivo pedido que não existe", "path": ["tasks", 0, "target"], "value": "sumiu.txt", "error": "data.tasks.0.target"},
+      {"name": "arquivo numa pasta que não existe", "path": ["tasks", 0, "files", 0, "folder"], "value": "documentos", "error": "data.tasks.0.files.0.folder"},
+      {"name": "pasta dentro de outra que não existe", "path": ["tasks", 1, "folders", 1], "value": "videos/2024", "error": "data.tasks.1.folders"},
+      {"name": "arquivo na pasta inicial vale", "path": ["tasks", 0, "files", 0, "folder"], "value": ""}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "types:basicos",
+    "cases": [
+      {"name": "tipo desconhecido", "path": ["rounds", 0, "values", 0, "type"], "value": "numero", "error": "data.rounds.0.values.0.type"},
+      {"name": "valor repetido", "path": ["rounds", 0, "values", 1, "text"], "value": "42", "error": "data.rounds.0.values.1.text"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "bst:funda",
+    "cases": [
+      {"name": "número repetido", "path": ["rounds", 0, "insert"], "value": [25], "error": "data.rounds.0.insert"},
+      {"name": "árvore funda demais", "path": ["rounds", 0, "insert"], "value": [26, 28, 29], "error": "data.rounds.0.insert"},
+      {"name": "número fora da faixa", "path": ["rounds", 0, "tree", 0], "value": 0, "error": "data.rounds.0.tree"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "states:aparelhos",
+    "cases": [
+      {"name": "estado pedido inalcançável", "path": ["machines", 0, "transitions"], "value": [{"from": "trancada", "event": "Girar a chave", "to": "fechada"}], "error": "data.machines.0.goal"},
+      {"name": "transição para estado que não existe", "path": ["machines", 0, "transitions", 0, "to"], "value": "quebrada", "error": "data.machines.0.transitions.0.to"},
+      {"name": "mesmo evento duas vezes no mesmo estado", "path": ["machines", 0, "transitions", 1, "from"], "value": "trancada", "error": "data.machines.0.transitions.1.event"},
+      {"name": "já começa no estado pedido", "path": ["machines", 0, "goal"], "value": "trancada", "error": "data.machines.0.goal"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "phishing:pressa",
+    "cases": [
+      {"name": "sem dizer se é golpe", "path": ["messages", 0, "scam"], "remove": true, "error": "data.messages.0.scam"},
+      {"name": "sem pistas", "path": ["messages", 0, "clues"], "value": [], "error": "data.messages.0.clues"},
+      {"name": "canal desconhecido", "path": ["messages", 0, "channel"], "value": "carta", "error": "data.messages.0.channel"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "password:tamanho",
+    "cases": [
+      {"name": "resposta certa fora das senhas", "path": ["rounds", 0, "correct"], "value": "z", "error": "data.rounds.0.correct"}
+    ]
   }
 ]

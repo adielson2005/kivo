@@ -11,8 +11,14 @@ name: Voz do app
 # Só gera o que falta, em 4 máquinas ao mesmo tempo (cada uma com uma parte da lista). Uma
 # voz nova (outra velocidade, outro modelo) gera tudo de novo: perto de 1 hora. Depois, só os
 # textos novos. No fim, apaga do banco os áudios que saíram da lista.
+#
+# De 6 em 6 horas, gera também os trechos que o app pediu e não tinham áudio (a API anota cada
+# um): textos fora da lista, como os de um app antigo. Sem nada anotado, termina em 1 minuto,
+# sem baixar o modelo.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
   push:
     branches: [main]
     paths:
@@ -22,6 +28,7 @@ on:
       - apps/mobile/src/lib/voices.ts
       - services/api/src/kivo_api/speech.py
       - services/api/src/kivo_api/speech_warm.py
+      - services/api/src/kivo_api/routers/speech.py
       - services/api/src/kivo_api/lipsync.py
       - services/api/src/kivo_api/config.py
       - .github/workflows/voz-dora.yml
@@ -47,6 +54,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       ok: ${{ steps.db.outputs.ok }}
+      # A lista inteira só no push e à mão; no horário marcado, só os trechos que faltaram.
+      full: ${{ steps.db.outputs.full }}
     steps:
       - name: Banco configurado?
         id: db
@@ -54,31 +63,37 @@ jobs:
           if [ -z "$KIVO_DATABASE_URL" ]; then
             echo "Sem o segredo KIVO_DATABASE_URL: nada a fazer."
             echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "full=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
+            if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+              echo "full=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "full=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
-      - if: steps.db.outputs.ok == 'true'
+      - if: steps.db.outputs.full == 'true'
         uses: actions/checkout@v4
-      - if: steps.db.outputs.ok == 'true'
+      - if: steps.db.outputs.full == 'true'
         uses: pnpm/action-setup@v4
-      - if: steps.db.outputs.ok == 'true'
+      - if: steps.db.outputs.full == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-      - if: steps.db.outputs.ok == 'true'
+      - if: steps.db.outputs.full == 'true'
         run: pnpm install --frozen-lockfile --filter @kivo/mobile...
 
       # A lista sai do próprio app: os mesmos trechos que o botão "Ouvir" pede ao servidor.
       - name: Gerar a lista
-        if: steps.db.outputs.ok == 'true'
+        if: steps.db.outputs.full == 'true'
         env:
           SPEECH_TEXTS_OUT: ${{ github.workspace }}/falas.json
         run: |
           pnpm --filter @kivo/mobile exec jest --ci src/content/__tests__/speechTexts.test.ts
           node -e "const l=require(process.env.SPEECH_TEXTS_OUT); console.log(l.length + ' trechos')"
-      - if: steps.db.outputs.ok == 'true'
+      - if: steps.db.outputs.full == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: falas
@@ -88,13 +103,13 @@ jobs:
       # O deploy (Render e Vercel) aplica as migrações. Antes de gravar, espera o banco chegar
       # à versão do código (ex.: a coluna da boca do mascote), sem migrar daqui: duas migrações
       # ao mesmo tempo no mesmo banco brigariam.
-      - if: steps.db.outputs.ok == 'true'
+      - if: steps.db.outputs.full == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
       - name: Esperar o banco na versão nova
-        if: steps.db.outputs.ok == 'true'
+        if: steps.db.outputs.full == 'true'
         working-directory: services/api
         run: |
           pip install .
@@ -112,7 +127,7 @@ jobs:
   warm:
     name: Gerar e guardar (parte ${{ matrix.part }} de 4)
     needs: list
-    if: needs.list.outputs.ok == 'true'
+    if: needs.list.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
@@ -149,7 +164,7 @@ jobs:
     name: Apagar os áudios fora da lista
     needs: [list, warm]
     # Só depois de todas as partes darem certo: nunca apaga sem a voz nova estar no banco.
-    if: needs.list.outputs.ok == 'true' && needs.warm.result == 'success'
+    if: needs.list.outputs.full == 'true' && needs.warm.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -164,3 +179,42 @@ jobs:
         run: pip install .
       - working-directory: services/api
         run: python -m kivo_api.speech_warm "$GITHUB_WORKSPACE/falas.json" --limpar
+
+  misses:
+    name: Gerar os trechos que faltaram
+    needs: [list, warm]
+    # No push, depois da lista (o banco já está na versão nova); no horário marcado, sozinho.
+    if: always() && needs.list.outputs.ok == 'true' && (needs.warm.result == 'success' || needs.warm.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - working-directory: services/api
+        run: pip install .
+      - name: Quantos faltam
+        id: count
+        working-directory: services/api
+        run: |
+          n=$(python -m kivo_api.speech_warm --contar-faltando | tail -n 1)
+          echo "$n trechos pedidos ainda sem áudio."
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+      - if: steps.count.outputs.n != '0'
+        working-directory: services/api
+        run: pip install ".[tts]"
+      - name: Modelo de voz (Kokoro)
+        if: steps.count.outputs.n != '0'
+        run: |
+          BASE=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          mkdir -p "$KIVO_TTS_MODEL_DIR"
+          curl -fsSL -o "$KIVO_TTS_MODEL_DIR/kokoro-v1.0.fp16.onnx" "$BASE/kokoro-v1.0.fp16.onnx"
+          curl -fsSL -o "$KIVO_TTS_MODEL_DIR/voices-v1.0.bin" "$BASE/voices-v1.0.bin"
+          echo "c1610a859f3bdea01107e73e50100685af38fff88f5cd8e5c56df109ec880204  $KIVO_TTS_MODEL_DIR/kokoro-v1.0.fp16.onnx" | sha256sum -c -
+          echo "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  $KIVO_TTS_MODEL_DIR/voices-v1.0.bin" | sha256sum -c -
+      - name: Gerar e guardar
+        if: steps.count.outputs.n != '0'
+        working-directory: services/api
+        run: python -m kivo_api.speech_warm --faltando

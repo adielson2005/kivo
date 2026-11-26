@@ -1,18 +1,24 @@
 """Voz do app: áudio da leitura em voz alta, na mesma voz em todos os idiomas (ver speech.py)."""
 
 import asyncio
+import hashlib
 import json
+import re
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from .. import mp3join
+from ..db import utcnow
 from ..deps import SessionDep, SettingsDep, client_ip
 from ..lipsync import mouth_from_audio
-from ..models import SpeechAudio
+from ..models import SpeechAudio, SpeechMiss
 from ..ratelimit import LoginLimiter
-from ..speech import LANGUAGES, SpeechService, cache_key, normalize, previous_keys, voice_version
+from ..speech import LANGUAGES, SpeechService, VoiceId, cache_key, normalize, previous_keys, voice_version
 
 router = APIRouter(prefix="/speech", tags=["voz"])
 
@@ -20,6 +26,94 @@ router = APIRouter(prefix="/speech", tags=["voz"])
 FOREVER = "public, max-age=31536000, immutable"
 
 SpeechLang = Literal["pt-BR", "en-US", "es-ES", "fr-FR", "zh-CN"]
+
+#: Fim de frase como o app divide (lib/voices.ts, `sentences`): `.`, `!` ou `?` antes de espaço.
+_SENTENCE_END = re.compile(r"[.!?]+(?=\s|$)")
+#: Teto de trechos anotados como "faltou áudio" (protege o banco de quem pede texto à toa).
+MAX_MISSES = 5000
+
+
+def sentences(text: str) -> list[str]:
+    """As frases do trecho, como o app as pede uma a uma."""
+    out: list[str] = []
+    start = 0
+    for end in _SENTENCE_END.finditer(text):
+        out.append(text[start : end.end()].strip())
+        start = end.end()
+    out.append(text[start:].strip())
+    return [s for s in out if s]
+
+
+async def compose(session: AsyncSession, voice: VoiceId, text: str, lang: str) -> SpeechAudio | None:
+    """
+    Um trecho de várias frases que só existem separadas (um app antigo juntava frases num
+    trecho só): cola o áudio de cada frase, na ordem, e guarda a fala inteira. Falta uma: `None`.
+    """
+    parts = sentences(text)
+    if len(parts) < 2:
+        return None
+    rows: list[SpeechAudio] = []
+    for part in parts:
+        row = await session.get(SpeechAudio, cache_key(voice, part, lang))
+        if row is None:
+            return None
+        rows.append(row)
+    joined = mp3join.join([row.audio for row in rows])
+    if joined is None:
+        return None
+    audio, starts = joined
+    cues = mp3join.join_cues(
+        [[(int(ms), str(shape)) for ms, shape in json.loads(r.mouth)] if r.mouth else None for r in rows],
+        starts,
+    )
+    key = cache_key(voice, text, lang)
+    whole = SpeechAudio(
+        key=key, voice=voice.voice, text=text, audio=audio, mouth=json.dumps(cues) if cues else None
+    )
+    session.add(whole)
+    try:
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()  # outro pedido montou o mesmo trecho antes
+        return await session.get(SpeechAudio, key)
+    return whole
+
+
+async def stored_audio(session: AsyncSession, voice: VoiceId, text: str, lang: str) -> SpeechAudio | None:
+    """O áudio guardado do trecho, ou montado com o das frases dele."""
+    stored = await session.get(SpeechAudio, cache_key(voice, text, lang))
+    return stored if stored is not None else await compose(session, voice, text, lang)
+
+
+def miss_id(text: str, lang: str) -> str:
+    return hashlib.sha256(f"{lang}|{text}".encode()).hexdigest()
+
+
+async def remember_miss(request: Request, session: AsyncSession, text: str, lang: str) -> None:
+    """
+    Anota o trecho sem áudio: a ação "Voz do app" gera os anotados de tempos em tempos
+    (`speech_warm --faltando`). Um mesmo IP anota poucos trechos novos por minuto, e a lista tem
+    teto: pedir texto à toa não enche o banco.
+    """
+    key = miss_id(text, lang)
+    known = await session.get(SpeechMiss, key)
+    if known is not None:
+        known.hits += 1
+        known.last_seen = utcnow()
+        await session.commit()
+        return
+    limiter: LoginLimiter = request.app.state.speech_limiter
+    ip = client_ip(request)
+    if limiter.retry_after(ip) is not None:
+        return
+    if (await session.scalar(select(func.count()).select_from(SpeechMiss)) or 0) >= MAX_MISSES:
+        return
+    limiter.fail(ip)
+    session.add(SpeechMiss(id=key, lang=lang, text=text, hits=1, last_seen=utcnow()))
+    try:
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
 
 
 class SpeechStatus(BaseModel):
@@ -89,7 +183,9 @@ async def speak(
     if request.headers.get("if-none-match") == etag:
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
 
-    cached = await session.get(SpeechAudio, key)
+    cached = await (
+        stored_audio(session, voice, clean, lang) if not service.generates else session.get(SpeechAudio, key)
+    )
     if cached is not None:
         return Response(cached.audio, media_type="audio/mpeg", headers=headers)
     if not service.generates:
@@ -100,7 +196,8 @@ async def speak(
                 return Response(
                     previous.audio, media_type="audio/mpeg", headers={"Cache-Control": "no-cache"}
                 )
-        # Sem cabeçalho de cache: o áudio pode ser gerado depois (speech_warm).
+        # Sem cabeçalho de cache: o áudio é gerado depois (speech_warm --faltando).
+        await remember_miss(request, session, clean, lang)
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Trecho ainda sem áudio."})
 
     limiter: LoginLimiter = request.app.state.speech_limiter
@@ -123,6 +220,10 @@ async def speak(
     except IntegrityError:
         await session.rollback()  # outro pedido guardou o mesmo trecho antes
     return Response(audio, media_type="audio/mpeg", headers=headers)
+
+
+def service_max_chars(request: Request) -> int:
+    return int(request.app.state.settings.tts_max_chars)
 
 
 class SpeechMouth(BaseModel):
@@ -150,7 +251,12 @@ async def mouth(
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, detail={"message": "Voz do servidor desligada."}
         )
-    stored = await session.get(SpeechAudio, cache_key(voice, normalize(text), lang))
+    clean = normalize(text)
+    stored = (
+        await stored_audio(session, voice, clean, lang)
+        if clean and len(clean) <= service_max_chars(request)
+        else None
+    )
     if stored is None or not stored.mouth:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Trecho ainda sem boca."})
     response.headers["Cache-Control"] = FOREVER

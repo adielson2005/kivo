@@ -4,6 +4,8 @@ voz (KIVO_TTS_GENERATE=false, como no plano gratuito do Render):
 
     python -m kivo_api.speech_warm falas.json [parte/partes]
     python -m kivo_api.speech_warm falas.json --limpar
+    python -m kivo_api.speech_warm --faltando
+    python -m kivo_api.speech_warm --contar-faltando
 
 `falas.json` é a lista de trechos que o app pode ler, gerada pelo app:
 `SPEECH_TEXTS_OUT=falas.json jest speechTexts` (em apps/mobile). Roda onde houver o modelo
@@ -16,7 +18,12 @@ partes da lista: várias máquinas dividem o trabalho.
 
 `--limpar` não gera nada: apaga do banco os áudios que não estão na lista (de uma voz,
 velocidade ou modelo antigo, ou de um texto que mudou). Sem isso, cada troca de voz deixaria
-uma cópia inteira esquecida no banco. Rode depois de gerar tudo.
+uma cópia inteira esquecida no banco. Rode depois de gerar tudo. Os trechos anotados como
+"faltou áudio" (abaixo) ficam.
+
+`--faltando` gera os trechos que o app pediu e não tinham áudio (a API anota cada um na tabela
+`speech_miss`): textos fora da lista, como os de um app antigo. A ação "Voz do app" roda isso de
+tempos em tempos, e a voz do app se completa sozinha.
 """
 
 import asyncio
@@ -25,6 +32,7 @@ import sys
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -33,13 +41,18 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from .config import get_settings
-from .db import make_engine, make_sessionmaker
+from .db import make_engine, make_sessionmaker, utcnow
 from .lipsync import mouth_from_audio
-from .models import SpeechAudio
+from .models import SpeechAudio, SpeechMiss
 from .speech import LANGUAGES, KokoroEngine, SpeechEngine, VoiceId, VoiceSettings, cache_key, normalize
 
 #: Guarda no banco a cada tantos áudios novos.
 BATCH = 20
+#: Trecho anotado como "faltou áudio" que ninguém pede há tanto tempo sai da lista (e o áudio dele
+#: sai do banco na limpeza seguinte).
+MISS_DAYS = 60
+#: Quantos trechos anotados uma rodada gera, no máximo (os mais pedidos primeiro).
+MISS_BATCH = 400
 
 
 @dataclass
@@ -100,16 +113,49 @@ def _wanted(
     return wanted, invalid
 
 
+async def missed_texts(sessionmaker: async_sessionmaker[AsyncSession]) -> list[tuple[str, str]]:
+    """Os trechos anotados como "faltou áudio", os mais pedidos primeiro; esquece os antigos."""
+    async with sessionmaker() as session:
+        await session.execute(
+            delete(SpeechMiss).where(SpeechMiss.last_seen < utcnow() - timedelta(days=MISS_DAYS))
+        )
+        await session.commit()
+        rows = await session.execute(
+            select(SpeechMiss.lang, SpeechMiss.text).order_by(
+                SpeechMiss.hits.desc(), SpeechMiss.last_seen.desc()
+            )
+        )
+        return [(str(lang), str(text)) for lang, text in rows]
+
+
+async def count_missing(
+    sessionmaker: async_sessionmaker[AsyncSession], voice: VoiceId, max_chars: int
+) -> int:
+    """Quantos trechos anotados ainda não têm áudio (a ação só carrega o modelo se houver)."""
+    wanted, _ = _wanted(voice, await missed_texts(sessionmaker), max_chars)
+    keys = list(wanted)
+    have = 0
+    async with sessionmaker() as session:
+        for i in range(0, len(keys), 500):
+            page = keys[i : i + 500]
+            have += len(list(await session.scalars(select(SpeechAudio.key).where(SpeechAudio.key.in_(page)))))
+    return len(keys) - have
+
+
 async def prune(
     sessionmaker: async_sessionmaker[AsyncSession],
     voice: VoiceId,
     texts: Iterable[tuple[str, str]],
     max_chars: int,
 ) -> int:
-    """Apaga os áudios que não estão na lista. Lista vazia: não apaga nada."""
+    """
+    Apaga os áudios que não estão na lista nem entre os trechos anotados como "faltou áudio".
+    Lista vazia: não apaga nada.
+    """
     keep = set(_wanted(voice, texts, max_chars)[0])
     if not keep:
         return 0
+    keep |= set(_wanted(voice, await missed_texts(sessionmaker), max_chars)[0])
     async with sessionmaker() as session:
         stale = [key for key in await session.scalars(select(SpeechAudio.key)) if key not in keep]
         for i in range(0, len(stale), 500):
@@ -124,6 +170,7 @@ async def warm(
     texts: Iterable[tuple[str, str]],
     max_chars: int,
     progress: bool = False,
+    limit: int | None = None,
 ) -> WarmResult:
     """
     Gera o que falta e guarda em lotes. Nenhuma conexão fica aberta enquanto o áudio é
@@ -140,7 +187,7 @@ async def warm(
             rows = await session.scalars(select(SpeechAudio.key).where(SpeechAudio.key.in_(page)))
             have.update(rows)
     result.already = len(have)
-    missing = [(key, *wanted[key]) for key in keys if key not in have]
+    missing = [(key, *wanted[key]) for key in keys if key not in have][:limit]
     if progress:
         print(f"{len(wanted)} trechos: {len(have)} já no banco, {len(missing)} para gerar.", flush=True)
 
@@ -180,13 +227,29 @@ async def add_mouths(sessionmaker: async_sessionmaker[AsyncSession], keys: list[
     return done
 
 
-async def main(path: Path, part: tuple[int, int] | None = None, clean: bool = False) -> int:
+async def main(
+    path: Path | None,
+    part: tuple[int, int] | None = None,
+    clean: bool = False,
+    misses: bool = False,
+    count: bool = False,
+) -> int:
     settings = get_settings()
+    if count:
+        voice = VoiceSettings(settings.tts_voice, settings.tts_speed, settings.tts_model_file)
+        db = make_engine(settings.database_url, pooled=False)
+        try:
+            print(await count_missing(make_sessionmaker(db), voice, settings.tts_max_chars))
+        finally:
+            await db.dispose()
+        return 0
     if clean:
         voice = VoiceSettings(settings.tts_voice, settings.tts_speed, settings.tts_model_file)
         db = make_engine(settings.database_url, pooled=False)
         try:
-            removed = await prune(make_sessionmaker(db), voice, load_texts(path), settings.tts_max_chars)
+            removed = await prune(
+                make_sessionmaker(db), voice, load_texts(path) if path else [], settings.tts_max_chars
+            )
         finally:
             await db.dispose()
         print(f"Limpeza: {removed} áudios fora da lista apagados.")
@@ -197,11 +260,22 @@ async def main(path: Path, part: tuple[int, int] | None = None, clean: bool = Fa
     engine = KokoroEngine(
         settings.tts_model_dir, settings.tts_voice, settings.tts_speed, settings.tts_model_file
     )
-    texts = load_texts(path)
+    db = make_engine(settings.database_url, pooled=False)
+    if misses:
+        try:
+            texts = await missed_texts(make_sessionmaker(db))
+            print(f"{len(texts)} trechos anotados como sem áudio.", flush=True)
+            result = await warm(
+                make_sessionmaker(db), engine, texts, settings.tts_max_chars, progress=True, limit=MISS_BATCH
+            )
+        finally:
+            await db.dispose()
+        print(f"Pronto: {result.generated} áudios novos dos trechos que faltavam.")
+        return 0
+    texts = load_texts(path) if path else []
     if part:
         texts = part_of(texts, *part)
         print(f"Parte {part[0]} de {part[1]}.", flush=True)
-    db = make_engine(settings.database_url, pooled=False)
     try:
         result = await warm(make_sessionmaker(db), engine, texts, settings.tts_max_chars, progress=True)
     finally:
@@ -216,8 +290,15 @@ async def main(path: Path, part: tuple[int, int] | None = None, clean: bool = Fa
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if args == ["--faltando"]:
+        raise SystemExit(asyncio.run(main(None, misses=True)))
+    if args == ["--contar-faltando"]:
+        raise SystemExit(asyncio.run(main(None, count=True)))
     if len(args) not in (1, 2):
-        print("Uso: python -m kivo_api.speech_warm <falas.json> [parte/partes | --limpar]", file=sys.stderr)
+        print(
+            "Uso: python -m kivo_api.speech_warm <falas.json> [parte/partes | --limpar] | --faltando",
+            file=sys.stderr,
+        )
         raise SystemExit(2)
     clean = args[1:] == ["--limpar"]
     chosen = tuple(int(n) for n in args[1].split("/")) if len(args) == 2 and not clean else None

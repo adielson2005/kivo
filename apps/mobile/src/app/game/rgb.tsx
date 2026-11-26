@@ -28,7 +28,7 @@ export default function RgbGame() {
 function Round({ run }: { run: GameRun<RgbLevel> }) {
   const { c } = useTheme();
   const { values } = run.level;
-  const target = run.level.targets[run.item];
+  const target = run.level.targets[run.index];
   const [steps, setSteps] = useState([0, 0, 0]);
   const [result, setResult] = useState<'right' | 'wrong' | null>(null);
   const [tries, setTries] = useState(0);

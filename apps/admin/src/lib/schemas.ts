@@ -286,6 +286,79 @@ function levelTemplate(game: string, id: string): Record<string, unknown> {
         screens: [{ id: 't1', brief: '', target: ['title', 'text', 'button'], extra: [], sketch: true, hint: '', explanation: '' }],
         success: '',
       };
+    case 'password':
+      return {
+        ...head,
+        ...about,
+        rounds: [{ id: 'r1', ask: '', options: [{ id: 'a', text: '' }, { id: 'b', text: '' }], correct: 'a', hint: '', explanation: '' }],
+        success: '',
+      };
+    case 'phishing':
+      return {
+        ...head,
+        ...about,
+        messages: [{ id: 'm1', channel: 'email', from: '', body: '', scam: true, clues: [''], hint: '', explanation: '' }],
+        success: '',
+      };
+    case 'stack':
+      return { ...head, ...about, puzzles: [{ id: 'p1', mode: 'pilha', ops: ['A', 'B', '-', '-'], hint: '', explanation: '' }], success: '' };
+    case 'flow':
+      return {
+        ...head,
+        ...about,
+        charts: [
+          {
+            id: 'c1',
+            input: '',
+            start: 'inicio',
+            nodes: [
+              { id: 'inicio', kind: 'start', text: '', next: 'q1' },
+              { id: 'q1', kind: 'decision', text: '', yes: 'sim', no: 'nao', answer: true },
+              { id: 'sim', kind: 'end', text: '' },
+              { id: 'nao', kind: 'end', text: '' },
+            ],
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
+    case 'pixels':
+      return { ...head, ...about, arts: [{ id: 'a1', name: '', rows: ['010', '111', '010'], hint: '', explanation: '' }], success: '' };
+    case 'terminal':
+      return {
+        ...head,
+        ...about,
+        tasks: [
+          { id: 't1', ask: '', folders: ['pasta'], files: [{ folder: 'pasta', name: 'arquivo.txt' }], target: 'arquivo.txt', hint: '', explanation: '' },
+        ],
+        success: '',
+      };
+    case 'types':
+      return { ...head, ...about, rounds: [{ id: 'r1', values: [{ text: '42', type: 'int' }], hint: '', explanation: '' }], success: '' };
+    case 'bst':
+      return { ...head, ...about, rounds: [{ id: 'r1', tree: [50], insert: [30], hint: '', explanation: '' }], success: '' };
+    case 'states':
+      return {
+        ...head,
+        ...about,
+        machines: [
+          {
+            id: 'm1',
+            ask: '',
+            states: [
+              { id: 'a', label: '' },
+              { id: 'b', label: '' },
+            ],
+            transitions: [{ from: 'a', event: '', to: 'b' }],
+            start: 'a',
+            goal: 'b',
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
     case 'ai-review':
       return {
         ...head,

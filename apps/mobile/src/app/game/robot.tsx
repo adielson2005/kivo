@@ -35,7 +35,7 @@ export default function RobotGame() {
 function Round({ run }: { run: GameRun<RobotLevel> }) {
   const { c } = useTheme();
   const { read } = useReading();
-  const map = run.level.maps[run.item];
+  const map = run.level.maps[run.index];
   const [program, setProgram] = useState<Command[]>([]);
   const [result, setResult] = useState<RunResult | null>(null);
   /** Quantos comandos o robô já cumpriu na animação (até `result.poses.length - 1`). */

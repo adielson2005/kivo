@@ -8,9 +8,12 @@
 
 **Novidades desta prévia**
 
-- **Videoaulas com o mascote:** cada tecnologia virou uma matéria (Python, JavaScript, TypeScript, HTML, CSS e SQL), com três aulas em sequência e curiosidades: 36 vídeos no total. O mascote explica mexendo a boca junto com a voz, e o quadro mostra o código de cada cena, com legenda. No fim de uma aula, um botão leva à próxima. Fica em Aprender → Matérias.
-- **Voz nova, de um menino adolescente, no app inteiro:** a mesma voz em todo "Ouvir", em todas as telas; lê frase por frase, com pausa nas vírgulas, e nas perguntas de sim ou não a voz sobe no fim. Se uma frase ainda não tiver áudio pronto, só ela sai na voz do celular.
-- **Área de jogos:** 21 jogos de lógica e programação (Robô, Portas Lógicas, Torre de Hanói, Código Secreto, Caminho Mais Curto e outros), numa tela própria aberta por Aprender ou por "Ver todos" no Início.
+- **Videoaulas com o mascote:** cada tecnologia virou uma matéria (Python, JavaScript, TypeScript, HTML, CSS e SQL), com cinco aulas em sequência e curiosidades: 48 vídeos no total. O mascote explica mexendo a boca e a cabeça junto com a voz, e o quadro mostra o código (com a linha explicada marcada), o caminho passo a passo ou uma comparação lado a lado, com legenda. Fica em Aprender → Matérias.
+- **"Entendeu?" e prática:** no fim de cada videoaula, perguntas sobre o que ela mostrou; e cada matéria tem um "Praticar" com perguntas sorteadas de todas as aulas — outras perguntas a cada vez.
+- **Ensino do jeito da sua idade:** crianças veem a comparação do dia a dia logo de cara, ganham a dica já no primeiro erro e ouvem a voz mais calma; adultos têm a explicação técnica aberta e práticas mais longas. Aparece em Perfil → "Como você aprende".
+- **Voz do app no app inteiro:** a mesma voz em todo "Ouvir", sem trocar para a voz do celular quando o servidor demora a acordar; frases que ainda não tinham áudio passam a ser geradas sozinhas pelo servidor.
+- **Área de jogos:** 30 jogos de lógica e programação, numa tela própria aberta por Aprender ou por "Ver todos" no Início. Desafios e alternativas mudam de ordem a cada partida.
+- **Nove jogos novos:** Cofre de Senhas, Golpe ou Não?, Pilha e Fila, Siga o Fluxograma, Pixel a Pixel, Caça ao Arquivo (terminal), Que Tipo É?, Árvore de Busca e Máquina de Estados.
 - **Três jogos novos:** Monte sua Rede (IP, DNS e roteador), Construtor de Interfaces (montar telas com as etiquetas do HTML) e Desafio de IA (conferir fatos, contas, código e cuidar dos dados pessoais).
 - **Barulhinho ao passar de fase:** um sininho curto toca a cada fase concluída. Dá para desligar em Perfil → "Sons dos jogos".
 - **Mais conteúdo:** aulas novas, o jogo Banco de Dados e fases novas.

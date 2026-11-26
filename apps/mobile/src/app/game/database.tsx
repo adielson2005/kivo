@@ -25,6 +25,7 @@ import { rewards } from '@/services/rewards';
 import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
+import { useTeaching } from '@/hooks/useTeaching';
 
 type Phase = 'intro' | 'play' | 'summary';
 const EMPTY: Record<string, unknown> = {};
@@ -41,6 +42,7 @@ export default function DatabaseGame() {
   const router = useRouter();
   const { c } = useTheme();
   const { read } = useReading();
+  const { hintAfter } = useTeaching();
   const completed = useProgress((s) => s.gameLevels.database ?? EMPTY);
   const initial = Math.max(0, levels.findIndex((l) => l.id === levelParam));
 
@@ -148,9 +150,9 @@ export default function DatabaseGame() {
     ) : result ? (
       <FeedbackPanel
         testID="db-feedback"
-        status={tries >= 2 ? 'hint' : 'incorrect'}
-        title={tries >= 2 ? spoken.hint : spoken.database.wrong}
-        body={tries >= 2 ? query.hint : spoken.database.wrongBody(result.missing.length, result.extra.length)}
+        status={tries >= hintAfter ? 'hint' : 'incorrect'}
+        title={tries >= hintAfter ? spoken.hint : spoken.database.wrong}
+        body={tries >= hintAfter ? query.hint : spoken.database.wrongBody(result.missing.length, result.extra.length)}
         actionLabel="Tentar de novo"
         onAction={() => setResult(null)}
       />

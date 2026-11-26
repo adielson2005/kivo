@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { courses } from '@/content/courses';
 import { speechChunks } from '@/content/speechTexts';
+import { checksOf } from '@/content/videoChecks';
 import { subjects, videoById, videoLessons, videosOf } from '@/content/videoLessons';
 import { serverChunks } from '@/lib/voices';
 import { useVideos } from '@/store/videos';
@@ -26,6 +27,7 @@ jest.mock('expo-router', () => ({
 jest.mock('@/lib/speech', () => ({
   speak: (text: string, lang: string, onEnd: () => void) => mockSpeak(text, lang, onEnd),
   stopSpeaking: jest.fn(),
+  useSpeech: () => ({ speaking: false, toggle: jest.fn() }),
 }));
 jest.mock('react-native-safe-area-context', () => {
   const inset = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -131,6 +133,33 @@ describe('videoaulas: telas', () => {
     await act(async () => mockEnds[video.scenes.length - 1]());
     await fireEvent.press(screen.getByTestId('video-next-lesson'));
     expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: '/video/[id]', params: { id: 'sql-contar' } });
+    view.unmount();
+    jest.useRealTimers();
+  });
+
+  it('no fim da aula, o "Entendeu?" pergunta sobre ela e conta os acertos', async () => {
+    jest.useFakeTimers();
+    const video = videoById('sql-ordenar')!;
+    mockParams = { id: video.id };
+    const view = await wrap(<VideoLessonScreen />);
+    expect(screen.getByTestId('video-hello')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('video-play'));
+    for (let i = 1; i < video.scenes.length; i++) {
+      await act(async () => {
+        mockEnds[i - 1]();
+        jest.advanceTimersByTime(500);
+      });
+    }
+    await act(async () => mockEnds[video.scenes.length - 1]());
+    await fireEvent.press(screen.getByTestId('video-check-start'));
+    const checks = checksOf(video.id);
+    await fireEvent.press(screen.getByTestId(`video-check-option-${checks[0].options.find((o) => o.id !== checks[0].correct)!.id}`));
+    await fireEvent.press(screen.getByTestId('video-check-feedback-action'));
+    for (const check of checks.slice(1)) {
+      await fireEvent.press(screen.getByTestId(`video-check-option-${check.correct}`));
+      await fireEvent.press(screen.getByTestId('video-check-feedback-action'));
+    }
+    expect(screen.getByTestId('video-check-result')).toHaveTextContent(/Você acertou 2 de 3/);
     view.unmount();
     jest.useRealTimers();
   });

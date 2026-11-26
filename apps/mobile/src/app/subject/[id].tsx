@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowRight, Check, Lightbulb, Play } from 'lucide-react-native';
+import { ArrowRight, Check, Lightbulb, Play, Shuffle } from 'lucide-react-native';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Mascot } from '@/components/mascot/Mascot';
@@ -9,8 +10,11 @@ import { Screen } from '@/components/ui/Screen';
 import { Section, Tag } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { TopBar } from '@/components/ui/TopBar';
+import { checksOf } from '@/content/videoChecks';
 import { subjectById, videoMinutes, videosOf } from '@/content/videoLessons';
+import { useTeaching } from '@/hooks/useTeaching';
 import { isHovered } from '@/lib/interaction';
+import { shuffled } from '@/lib/random';
 import { useVideos } from '@/store/videos';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -22,6 +26,9 @@ export default function SubjectScreen() {
   const { c } = useTheme();
   const watched = useVideos((s) => s.watched);
   const subject = subjectById(id ?? '');
+  const teaching = useTeaching();
+  // As curiosidades saem em outra ordem cada vez que a matéria é aberta.
+  const [curiosities] = useState(() => shuffled(subject ? videosOf(subject.id, 'curiosidade') : []));
 
   if (!subject) {
     return (
@@ -35,7 +42,7 @@ export default function SubjectScreen() {
   // Em destaque: a primeira aula ainda não assistida (todas vistas: a primeira, para rever).
   const lesson = lessons.find((v) => !watched[v.id]) ?? lessons[0];
   const started = lessons.some((v) => watched[v.id]);
-  const curiosities = videosOf(subject.id, 'curiosidade');
+  const practice = videosOf(subject.id).some((v) => checksOf(v.id).length);
   const open = (videoId: string) => router.push({ pathname: '/video/[id]', params: { id: videoId } });
 
   return (
@@ -79,6 +86,22 @@ export default function SubjectScreen() {
               </View>
             </View>
           </Pressable>
+        </Section>
+      ) : null}
+
+      {practice ? (
+        <Section title="Praticar">
+          <View style={[styles.note, { backgroundColor: c.surfaceMuted }]}>
+            <Text variant="callout">
+              {teaching.practiceSize} perguntas sorteadas de todas as aulas de {subject.name}. A cada vez, outras perguntas e outra ordem.
+            </Text>
+            <Button
+              label={`Praticar ${subject.name}`}
+              icon={Shuffle}
+              onPress={() => router.push({ pathname: '/practice/[id]', params: { id: subject.id } })}
+              testID="subject-practice"
+            />
+          </View>
         </Section>
       ) : null}
 

@@ -40,8 +40,10 @@ import { lessonById } from '@/content/live';
 import { speechFor } from '@/domain/lessonSpeech';
 import { spoken } from '@/domain/spoken';
 import { useReading } from '@/hooks/useReading';
+import { useTeaching } from '@/hooks/useTeaching';
 import { haptic } from '@/lib/haptics';
 import { isHovered } from '@/lib/interaction';
+import { withShuffledOptions } from '@/lib/random';
 import { rewards } from '@/services/rewards';
 import { useIsSaved, useLibrary } from '@/store/library';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -83,8 +85,12 @@ export default function LessonScreen() {
   const router = useRouter();
   const { c } = useTheme();
   const { read, prose } = useReading();
-  // A aula fica como estava ao abrir: o catálogo pode mudar, a aula em andamento não.
-  const lesson = useMemo(() => lessonById(id), [id]);
+  // A aula fica como estava ao abrir: o catálogo pode mudar, a aula em andamento não. As
+  // alternativas de cada pergunta mudam de lugar a cada vez que a aula é aberta (lib/random).
+  const lesson = useMemo(() => {
+    const found = lessonById(id);
+    return found && { ...found, steps: found.steps.map((st) => (st.kind === 'choice' ? withShuffledOptions(st) : st)) };
+  }, [id]);
   const saved = useIsSaved('lesson', id);
   const toggle = useLibrary((s) => s.toggle);
 
@@ -92,8 +98,11 @@ export default function LessonScreen() {
   const [selection, setSelection] = useState<Selection>(null);
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<Record<number, Answer>>({});
-  const [showTechnical, setShowTechnical] = useState(false);
-  const [analogyShown, setAnalogyShown] = useState(false);
+  // O jeito de ensinar da idade (domain/teaching): crianças já veem a comparação do dia a dia;
+  // adultos, a explicação técnica.
+  const teaching = useTeaching();
+  const [showTechnical, setShowTechnical] = useState(teaching.technicalOpen);
+  const [analogyShown, setAnalogyShown] = useState(teaching.analogyFirst);
   const [hintShown, setHintShown] = useState(false);
   const [eliminated, setEliminated] = useState<string[]>([]);
   const [finished, setFinished] = useState<{ xp: number; passed: boolean } | null>(null);
@@ -118,8 +127,8 @@ export default function LessonScreen() {
   const resetStep = () => {
     setSelection(null);
     setChecked(false);
-    setShowTechnical(false);
-    setAnalogyShown(false);
+    setShowTechnical(teaching.technicalOpen);
+    setAnalogyShown(teaching.analogyFirst);
     setHintShown(false);
     setEliminated([]);
   };
@@ -256,7 +265,7 @@ export default function LessonScreen() {
         <FeedbackPanel
           testID="lesson-feedback"
           status={ok ? 'correct' : 'incorrect'}
-          title={ok ? spoken.lesson.right : spoken.lesson.wrong}
+          title={ok ? teaching.right : teaching.wrong}
           body={spoken.lesson.body(step.explanation, optionFeedback, assessment)}
           actionLabel="Continuar"
           onAction={goNext}

@@ -17,6 +17,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { content } from '@/content/live';
 import { isRight } from '@/domain/games/trace';
+import { sample, withShuffledOptions } from '@/lib/random';
 import { spoken, withXp } from '@/domain/spoken';
 import { useReading } from '@/hooks/useReading';
 import { haptic } from '@/lib/haptics';
@@ -24,6 +25,7 @@ import { rewards } from '@/services/rewards';
 import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
+import { useTeaching } from '@/hooks/useTeaching';
 
 type Phase = 'intro' | 'play' | 'summary';
 const EMPTY: Record<string, unknown> = {};
@@ -40,10 +42,17 @@ export default function TraceGame() {
   const router = useRouter();
   const { c } = useTheme();
   const { read } = useReading();
+  const { hintAfter } = useTeaching();
   const completed = useProgress((s) => s.gameLevels.trace ?? EMPTY);
   const initial = Math.max(0, levels.findIndex((l) => l.id === levelParam));
 
+  /** A fase em jogo: perguntas e alternativas em ordem sorteada a cada vez (lib/random). */
+  const deckOf = (i: number) => ({
+    ...levels[i],
+    questions: sample(`trace:${levels[i].id}`, levels[i].questions, levels[i].questions.length).map(withShuffledOptions),
+  });
   const [levelIndex, setLevelIndex] = useState(initial);
+  const [deck, setDeck] = useState(() => deckOf(initial));
   const [phase, setPhase] = useState<Phase>('intro');
   const [questionIndex, setQuestionIndex] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -53,7 +62,7 @@ export default function TraceGame() {
   const [gained, setGained] = useState(0);
   const [session, setSession] = useState({ xp: 0, levels: 0, mistakes: 0 });
 
-  const level = levels[levelIndex];
+  const level = deck;
   const question = level.questions[questionIndex];
   const lastQuestion = questionIndex === level.questions.length - 1;
   const lastLevel = levelIndex === levels.length - 1;
@@ -68,6 +77,7 @@ export default function TraceGame() {
 
   const startLevel = (i: number) => {
     setLevelIndex(i);
+    setDeck(deckOf(i));
     setQuestionIndex(0);
     resetQuestion();
     setMistakes(0);
@@ -141,9 +151,9 @@ export default function TraceGame() {
     ) : showWrong ? (
       <FeedbackPanel
         testID="trace-feedback"
-        status={tries >= 2 ? 'hint' : 'incorrect'}
-        title={tries >= 2 ? spoken.hint : spoken.trace.wrong}
-        body={tries >= 2 ? question.hint : spoken.trace.wrongBody}
+        status={tries >= hintAfter ? 'hint' : 'incorrect'}
+        title={tries >= hintAfter ? spoken.hint : spoken.trace.wrong}
+        body={tries >= hintAfter ? question.hint : spoken.trace.wrongBody}
         actionLabel="Tentar de novo"
         onAction={() => setChosen(null)}
       />

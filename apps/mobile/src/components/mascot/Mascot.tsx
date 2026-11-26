@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, type TextStyle, View, type ViewStyle } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
 
 import { RichText } from '@/components/learning/RichText';
@@ -25,6 +25,9 @@ export type { MascotFace, MascotPose, MouthShape };
 
 /** As bocas já prontas (trocam até 25 vezes por segundo enquanto o mascote fala). */
 const MOUTHS = Object.fromEntries(MOUTH_SHAPES.map((m) => [m, mouthSvg(m)])) as Record<MouthShape, string>;
+
+/** Quanto cada boca abre (0 fechada, 1 "A" bem aberto): a cabeça acompanha, como a de quem fala. */
+const OPENNESS: Record<MouthShape, number> = { X: 0, C: 0.3, I: 0.35, U: 0.5, E: 0.6, O: 0.8, A: 1 };
 
 const poseLabel: Record<MascotPose, string> = {
   thumbsUp: 'fazendo sinal de positivo',
@@ -85,6 +88,21 @@ export function Mascot({
   const m = useMascotMotion(pose, size, live, peek);
   const w = size * MASCOT_RATIO.full;
 
+  // Falando: a cabeça sobe um tiquinho e inclina nas vogais abertas, e volta nas pausas. A
+  // troca é suave (não pula de uma boca para outra), e some com "reduzir movimento".
+  const open = useSharedValue(0);
+  useEffect(() => {
+    const target = mouth ? OPENNESS[mouth] : 0;
+    open.value = live ? withTiming(target, { duration: 110, easing: Easing.out(Easing.quad) }) : 0;
+  }, [mouth, live, open]);
+  const talk = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: -open.value * size * 0.014 },
+      { rotate: `${open.value * 1.8}deg` },
+      { scale: 1 + open.value * 0.015 },
+    ],
+  }));
+
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
@@ -109,13 +127,15 @@ export function Mascot({
         {layers.back.map((xml, i) => layer(xml, `back-${i}`))}
         {layer(layers.body, 'body')}
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transformOrigin: ORIGIN.head }, m.head]}>
-          <SvgXml xml={layers.head} width={w} height={size} />
-          {layer(layers.eyes, 'eyes', m.eyes, ORIGIN.eyes)}
-          {mouth ? (
-            <View pointerEvents="none" style={StyleSheet.absoluteFill} testID={`mascot-mouth-${mouth}`}>
-              <SvgXml xml={MOUTHS[mouth]} width={w} height={size} />
-            </View>
-          ) : null}
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transformOrigin: ORIGIN.head }, talk]}>
+            <SvgXml xml={layers.head} width={w} height={size} />
+            {layer(layers.eyes, 'eyes', m.eyes, ORIGIN.eyes)}
+            {mouth ? (
+              <View pointerEvents="none" style={StyleSheet.absoluteFill} testID={`mascot-mouth-${mouth}`}>
+                <SvgXml xml={MOUTHS[mouth]} width={w} height={size} />
+              </View>
+            ) : null}
+          </Animated.View>
         </Animated.View>
         {layer(layers.props, 'props')}
         {layers.front.map((xml, i) => layer(xml, `front-${i}`, i === 0 ? m.frontA : m.frontB, i === 0 ? originA : ORIGIN.right))}

@@ -44,6 +44,15 @@ export const PLAYABLE_GAMES = [
   'network',
   'ui-builder',
   'ai-review',
+  'password',
+  'phishing',
+  'stack',
+  'flow',
+  'pixels',
+  'terminal',
+  'types',
+  'bst',
+  'states',
 ] as const;
 export type PlayableGame = (typeof PLAYABLE_GAMES)[number];
 
@@ -82,6 +91,15 @@ const NEXT_PATHS = ['/game/algorithm', '/game/bug-hunt', '/game/complete-code', 
   '/game/network',
   '/game/ui-builder',
   '/game/ai-review',
+  '/game/password',
+  '/game/phishing',
+  '/game/stack',
+  '/game/flow',
+  '/game/pixels',
+  '/game/terminal',
+  '/game/types',
+  '/game/bst',
+  '/game/states',
   '/dictionary',
 ];
 const NEXT_ROUTES = ['/lesson/[id]', '/dictionary/[id]', '/roadmap/[id]', '/career/[id]'];
@@ -869,6 +887,273 @@ function checkAiReview(c: Check, data: Obj) {
   });
 }
 
+// ── Jogos 22 a 30 ─────────────────────────────────────────────────────────
+
+function checkPassword(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'rounds', (r, path) => {
+    c.text(r, 'ask', path);
+    checkOptions(c, r, path);
+    c.str(r, 'hint', path);
+    c.str(r, 'explanation', path);
+  });
+}
+
+const PHISHING_CHANNELS = ['email', 'sms', 'chat'];
+
+function checkPhishing(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'messages', (m, path) => {
+    c.oneOf(m, 'channel', path, PHISHING_CHANNELS);
+    c.text(m, 'from', path);
+    c.optStr(m, 'subject', path);
+    c.text(m, 'body', path);
+    c.optStr(m, 'link', path);
+    if (typeof m.scam !== 'boolean') c.fail(`${path}.scam`);
+    c.strings(m, 'clues', path, 1);
+    c.str(m, 'hint', path);
+    c.str(m, 'explanation', path);
+  });
+}
+
+const STACK_MODES = ['pilha', 'fila'];
+const MAX_STACK_OPS = 12;
+
+/** O que sai da pilha (ou da fila), em ordem; `null` se tirar de um recipiente vazio. */
+function stackOutputs(mode: unknown, ops: readonly string[]): string[] | null {
+  const box: string[] = [];
+  const out: string[] = [];
+  for (const op of ops) {
+    if (op !== '-') {
+      box.push(op);
+      continue;
+    }
+    const item = mode === 'pilha' ? box.pop() : box.shift();
+    if (item === undefined) return null;
+    out.push(item);
+  }
+  return out;
+}
+
+function checkStack(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'puzzles', (p, path) => {
+    c.oneOf(p, 'mode', path, STACK_MODES);
+    const ops = p.ops;
+    const valid =
+      Array.isArray(ops) &&
+      ops.length >= 2 &&
+      ops.length <= MAX_STACK_OPS &&
+      ops.every((op) => typeof op === 'string' && (op === '-' || /^[A-Za-z0-9]{1,3}$/.test(op)));
+    // Itens sem repetir (cada um é um botão), e pelo menos duas saídas para ordenar.
+    const items = valid ? (ops as string[]).filter((op) => op !== '-') : [];
+    const out = valid && new Set(items).size === items.length ? stackOutputs(p.mode, ops as string[]) : null;
+    if (!out || out.length < 2) c.fail(`${path}.ops`);
+    c.str(p, 'hint', path);
+    c.str(p, 'explanation', path);
+  });
+}
+
+const FLOW_KINDS = ['start', 'action', 'decision', 'end'];
+const MAX_FLOW_NODES = 12;
+const MAX_FLOW_STEPS = 20;
+
+function checkFlow(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'charts', (chart, path) => {
+    c.text(chart, 'input', path);
+    const nodes = c.list(chart, 'nodes', path, 2);
+    if (nodes && nodes.length > MAX_FLOW_NODES) c.fail(`${path}.nodes`);
+    const ids = nodes ? c.ids(nodes, `${path}.nodes`) : null;
+    nodes?.forEach((n, i) => {
+      const at = `${path}.nodes.${i}`;
+      c.oneOf(n, 'kind', at, FLOW_KINDS);
+      c.text(n, 'text', at);
+      const link = (key: string) => {
+        if (!ids?.includes(n[key] as string)) c.fail(`${at}.${key}`);
+      };
+      if (n.kind === 'decision') {
+        link('yes');
+        link('no');
+        if (typeof n.answer !== 'boolean') c.fail(`${at}.answer`);
+      } else if (n.kind === 'start' || n.kind === 'action') link('next');
+    });
+    c.str(chart, 'hint', path);
+    c.str(chart, 'explanation', path);
+    if (!nodes || !ids) return;
+    if (!ids.includes(chart.start as string)) return void c.fail(`${path}.start`);
+    // Seguindo as respostas, o caminho chega a um fim e passa por pelo menos uma decisão.
+    const byId = new Map(nodes.map((n) => [n.id as string, n]));
+    let at = byId.get(chart.start as string);
+    let steps = 0;
+    let decisions = 0;
+    while (at && at.kind !== 'end' && steps < MAX_FLOW_STEPS) {
+      steps += 1;
+      if (at.kind === 'decision') decisions += 1;
+      at = byId.get((at.kind === 'decision' ? (at.answer ? at.yes : at.no) : at.next) as string);
+    }
+    if (at?.kind !== 'end' || decisions === 0) c.fail(`${path}.nodes`);
+  });
+}
+
+const MIN_PIXELS = 3;
+const MAX_PIXELS = 8;
+
+function checkPixels(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'arts', (a, path) => {
+    c.text(a, 'name', path);
+    const rows = a.rows;
+    const width = Array.isArray(rows) && typeof rows[0] === 'string' ? rows[0].length : 0;
+    const ok =
+      Array.isArray(rows) &&
+      rows.length >= MIN_PIXELS &&
+      rows.length <= MAX_PIXELS &&
+      width >= MIN_PIXELS &&
+      width <= MAX_PIXELS &&
+      rows.every((r) => typeof r === 'string' && /^[01]+$/.test(r) && r.length === width) &&
+      rows.some((r) => (r as string).includes('1'));
+    if (!ok) c.fail(`${path}.rows`);
+    c.str(a, 'hint', path);
+    c.str(a, 'explanation', path);
+  });
+}
+
+const MAX_FOLDERS = 12;
+const isFolderPath = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/.test(v);
+
+function checkTerminal(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'tasks', (t, path) => {
+    c.text(t, 'ask', path);
+    const folders = t.folders;
+    // Cada pasta dentro de outra precisa que a de fora exista.
+    const okFolders =
+      Array.isArray(folders) &&
+      folders.length >= 1 &&
+      folders.length <= MAX_FOLDERS &&
+      folders.every(isFolderPath) &&
+      new Set(folders).size === folders.length &&
+      folders.every((f: string) => !f.includes('/') || folders.includes(f.slice(0, f.lastIndexOf('/'))));
+    if (!okFolders) c.fail(`${path}.folders`);
+    const files = c.list(t, 'files', path, 1);
+    const names: string[] = [];
+    files?.forEach((f, i) => {
+      const at = `${path}.files.${i}`;
+      if (!(f.folder === '' || (okFolders && (folders as string[]).includes(f.folder as string)))) c.fail(`${at}.folder`);
+      if (!isText(f.name) || /\s|\//.test(f.name) || names.includes(f.name)) c.fail(`${at}.name`);
+      else names.push(f.name);
+    });
+    if (!names.includes(t.target as string)) c.fail(`${path}.target`);
+    c.str(t, 'hint', path);
+    c.str(t, 'explanation', path);
+  });
+}
+
+const VALUE_TYPES = ['int', 'float', 'str', 'bool', 'list'];
+
+function checkTypes(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'rounds', (r, path) => {
+    const values = c.list(r, 'values', path, 1);
+    const texts: string[] = [];
+    values?.forEach((v, i) => {
+      const at = `${path}.values.${i}`;
+      // O valor aparece na tela e é a chave do item: sem repetir.
+      if (!isText(v.text) || texts.includes(v.text)) c.fail(`${at}.text`);
+      else texts.push(v.text);
+      c.oneOf(v, 'type', at, VALUE_TYPES);
+    });
+    c.str(r, 'hint', path);
+    c.str(r, 'explanation', path);
+  });
+}
+
+const MAX_BST_DEPTH = 4;
+
+/** Altura da árvore de busca montada inserindo os valores nessa ordem. */
+function bstDepth(values: readonly number[]): number {
+  const nodes: { v: number; l: number; r: number }[] = [];
+  let deepest = 0;
+  for (const v of values) {
+    let depth = 1;
+    if (nodes.length) {
+      let at = 0;
+      for (;;) {
+        depth += 1;
+        const side = v < nodes[at].v ? 'l' : 'r';
+        if (nodes[at][side] < 0) {
+          nodes[at][side] = nodes.length;
+          break;
+        }
+        at = nodes[at][side];
+      }
+    }
+    nodes.push({ v, l: -1, r: -1 });
+    deepest = Math.max(deepest, depth);
+  }
+  return deepest;
+}
+
+function checkBst(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'rounds', (r, path) => {
+    const nums = (value: unknown, min: number, max: number) =>
+      Array.isArray(value) && value.length >= min && value.length <= max && value.every((v) => isIntIn(v, 1, 999));
+    const okTree = nums(r.tree, 1, 7);
+    const okInsert = nums(r.insert, 1, 3);
+    if (!okTree) c.fail(`${path}.tree`);
+    if (!okInsert) c.fail(`${path}.insert`);
+    if (okTree && okInsert) {
+      const all = [...(r.tree as number[]), ...(r.insert as number[])];
+      if (new Set(all).size !== all.length || bstDepth(all) > MAX_BST_DEPTH) c.fail(`${path}.insert`);
+    }
+    c.str(r, 'hint', path);
+    c.str(r, 'explanation', path);
+  });
+}
+
+/** Menor número de eventos de `start` até `goal` (`null`: não chega). */
+function statesShortest(transitions: readonly Obj[], start: unknown, goal: unknown): number | null {
+  const seen = new Map<unknown, number>([[start, 0]]);
+  const queue = [start];
+  while (queue.length) {
+    const at = queue.shift();
+    if (at === goal) return seen.get(at) ?? 0;
+    for (const t of transitions) {
+      if (t.from !== at || seen.has(t.to)) continue;
+      seen.set(t.to, (seen.get(at) ?? 0) + 1);
+      queue.push(t.to);
+    }
+  }
+  return null;
+}
+
+function checkStates(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'machines', (m, path) => {
+    c.text(m, 'ask', path);
+    const states = c.list(m, 'states', path, 2);
+    states?.forEach((s, i) => c.text(s, 'label', `${path}.states.${i}`));
+    const ids = states ? c.ids(states, `${path}.states`) : null;
+    const transitions = c.list(m, 'transitions', path, 1);
+    const seen: string[] = [];
+    transitions?.forEach((t, i) => {
+      const at = `${path}.transitions.${i}`;
+      if (!ids?.includes(t.from as string)) c.fail(`${at}.from`);
+      if (!ids?.includes(t.to as string)) c.fail(`${at}.to`);
+      // Um evento leva a um lugar só a partir de cada estado.
+      if (!isText(t.event) || seen.includes(`${t.from}|${t.event}`)) c.fail(`${at}.event`);
+      else seen.push(`${t.from}|${t.event}`);
+    });
+    if (!ids?.includes(m.start as string)) c.fail(`${path}.start`);
+    if (!ids?.includes(m.goal as string) || m.goal === m.start) c.fail(`${path}.goal`);
+    else if (transitions && statesShortest(transitions, m.start, m.goal) === null) c.fail(`${path}.goal`);
+    c.str(m, 'hint', path);
+    c.str(m, 'explanation', path);
+  });
+}
+
 const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   algorithm: checkAlgorithm,
   'bug-hunt': checkBugHunt,
@@ -891,6 +1176,15 @@ const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   network: checkNetwork,
   'ui-builder': checkUiBuilder,
   'ai-review': checkAiReview,
+  password: checkPassword,
+  phishing: checkPhishing,
+  stack: checkStack,
+  flow: checkFlow,
+  pixels: checkPixels,
+  terminal: checkTerminal,
+  types: checkTypes,
+  bst: checkBst,
+  states: checkStates,
 };
 
 /** `jogo:fase` → as duas partes (ou null se o jogo não tem fases jogáveis). */

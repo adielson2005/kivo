@@ -217,8 +217,28 @@ describe('voz do servidor (a Dora, igual em todos os sistemas e idiomas)', () =>
     // Depois de falhar, o servidor descansa: a próxima fala nem tenta.
     speakMock.mockClear();
     await speak('Outra.', 'pt-BR');
-    expect(audio.__players).toHaveLength(2);
+    expect(audio.__players).toHaveLength(3); // a 1ª e as duas adiantadas
     expect(speakMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('servidor ainda acordando (sem resposta): espera por ele em vez de usar a voz do aparelho', async () => {
+    let calls = 0;
+    globalThis.fetch = jest.fn(async () => {
+      calls += 1;
+      if (calls < 3) throw new Error('rede');
+      return { ok: true, json: async () => ({ available: true, voice: 'kivo', max_chars: 300, languages }) };
+    }) as unknown as typeof fetch;
+    jest.useFakeTimers();
+    try {
+      const talking = speak('Oi.', 'pt-BR');
+      for (let i = 0; i < 5; i++) await jest.advanceTimersByTimeAsync(3_000);
+      await talking;
+    } finally {
+      jest.useRealTimers();
+    }
+    expect(calls).toBe(3);
+    expect(texts()).toEqual(['Oi.']);
+    expect(speakMock).not.toHaveBeenCalled();
   });
 
   it('servidor só com áudio pronto: um trecho sem áudio sai no aparelho, e a Dora continua', async () => {

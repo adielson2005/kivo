@@ -17,9 +17,12 @@ import { minMoves } from '@/domain/games/hanoi';
 import { CHANNELS, hex, rgbText } from '@/domain/games/rgb';
 import { MAX_UI_BLOCKS } from '@/domain/games/uiBuilder';
 import { inversions } from '@/domain/games/sort';
+import { build, insertValue, route } from '@/domain/games/bst';
+import { opText } from '@/domain/games/stack';
 import { speechFor } from '@/domain/lessonSpeech';
 import { plainText } from '@/domain/richText';
 import { spoken } from '@/domain/spoken';
+import { TEACHING } from '@/domain/teaching';
 import { serverChunks, type SpeechLang } from '@/lib/voices';
 
 import { algorithmLevels } from './algorithmLevels';
@@ -35,6 +38,15 @@ import { graphLevels } from './graphLevels';
 import { guessLevels } from './guessLevels';
 import { hanoiLevels } from './hanoiLevels';
 import { aiReviewLevels } from './aiReviewLevels';
+import { bstLevels } from './bstLevels';
+import { flowLevels } from './flowLevels';
+import { passwordLevels } from './passwordLevels';
+import { phishingLevels } from './phishingLevels';
+import { pixelLevels } from './pixelLevels';
+import { stackLevels } from './stackLevels';
+import { statesLevels } from './statesLevels';
+import { terminalLevels } from './terminalLevels';
+import { typesLevels } from './typesLevels';
 import { networkLevels } from './networkLevels';
 import { patternLevels } from './patternLevels';
 import { uiBuilderLevels } from './uiBuilderLevels';
@@ -47,12 +59,19 @@ import { legalDocs } from './legal';
 import { lessons } from './lessons';
 import { lightningRounds } from './lightningRounds';
 import { memoryLevels } from './memoryLevels';
+import { videoChecks } from './videoChecks';
 import { videoTexts } from './videoLessons';
 
 export type SpeechText = { lang: SpeechLang; text: string };
 
 /** Quantas contagens acima do mínimo (trocas, movimentos, chutes) ganham áudio pronto. */
 const EXTRA_COUNTS = 25;
+/**
+ * As alternativas em cada posição: o app sorteia a ordem (lib/random), e "Opção 2: …" muda com
+ * a posição. Girar a lista põe cada alternativa em cada lugar, e cada frase ganha o seu áudio.
+ */
+const rotations = <T extends { options: readonly unknown[] }>(item: T): T[] =>
+  item.options.map((_, k) => ({ ...item, options: [...item.options.slice(k), ...item.options.slice(0, k)] }));
 const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 
 /** Todos os caminhos sem repetir ponto, da largada até a chegada. */
@@ -86,14 +105,17 @@ export function listenTexts(): SpeechText[] {
   for (const lesson of lessons) {
     const assessment = lesson.kind === 'assessment';
     for (const step of lesson.steps) {
-      pt.push(speechFor(lesson, step));
+      if (step.kind === 'choice') for (const turned of rotations(step)) pt.push(speechFor(lesson, turned));
+      else pt.push(speechFor(lesson, step));
       if (step.kind === 'explain' && step.analogy) pt.push(step.analogy);
       if (!('explanation' in step)) continue;
-      feedback(spoken.lesson.right, step.explanation);
-      feedback(spoken.lesson.wrong, step.explanation);
-      if (step.kind === 'choice') {
+      // O título muda com a idade (domain/teaching); cada um é uma frase com o seu áudio.
+      for (const style of Object.values(TEACHING)) {
+        feedback(style.right, step.explanation);
+        feedback(style.wrong, step.explanation);
+        if (step.kind !== 'choice') continue;
         for (const option of step.options) {
-          if (option.feedback) feedback(spoken.lesson.wrong, spoken.lesson.body(step.explanation, option.feedback, assessment));
+          if (option.feedback) feedback(style.wrong, spoken.lesson.body(step.explanation, option.feedback, assessment));
         }
       }
     }
@@ -149,7 +171,7 @@ export function listenTexts(): SpeechText[] {
   for (const round of lightningRounds) {
     pt.push(spoken.gameIntro(round.title, round.story, spoken.lightning.tip));
     for (const q of round.questions) {
-      pt.push(spoken.lightning.question(q));
+      for (const turned of rotations(q)) pt.push(spoken.lightning.question(turned));
       feedback(spoken.lightning.right, q.explanation);
       feedback(spoken.lightning.wrong, spoken.lightning.answerWas(q));
       feedback(spoken.lightning.timeUp, spoken.lightning.answerWas(q));
@@ -191,7 +213,7 @@ export function listenTexts(): SpeechText[] {
   for (const level of traceLevels) {
     pt.push(spoken.gameIntro(level.title, level.story, spoken.trace.tip));
     for (const q of level.questions) {
-      pt.push(spoken.trace.question(q));
+      for (const turned of rotations(q)) pt.push(spoken.trace.question(turned));
       feedback(spoken.trace.right, `${q.explanation} ${spoken.trace.path(q.steps)}`);
       feedback(spoken.hint, q.hint);
     }
@@ -226,7 +248,7 @@ export function listenTexts(): SpeechText[] {
   }
   intro(patternLevels, spoken.pattern.tip);
   for (const q of patternLevels.flatMap((l) => l.questions)) {
-    pt.push(spoken.pattern.question(q));
+    for (const turned of rotations(q)) pt.push(spoken.pattern.question(turned));
     feedback(spoken.pattern.right, q.explanation);
     feedback(spoken.pattern.wrong, spoken.pattern.wrongBody);
     feedback(spoken.hint, q.hint);
@@ -292,11 +314,78 @@ export function listenTexts(): SpeechText[] {
   for (let n = 1; n < MAX_UI_BLOCKS; n++) feedback(spoken.uiBuilder.wrong, spoken.uiBuilder.wrongBody(n));
   intro(aiReviewLevels, spoken.aiReview.tip);
   for (const k of aiReviewLevels.flatMap((l) => l.cases)) {
-    pt.push(spoken.aiReview.question(k));
+    for (const turned of rotations(k)) pt.push(spoken.aiReview.question(turned));
     feedback(spoken.aiReview.right, k.explanation);
     feedback(spoken.hint, k.hint);
   }
   feedback(spoken.aiReview.wrong, spoken.aiReview.wrongBody);
+
+  // Jogos 22 a 30: o que cada um pergunta, os retornos e as dicas.
+  const retornos = (right: string, explanation: string, hint: string, wrong?: string, wrongBody?: string) => {
+    feedback(right, explanation);
+    feedback(spoken.hint, hint);
+    if (wrong && wrongBody) feedback(wrong, wrongBody);
+  };
+  intro(passwordLevels, spoken.password.tip);
+  for (const r of passwordLevels.flatMap((l) => l.rounds)) {
+    for (const turned of rotations(r)) pt.push(spoken.password.question(turned));
+    retornos(spoken.password.right, r.explanation, r.hint, spoken.password.wrong, spoken.password.wrongBody);
+  }
+  intro(phishingLevels, spoken.phishing.tip);
+  for (const m of phishingLevels.flatMap((l) => l.messages)) {
+    pt.push(spoken.phishing.question(m));
+    retornos(spoken.phishing.right, m.explanation, m.hint, spoken.phishing.wrong, spoken.phishing.wrongBody);
+  }
+  intro(stackLevels, spoken.stack.tip);
+  for (const p of stackLevels.flatMap((l) => l.puzzles)) {
+    pt.push(spoken.stack.question(p.mode, p.ops.map((op) => opText(p.mode, op))));
+    retornos(spoken.stack.right, p.explanation, p.hint, spoken.stack.wrong, spoken.stack.wrongBody);
+  }
+  intro(flowLevels, spoken.flow.tip);
+  for (const chart of flowLevels.flatMap((l) => l.charts)) {
+    pt.push(spoken.flow.input(chart.input), ...chart.nodes.filter((n) => n.kind === 'decision').map((n) => n.text));
+    retornos(spoken.flow.right, chart.explanation, chart.hint, spoken.flow.wrong, spoken.flow.wrongBody);
+  }
+  intro(pixelLevels, spoken.pixels.tip);
+  for (const art of pixelLevels.flatMap((l) => l.arts)) {
+    pt.push(spoken.pixels.question(art.name, art.rows));
+    retornos(spoken.pixels.right, art.explanation, art.hint, spoken.pixels.wrong, spoken.pixels.wrongBody);
+  }
+  intro(terminalLevels, spoken.terminal.tip);
+  for (const t of terminalLevels.flatMap((l) => l.tasks)) {
+    pt.push(t.ask);
+    retornos(spoken.terminal.right, t.explanation, t.hint, spoken.terminal.wrong, spoken.terminal.wrongBody);
+  }
+  intro(typesLevels, spoken.types.tip);
+  for (const r of typesLevels.flatMap((l) => l.rounds)) {
+    pt.push(...r.values.map((v) => spoken.types.question(v.text)));
+    retornos(spoken.types.right, r.explanation, r.hint, spoken.types.wrong, spoken.types.wrongBody);
+  }
+  intro(bstLevels, spoken.bst.tip);
+  for (const r of bstLevels.flatMap((l) => l.rounds)) {
+    // Cada número novo passa pelos nós do caminho, na árvore que cresce a cada inserção.
+    let tree = build(r.tree);
+    for (const value of r.insert) {
+      pt.push(...route(tree, value).map((s) => spoken.bst.ask(value, s.node.value)));
+      tree = insertValue(tree, value);
+    }
+    retornos(spoken.bst.right, r.explanation, r.hint, spoken.bst.wrong, spoken.bst.wrongBody);
+  }
+  intro(statesLevels, spoken.states.tip);
+  for (const m of statesLevels.flatMap((l) => l.machines)) {
+    pt.push(spoken.states.question(m.ask, m.states.find((st) => st.id === m.start)?.label ?? m.start));
+    feedback(spoken.states.right, m.explanation);
+  }
+
+  // "Entendeu?" das videoaulas: a pergunta com as alternativas em cada posição, e o retorno com
+  // o título de cada idade.
+  for (const check of Object.values(videoChecks).flat()) {
+    for (const turned of rotations(check)) pt.push(spoken.check.question(turned));
+    for (const style of Object.values(TEACHING)) {
+      feedback(style.right, check.explanation);
+      feedback(style.wrong, check.explanation);
+    }
+  }
 
   for (const q of diagnosisQuestions) pt.push(spoken.diagnosis(q));
 

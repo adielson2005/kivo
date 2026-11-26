@@ -26,7 +26,7 @@ export default function CipherGame() {
 function Round({ run }: { run: GameRun<CipherLevel> }) {
   const { c } = useTheme();
   const { read } = useReading();
-  const message = run.level.messages[run.item];
+  const message = run.level.messages[run.index];
   const secret = encrypt(message);
   const [dial, setDial] = useState(0);
   const [result, setResult] = useState<'right' | 'wrong' | null>(null);

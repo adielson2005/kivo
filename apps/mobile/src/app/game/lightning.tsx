@@ -19,6 +19,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { content } from '@/content/live';
 import { roundScore, SECONDS_PER_QUESTION } from '@/domain/games/lightning';
+import { sample, withShuffledOptions } from '@/lib/random';
 import { spoken } from '@/domain/spoken';
 import { useReading } from '@/hooks/useReading';
 import { haptic } from '@/lib/haptics';
@@ -46,7 +47,13 @@ export default function LightningGame() {
   const completed = useProgress((s) => s.gameLevels.lightning ?? EMPTY);
   const initial = Math.max(0, rounds.findIndex((r) => r.id === levelParam));
 
+  /** A rodada em jogo: perguntas e alternativas em ordem sorteada a cada vez (lib/random). */
+  const deckOf = (i: number) => ({
+    ...rounds[i],
+    questions: sample(`lightning:${rounds[i].id}`, rounds[i].questions, rounds[i].questions.length).map(withShuffledOptions),
+  });
   const [roundIndex, setRoundIndex] = useState(initial);
+  const [deck, setDeck] = useState(() => deckOf(initial));
   const [phase, setPhase] = useState<Phase>('intro');
   const [timed, setTimed] = useState(false);
   const [qIndex, setQIndex] = useState(0);
@@ -55,7 +62,7 @@ export default function LightningGame() {
   const [timeLeft, setTimeLeft] = useState(SECONDS_PER_QUESTION);
   const [gained, setGained] = useState(0);
 
-  const round = rounds[roundIndex];
+  const round = deck;
   const question = round.questions[qIndex];
   const expired = timed && chosen === null && timeLeft <= 0;
   const revealed = chosen !== null || expired;
@@ -71,6 +78,7 @@ export default function LightningGame() {
 
   const startRound = (i: number) => {
     setRoundIndex(i);
+    setDeck(deckOf(i));
     setQIndex(0);
     setChosen(null);
     setResults([]);

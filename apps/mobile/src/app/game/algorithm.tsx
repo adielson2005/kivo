@@ -24,11 +24,13 @@ import { rewards } from '@/services/rewards';
 import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
+import { useTeaching } from '@/hooks/useTeaching';
 
 type Phase = 'intro' | 'play' | 'summary';
 const EMPTY: Record<string, unknown> = {};
 
 export default function AlgorithmGame() {
+  const { hintAfter } = useTeaching();
   // As fases de quando a tela abriu: o catálogo pode mudar, a partida não.
   const [algorithmLevels] = useState(() => content().levels.algorithm);
   const { level: levelParam } = useLocalSearchParams<{ level?: string }>();
@@ -128,8 +130,8 @@ export default function AlgorithmGame() {
       return (
         <FeedbackPanel
           testID="algo-feedback"
-          status={mistakes >= 2 ? 'hint' : 'incorrect'}
-          title={mistakes >= 2 ? spoken.hint : spoken.algorithm.almost}
+          status={mistakes >= hintAfter ? 'hint' : 'incorrect'}
+          title={mistakes >= hintAfter ? spoken.hint : spoken.algorithm.almost}
           body={result.issue?.message ?? spoken.algorithm.fallback}
           actionLabel="Ajustar"
           onAction={() => setAdjusting(true)}

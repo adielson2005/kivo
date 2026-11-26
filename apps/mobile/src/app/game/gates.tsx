@@ -26,7 +26,7 @@ export default function GatesGame() {
 function Round({ run }: { run: GameRun<GatesLevel> }) {
   const { c } = useTheme();
   const { read } = useReading();
-  const puzzle = run.level.puzzles[run.item];
+  const puzzle = run.level.puzzles[run.index];
   const [values, setValues] = useState<Record<string, boolean>>({});
   const [result, setResult] = useState<'right' | 'wrong' | null>(null);
   const [tries, setTries] = useState(0);

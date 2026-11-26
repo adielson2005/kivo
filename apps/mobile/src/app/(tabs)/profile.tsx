@@ -20,6 +20,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { achievements } from '@/domain/achievements';
 import { ageGroups } from '@/domain/profile';
+import { teachingFor } from '@/domain/teaching';
 import { useStats } from '@/hooks/useTrack';
 import { auth } from '@/services/auth';
 import { paidPlansOpen } from '@/services/config';
@@ -274,6 +275,13 @@ export default function ProfileScreen() {
         side={
           <>
             {/* Configurações */}
+            {age ? (
+              <Section eyebrow="Como você aprende">
+                <ListGroup>
+                  <ListRow title={teachingFor(profile.ageGroup).name} subtitle={teachingFor(profile.ageGroup).summary} subtitleLines={4} testID="profile-teaching" />
+                </ListGroup>
+              </Section>
+            ) : null}
             <Section eyebrow="Leitura">
               <ReadingControls withTitle={false} />
             </Section>

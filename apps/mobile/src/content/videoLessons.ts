@@ -13,13 +13,19 @@ import type { MascotFace, MascotPose } from '@/components/mascot/mascotSvg';
 import type { CodeLang } from '@/domain/highlight';
 
 import { type Course, courses } from './courses';
+import { extraVideoLessons } from './videoLessonsExtra';
 import { moreVideoLessons } from './videoLessonsMore';
 
 export type Board =
   | { kind: 'title'; title: string; subtitle?: string }
-  | { kind: 'code'; lang: CodeLang; lines: string[]; caption?: string }
+  /** `focus`: as linhas que a fala está explicando ficam marcadas. */
+  | { kind: 'code'; lang: CodeLang; lines: string[]; caption?: string; focus?: number[] }
   | { kind: 'points'; title?: string; items: string[] }
-  | { kind: 'fact'; value: string; label: string };
+  | { kind: 'fact'; value: string; label: string }
+  /** Etapas em sequência, com setas: o caminho de um dado, de um pedido, de um processo. */
+  | { kind: 'flow'; title?: string; steps: string[] }
+  /** Dois lados para comparar (antes e depois, certo e errado, isto e aquilo). */
+  | { kind: 'compare'; left: { title: string; items: string[] }; right: { title: string; items: string[] } };
 
 export type VideoScene = { say: string; board: Board; pose?: MascotPose; face?: MascotFace };
 
@@ -595,7 +601,7 @@ const firstVideoLessons: VideoLesson[] = [
 ];
 
 /** Todas as videoaulas, matéria por matéria: a introdução vem antes das aulas seguintes. */
-export const videoLessons: VideoLesson[] = [...firstVideoLessons, ...moreVideoLessons];
+export const videoLessons: VideoLesson[] = [...firstVideoLessons, ...moreVideoLessons, ...extraVideoLessons];
 
 export const videoById = (id: string) => videoLessons.find((v) => v.id === id);
 export const subjectById = (id: string) => subjects.find((s) => s.id === id);

@@ -27,7 +27,7 @@ export default function UiBuilderGame() {
 function Round({ run }: { run: GameRun<UiLevel> }) {
   const { c } = useTheme();
   const { read } = useReading();
-  const screen = run.level.screens[run.item];
+  const screen = run.level.screens[run.index];
   const [box] = useState(() => pieces(screen));
   const [placed, setPlaced] = useState<number[]>([]);
   const [result, setResult] = useState<'right' | 'wrong' | null>(null);

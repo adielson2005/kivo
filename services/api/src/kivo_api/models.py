@@ -216,6 +216,23 @@ class SpeechAudio(Base):
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
 
 
+class SpeechMiss(Base):
+    """
+    Trecho que o app pediu e não tinha áudio (saiu na voz do aparelho). A ação "Voz do app"
+    gera esses trechos de tempos em tempos (`speech_warm --faltando`): a voz do app se completa
+    sozinha, mesmo para textos fora da lista (um app antigo, um texto novo do catálogo).
+    """
+
+    __tablename__ = "speech_miss"
+
+    #: SHA-256 de idioma + texto (não depende da voz: vale depois de uma troca de voz).
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    lang: Mapped[str] = mapped_column(String(8))
+    text: Mapped[str] = mapped_column(String(1000))
+    hits: Mapped[int] = mapped_column(Integer, default=1)
+    last_seen: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow, index=True)
+
+
 # ── Planos e pagamentos (billing/) ────────────────────────────────────────
 PLAN_IDS = ("pro", "high", "max", "family")
 SUBSCRIPTION_STATUSES = ("pending", "active", "past_due", "canceled", "expired")

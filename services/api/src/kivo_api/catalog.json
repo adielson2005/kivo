@@ -8340,6 +8340,1606 @@
     }
   },
   {
+    "kind": "game_level",
+    "ref": "password:tamanho",
+    "title": "Tamanho importa",
+    "data": {
+      "id": "tamanho",
+      "title": "Tamanho importa",
+      "xp": 20,
+      "concept": "Senhas fortes",
+      "conceptId": "senhas",
+      "story": "Quem tenta adivinhar senhas usa programas que testam milhões de combinações por segundo. Escolha a senha que daria mais trabalho para eles.",
+      "success": "Senha longa é a melhor defesa: cada letra a mais multiplica as combinações que um programa precisa testar.",
+      "rounds": [
+        {
+          "id": "curta",
+          "ask": "Qual destas senhas é a mais forte?",
+          "options": [
+            {
+              "id": "a",
+              "text": "gato12"
+            },
+            {
+              "id": "b",
+              "text": "gato-azul-pula-muro"
+            },
+            {
+              "id": "c",
+              "text": "G4t0!"
+            }
+          ],
+          "correct": "b",
+          "hint": "Conte as letras de cada uma.",
+          "explanation": "Uma frase com várias palavras é longa, fácil de lembrar e difícil de adivinhar."
+        },
+        {
+          "id": "comum",
+          "ask": "E agora, qual é a mais forte?",
+          "options": [
+            {
+              "id": "a",
+              "text": "12345678"
+            },
+            {
+              "id": "b",
+              "text": "senha2024"
+            },
+            {
+              "id": "c",
+              "text": "mochila-verde-na-chuva"
+            }
+          ],
+          "correct": "c",
+          "hint": "Algumas senhas estão na lista das mais usadas do mundo.",
+          "explanation": "12345678 e senha2024 estão entre as primeiras que qualquer programa testa."
+        },
+        {
+          "id": "nome",
+          "ask": "Qual senha é a melhor escolha?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Ana2010"
+            },
+            {
+              "id": "b",
+              "text": "futebol10"
+            },
+            {
+              "id": "c",
+              "text": "lua-pipoca-trem-7"
+            }
+          ],
+          "correct": "c",
+          "hint": "Nome e ano de nascimento aparecem nas redes sociais.",
+          "explanation": "Nome, data e time do coração são fáceis de descobrir. Palavras sem ligação com você são mais seguras."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "password:mistura",
+    "title": "Mistura e repetição",
+    "data": {
+      "id": "mistura",
+      "title": "Mistura e repetição",
+      "xp": 25,
+      "concept": "Senhas fortes",
+      "conceptId": "senhas",
+      "story": "Tamanho vem primeiro. Depois, misturar letras, números e símbolos ajuda. E uma regra de ouro: cada conta com a sua senha.",
+      "success": "Longa, misturada e única para cada conta. Um gerenciador de senhas lembra todas por você.",
+      "rounds": [
+        {
+          "id": "mistura",
+          "ask": "Qual é a mais forte?",
+          "options": [
+            {
+              "id": "a",
+              "text": "abcdefghij"
+            },
+            {
+              "id": "b",
+              "text": "Ponte#Laranja42!"
+            },
+            {
+              "id": "c",
+              "text": "aaaaaaaaaaaa"
+            }
+          ],
+          "correct": "b",
+          "hint": "Repetir a mesma letra ou seguir o alfabeto é fácil de prever.",
+          "explanation": "Ela é longa e mistura maiúsculas, minúsculas, números e símbolos, sem padrão óbvio."
+        },
+        {
+          "id": "reuso",
+          "ask": "O Rui usa a mesma senha forte no jogo, no e-mail e no banco. Qual é o risco?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Nenhum, a senha é forte"
+            },
+            {
+              "id": "b",
+              "text": "Se um site vazar, abrem as outras contas"
+            },
+            {
+              "id": "c",
+              "text": "A senha fica fraca com o tempo"
+            }
+          ],
+          "correct": "b",
+          "hint": "Sites são invadidos e listas de senhas vazam.",
+          "explanation": "Quando um site vaza, os golpistas testam a mesma senha em todos os outros. Uma senha por conta evita isso."
+        },
+        {
+          "id": "dois",
+          "ask": "Qual destas proteções mais ajuda junto com a senha?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Verificação em duas etapas"
+            },
+            {
+              "id": "b",
+              "text": "Trocar a senha todo dia"
+            },
+            {
+              "id": "c",
+              "text": "Anotar a senha no caderno da escola"
+            }
+          ],
+          "correct": "a",
+          "hint": "É aquele código que chega no celular.",
+          "explanation": "Com duas etapas, mesmo quem descobrir a senha precisa do seu celular para entrar."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "phishing:pressa",
+    "title": "Pressa demais",
+    "data": {
+      "id": "pressa",
+      "title": "Pressa demais",
+      "xp": 20,
+      "concept": "Reconhecer golpes",
+      "conceptId": "golpes",
+      "story": "Golpista quer que você aja sem pensar: prêmio, urgência, medo. Leia a mensagem com calma e decida se é golpe.",
+      "success": "Pressa, prêmio do nada e link estranho são os três sinais mais comuns. Na dúvida, abra o app oficial em vez de clicar.",
+      "messages": [
+        {
+          "id": "premio",
+          "channel": "sms",
+          "from": "+55 11 9000-0000",
+          "body": "PARABÉNS! Você ganhou um celular novo! Confirme seus dados em até 1 hora ou perde o prêmio.",
+          "link": "premio-celular-gratis.xyz/confirmar",
+          "scam": true,
+          "clues": [
+            "Prêmio de algo que você não participou",
+            "Prazo curto para dar pressa",
+            "Endereço estranho, que não é de nenhuma loja"
+          ],
+          "hint": "Você se inscreveu em algum sorteio?",
+          "explanation": "Ninguém dá prêmio do nada. A pressa é para você não parar para pensar."
+        },
+        {
+          "id": "escola",
+          "channel": "email",
+          "from": "secretaria@escolaexemplo.edu.br",
+          "subject": "Calendário de provas",
+          "body": "Olá! O calendário de provas do bimestre já está no portal da escola. Qualquer dúvida, fale com a secretaria.",
+          "scam": false,
+          "clues": [
+            "Não pede senha nem dados",
+            "Não tem link para clicar",
+            "Manda você ao portal que você já conhece"
+          ],
+          "hint": "A mensagem pede alguma coisa sua?",
+          "explanation": "É um aviso comum: não pede dados, não tem pressa e indica o caminho oficial."
+        },
+        {
+          "id": "banco",
+          "channel": "sms",
+          "from": "BANCO",
+          "body": "Sua conta foi BLOQUEADA. Para desbloquear, informe sua senha no link abaixo.",
+          "link": "banco-desbloqueio-seguro.top",
+          "scam": true,
+          "clues": [
+            "Banco nunca pede a senha por mensagem",
+            "Ameaça para dar medo",
+            "Link que não é do site do banco"
+          ],
+          "hint": "Quem pediria a sua senha por mensagem?",
+          "explanation": "Nenhum banco pede senha por SMS, e-mail ou ligação. Na dúvida, abra o app do banco você mesmo."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "phishing:disfarce",
+    "title": "Bem disfarçado",
+    "data": {
+      "id": "disfarce",
+      "title": "Bem disfarçado",
+      "xp": 25,
+      "concept": "Reconhecer golpes",
+      "conceptId": "golpes",
+      "story": "Alguns golpes copiam o jeito de lojas e amigos. O detalhe está no endereço, no pedido e no tom da conversa.",
+      "success": "Desconfie de quem pede dinheiro, código ou senha, mesmo que pareça um amigo. Confirme por outro caminho, como uma ligação.",
+      "messages": [
+        {
+          "id": "amigo",
+          "channel": "chat",
+          "from": "Número novo: \"Oi, é a Bia\"",
+          "body": "Oi! Troquei de número. Tô num aperto, consegue me fazer um Pix de 300 reais? Te devolvo amanhã!",
+          "scam": true,
+          "clues": [
+            "Número novo que diz ser alguém conhecido",
+            "Pede dinheiro com urgência",
+            "Não dá para confirmar quem é"
+          ],
+          "hint": "Como saber se é mesmo a Bia?",
+          "explanation": "É o golpe do número novo. Ligue para o número antigo da pessoa antes de mandar qualquer coisa."
+        },
+        {
+          "id": "codigo",
+          "channel": "chat",
+          "from": "Suporte do Jogo",
+          "body": "Vamos te dar 5 mil moedas de presente! É só mandar aqui o código de 6 números que chegou no seu celular.",
+          "scam": true,
+          "clues": [
+            "Código de verificação nunca se passa para ninguém",
+            "Presente grande sem motivo",
+            "Suporte não pede código por conversa"
+          ],
+          "hint": "Para que serve aquele código que chega no celular?",
+          "explanation": "O código serve para entrar na sua conta. Quem pede o código quer roubar a conta."
+        },
+        {
+          "id": "entrega",
+          "channel": "email",
+          "from": "pedidos@lojaexemplo.com.br",
+          "subject": "Seu pedido saiu para entrega",
+          "body": "Seu pedido número 4812 saiu para entrega e chega amanhã. Acompanhe no app da loja, na área Meus pedidos.",
+          "scam": false,
+          "clues": [
+            "Fala de um pedido que você fez",
+            "Não pede pagamento nem senha",
+            "Indica o app oficial para acompanhar"
+          ],
+          "hint": "Ela pede para você pagar ou digitar algo?",
+          "explanation": "Aviso de entrega comum: confere com uma compra sua e manda você ao app oficial."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "stack:pilha",
+    "title": "Pilha de pratos",
+    "data": {
+      "id": "pilha",
+      "title": "Pilha de pratos",
+      "xp": 20,
+      "concept": "Pilhas e filas",
+      "conceptId": "estruturas",
+      "story": "Numa pilha de pratos, você sempre tira o de cima: o último que entrou é o primeiro que sai. Siga as operações e toque nos itens na ordem em que saem.",
+      "success": "Pilha: o último a entrar é o primeiro a sair. É assim que funciona o desfazer dos editores e o voltar do navegador.",
+      "puzzles": [
+        {
+          "id": "tres",
+          "mode": "pilha",
+          "ops": [
+            "A",
+            "B",
+            "C",
+            "-",
+            "-",
+            "-"
+          ],
+          "hint": "O C foi o último a entrar.",
+          "explanation": "Entraram A, B e C. Saem do topo: C, depois B, depois A."
+        },
+        {
+          "id": "meio",
+          "mode": "pilha",
+          "ops": [
+            "A",
+            "B",
+            "-",
+            "C",
+            "-",
+            "-"
+          ],
+          "hint": "Tire na hora certa: depois do B, sai um item.",
+          "explanation": "Sai o B (topo), entra o C, sai o C e por fim o A."
+        },
+        {
+          "id": "desfazer",
+          "mode": "pilha",
+          "ops": [
+            "1",
+            "2",
+            "3",
+            "-",
+            "4",
+            "-",
+            "-"
+          ],
+          "hint": "Pense no botão desfazer: ele volta a última ação.",
+          "explanation": "Saem 3, depois 4 (que entrou por último) e então 2."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "stack:fila",
+    "title": "Fila do lanche",
+    "data": {
+      "id": "fila",
+      "title": "Fila do lanche",
+      "xp": 25,
+      "concept": "Pilhas e filas",
+      "conceptId": "estruturas",
+      "story": "Na fila, quem chega primeiro é atendido primeiro. Agora é fila: toque nos itens na ordem em que saem.",
+      "success": "Fila: o primeiro a entrar é o primeiro a sair. Impressoras, mensagens e pedidos de servidor esperam assim.",
+      "puzzles": [
+        {
+          "id": "tres",
+          "mode": "fila",
+          "ops": [
+            "A",
+            "B",
+            "C",
+            "-",
+            "-",
+            "-"
+          ],
+          "hint": "Quem chegou primeiro?",
+          "explanation": "Na fila, sai na mesma ordem em que entrou: A, B, C."
+        },
+        {
+          "id": "meio",
+          "mode": "fila",
+          "ops": [
+            "A",
+            "B",
+            "-",
+            "C",
+            "-",
+            "-"
+          ],
+          "hint": "O A está na frente da fila.",
+          "explanation": "Sai o A, entra o C no fim, sai o B e depois o C."
+        },
+        {
+          "id": "impressora",
+          "mode": "fila",
+          "ops": [
+            "1",
+            "2",
+            "-",
+            "3",
+            "4",
+            "-",
+            "-"
+          ],
+          "hint": "A impressora imprime na ordem de chegada.",
+          "explanation": "Saem 1, 2 e 3. O 4 ainda espera a vez."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "flow:decidir",
+    "title": "Sim ou não",
+    "data": {
+      "id": "decidir",
+      "title": "Sim ou não",
+      "xp": 20,
+      "concept": "Fluxogramas e decisões",
+      "conceptId": "fluxogramas",
+      "story": "Um fluxograma é um algoritmo desenhado: caixas fazem algo, losangos perguntam. Com o dado da vez, responda cada pergunta e siga as setas até o fim.",
+      "success": "Cada losango é um se. Seguir o fluxograma com um dado é exatamente o que o computador faz ao rodar um if.",
+      "charts": [
+        {
+          "id": "nota",
+          "input": "Nota = 6",
+          "start": "inicio",
+          "nodes": [
+            {
+              "id": "inicio",
+              "kind": "start",
+              "text": "Recebe a nota",
+              "next": "q1"
+            },
+            {
+              "id": "q1",
+              "kind": "decision",
+              "text": "A nota é 7 ou mais?",
+              "yes": "ok",
+              "no": "q2",
+              "answer": false
+            },
+            {
+              "id": "q2",
+              "kind": "decision",
+              "text": "A nota é 5 ou mais?",
+              "yes": "rec",
+              "no": "rep",
+              "answer": true
+            },
+            {
+              "id": "ok",
+              "kind": "end",
+              "text": "Aprovado"
+            },
+            {
+              "id": "rec",
+              "kind": "end",
+              "text": "Recuperação"
+            },
+            {
+              "id": "rep",
+              "kind": "end",
+              "text": "Reprovado"
+            }
+          ],
+          "hint": "6 é menor que 7, mas não é menor que 5.",
+          "explanation": "6 não chega a 7, então vai para a segunda pergunta. Como é 5 ou mais, fica de recuperação."
+        },
+        {
+          "id": "chuva",
+          "input": "Está chovendo e você tem guarda-chuva",
+          "start": "inicio",
+          "nodes": [
+            {
+              "id": "inicio",
+              "kind": "start",
+              "text": "Vai sair de casa",
+              "next": "q1"
+            },
+            {
+              "id": "q1",
+              "kind": "decision",
+              "text": "Está chovendo?",
+              "yes": "q2",
+              "no": "sai",
+              "answer": true
+            },
+            {
+              "id": "q2",
+              "kind": "decision",
+              "text": "Tem guarda-chuva?",
+              "yes": "leva",
+              "no": "espera",
+              "answer": true
+            },
+            {
+              "id": "leva",
+              "kind": "action",
+              "text": "Pega o guarda-chuva",
+              "next": "sai"
+            },
+            {
+              "id": "espera",
+              "kind": "end",
+              "text": "Espera a chuva passar"
+            },
+            {
+              "id": "sai",
+              "kind": "end",
+              "text": "Sai de casa"
+            }
+          ],
+          "hint": "Responda com o dado da vez: chove, e tem guarda-chuva.",
+          "explanation": "Chove, então pergunta do guarda-chuva. Tem, então pega e sai. Algumas caixas só fazem algo e seguem."
+        },
+        {
+          "id": "senha",
+          "input": "Senha digitada errada pela 3ª vez",
+          "start": "inicio",
+          "nodes": [
+            {
+              "id": "inicio",
+              "kind": "start",
+              "text": "Recebe a senha",
+              "next": "q1"
+            },
+            {
+              "id": "q1",
+              "kind": "decision",
+              "text": "A senha está certa?",
+              "yes": "entra",
+              "no": "q2",
+              "answer": false
+            },
+            {
+              "id": "q2",
+              "kind": "decision",
+              "text": "Já errou 3 vezes?",
+              "yes": "bloq",
+              "no": "tenta",
+              "answer": true
+            },
+            {
+              "id": "entra",
+              "kind": "end",
+              "text": "Entra na conta"
+            },
+            {
+              "id": "tenta",
+              "kind": "end",
+              "text": "Pede de novo"
+            },
+            {
+              "id": "bloq",
+              "kind": "end",
+              "text": "Bloqueia por 5 minutos"
+            }
+          ],
+          "hint": "Foi a terceira vez errando.",
+          "explanation": "A senha está errada e já são 3 erros: o sistema bloqueia por um tempo para proteger a conta."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "flow:repetir",
+    "title": "Volta e repete",
+    "data": {
+      "id": "repetir",
+      "title": "Volta e repete",
+      "xp": 25,
+      "concept": "Fluxogramas e decisões",
+      "conceptId": "fluxogramas",
+      "story": "Alguns fluxogramas têm uma seta que volta: isso é uma repetição. Responda pensando em como o dado muda a cada volta.",
+      "success": "Seta que volta é um laço. Ele repete até a pergunta mudar de resposta, como o while do código.",
+      "charts": [
+        {
+          "id": "contar",
+          "input": "Contador começa em 2 e para no 3",
+          "start": "inicio",
+          "nodes": [
+            {
+              "id": "inicio",
+              "kind": "start",
+              "text": "contador = 2",
+              "next": "q1"
+            },
+            {
+              "id": "q1",
+              "kind": "decision",
+              "text": "contador é menor que 3?",
+              "yes": "soma",
+              "no": "fim",
+              "answer": true
+            },
+            {
+              "id": "soma",
+              "kind": "action",
+              "text": "Mostra o contador e soma 1",
+              "next": "q2"
+            },
+            {
+              "id": "q2",
+              "kind": "decision",
+              "text": "contador é menor que 3? (agora vale 3)",
+              "yes": "soma2",
+              "no": "fim",
+              "answer": false
+            },
+            {
+              "id": "soma2",
+              "kind": "action",
+              "text": "Mostra o contador e soma 1",
+              "next": "fim"
+            },
+            {
+              "id": "fim",
+              "kind": "end",
+              "text": "Mostrou só o 2"
+            }
+          ],
+          "hint": "Depois de somar 1, o contador vira 3.",
+          "explanation": "Na primeira volta, 2 é menor que 3: mostra e vira 3. Na segunda, 3 não é menor que 3: o laço termina."
+        },
+        {
+          "id": "carrinho",
+          "input": "Total da compra = 120 reais, com cupom",
+          "start": "inicio",
+          "nodes": [
+            {
+              "id": "inicio",
+              "kind": "start",
+              "text": "Soma o carrinho",
+              "next": "q1"
+            },
+            {
+              "id": "q1",
+              "kind": "decision",
+              "text": "Tem cupom?",
+              "yes": "desc",
+              "no": "q2",
+              "answer": true
+            },
+            {
+              "id": "desc",
+              "kind": "action",
+              "text": "Tira 10% do total",
+              "next": "q2"
+            },
+            {
+              "id": "q2",
+              "kind": "decision",
+              "text": "Total passa de 100 reais?",
+              "yes": "gratis",
+              "no": "frete",
+              "answer": true
+            },
+            {
+              "id": "gratis",
+              "kind": "end",
+              "text": "Frete grátis"
+            },
+            {
+              "id": "frete",
+              "kind": "end",
+              "text": "Cobra o frete"
+            }
+          ],
+          "hint": "120 menos 10% ainda passa de 100?",
+          "explanation": "Com o cupom, 120 vira 108. Ainda passa de 100, então o frete sai de graça."
+        },
+        {
+          "id": "jogo",
+          "input": "Vidas = 1 e o jogador cai no buraco",
+          "start": "inicio",
+          "nodes": [
+            {
+              "id": "inicio",
+              "kind": "start",
+              "text": "O jogador cai no buraco",
+              "next": "perde"
+            },
+            {
+              "id": "perde",
+              "kind": "action",
+              "text": "Tira 1 vida",
+              "next": "q1"
+            },
+            {
+              "id": "q1",
+              "kind": "decision",
+              "text": "Ainda tem vidas?",
+              "yes": "volta",
+              "no": "fim",
+              "answer": false
+            },
+            {
+              "id": "volta",
+              "kind": "end",
+              "text": "Volta do último ponto salvo"
+            },
+            {
+              "id": "fim",
+              "kind": "end",
+              "text": "Fim de jogo"
+            }
+          ],
+          "hint": "Com 1 vida, quantas sobram depois de perder uma?",
+          "explanation": "Tinha 1 vida e perdeu 1: sobram 0. Sem vidas, fim de jogo."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "pixels:formas",
+    "title": "Primeiros pixels",
+    "data": {
+      "id": "formas",
+      "title": "Primeiros pixels",
+      "xp": 20,
+      "concept": "Imagens em pixels",
+      "conceptId": "pixels",
+      "story": "Toda imagem na tela é uma grade de quadradinhos, os pixels. Aqui, cada linha vem em código: 1 pinta o quadradinho, 0 deixa vazio. Pinte e confira.",
+      "success": "Foi assim que as primeiras imagens de computador foram guardadas: linhas de zeros e uns. Hoje cada pixel guarda uma cor, mas a ideia é a mesma.",
+      "arts": [
+        {
+          "id": "mais",
+          "name": "Sinal de mais",
+          "rows": [
+            "010",
+            "111",
+            "010"
+          ],
+          "hint": "A linha do meio é toda pintada.",
+          "explanation": "As linhas 010, 111 e 010 formam uma cruz."
+        },
+        {
+          "id": "quadrado",
+          "name": "Moldura",
+          "rows": [
+            "1111",
+            "1001",
+            "1001",
+            "1111"
+          ],
+          "hint": "As bordas são todas 1; o meio é 0.",
+          "explanation": "Um quadrado vazio: só as bordas pintadas."
+        },
+        {
+          "id": "escada",
+          "name": "Escada",
+          "rows": [
+            "1000",
+            "1100",
+            "1110",
+            "1111"
+          ],
+          "hint": "Cada linha tem um 1 a mais que a de cima.",
+          "explanation": "A cada linha, um quadradinho a mais: uma escada."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "pixels:desenhos",
+    "title": "Desenhos de verdade",
+    "data": {
+      "id": "desenhos",
+      "title": "Desenhos de verdade",
+      "xp": 25,
+      "concept": "Imagens em pixels",
+      "conceptId": "pixels",
+      "story": "Grades maiores fazem desenhos de verdade. Pinte linha por linha, com calma, seguindo o código.",
+      "success": "Com mais pixels, mais detalhes. Uma foto de celular tem milhões deles.",
+      "arts": [
+        {
+          "id": "coracao",
+          "name": "Coração",
+          "rows": [
+            "01010",
+            "11111",
+            "11111",
+            "01110",
+            "00100"
+          ],
+          "hint": "Comece pela ponta de baixo: só o do meio.",
+          "explanation": "Duas bolinhas em cima, a largura toda no meio e a ponta embaixo."
+        },
+        {
+          "id": "carinha",
+          "name": "Carinha",
+          "rows": [
+            "00000",
+            "01010",
+            "00000",
+            "10001",
+            "01110"
+          ],
+          "hint": "Os olhos estão na segunda linha.",
+          "explanation": "Dois olhos e um sorriso: cinco linhas de código fazem um rosto."
+        },
+        {
+          "id": "casa",
+          "name": "Casinha",
+          "rows": [
+            "00100",
+            "01110",
+            "11111",
+            "10101",
+            "11101"
+          ],
+          "hint": "O telhado vai crescendo até a terceira linha.",
+          "explanation": "Telhado em triângulo, janela e porta: 25 pixels contam a história."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "terminal:pastas",
+    "title": "Entrar e sair de pastas",
+    "data": {
+      "id": "pastas",
+      "title": "Entrar e sair de pastas",
+      "xp": 20,
+      "concept": "Terminal e pastas",
+      "conceptId": "terminal",
+      "story": "Programadores mexem no computador digitando comandos. ls mostra o que tem na pasta, cd entra numa pasta, cd .. volta uma, e cat abre um arquivo. Ache o arquivo pedido.",
+      "success": "ls, cd e cat: com esses três você anda por qualquer computador, inclusive servidores sem tela nenhuma.",
+      "tasks": [
+        {
+          "id": "notas",
+          "ask": "Abra o arquivo notas.txt.",
+          "folders": [
+            "escola",
+            "fotos"
+          ],
+          "files": [
+            {
+              "folder": "escola",
+              "name": "notas.txt"
+            },
+            {
+              "folder": "fotos",
+              "name": "praia.jpg"
+            },
+            {
+              "folder": "",
+              "name": "leia-me.txt"
+            }
+          ],
+          "target": "notas.txt",
+          "hint": "Notas combinam com qual pasta?",
+          "explanation": "cd escola entra na pasta, e cat notas.txt abre o arquivo."
+        },
+        {
+          "id": "fundo",
+          "ask": "Abra o arquivo festa.jpg.",
+          "folders": [
+            "fotos",
+            "fotos/2024",
+            "fotos/2025",
+            "musicas"
+          ],
+          "files": [
+            {
+              "folder": "fotos/2024",
+              "name": "viagem.jpg"
+            },
+            {
+              "folder": "fotos/2025",
+              "name": "festa.jpg"
+            },
+            {
+              "folder": "musicas",
+              "name": "rock.mp3"
+            }
+          ],
+          "target": "festa.jpg",
+          "hint": "Use ls dentro de cada pasta de fotos para ver o que tem.",
+          "explanation": "cd fotos, cd 2025 e cat festa.jpg. Pastas podem ficar dentro de pastas."
+        },
+        {
+          "id": "voltar",
+          "ask": "Abra o arquivo jogo.py.",
+          "folders": [
+            "trabalhos",
+            "trabalhos/historia",
+            "codigo"
+          ],
+          "files": [
+            {
+              "folder": "trabalhos/historia",
+              "name": "egito.docx"
+            },
+            {
+              "folder": "codigo",
+              "name": "jogo.py"
+            }
+          ],
+          "target": "jogo.py",
+          "hint": "Arquivo .py é código Python.",
+          "explanation": "Ele está em codigo. Se você entrou na pasta errada, cd .. volta uma pasta."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "terminal:projeto",
+    "title": "Dentro de um projeto",
+    "data": {
+      "id": "projeto",
+      "title": "Dentro de um projeto",
+      "xp": 25,
+      "concept": "Terminal e pastas",
+      "conceptId": "terminal",
+      "story": "Projetos de software têm muitas pastas. Use ls para olhar antes de entrar e ache o arquivo sem se perder.",
+      "success": "Todo projeto tem um jeito de organizar pastas. Quem sabe navegar no terminal encontra qualquer coisa rápido.",
+      "tasks": [
+        {
+          "id": "readme",
+          "ask": "Abra o README.md do projeto.",
+          "folders": [
+            "projeto",
+            "projeto/src",
+            "projeto/testes"
+          ],
+          "files": [
+            {
+              "folder": "projeto",
+              "name": "README.md"
+            },
+            {
+              "folder": "projeto/src",
+              "name": "app.js"
+            },
+            {
+              "folder": "projeto/testes",
+              "name": "app.test.js"
+            }
+          ],
+          "target": "README.md",
+          "hint": "O README costuma ficar na pasta principal do projeto.",
+          "explanation": "O README fica na raiz do projeto: é a primeira coisa que alguém lê."
+        },
+        {
+          "id": "estilo",
+          "ask": "Abra o arquivo estilo.css.",
+          "folders": [
+            "site",
+            "site/paginas",
+            "site/assets",
+            "site/assets/css",
+            "site/assets/img"
+          ],
+          "files": [
+            {
+              "folder": "site/paginas",
+              "name": "index.html"
+            },
+            {
+              "folder": "site/assets/css",
+              "name": "estilo.css"
+            },
+            {
+              "folder": "site/assets/img",
+              "name": "logo.png"
+            }
+          ],
+          "target": "estilo.css",
+          "hint": "Arquivos de aparência costumam ficar em assets.",
+          "explanation": "cd site, cd assets, cd css e cat estilo.css. Três pastas de profundidade."
+        },
+        {
+          "id": "config",
+          "ask": "Abra o arquivo config.json.",
+          "folders": [
+            "api",
+            "api/rotas",
+            "api/config",
+            "app"
+          ],
+          "files": [
+            {
+              "folder": "api/rotas",
+              "name": "usuarios.py"
+            },
+            {
+              "folder": "api/config",
+              "name": "config.json"
+            },
+            {
+              "folder": "app",
+              "name": "tela.tsx"
+            }
+          ],
+          "target": "config.json",
+          "hint": "O nome da pasta é bem parecido com o do arquivo.",
+          "explanation": "cd api, cd config e cat config.json. Nomes de pasta claros poupam tempo de todo mundo."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "types:basicos",
+    "title": "Os tipos básicos",
+    "data": {
+      "id": "basicos",
+      "title": "Os tipos básicos",
+      "xp": 20,
+      "concept": "Tipos de dados",
+      "conceptId": "tipos",
+      "story": "Cada valor tem um tipo: número inteiro, número com vírgula, texto, verdadeiro ou falso, lista. O tipo diz o que dá para fazer com ele. Diga o tipo de cada valor.",
+      "success": "Texto vem entre aspas, número com vírgula usa ponto, True e False são lógicos e colchetes fazem listas.",
+      "rounds": [
+        {
+          "id": "primeiros",
+          "values": [
+            {
+              "text": "42",
+              "type": "int"
+            },
+            {
+              "text": "\"Ana\"",
+              "type": "str"
+            },
+            {
+              "text": "3.5",
+              "type": "float"
+            },
+            {
+              "text": "True",
+              "type": "bool"
+            }
+          ],
+          "hint": "Aspas fazem texto; ponto no número faz número com vírgula.",
+          "explanation": "42 é inteiro, \"Ana\" é texto, 3.5 tem parte quebrada e True é verdadeiro ou falso."
+        },
+        {
+          "id": "lista",
+          "values": [
+            {
+              "text": "[1, 2, 3]",
+              "type": "list"
+            },
+            {
+              "text": "False",
+              "type": "bool"
+            },
+            {
+              "text": "0",
+              "type": "int"
+            },
+            {
+              "text": "\"oi\"",
+              "type": "str"
+            }
+          ],
+          "hint": "Colchetes juntam vários valores.",
+          "explanation": "Colchetes fazem lista, False é lógico, 0 é inteiro e \"oi\" é texto."
+        },
+        {
+          "id": "negativos",
+          "values": [
+            {
+              "text": "-7",
+              "type": "int"
+            },
+            {
+              "text": "0.1",
+              "type": "float"
+            },
+            {
+              "text": "[\"a\", \"b\"]",
+              "type": "list"
+            },
+            {
+              "text": "\"\"",
+              "type": "str"
+            }
+          ],
+          "hint": "Aspas vazias ainda são texto: um texto sem nada.",
+          "explanation": "-7 é inteiro negativo, 0.1 tem vírgula, a lista guarda dois textos e \"\" é um texto vazio."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "types:pegadinhas",
+    "title": "Pegadinhas",
+    "data": {
+      "id": "pegadinhas",
+      "title": "Pegadinhas",
+      "xp": 25,
+      "concept": "Tipos de dados",
+      "conceptId": "tipos",
+      "story": "Agora com pegadinhas: o que parece número pode ser texto, e o que parece texto pode ser lógico. Olhe as aspas com atenção.",
+      "success": "O que manda é o jeito de escrever: com aspas é texto, mesmo que tenha só números dentro. Esse detalhe causa muito bug.",
+      "rounds": [
+        {
+          "id": "aspas",
+          "values": [
+            {
+              "text": "\"42\"",
+              "type": "str"
+            },
+            {
+              "text": "42.0",
+              "type": "float"
+            },
+            {
+              "text": "\"True\"",
+              "type": "str"
+            },
+            {
+              "text": "True",
+              "type": "bool"
+            }
+          ],
+          "hint": "Com aspas é texto, não importa o que tem dentro.",
+          "explanation": "\"42\" e \"True\" são textos; 42.0 é número com vírgula; True sem aspas é lógico."
+        },
+        {
+          "id": "listas",
+          "values": [
+            {
+              "text": "[]",
+              "type": "list"
+            },
+            {
+              "text": "[True]",
+              "type": "list"
+            },
+            {
+              "text": "\"[1, 2]\"",
+              "type": "str"
+            },
+            {
+              "text": "1e3",
+              "type": "float"
+            }
+          ],
+          "hint": "Uma lista vazia ainda é uma lista.",
+          "explanation": "Colchetes fazem lista, mesmo vazia. Entre aspas vira texto. 1e3 é mil, escrito como número com vírgula."
+        },
+        {
+          "id": "conta",
+          "values": [
+            {
+              "text": "7 / 2",
+              "type": "float"
+            },
+            {
+              "text": "7 // 2",
+              "type": "int"
+            },
+            {
+              "text": "3 > 2",
+              "type": "bool"
+            },
+            {
+              "text": "\"a\" + \"b\"",
+              "type": "str"
+            }
+          ],
+          "hint": "O resultado da conta é que tem tipo.",
+          "explanation": "7 / 2 dá 3.5; 7 // 2 dá 3 (divisão inteira); 3 > 2 dá True; e juntar textos dá \"ab\"."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "bst:raiz",
+    "title": "Esquerda ou direita",
+    "data": {
+      "id": "raiz",
+      "title": "Esquerda ou direita",
+      "xp": 20,
+      "concept": "Árvores de busca",
+      "conceptId": "arvores",
+      "story": "Numa árvore de busca, quem é menor vai para a esquerda e quem é maior vai para a direita. Leve cada número novo até a vaga certa, nó por nó.",
+      "success": "A cada passo, metade da árvore fica de fora. Por isso achar um número numa árvore de busca é tão rápido.",
+      "rounds": [
+        {
+          "id": "um",
+          "tree": [
+            50
+          ],
+          "insert": [
+            30
+          ],
+          "hint": "Compare com 50: 30 é menor.",
+          "explanation": "30 é menor que 50: vai para a esquerda da raiz."
+        },
+        {
+          "id": "dois",
+          "tree": [
+            50,
+            30,
+            70
+          ],
+          "insert": [
+            60
+          ],
+          "hint": "Primeiro compare com 50, depois com quem estiver no caminho.",
+          "explanation": "60 é maior que 50 (direita) e menor que 70 (esquerda do 70)."
+        },
+        {
+          "id": "tres",
+          "tree": [
+            40,
+            20,
+            60
+          ],
+          "insert": [
+            10,
+            50
+          ],
+          "hint": "Um número de cada vez, sempre começando pela raiz.",
+          "explanation": "10 vai à esquerda do 20; 50 vai à esquerda do 60."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "bst:funda",
+    "title": "Árvore mais funda",
+    "data": {
+      "id": "funda",
+      "title": "Árvore mais funda",
+      "xp": 25,
+      "concept": "Árvores de busca",
+      "conceptId": "arvores",
+      "story": "Árvores maiores, caminhos mais longos. A regra é a mesma em todo nó: menor à esquerda, maior à direita.",
+      "success": "Com mil números bem distribuídos, bastam uns dez passos para achar qualquer um. Bancos de dados usam árvores assim.",
+      "rounds": [
+        {
+          "id": "quatro",
+          "tree": [
+            50,
+            25,
+            75,
+            10,
+            30
+          ],
+          "insert": [
+            27
+          ],
+          "hint": "27 é menor que 50 e maior que 25.",
+          "explanation": "50 → esquerda, 25 → direita, 30 → esquerda. O 27 fica à esquerda do 30."
+        },
+        {
+          "id": "cinco",
+          "tree": [
+            60,
+            30,
+            90,
+            80,
+            95
+          ],
+          "insert": [
+            85,
+            20
+          ],
+          "hint": "O 85 passa pelo 90 e pelo 80.",
+          "explanation": "85: direita do 60, esquerda do 90, direita do 80. 20: esquerda do 60 e esquerda do 30."
+        },
+        {
+          "id": "seis",
+          "tree": [
+            45,
+            15,
+            70,
+            5,
+            30,
+            60,
+            90
+          ],
+          "insert": [
+            65,
+            35
+          ],
+          "hint": "Cada número percorre três nós antes da vaga.",
+          "explanation": "65: 45 → 70 → 60 → direita. 35: 45 → 15 → 30 → direita."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "states:aparelhos",
+    "title": "Aparelhos do dia a dia",
+    "data": {
+      "id": "aparelhos",
+      "title": "Aparelhos do dia a dia",
+      "xp": 20,
+      "concept": "Máquinas de estados",
+      "conceptId": "estados",
+      "story": "Uma porta está trancada, fechada ou aberta. Um evento, como girar a chave, muda o estado. Dispare os eventos certos até chegar ao estado pedido.",
+      "success": "Semáforos, portas, players de música e telas de app funcionam assim: um estado de cada vez, e eventos que mudam de um para outro.",
+      "machines": [
+        {
+          "id": "porta",
+          "ask": "Deixe a porta aberta.",
+          "states": [
+            {
+              "id": "trancada",
+              "label": "Trancada"
+            },
+            {
+              "id": "fechada",
+              "label": "Fechada"
+            },
+            {
+              "id": "aberta",
+              "label": "Aberta"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "trancada",
+              "event": "Girar a chave",
+              "to": "fechada"
+            },
+            {
+              "from": "fechada",
+              "event": "Girar a chave",
+              "to": "trancada"
+            },
+            {
+              "from": "fechada",
+              "event": "Empurrar",
+              "to": "aberta"
+            },
+            {
+              "from": "aberta",
+              "event": "Fechar",
+              "to": "fechada"
+            }
+          ],
+          "start": "trancada",
+          "goal": "aberta",
+          "hint": "Trancada não abre só empurrando.",
+          "explanation": "Girar a chave destranca; empurrar abre. A ordem dos eventos importa."
+        },
+        {
+          "id": "player",
+          "ask": "Deixe a música tocando.",
+          "states": [
+            {
+              "id": "parado",
+              "label": "Parado"
+            },
+            {
+              "id": "tocando",
+              "label": "Tocando"
+            },
+            {
+              "id": "pausado",
+              "label": "Pausado"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "parado",
+              "event": "Play",
+              "to": "tocando"
+            },
+            {
+              "from": "tocando",
+              "event": "Pause",
+              "to": "pausado"
+            },
+            {
+              "from": "pausado",
+              "event": "Play",
+              "to": "tocando"
+            },
+            {
+              "from": "tocando",
+              "event": "Stop",
+              "to": "parado"
+            },
+            {
+              "from": "pausado",
+              "event": "Stop",
+              "to": "parado"
+            }
+          ],
+          "start": "pausado",
+          "goal": "tocando",
+          "hint": "Está pausado. Qual botão continua?",
+          "explanation": "De pausado, o Play volta a tocar. Um evento só, se você escolher o certo."
+        },
+        {
+          "id": "semaforo",
+          "ask": "Deixe o semáforo no vermelho.",
+          "states": [
+            {
+              "id": "verde",
+              "label": "Verde"
+            },
+            {
+              "id": "amarelo",
+              "label": "Amarelo"
+            },
+            {
+              "id": "vermelho",
+              "label": "Vermelho"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "verde",
+              "event": "Tempo acabou",
+              "to": "amarelo"
+            },
+            {
+              "from": "amarelo",
+              "event": "Tempo acabou",
+              "to": "vermelho"
+            },
+            {
+              "from": "vermelho",
+              "event": "Tempo acabou",
+              "to": "verde"
+            }
+          ],
+          "start": "verde",
+          "goal": "vermelho",
+          "hint": "O semáforo sempre passa pelo amarelo.",
+          "explanation": "Do verde vai para o amarelo, e do amarelo para o vermelho. Não dá para pular estados."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "states:apps",
+    "title": "Estados de um app",
+    "data": {
+      "id": "apps",
+      "title": "Estados de um app",
+      "xp": 25,
+      "concept": "Máquinas de estados",
+      "conceptId": "estados",
+      "story": "Telas de app também são máquinas de estados: carregando, mostrando, com erro. Planeje os eventos para chegar ao estado pedido com o menor número de passos.",
+      "success": "Pensar em estados evita telas quebradas: cada estado sabe o que mostrar e quais eventos aceita.",
+      "machines": [
+        {
+          "id": "login",
+          "ask": "Chegue à tela Logado.",
+          "states": [
+            {
+              "id": "vazio",
+              "label": "Formulário vazio"
+            },
+            {
+              "id": "enviando",
+              "label": "Enviando"
+            },
+            {
+              "id": "erro",
+              "label": "Erro"
+            },
+            {
+              "id": "logado",
+              "label": "Logado"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "vazio",
+              "event": "Enviar",
+              "to": "enviando"
+            },
+            {
+              "from": "enviando",
+              "event": "Senha errada",
+              "to": "erro"
+            },
+            {
+              "from": "enviando",
+              "event": "Senha certa",
+              "to": "logado"
+            },
+            {
+              "from": "erro",
+              "event": "Tentar de novo",
+              "to": "vazio"
+            }
+          ],
+          "start": "erro",
+          "goal": "logado",
+          "hint": "Do erro, primeiro volte ao formulário.",
+          "explanation": "Erro, tentar de novo, enviar e senha certa: quatro estados, três eventos."
+        },
+        {
+          "id": "download",
+          "ask": "Deixe o arquivo baixado.",
+          "states": [
+            {
+              "id": "inicio",
+              "label": "Esperando"
+            },
+            {
+              "id": "baixando",
+              "label": "Baixando"
+            },
+            {
+              "id": "pausa",
+              "label": "Pausado"
+            },
+            {
+              "id": "pronto",
+              "label": "Baixado"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "inicio",
+              "event": "Baixar",
+              "to": "baixando"
+            },
+            {
+              "from": "baixando",
+              "event": "Pausar",
+              "to": "pausa"
+            },
+            {
+              "from": "pausa",
+              "event": "Continuar",
+              "to": "baixando"
+            },
+            {
+              "from": "baixando",
+              "event": "Terminou",
+              "to": "pronto"
+            }
+          ],
+          "start": "pausa",
+          "goal": "pronto",
+          "hint": "Pausado não termina sozinho.",
+          "explanation": "Continuar volta a baixar, e só baixando o download termina."
+        },
+        {
+          "id": "pedido",
+          "ask": "Leve o pedido até Entregue.",
+          "states": [
+            {
+              "id": "carrinho",
+              "label": "No carrinho"
+            },
+            {
+              "id": "pago",
+              "label": "Pago"
+            },
+            {
+              "id": "caminho",
+              "label": "A caminho"
+            },
+            {
+              "id": "entregue",
+              "label": "Entregue"
+            },
+            {
+              "id": "cancelado",
+              "label": "Cancelado"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "carrinho",
+              "event": "Pagar",
+              "to": "pago"
+            },
+            {
+              "from": "carrinho",
+              "event": "Cancelar",
+              "to": "cancelado"
+            },
+            {
+              "from": "pago",
+              "event": "Enviar",
+              "to": "caminho"
+            },
+            {
+              "from": "pago",
+              "event": "Cancelar",
+              "to": "cancelado"
+            },
+            {
+              "from": "caminho",
+              "event": "Entregar",
+              "to": "entregue"
+            }
+          ],
+          "start": "carrinho",
+          "goal": "entregue",
+          "hint": "Cancelar é um caminho sem volta.",
+          "explanation": "Pagar, enviar e entregar. Cancelado é um estado final: dali não sai mais."
+        }
+      ]
+    }
+  },
+  {
     "kind": "term",
     "ref": "algoritmo",
     "title": "Algoritmo",

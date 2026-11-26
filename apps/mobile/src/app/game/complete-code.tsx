@@ -24,6 +24,7 @@ import { rewards } from '@/services/rewards';
 import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space, typography } from '@/theme/tokens';
+import { useTeaching } from '@/hooks/useTeaching';
 
 type Phase = 'intro' | 'play' | 'summary';
 const EMPTY: Record<string, unknown> = {};
@@ -40,6 +41,7 @@ export default function CompleteCodeGame() {
   const router = useRouter();
   const { c } = useTheme();
   const { read } = useReading();
+  const { hintAfter } = useTeaching();
   const completed = useProgress((s) => s.gameLevels['complete-code'] ?? EMPTY);
   const initial = Math.max(0, levels.findIndex((l) => l.id === levelParam));
 
@@ -164,9 +166,9 @@ export default function CompleteCodeGame() {
       return (
         <FeedbackPanel
           testID="cc-feedback"
-          status={mistakes >= 2 ? 'hint' : 'incorrect'}
-          title={mistakes >= 2 ? spoken.hint : spoken.completeCode.almost}
-          body={mistakes >= 2 ? level.hint : spoken.completeCode.almostBody}
+          status={mistakes >= hintAfter ? 'hint' : 'incorrect'}
+          title={mistakes >= hintAfter ? spoken.hint : spoken.completeCode.almost}
+          body={mistakes >= hintAfter ? level.hint : spoken.completeCode.almostBody}
           actionLabel="Ajustar"
           onAction={adjust}
         />

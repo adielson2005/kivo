@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { GameScreen, MissPanel, SolvedPanel, useGameRun, type GameRun } from '@/components/learning/GameShell';
+import { GameScreen, MissPanel, SolvedPanel, useGameRun, useShuffledOptions, type GameRun } from '@/components/learning/GameShell';
 import { ListenButton } from '@/components/learning/ListenButton';
 import { OptionCard } from '@/components/ui/Choice';
 import { Text } from '@/components/ui/Text';
@@ -24,7 +24,7 @@ export default function PatternGame() {
 function Round({ run }: { run: GameRun<PatternLevel> }) {
   const { c } = useTheme();
   const { read } = useReading();
-  const q = run.level.questions[run.item];
+  const q = useShuffledOptions(run.level.questions[run.index]);
   const [chosen, setChosen] = useState<string | null>(null);
   const [wrong, setWrong] = useState<string[]>([]);
   const solved = chosen === q.correct;

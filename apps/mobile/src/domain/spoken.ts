@@ -247,5 +247,76 @@ export const spoken = {
   },
 
   /** Exemplo de voz em Perfil → Leitura. */
+  // ── Jogos 22 a 30 ──────────────────────────────────────────────────────
+  password: {
+    tip: 'Toque na senha que daria mais trabalho para um programa adivinhar.',
+    right: 'Senha forte!',
+    wrong: 'Essa ainda é fácil de adivinhar',
+    wrongBody: 'Olhe o tamanho e se ela é comum. Tente de novo.',
+    question: (r: { ask: string; options: readonly Option[] }) => `${r.ask} ${numbered(r.options)}`,
+  },
+  phishing: {
+    tip: 'Leia a mensagem inteira e toque em É golpe ou em É seguro.',
+    right: 'Boa leitura!',
+    wrong: 'Não foi dessa vez',
+    wrongBody: 'Releia com calma: quem mandou, o que pede e se tem pressa.',
+    question: (m: { from: string; subject?: string; body: string; link?: string }) =>
+      `Mensagem de ${m.from}.${m.subject ? ` Assunto: ${m.subject}.` : ''} ${m.body}${m.link ? ' A mensagem tem um link.' : ''} É golpe ou é seguro?`,
+  },
+  stack: {
+    tip: 'Siga as operações de cima para baixo e toque nos itens na ordem em que saem.',
+    right: 'Ordem certa!',
+    wrong: 'Essa ordem não bate',
+    wrongBody: 'Refaça as operações uma por uma, olhando o desenho.',
+    question: (mode: 'pilha' | 'fila', ops: readonly string[]) =>
+      `${mode === 'pilha' ? 'Pilha' : 'Fila'}. ${ops.join(', ')}. Em que ordem os itens saem?`,
+  },
+  flow: {
+    tip: 'Responda Sim ou Não em cada pergunta, pensando no dado da vez.',
+    right: 'Chegou ao fim certo!',
+    wrong: 'Por aqui não',
+    wrongBody: 'Releia a pergunta pensando no dado da vez.',
+    input: (input: string) => `O dado é: ${input}.`,
+  },
+  pixels: {
+    tip: 'Toque nos quadradinhos para pintar: 1 pinta, 0 deixa vazio. Depois, confira.',
+    right: 'Desenho certinho!',
+    wrong: 'Alguns quadradinhos não batem',
+    wrongBody: 'Os marcados estão diferentes do código. Confira linha por linha.',
+    question: (name: string, rows: readonly string[]) =>
+      `Desenhe: ${name}. ${rows.map((r, i) => `Linha ${i + 1}: ${r.split('').map((d) => (d === '1' ? 'um' : 'zero')).join(' ')}`).join('. ')}.`,
+  },
+  terminal: {
+    tip: 'Toque nos comandos: ls mostra o que tem, cd entra na pasta, cd ponto ponto volta, e cat abre o arquivo.',
+    right: 'Arquivo encontrado!',
+    wrong: 'Esse não é o arquivo',
+    wrongBody: 'Confira o nome do arquivo pedido e continue procurando.',
+  },
+  types: {
+    tip: 'Olhe o valor com atenção, principalmente as aspas, e toque no tipo dele.',
+    right: 'Tipos certos!',
+    wrong: 'Não é esse tipo',
+    wrongBody: 'Aspas fazem texto, ponto faz número com vírgula e colchetes fazem lista.',
+    question: (text: string) => `Qual é o tipo de: ${text}?`,
+  },
+  bst: {
+    tip: 'Compare com o nó marcado: menor vai para a esquerda, maior para a direita.',
+    right: 'No lugar certo!',
+    wrong: 'Para o outro lado',
+    wrongBody: 'Menor vai para a esquerda, maior para a direita.',
+    ask: (value: number, node: number) => `Inserir ${value}. Compare com ${node}.`,
+  },
+  states: {
+    tip: 'Toque nos eventos para mudar o estado, até chegar ao estado pedido.',
+    right: 'Estado certo!',
+    nothing: 'Nada acontece: esse evento não vale neste estado.',
+    question: (ask: string, now: string) => `${ask} Agora está: ${now}.`,
+  },
+
   sample: 'Um algoritmo é uma lista de passos, em ordem, para resolver um problema.',
+
+  /** "Entendeu?" do fim das videoaulas e prática das matérias (components/learning/CheckQuiz). */
+  check: {
+    question: (q: { question: string; options: readonly Option[] }) => `${q.question} ${numbered(q.options)}`,
+  },
 };

@@ -29,7 +29,7 @@ export default function GraphGame() {
 function Round({ run }: { run: GameRun<GraphLevel> }) {
   const { c } = useTheme();
   const { read } = useReading();
-  const map = run.level.maps[run.item];
+  const map = run.level.maps[run.index];
   const best = cheapest(map) ?? 0;
   const [path, setPath] = useState<string[]>([map.start]);
   const [result, setResult] = useState<'right' | 'wrong' | null>(null);

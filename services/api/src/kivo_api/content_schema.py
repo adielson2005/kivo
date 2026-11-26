@@ -41,6 +41,15 @@ PLAYABLE_GAMES = (
     "network",
     "ui-builder",
     "ai-review",
+    "password",
+    "phishing",
+    "stack",
+    "flow",
+    "pixels",
+    "terminal",
+    "types",
+    "bst",
+    "states",
 )
 
 LEVELS = ("Básico", "Intermediário", "Avançado")
@@ -95,6 +104,15 @@ NEXT_PATHS = (
     "/game/network",
     "/game/ui-builder",
     "/game/ai-review",
+    "/game/password",
+    "/game/phishing",
+    "/game/stack",
+    "/game/flow",
+    "/game/pixels",
+    "/game/terminal",
+    "/game/types",
+    "/game/bst",
+    "/game/states",
     "/dictionary",
 )
 NEXT_ROUTES = ("/lesson/[id]", "/dictionary/[id]", "/roadmap/[id]", "/career/[id]")
@@ -1093,6 +1111,348 @@ def check_ai_review(c: Check, data: Obj) -> None:
     check_items(c, data, "cases", each)
 
 
+# ── Jogos 22 a 30 ─────────────────────────────────────────────────────────
+
+
+def check_password(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(r: Obj, path: str) -> None:
+        c.text(r, "ask", path)
+        check_options(c, r, path)
+        c.str_(r, "hint", path)
+        c.str_(r, "explanation", path)
+
+    check_items(c, data, "rounds", each)
+
+
+PHISHING_CHANNELS = ("email", "sms", "chat")
+
+
+def check_phishing(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(m: Obj, path: str) -> None:
+        c.one_of(m, "channel", path, PHISHING_CHANNELS)
+        c.text(m, "from", path)
+        c.opt_str(m, "subject", path)
+        c.text(m, "body", path)
+        c.opt_str(m, "link", path)
+        if not isinstance(m.get("scam"), bool):
+            c.fail(f"{path}.scam", "Precisa ser true (golpe) ou false (seguro).")
+        c.strings(m, "clues", path, 1)
+        c.str_(m, "hint", path)
+        c.str_(m, "explanation", path)
+
+    check_items(c, data, "messages", each)
+
+
+STACK_MODES = ("pilha", "fila")
+MAX_STACK_OPS = 12
+STACK_ITEM = re.compile(r"^[A-Za-z0-9]{1,3}$")
+
+
+def stack_outputs(mode: object, ops: list[str]) -> list[str] | None:
+    """O que sai da pilha (ou da fila), em ordem; None se tirar de um recipiente vazio."""
+    box: list[str] = []
+    out: list[str] = []
+    for op in ops:
+        if op != "-":
+            box.append(op)
+            continue
+        if not box:
+            return None
+        out.append(box.pop() if mode == "pilha" else box.pop(0))
+    return out
+
+
+def check_stack(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(p: Obj, path: str) -> None:
+        c.one_of(p, "mode", path, STACK_MODES)
+        ops = p.get("ops")
+        valid = (
+            isinstance(ops, list)
+            and 2 <= len(ops) <= MAX_STACK_OPS
+            and all(isinstance(op, str) and (op == "-" or STACK_ITEM.match(op)) for op in ops)
+        )
+        # Itens sem repetir (cada um é um botão), e pelo menos duas saídas para ordenar.
+        items = [op for op in ops if op != "-"] if valid and isinstance(ops, list) else []
+        out = (
+            stack_outputs(p.get("mode"), ops)
+            if valid and isinstance(ops, list) and len(set(items)) == len(items)
+            else None
+        )
+        if out is None or len(out) < 2:
+            c.fail(
+                f"{path}.ops",
+                'Itens curtos sem repetir e "-" para tirar; nunca tire de vazio, e tire pelo menos 2.',
+            )
+        c.str_(p, "hint", path)
+        c.str_(p, "explanation", path)
+
+    check_items(c, data, "puzzles", each)
+
+
+FLOW_KINDS = ("start", "action", "decision", "end")
+MAX_FLOW_NODES = 12
+MAX_FLOW_STEPS = 20
+
+
+def check_flow(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(chart: Obj, path: str) -> None:
+        c.text(chart, "input", path)
+        nodes = c.list_(chart, "nodes", path, 2)
+        if nodes is not None and len(nodes) > MAX_FLOW_NODES:
+            c.fail(f"{path}.nodes", f"No máximo {MAX_FLOW_NODES} blocos.")
+        ids = c.ids(nodes, f"{path}.nodes") if nodes is not None else None
+        for i, n in enumerate(nodes or []):
+            at = f"{path}.nodes.{i}"
+            c.one_of(n, "kind", at, FLOW_KINDS)
+            c.text(n, "text", at)
+            links = (
+                ("yes", "no")
+                if n.get("kind") == "decision"
+                else ("next",)
+                if n.get("kind") in ("start", "action")
+                else ()
+            )
+            for key in links:
+                if ids is None or n.get(key) not in ids:
+                    c.fail(f"{at}.{key}", "Precisa ser o id de outro bloco.")
+            if n.get("kind") == "decision" and not isinstance(n.get("answer"), bool):
+                c.fail(f"{at}.answer", "A resposta desta decisão no desafio: true (Sim) ou false (Não).")
+        c.str_(chart, "hint", path)
+        c.str_(chart, "explanation", path)
+        if nodes is None or ids is None:
+            return
+        if chart.get("start") not in ids:
+            c.fail(f"{path}.start", "Precisa ser o id do bloco de início.")
+            return
+        # Seguindo as respostas, o caminho chega a um fim e passa por pelo menos uma decisão.
+        by_id = {n["id"]: n for n in nodes}
+        at_node = by_id.get(chart.get("start"))
+        steps = decisions = 0
+        while at_node is not None and at_node.get("kind") != "end" and steps < MAX_FLOW_STEPS:
+            steps += 1
+            if at_node.get("kind") == "decision":
+                decisions += 1
+                to = at_node.get("yes") if at_node.get("answer") else at_node.get("no")
+            else:
+                to = at_node.get("next")
+            at_node = by_id.get(to) if isinstance(to, str) else None
+        if at_node is None or at_node.get("kind") != "end" or decisions == 0:
+            c.fail(
+                f"{path}.nodes",
+                "Seguindo as respostas, o caminho precisa chegar a um fim, com pelo menos uma decisão.",
+            )
+
+    check_items(c, data, "charts", each)
+
+
+MIN_PIXELS = 3
+MAX_PIXELS = 8
+BITS = re.compile(r"^[01]+$")
+
+
+def check_pixels(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(a: Obj, path: str) -> None:
+        c.text(a, "name", path)
+        rows = a.get("rows")
+        width = len(rows[0]) if isinstance(rows, list) and rows and isinstance(rows[0], str) else 0
+        ok = (
+            isinstance(rows, list)
+            and MIN_PIXELS <= len(rows) <= MAX_PIXELS
+            and MIN_PIXELS <= width <= MAX_PIXELS
+            and all(isinstance(r, str) and BITS.match(r) and len(r) == width for r in rows)
+            and any("1" in r for r in rows)
+        )
+        if not ok:
+            c.fail(
+                f"{path}.rows",
+                f"De {MIN_PIXELS} a {MAX_PIXELS} linhas de 0 e 1, todas do mesmo tamanho, com algum 1.",
+            )
+        c.str_(a, "hint", path)
+        c.str_(a, "explanation", path)
+
+    check_items(c, data, "arts", each)
+
+
+MAX_FOLDERS = 12
+FOLDER_PATH = re.compile(r"^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$")
+
+
+def check_terminal(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(t: Obj, path: str) -> None:
+        c.text(t, "ask", path)
+        folders = t.get("folders")
+        # Cada pasta dentro de outra precisa que a de fora exista.
+        ok_folders = (
+            isinstance(folders, list)
+            and 1 <= len(folders) <= MAX_FOLDERS
+            and all(isinstance(f, str) and FOLDER_PATH.match(f) for f in folders)
+            and len(set(folders)) == len(folders)
+            and all("/" not in f or f.rsplit("/", 1)[0] in folders for f in folders)
+        )
+        if not ok_folders:
+            c.fail(
+                f"{path}.folders",
+                'Caminhos como "fotos/praia", sem repetir; a pasta de fora precisa existir.',
+            )
+        files = c.list_(t, "files", path, 1)
+        names: list[str] = []
+        for i, f in enumerate(files or []):
+            at = f"{path}.files.{i}"
+            if not (
+                f.get("folder") == ""
+                or (ok_folders and isinstance(folders, list) and f.get("folder") in folders)
+            ):
+                c.fail(f"{at}.folder", 'Uma das pastas, ou "" (a pasta inicial).')
+            name = f.get("name")
+            if not is_text(name) or re.search(r"\s|/", name) or name in names:
+                c.fail(f"{at}.name", "Nome de arquivo sem espaço nem barra, sem repetir.")
+            else:
+                names.append(name)
+        if t.get("target") not in names:
+            c.fail(f"{path}.target", "Precisa ser o nome de um dos arquivos.")
+        c.str_(t, "hint", path)
+        c.str_(t, "explanation", path)
+
+    check_items(c, data, "tasks", each)
+
+
+VALUE_TYPES = ("int", "float", "str", "bool", "list")
+
+
+def check_types(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(r: Obj, path: str) -> None:
+        values = c.list_(r, "values", path, 1)
+        texts: list[str] = []
+        for i, v in enumerate(values or []):
+            at = f"{path}.values.{i}"
+            # O valor aparece na tela e é a chave do item: sem repetir.
+            text = v.get("text")
+            if not is_text(text) or text in texts:
+                c.fail(f"{at}.text", "O valor como aparece no código, sem repetir.")
+            else:
+                texts.append(text)
+            c.one_of(v, "type", at, VALUE_TYPES)
+        c.str_(r, "hint", path)
+        c.str_(r, "explanation", path)
+
+    check_items(c, data, "rounds", each)
+
+
+MAX_BST_DEPTH = 4
+
+
+def bst_depth(values: list[int]) -> int:
+    """Altura da árvore de busca montada inserindo os valores nessa ordem."""
+    nodes: list[list[int]] = []  # [valor, esquerda, direita]
+    deepest = 0
+    for v in values:
+        depth = 1
+        if nodes:
+            at = 0
+            while True:
+                depth += 1
+                side = 1 if v < nodes[at][0] else 2
+                if nodes[at][side] < 0:
+                    nodes[at][side] = len(nodes)
+                    break
+                at = nodes[at][side]
+        nodes.append([v, -1, -1])
+        deepest = max(deepest, depth)
+    return deepest
+
+
+def check_bst(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def nums(value: object, low: int, high: int) -> bool:
+        return (
+            isinstance(value, list) and low <= len(value) <= high and all(is_int_in(v, 1, 999) for v in value)
+        )
+
+    def each(r: Obj, path: str) -> None:
+        ok_tree = nums(r.get("tree"), 1, 7)
+        ok_insert = nums(r.get("insert"), 1, 3)
+        if not ok_tree:
+            c.fail(f"{path}.tree", "De 1 a 7 números inteiros de 1 a 999.")
+        if not ok_insert:
+            c.fail(f"{path}.insert", "De 1 a 3 números inteiros de 1 a 999.")
+        if ok_tree and ok_insert:
+            values = [int(v) for v in [*r["tree"], *r["insert"]]]
+            if len(set(values)) != len(values) or bst_depth(values) > MAX_BST_DEPTH:
+                c.fail(
+                    f"{path}.insert", f"Números sem repetir, e a árvore com no máximo {MAX_BST_DEPTH} níveis."
+                )
+        c.str_(r, "hint", path)
+        c.str_(r, "explanation", path)
+
+    check_items(c, data, "rounds", each)
+
+
+def states_shortest(transitions: list[Obj], start: object, goal: object) -> int | None:
+    """Menor número de eventos de `start` até `goal` (None: não chega)."""
+    seen: dict[object, int] = {start: 0}
+    queue = [start]
+    while queue:
+        at = queue.pop(0)
+        if at == goal:
+            return seen[at]
+        for t in transitions:
+            if t.get("from") != at or t.get("to") in seen:
+                continue
+            seen[t.get("to")] = seen[at] + 1
+            queue.append(t.get("to"))
+    return None
+
+
+def check_states(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(m: Obj, path: str) -> None:
+        c.text(m, "ask", path)
+        states = c.list_(m, "states", path, 2)
+        for i, s in enumerate(states or []):
+            c.text(s, "label", f"{path}.states.{i}")
+        ids = c.ids(states, f"{path}.states") if states is not None else None
+        transitions = c.list_(m, "transitions", path, 1)
+        seen: list[str] = []
+        for i, t in enumerate(transitions or []):
+            at = f"{path}.transitions.{i}"
+            if ids is None or t.get("from") not in ids:
+                c.fail(f"{at}.from", "Precisa ser o id de um estado.")
+            if ids is None or t.get("to") not in ids:
+                c.fail(f"{at}.to", "Precisa ser o id de um estado.")
+            # Um evento leva a um lugar só a partir de cada estado.
+            key = f"{t.get('from')}|{t.get('event')}"
+            if not is_text(t.get("event")) or key in seen:
+                c.fail(f"{at}.event", "Nome do evento; o mesmo evento não sai duas vezes do mesmo estado.")
+            else:
+                seen.append(key)
+        if ids is None or m.get("start") not in ids:
+            c.fail(f"{path}.start", "Precisa ser o id de um estado.")
+        if ids is None or m.get("goal") not in ids or m.get("goal") == m.get("start"):
+            c.fail(f"{path}.goal", "Um estado diferente do inicial.")
+        elif transitions is not None and states_shortest(transitions, m.get("start"), m.get("goal")) is None:
+            c.fail(f"{path}.goal", "Não dá para chegar a este estado com os eventos.")
+        c.str_(m, "hint", path)
+        c.str_(m, "explanation", path)
+
+    check_items(c, data, "machines", each)
+
+
 GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "algorithm": check_algorithm,
     "bug-hunt": check_bug_hunt,
@@ -1115,6 +1475,15 @@ GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "network": check_network,
     "ui-builder": check_ui_builder,
     "ai-review": check_ai_review,
+    "password": check_password,
+    "phishing": check_phishing,
+    "stack": check_stack,
+    "flow": check_flow,
+    "pixels": check_pixels,
+    "terminal": check_terminal,
+    "types": check_types,
+    "bst": check_bst,
+    "states": check_states,
 }
 
 

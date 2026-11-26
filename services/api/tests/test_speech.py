@@ -451,3 +451,109 @@ async def test_the_mouth_of_a_stored_audio_comes_with_long_cache(app: FastAPI, c
     assert "immutable" in got.headers["cache-control"]
     assert (await client.get(f"{API}/speech/mouth", params={"text": "Sem boca."})).status_code == 404
     assert (await client.get(f"{API}/speech/mouth", params={"text": "Nunca lido."})).status_code == 404
+
+
+# ── Falas montadas com as frases já guardadas, e trechos que faltaram ─────────
+
+
+def fake_mp3(frames: int, fill: int, header: bool = True) -> bytes:
+    """MP3 de mentira, mas com quadros de verdade: MPEG-2 camada III, 24 kHz, 32 kbit/s, mono."""
+    head = bytes([0xFF, 0xF3, 0x44, 0xC0])
+    size = 96  # 576 / 8 * 32000 / 24000
+    xing = head + bytes(9) + b"Xing" + bytes(size - 17)
+    body = b"".join(head + bytes([fill]) * (size - 4) for _ in range(frames))
+    return (xing if header else b"") + body
+
+
+def test_mp3_frames_skip_the_header_frame_and_count_the_time() -> None:
+    from kivo_api import mp3join
+
+    one = mp3join.frames(fake_mp3(10, 1))
+    assert one is not None
+    assert len(one.data) == 10 * 96  # o quadro Xing saiu
+    assert (one.rate, one.ms) == (24000, 240)
+    assert mp3join.frames(b"ID3" + bytes([4, 0, 0, 0, 0, 0, 0]) + fake_mp3(2, 1)) is not None
+    assert mp3join.frames(b"isto nao e mp3") is None
+    assert mp3join.frames(b"ID3pt-BRUm.") is None
+
+
+def test_mp3_parts_are_glued_in_order_with_their_start_times() -> None:
+    from kivo_api import mp3join
+
+    joined = mp3join.join([fake_mp3(10, 1), fake_mp3(5, 2)])
+    assert joined is not None
+    audio, starts = joined
+    assert starts == [0, 240]
+    assert audio == fake_mp3(10, 1, header=False) + fake_mp3(5, 2, header=False)
+    assert mp3join.join([fake_mp3(3, 1), b"ID3nada"]) is None
+    cues = mp3join.join_cues([[(0, "X"), (40, "A"), (200, "X")], [(0, "X"), (30, "O")]], starts)
+    assert cues == [(0, "X"), (40, "A"), (200, "X"), (270, "O")]
+    assert mp3join.join_cues([[(0, "X")], None], starts) is None
+
+
+async def test_a_text_of_stored_sentences_is_glued_instead_of_missing(
+    app: FastAPI, client: AsyncClient
+) -> None:
+    """App antigo pedia várias frases num trecho só: a API monta com o áudio de cada frase."""
+    voice = VoiceSettings("kivo", 1.0)
+    app.state.speech = SpeechService(None, voice, generates=False)
+    async with app.state.sessionmaker() as session:
+        for text, fill, mouth in (("Um.", 1, '[[0,"X"],[40,"A"]]'), ("Dois?", 2, '[[0,"X"],[20,"O"]]')):
+            session.add(
+                SpeechAudio(
+                    key=cache_key(voice, text), voice="kivo", text=text, audio=fake_mp3(10, fill), mouth=mouth
+                )
+            )
+        await session.commit()
+
+    got = await client.get(f"{API}/speech", params={"text": "Um.  Dois?"})
+    assert got.status_code == 200
+    assert got.content == fake_mp3(10, 1, header=False) + fake_mp3(10, 2, header=False)
+    assert "immutable" in got.headers["cache-control"]
+    mouth = await client.get(f"{API}/speech/mouth", params={"text": "Um. Dois?"})
+    assert mouth.json() == {"cues": [[0, "X"], [40, "A"], [240, "X"], [260, "O"]]}
+    async with app.state.sessionmaker() as session:
+        assert await session.get(SpeechAudio, cache_key(voice, "Um. Dois?")) is not None
+
+    # Uma das frases sem áudio: não dá para montar.
+    assert (await client.get(f"{API}/speech", params={"text": "Um. Três."})).status_code == 404
+
+
+async def test_a_missing_text_is_remembered_and_generated_later(app: FastAPI, client: AsyncClient) -> None:
+    from kivo_api.models import SpeechMiss
+    from kivo_api.speech_warm import missed_texts
+
+    voice = VoiceSettings("pf_dora", 1.0)
+    app.state.speech = SpeechService(None, voice, generates=False)
+    for _ in range(2):
+        assert (await client.get(f"{API}/speech", params={"text": "Frase  nova."})).status_code == 404
+    assert (await client.get(f"{API}/speech", params={"text": "Hi.", "lang": "en-US"})).status_code == 404
+    async with app.state.sessionmaker() as session:
+        rows = {(m.lang, m.text): m.hits for m in await session.scalars(select(SpeechMiss))}
+    assert rows == {("pt-BR", "Frase nova."): 2, ("en-US", "Hi."): 1}
+
+    from kivo_api.speech_warm import count_missing
+
+    assert await count_missing(app.state.sessionmaker, voice, 300) == 2
+    texts = await missed_texts(app.state.sessionmaker)
+    assert texts[0] == ("pt-BR", "Frase nova.")  # o mais pedido primeiro
+    fake = FakeEngine()
+    result = await warm(app.state.sessionmaker, fake, texts, 300, limit=1)
+    assert (result.generated, fake.calls) == (1, ["Frase nova."])
+    assert (await client.get(f"{API}/speech", params={"text": "Frase nova."})).status_code == 200
+    assert await count_missing(app.state.sessionmaker, voice, 300) == 1
+
+    # A limpeza depois de um push não apaga o áudio dos trechos anotados.
+    await warm(app.state.sessionmaker, fake, [("pt-BR", "Da lista.")], 300)
+    assert await prune(app.state.sessionmaker, voice, [("pt-BR", "Da lista.")], 300) == 0
+
+
+async def test_misses_are_capped_per_ip(app: FastAPI, client: AsyncClient) -> None:
+    from kivo_api.models import SpeechMiss
+
+    app.state.speech = SpeechService(None, VoiceSettings("pf_dora", 1.0), generates=False)
+    limit = app.state.settings.tts_new_per_minute
+    for i in range(limit + 5):
+        await client.get(f"{API}/speech", params={"text": f"Texto {i}."})
+    async with app.state.sessionmaker() as session:
+        assert await session.scalar(select(func.count()).select_from(SpeechMiss)) == limit

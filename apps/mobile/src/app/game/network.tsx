@@ -37,7 +37,7 @@ function Round({ run }: { run: GameRun<NetworkLevel> }) {
   const { c } = useTheme();
   const { read } = useReading();
   const level = run.level;
-  const packet = level.packets[run.item];
+  const packet = level.packets[run.index];
   const answer = deliver(level, packet.to);
   const [chosen, setChosen] = useState<string | null>(null);
   const [wrong, setWrong] = useState<string[]>([]);

@@ -23,7 +23,16 @@ export type GameId =
   | 'hanoi'
   | 'graph'
   | 'cipher'
-  | 'rgb';
+  | 'rgb'
+  | 'password'
+  | 'phishing'
+  | 'stack'
+  | 'flow'
+  | 'pixels'
+  | 'terminal'
+  | 'types'
+  | 'bst'
+  | 'states';
 
 /** Rotas dos jogos jogáveis. */
 export const gamePaths = {
@@ -48,6 +57,15 @@ export const gamePaths = {
   network: '/game/network',
   'ui-builder': '/game/ui-builder',
   'ai-review': '/game/ai-review',
+  password: '/game/password',
+  phishing: '/game/phishing',
+  stack: '/game/stack',
+  flow: '/game/flow',
+  pixels: '/game/pixels',
+  terminal: '/game/terminal',
+  types: '/game/types',
+  bst: '/game/bst',
+  states: '/game/states',
 } as const satisfies Partial<Record<GameId, string>>;
 
 export type GamePath = (typeof gamePaths)[keyof typeof gamePaths];
@@ -256,6 +274,87 @@ export const games: GameInfo[] = [
     category: 'ai',
     status: 'available',
     href: gamePaths['ai-review'],
+  },
+  {
+    id: 'password',
+    title: 'Cofre de Senhas',
+    pitch: 'Escolha a senha mais forte e veja o medidor de força.',
+    teaches: ['Senhas fortes', 'Duas etapas'],
+    category: 'security',
+    status: 'available',
+    href: gamePaths.password,
+  },
+  {
+    id: 'phishing',
+    title: 'Golpe ou Não?',
+    pitch: 'Leia a mensagem e descubra se é golpe, com as pistas no final.',
+    teaches: ['Reconhecer golpes', 'Segurança digital'],
+    category: 'security',
+    status: 'available',
+    href: gamePaths.phishing,
+  },
+  {
+    id: 'stack',
+    title: 'Pilha e Fila',
+    pitch: 'Siga as operações e toque nos itens na ordem em que saem.',
+    teaches: ['Pilhas', 'Filas'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths.stack,
+  },
+  {
+    id: 'flow',
+    title: 'Siga o Fluxograma',
+    pitch: 'Responda Sim ou Não em cada losango até chegar ao fim certo.',
+    teaches: ['Fluxogramas', 'Decisões e laços'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths.flow,
+  },
+  {
+    id: 'pixels',
+    title: 'Pixel a Pixel',
+    pitch: 'Pinte a grade seguindo o código de zeros e uns.',
+    teaches: ['Pixels', 'Binário em imagens'],
+    category: 'design',
+    status: 'available',
+    href: gamePaths.pixels,
+  },
+  {
+    id: 'terminal',
+    title: 'Caça ao Arquivo',
+    pitch: 'Use ls, cd e cat para achar o arquivo pelo terminal.',
+    teaches: ['Terminal', 'Pastas e arquivos'],
+    category: 'infra',
+    status: 'available',
+    href: gamePaths.terminal,
+  },
+  {
+    id: 'types',
+    title: 'Que Tipo É?',
+    pitch: 'Texto, número, lógico ou lista? Diga o tipo de cada valor.',
+    teaches: ['Tipos de dados', 'Python'],
+    category: 'dev',
+    status: 'available',
+    href: gamePaths.types,
+  },
+  {
+    id: 'bst',
+    title: 'Árvore de Busca',
+    pitch: 'Leve cada número até a vaga certa: menor à esquerda, maior à direita.',
+    teaches: ['Árvores de busca', 'Estruturas de dados'],
+    category: 'data',
+    status: 'available',
+    href: gamePaths.bst,
+  },
+  {
+    id: 'states',
+    title: 'Máquina de Estados',
+    pitch: 'Dispare os eventos certos até a porta, o player ou o app chegar ao estado pedido.',
+    teaches: ['Estados e eventos', 'Planejar passos'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths.states,
   },
 ];
 

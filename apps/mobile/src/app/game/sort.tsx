@@ -26,7 +26,7 @@ export default function SortGame() {
 function Round({ run }: { run: GameRun<SortLevel> }) {
   const { c } = useTheme();
   const { read } = useReading();
-  const round = run.level.rounds[run.item];
+  const round = run.level.rounds[run.index];
   const best = inversions(round.values);
   const top = Math.max(...round.values);
   const [values, setValues] = useState(round.values);

@@ -25,7 +25,7 @@ export default function DetectiveGame() {
 function Round({ run }: { run: GameRun<DetectiveLevel> }) {
   const { c } = useTheme();
   const { read } = useReading();
-  const item = run.level.cases[run.item];
+  const item = run.level.cases[run.index];
   const [chosen, setChosen] = useState<number | null>(null);
   const [wrong, setWrong] = useState<number[]>([]);
   const solved = chosen === item.line;

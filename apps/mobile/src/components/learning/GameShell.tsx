@@ -17,6 +17,8 @@ import { content } from '@/content/live';
 import type { PlayableGame } from '@/content/schema';
 import type { BaseLevel } from '@/domain/games/level';
 import { spoken, withXp } from '@/domain/spoken';
+import { useTeaching } from '@/hooks/useTeaching';
+import { freshOrder, withShuffledOptions } from '@/lib/random';
 import { rewards } from '@/services/rewards';
 import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -31,6 +33,9 @@ const EMPTY: Record<string, unknown> = {};
  *
  * O desafio fica num componente com `key={run.roundKey}`: trocar de desafio ou de fase monta
  * um novo, com o estado zerado.
+ *
+ * Os desafios de cada fase vêm em ordem sorteada a cada partida (lib/random): `run.index` é o
+ * desafio da vez no conteúdo da fase.
  */
 export function useGameRun<L extends BaseLevel>(game: PlayableGame, countOf: (level: L) => number) {
   // As fases de quando a tela abriu: o catálogo pode mudar, a partida não.
@@ -44,6 +49,8 @@ export function useGameRun<L extends BaseLevel>(game: PlayableGame, countOf: (le
   const [mistakes, setMistakes] = useState(0);
   const [gained, setGained] = useState(0);
   const [session, setSession] = useState({ xp: 0, levels: 0, mistakes: 0 });
+  const orderFor = (i: number) => freshOrder(`${game}:${levels[i].id}`, countOf(levels[i]));
+  const [order, setOrder] = useState(() => orderFor(levelIndex));
 
   const level = levels[levelIndex];
   const count = countOf(level);
@@ -52,6 +59,7 @@ export function useGameRun<L extends BaseLevel>(game: PlayableGame, countOf: (le
 
   const startLevel = (i: number) => {
     setLevelIndex(i);
+    setOrder(orderFor(i));
     setItem(0);
     setMistakes(0);
     setGained(0);
@@ -66,6 +74,8 @@ export function useGameRun<L extends BaseLevel>(game: PlayableGame, countOf: (le
     completed,
     phase,
     item,
+    /** O desafio da vez, na lista da fase (a ordem é sorteada). */
+    index: order[item] ?? item,
     count,
     lastItem,
     gained,
@@ -95,6 +105,12 @@ export function useGameRun<L extends BaseLevel>(game: PlayableGame, countOf: (le
     },
     nextLabel: !lastItem ? 'Próximo desafio' : lastLevel ? 'Ver resultado' : 'Próxima fase',
   };
+}
+
+/** As alternativas do desafio em ordem sorteada, a mesma enquanto o desafio estiver na tela. */
+export function useShuffledOptions<T extends { options: readonly unknown[] }>(item: T): T {
+  const [shuffled] = useState(() => withShuffledOptions(item));
+  return shuffled;
 }
 
 export type GameRun<L extends BaseLevel = BaseLevel> = ReturnType<typeof useGameRun<L>>;
@@ -191,7 +207,7 @@ export function SolvedPanel({ run, title, body }: { run: GameRun<BaseLevel>; tit
   );
 }
 
-/** Retorno de erro: a partir do segundo erro no mesmo desafio, a dica. */
+/** Retorno de erro: a dica a partir do segundo erro no mesmo desafio (crianças: já no primeiro). */
 export function MissPanel({
   tries,
   title,
@@ -205,7 +221,8 @@ export function MissPanel({
   hint: string;
   onRetry: () => void;
 }) {
-  const showHint = tries >= 2 && hint.trim() !== '';
+  const { hintAfter } = useTeaching();
+  const showHint = tries >= hintAfter && hint.trim() !== '';
   return (
     <FeedbackPanel
       testID="game-feedback"

@@ -92,9 +92,15 @@ export function stopSpeaking() {
 
 /**
  * Fala o texto no idioma, com a voz e o ritmo dele. `onEnd` é chamado uma vez só: ao
- * terminar, ao ser interrompido ou se der erro.
+ * terminar, ao ser interrompido ou se der erro. `rate` multiplica a velocidade escolhida em
+ * Leitura (as videoaulas falam mais devagar para crianças: domain/teaching).
  */
-export async function speak(text: string, lang: SpeechLang, onEnd: () => void = () => undefined) {
+export async function speak(
+  text: string,
+  lang: SpeechLang,
+  onEnd: () => void = () => undefined,
+  { rate = 1 }: { rate?: number } = {},
+) {
   stopSpeaking();
   const mine = current;
   let ended = false;
@@ -107,7 +113,7 @@ export async function speak(text: string, lang: SpeechLang, onEnd: () => void = 
   const clean = speakable(text, lang);
   const parts = chunks(clean);
   if (!parts.length) return end();
-  const speed = usePreferences.getState().voiceSpeed;
+  const speed = usePreferences.getState().voiceSpeed * rate;
 
   if (await serverVoiceReady(lang)) {
     if (mine !== current) return end();
@@ -121,22 +127,22 @@ export async function speak(text: string, lang: SpeechLang, onEnd: () => void = 
         playback = null;
         if (result.kind !== 'failed' || mine !== current) return end();
         // O servidor deixou de responder: o resto sai com a voz do aparelho, sem silêncio.
-        void speakOnDevice(serverParts.slice(result.failedAt), lang, mine, end);
+        void speakOnDevice(serverParts.slice(result.failedAt), lang, mine, end, rate);
       },
       // Uma frase ainda sem áudio no servidor: só ela sai na voz do aparelho.
-      (part, done) => void speakOnDevice([part], lang, mine, done),
+      (part, done) => void speakOnDevice([part], lang, mine, done, rate),
     );
     return;
   }
-  await speakOnDevice(parts, lang, mine, end);
+  await speakOnDevice(parts, lang, mine, end, rate);
 }
 
 /** Fala os trechos com o leitor do aparelho, na voz fixa do idioma. */
-async function speakOnDevice(parts: string[], lang: SpeechLang, mine: number, end: () => void) {
+async function speakOnDevice(parts: string[], lang: SpeechLang, mine: number, end: () => void, extra = 1) {
   const voice = await voiceFor(lang);
   if (mine !== current) return end(); // outra fala começou enquanto a voz carregava
   const { rate, pitch } = VOICE_PROFILES[lang];
-  const speed = usePreferences.getState().voiceSpeed;
+  const speed = usePreferences.getState().voiceSpeed * extra;
   parts.forEach((part, i) => {
     Speech.speak(part, {
       language: lang,

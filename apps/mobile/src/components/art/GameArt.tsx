@@ -341,6 +341,137 @@ export function GameArt({ game, width = 160, muted = false }: Props) {
           </G>
         );
       }
+      case 'password': {
+        const t = cat.security;
+        return (
+          <G>
+            <Rect x={46} y={40} width={68} height={50} rx={10} fill={t.fg} />
+            <Path d="M60 40 V30 a20 20 0 0 1 40 0 V40" stroke={t.ink} strokeWidth={5} fill="none" />
+            {[0, 1, 2, 3].map((i) => (
+              <Circle key={i} cx={62 + i * 12} cy={64} r={4} fill={surface} />
+            ))}
+            {[0, 1, 2, 3].map((i) => (
+              <Rect key={`b${i}`} x={46 + i * 18} y={94} width={14} height={4} rx={2} fill={i < 3 ? palette.orange500 : line} />
+            ))}
+          </G>
+        );
+      }
+      case 'phishing': {
+        const t = cat.security;
+        return (
+          <G>
+            <Rect x={22} y={18} width={92} height={64} rx={10} fill={surface} stroke={t.ink} strokeWidth={2} />
+            <Path d="M22 26 L68 54 L114 26" stroke={t.ink} strokeWidth={2} fill="none" />
+            <Circle cx={118} cy={70} r={20} fill={palette.orange500} />
+            <Path d="M118 58 V72 M118 78 V80" stroke={surface} strokeWidth={4} strokeLinecap="round" />
+          </G>
+        );
+      }
+      case 'stack': {
+        const t = cat.logic;
+        return (
+          <G>
+            {[0, 1, 2].map((i) => (
+              <Rect key={i} x={24} y={70 - i * 18} width={52} height={14} rx={5} fill={i === 2 ? palette.orange500 : t.fg} />
+            ))}
+            <Path d="M50 22 V12 M44 18 L50 12 L56 18" stroke={t.ink} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+            {[0, 1, 2].map((i) => (
+              <Rect key={`q${i}`} x={88 + i * 20} y={56} width={16} height={28} rx={5} fill={i === 0 ? palette.orange500 : t.soft} stroke={t.ink} strokeWidth={2} />
+            ))}
+            <Path d="M86 44 H140 M134 38 L140 44 L134 50" stroke={t.ink} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+          </G>
+        );
+      }
+      case 'flow': {
+        const t = cat.logic;
+        return (
+          <G>
+            <Rect x={58} y={8} width={44} height={16} rx={8} fill={t.fg} />
+            <Path d="M80 24 V34" stroke={t.ink} strokeWidth={2.5} />
+            <Path d="M80 34 L100 50 L80 66 L60 50 Z" fill={surface} stroke={t.ink} strokeWidth={2.5} />
+            <Path d="M60 50 H34 V76 M100 50 H126 V76" stroke={t.ink} strokeWidth={2.5} fill="none" />
+            <Rect x={16} y={76} width={36} height={16} rx={5} fill={t.soft} stroke={t.ink} strokeWidth={2} />
+            <Rect x={108} y={76} width={36} height={16} rx={5} fill={palette.orange500} />
+          </G>
+        );
+      }
+      case 'pixels': {
+        const t = cat.design;
+        const rows = ['01010', '11111', '11111', '01110', '00100'];
+        return (
+          <G>
+            {rows.map((row, r) =>
+              Array.from(row).map((bit, col) => (
+                <Rect key={`${r}-${col}`} x={52 + col * 12} y={18 + r * 13} width={11} height={12} rx={2} fill={bit === '1' ? t.fg : line} />
+              )),
+            )}
+            <Rect x={20} y={20} width={22} height={5} rx={2.5} fill={t.ink} opacity={0.5} />
+            <Rect x={20} y={33} width={22} height={5} rx={2.5} fill={t.ink} opacity={0.5} />
+            <Rect x={20} y={46} width={22} height={5} rx={2.5} fill={t.ink} opacity={0.5} />
+          </G>
+        );
+      }
+      case 'terminal': {
+        const t = cat.infra;
+        return (
+          <G>
+            <Rect x={18} y={14} width={124} height={72} rx={10} fill={code} />
+            <Path d="M30 34 L40 42 L30 50" stroke={t.fg} strokeWidth={3} fill="none" strokeLinecap="round" />
+            <Rect x={46} y={39} width={40} height={6} rx={3} fill={codeLine} />
+            <Rect x={30} y={60} width={26} height={6} rx={3} fill={t.fg} />
+            <Rect x={62} y={60} width={34} height={6} rx={3} fill={codeLine} />
+            <Rect x={102} y={60} width={10} height={10} fill={palette.orange500} />
+          </G>
+        );
+      }
+      case 'types': {
+        const t = cat.dev;
+        return (
+          <G>
+            {['42', '"a"', '[ ]'].map((_, i) => (
+              <Rect key={i} x={16 + i * 46} y={18} width={38} height={24} rx={6} fill={code} />
+            ))}
+            {[0, 1, 2].map((i) => (
+              <Rect key={`t${i}`} x={24 + i * 46} y={27} width={22} height={6} rx={3} fill={i === 1 ? palette.orange500 : t.fg} />
+            ))}
+            {[0, 1, 2].map((i) => (
+              <Path key={`b${i}`} d={`M${18 + i * 46} 60 h34 l-4 26 h-26 Z`} fill={i === 1 ? t.fg : t.soft} stroke={t.ink} strokeWidth={2} />
+            ))}
+          </G>
+        );
+      }
+      case 'bst': {
+        const t = cat.data;
+        const nodes = [
+          [80, 18],
+          [46, 50],
+          [114, 50],
+          [28, 82],
+          [64, 82],
+        ];
+        return (
+          <G>
+            <Path d="M80 18 L46 50 M80 18 L114 50 M46 50 L28 82 M46 50 L64 82" stroke={t.ink} strokeWidth={2.5} />
+            <Path d="M114 50 L132 82" stroke={t.ink} strokeWidth={2.5} strokeDasharray="3 5" />
+            {nodes.map(([x, y], i) => (
+              <Circle key={i} cx={x} cy={y} r={11} fill={i === 0 ? t.fg : surface} stroke={t.ink} strokeWidth={2.5} />
+            ))}
+            <Circle cx={132} cy={82} r={11} fill={palette.orange500} />
+          </G>
+        );
+      }
+      case 'states': {
+        const t = cat.logic;
+        return (
+          <G>
+            <Circle cx={34} cy={50} r={18} fill={t.soft} stroke={t.ink} strokeWidth={2.5} />
+            <Circle cx={80} cy={50} r={18} fill={t.fg} />
+            <Circle cx={126} cy={50} r={18} fill={palette.orange500} />
+            <Path d="M52 50 H60 M56 46 L60 50 L56 54 M98 50 H106 M102 46 L106 50 L102 54" stroke={t.ink} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+            <Path d="M126 32 C 110 6, 50 6, 34 32" stroke={t.ink} strokeWidth={2} fill="none" strokeDasharray="3 5" />
+          </G>
+        );
+      }
       case 'ai-review': {
         const t = cat.ai;
         return (

@@ -9,8 +9,10 @@
  *   "dorme", e acordá-lo leva perto de um minuto. Por isso a primeira frase espera mais.
  * - Uma frase sem áudio pronto (`generates: false`) sai na voz do aparelho e a voz do app continua
  *   na seguinte — nunca corta a frase que está tocando nem passa o resto para o aparelho.
- * - Só quando o servidor não responde (sem internet, fora do ar) o resto sai na voz do aparelho,
- *   e a voz do servidor descansa um pouco antes de tentar de novo.
+ * - Servidor que não respondeu à pergunta pela voz (dormindo, rede caindo) não quer dizer voz
+ *   desligada: a fala espera ele responder (tentando de novo) em vez de sair na voz do aparelho.
+ * - Só quando o servidor não responde mesmo (sem internet, fora do ar) o resto sai na voz do
+ *   aparelho, e a voz do servidor descansa alguns segundos antes de tentar de novo.
  * - Com a boca do mascote na tela (videoaulas, lib/mouth), cada frase traz também as marcas da
  *   boca, e ela acompanha o áudio que está tocando.
  */
@@ -26,7 +28,14 @@ const FIRST_LOAD_TIMEOUT_MS = 60_000;
 /** As outras já vêm de um servidor acordado: baixar uma frase leva menos de 1 s. */
 const LOAD_TIMEOUT_MS = 20_000;
 /** Depois de uma falha, tempo usando só a voz do aparelho. */
-const PAUSE_AFTER_FAILURE_MS = 60_000;
+const PAUSE_AFTER_FAILURE_MS = 15_000;
+/** Falha rápida (rede caiu, servidor reiniciando): tenta de novo a cada tanto… */
+const STATUS_RETRY_MS = 3_000;
+/** …por pouco tempo: sem internet, a voz do aparelho entra logo. Servidor acordando não falha
+ * rápido, ele segura o pedido: esse espera até o prazo da primeira frase. */
+const STATUS_RETRY_WINDOW_MS = 9_000;
+/** Frases baixadas à frente da que está tocando: a próxima começa sem silêncio. */
+const AHEAD = 2;
 
 type Status = { available: boolean; languages: string[]; generates: boolean; version: string | null; checkedAt: number };
 type StatusBody = { available?: unknown; languages?: unknown; generates?: unknown; version?: unknown };
@@ -35,7 +44,7 @@ type StatusInfo = Omit<Status, 'checkedAt'>;
 const OFF: StatusInfo = { available: false, languages: [], generates: true, version: null };
 
 let status: Status | null = null;
-let checking: Promise<Status> | null = null;
+let checking: Promise<Status | null> | null = null;
 let modeReady = false;
 
 /**
@@ -66,24 +75,44 @@ async function readStatus(response: Response): Promise<StatusInfo> {
   };
 }
 
+/** Pergunta ao servidor pela voz. Sem resposta (rede, servidor acordando): `null`, não "desligada". */
+function askStatus(): Promise<Status | null> {
+  if (checking) return checking;
+  // Prazo do pedido: um servidor que nunca responde não segura a fala para sempre.
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), FIRST_LOAD_TIMEOUT_MS);
+  checking = fetch(`${apiUrl()}/api/v1/speech/status`, { signal: abort.signal })
+    .then(readStatus)
+    .then((result): Status => (status = { ...result, checkedAt: Date.now() }))
+    .catch(() => null)
+    .finally(() => {
+      clearTimeout(timer);
+      checking = null;
+    });
+  return checking;
+}
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 /**
  * A voz do servidor lê este idioma agora? Pergunta uma vez (e de novo após uma falha,
- * passado um tempo).
+ * passado um tempo). Sem resposta, insiste até o prazo da primeira frase: o servidor gratuito
+ * leva perto de um minuto para acordar, e a voz do aparelho só entra se ele não acordar.
  */
 export async function serverVoiceReady(lang: SpeechLang = 'pt-BR'): Promise<boolean> {
   if (apiUrl() === null) return false;
   const fresh = status && (status.available || Date.now() - status.checkedAt < PAUSE_AFTER_FAILURE_MS);
-  const current =
-    fresh && status
-      ? status
-      : await (checking ??= fetch(`${apiUrl()}/api/v1/speech/status`)
-          .then(readStatus)
-          .catch(() => OFF)
-          .then((result) => {
-            status = { ...result, checkedAt: Date.now() };
-            checking = null;
-            return status;
-          }));
+  let current = fresh ? status : await askStatus();
+  const deadline = Date.now() + STATUS_RETRY_WINDOW_MS;
+  while (!current && Date.now() < deadline) {
+    await wait(STATUS_RETRY_MS);
+    current = await askStatus();
+  }
+  if (!current) {
+    // Não acordou a tempo: esta fala sai no aparelho e a próxima pergunta de novo, logo.
+    status = { ...OFF, checkedAt: Date.now() };
+    return false;
+  }
   return current.available && current.languages.includes(lang);
 }
 
@@ -207,7 +236,8 @@ export function playServerVoice(
     // As marcas pedidas antes (ao baixar) servem; se ainda não existiam, o áudio já está pronto
     // agora e elas também.
     startTalking(player, mouthWanted() ? fetchCues(mouthUrl(parts[i], lang)) : null);
-    load(i + 1); // adianta a próxima enquanto esta toca
+    // Adianta as próximas enquanto esta toca: a seguinte começa sem silêncio entre as frases.
+    for (let k = 1; k <= AHEAD; k++) load(i + k);
   };
 
   const next = () => {
@@ -220,7 +250,7 @@ export function playServerVoice(
   const speakOnDevice = (i: number) => {
     clearTimeout(timer);
     started = i;
-    load(i + 1);
+    for (let k = 1; k <= AHEAD; k++) load(i + k);
     device(parts[i], () => {
       if (stopped || finished || index !== i) return;
       next();

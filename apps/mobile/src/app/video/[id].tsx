@@ -1,9 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowRight, Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight, CircleHelp, Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { CheckQuiz } from '@/components/learning/CheckQuiz';
 import { VideoBoard } from '@/components/learning/VideoBoard';
 import { Mascot } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/Button';
@@ -14,9 +15,12 @@ import { Screen } from '@/components/ui/Screen';
 import { Section } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { TopBar } from '@/components/ui/TopBar';
+import { checksOf } from '@/content/videoChecks';
 import { subjectById, videoById, videoMinutes, videosOf } from '@/content/videoLessons';
 import { useLayout } from '@/hooks/useLayout';
+import { useTeaching } from '@/hooks/useTeaching';
 import { useMouth } from '@/lib/mouth';
+import { sample, withShuffledOptions } from '@/lib/random';
 import { speak, stopSpeaking } from '@/lib/speech';
 import { useVideos } from '@/store/videos';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -40,6 +44,15 @@ export default function VideoLessonScreen() {
   const video = videoById(id ?? '');
   const subject = video ? subjectById(video.subject) : undefined;
   const markWatched = useVideos((s) => s.markWatched);
+  const teaching = useTeaching();
+  /** "Entendeu?": fechado, respondendo, ou o resultado (acertos de primeira). */
+  const [check, setCheck] = useState<{ phase: 'off' } | { phase: 'quiz'; key: number } | { phase: 'result'; right: number; total: number }>({ phase: 'off' });
+  // Perguntas sorteadas a cada vez que o "Entendeu?" abre (quantas, depende da idade).
+  const quiz = useMemo(
+    () => (check.phase === 'quiz' && video ? sample(`video:${video.id}`, checksOf(video.id), teaching.checkSize).map(withShuffledOptions) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [check.phase === 'quiz' ? check.key : -1, video?.id],
+  );
 
   const [scene, setScene] = useState(0);
   const [status, setStatus] = useState<Status>('idle');
@@ -61,24 +74,31 @@ export default function VideoLessonScreen() {
       const mine = run.current;
       setScene(index);
       setStatus('playing');
+      setCheck({ phase: 'off' });
       const say = (i: number) => {
-        void speak(video.scenes[i].say, 'pt-BR', () => {
-          if (mine !== run.current) return;
-          if (i + 1 >= video.scenes.length) {
-            setStatus('done');
-            markWatched(video.id);
-            return;
-          }
-          timer.current = setTimeout(() => {
+        void speak(
+          video.scenes[i].say,
+          'pt-BR',
+          () => {
             if (mine !== run.current) return;
-            setScene(i + 1);
-            say(i + 1);
-          }, BETWEEN_SCENES_MS);
-        });
+            if (i + 1 >= video.scenes.length) {
+              setStatus('done');
+              markWatched(video.id);
+              return;
+            }
+            timer.current = setTimeout(() => {
+              if (mine !== run.current) return;
+              setScene(i + 1);
+              say(i + 1);
+            }, BETWEEN_SCENES_MS);
+          },
+          // Crianças: voz um pouco mais calma; adultos, um pouco mais rápida (domain/teaching).
+          { rate: teaching.videoRate },
+        );
       };
       say(index);
     },
-    [video, halt, markWatched],
+    [video, halt, markWatched, teaching.videoRate],
   );
 
   const pause = useCallback(() => {
@@ -146,6 +166,11 @@ export default function VideoLessonScreen() {
         <Text variant="title" accessibilityRole="header">
           {video.title}
         </Text>
+        {status === 'idle' && checksOf(video.id).length ? (
+          <Text variant="callout" color="textMuted" testID="video-hello">
+            {teaching.videoHello}
+          </Text>
+        ) : null}
       </View>
 
       <View style={[styles.stage, wide && styles.stageWide, { backgroundColor: c.hero }]} testID="video-stage">
@@ -190,6 +215,33 @@ export default function VideoLessonScreen() {
           Cena {scene + 1} de {video.scenes.length}
         </Text>
       </View>
+
+      {done && checksOf(video.id).length ? (
+        <Section title="Entendeu?">
+          {check.phase === 'quiz' ? (
+            <CheckQuiz checks={quiz} testID="video-check" onDone={(right, total) => setCheck({ phase: 'result', right, total })} />
+          ) : check.phase === 'result' ? (
+            <View style={styles.result} testID="video-check-result">
+              <Text variant="heading">
+                Você acertou {check.right} de {check.total}.
+              </Text>
+              <Text variant="body" color="textMuted">
+                {check.right === check.total
+                  ? 'Ficou claro! Pode seguir para a próxima aula.'
+                  : 'Vale assistir de novo as cenas que ficaram confusas. As perguntas mudam a cada vez.'}
+              </Text>
+              <Button label="Outras perguntas" variant="outline" icon={RotateCcw} onPress={() => setCheck({ phase: 'quiz', key: Date.now() })} />
+            </View>
+          ) : (
+            <Button
+              label={`Responder ${Math.min(teaching.checkSize, checksOf(video.id).length)} perguntas`}
+              icon={CircleHelp}
+              onPress={() => setCheck({ phase: 'quiz', key: Date.now() })}
+              testID="video-check-start"
+            />
+          )}
+        </Section>
+      ) : null}
 
       {others.length ? (
         <Section title={`Mais de ${subject.name}`}>
@@ -236,4 +288,5 @@ const styles = StyleSheet.create({
   talk: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.md },
   controls: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   progress: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
+  result: { gap: space.md },
 });
