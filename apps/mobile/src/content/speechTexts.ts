@@ -61,6 +61,7 @@ import { lightningRounds } from './lightningRounds';
 import { memoryLevels } from './memoryLevels';
 import { videoChecks } from './videoChecks';
 import { videoTexts } from './videoLessons';
+import { episodeTexts } from '@/domain/episode';
 
 export type SpeechText = { lang: SpeechLang; text: string };
 
@@ -386,6 +387,9 @@ export function listenTexts(): SpeechText[] {
       feedback(style.wrong, check.explanation);
     }
   }
+
+  // Episódios das videoaulas: abertura, "neste episódio", pausas, retornos e o próximo episódio.
+  pt.push(...episodeTexts(rotations));
 
   for (const q of diagnosisQuestions) pt.push(spoken.diagnosis(q));
 

@@ -13,6 +13,7 @@ import type { MascotFace, MascotPose } from '@/components/mascot/mascotSvg';
 import type { CodeLang } from '@/domain/highlight';
 
 import { type Course, courses } from './courses';
+import { lessonOrder } from './themes';
 import { extraVideoLessons } from './videoLessonsExtra';
 import { moreVideoLessons } from './videoLessonsMore';
 
@@ -605,8 +606,14 @@ export const videoLessons: VideoLesson[] = [...firstVideoLessons, ...moreVideoLe
 
 export const videoById = (id: string) => videoLessons.find((v) => v.id === id);
 export const subjectById = (id: string) => subjects.find((s) => s.id === id);
+/** Posição de uma videoaula na matéria: as aulas na ordem dos temas, depois as curiosidades. */
+const rank = (v: VideoLesson) => {
+  const i = lessonOrder(v.subject).indexOf(v.id);
+  return v.kind === 'aula' ? (i < 0 ? 500 : i) : 1000;
+};
+
 export const videosOf = (subject: string, kind?: VideoKind) =>
-  videoLessons.filter((v) => v.subject === subject && (!kind || v.kind === kind));
+  videoLessons.filter((v) => v.subject === subject && (!kind || v.kind === kind)).sort((a, b) => rank(a) - rank(b));
 
 /** Tudo o que uma videoaula fala, cena por cena (para gerar os áudios de antemão). */
 export const videoTexts = () => videoLessons.flatMap((v) => v.scenes.map((s) => s.say));

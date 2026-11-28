@@ -16,6 +16,7 @@ import { concepts } from '@/content/concepts';
 import { games } from '@/content/games';
 import { gradedSteps, passMark } from '@/content/lessons';
 import { assessmentsOf, levelsOf, useContent } from '@/content/live';
+import { areas, themesOf } from '@/content/themes';
 import { subjects, videosOf } from '@/content/videoLessons';
 import { useLayout } from '@/hooks/useLayout';
 import { useTrack } from '@/hooks/useTrack';
@@ -199,30 +200,45 @@ export default function LearnScreen() {
   );
 
   const subjectsSec = (
-    <Section title="Matérias">
+    <Section title="Matérias por tema">
       <Text variant="callout" color="textMuted">
-        Uma matéria por tecnologia, com videoaula do mascote e curiosidades.
+        Episódios em vídeo, organizados na ordem em que um assunto ajuda o próximo. Comece pela primeira área, ou vá direto ao que quiser.
       </Text>
-      <ListGroup>
-        {subjects.map((sub) => {
-          const list = videosOf(sub.id);
-          const seen = list.filter((v) => watched[v.id]).length;
-          return (
-            <ListRow
-              key={sub.id}
-              testID={`subject-${sub.id}`}
-              title={sub.name}
-              subtitle={`${sub.kind} · ${list.length} vídeos${seen ? ` · ${seen} assistidos` : ''}`}
-              leading={
-                <IconTile bg={tone('dev').soft}>
-                  <Clapperboard size={18} color={tone('dev').ink} />
-                </IconTile>
-              }
-              onPress={() => router.push({ pathname: '/subject/[id]', params: { id: sub.id } })}
-            />
-          );
-        })}
-      </ListGroup>
+      {areas.map((area, ai) => (
+        <View key={area.id} style={styles.area} testID={`area-${area.id}`}>
+          <View style={styles.head}>
+            <Text variant="subheading">
+              {ai + 1}. {area.title}
+            </Text>
+            <Text variant="caption" color="textMuted">
+              {area.blurb}
+            </Text>
+          </View>
+          <ListGroup>
+            {area.subjects.map((subId) => {
+              const sub = subjects.find((s) => s.id === subId);
+              if (!sub) return null;
+              const list = videosOf(sub.id);
+              const seen = list.filter((v) => watched[v.id]).length;
+              const topics = themesOf(sub.id).map((t) => t.title).join(' · ');
+              return (
+                <ListRow
+                  key={sub.id}
+                  testID={`subject-${sub.id}`}
+                  title={sub.name}
+                  subtitle={`${topics}${seen ? ` · ${seen}/${list.length} vistos` : ''}`}
+                  leading={
+                    <IconTile bg={tone('dev').soft}>
+                      <Clapperboard size={18} color={tone('dev').ink} />
+                    </IconTile>
+                  }
+                  onPress={() => router.push({ pathname: '/subject/[id]', params: { id: sub.id } })}
+                />
+              );
+            })}
+          </ListGroup>
+        </View>
+      ))}
     </Section>
   );
 
@@ -274,4 +290,5 @@ const styles = StyleSheet.create({
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   gameGrid: { gap: space.md },
   tag: { marginTop: space.xs },
+  area: { gap: space.sm },
 });

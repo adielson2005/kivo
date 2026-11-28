@@ -8,6 +8,8 @@
 
 **Novidades desta prévia**
 
+- **Videoaulas viraram episódios de 3 a 5 minutos:** cada aula agora tem capítulos (a ideia, mão na massa, o erro mais comum, na vida real e resumo), visual de vídeo editado (fundo animado, transições, código digitado ao vivo, números que contam, comparações com "VS") e legendas coloridas que acendem palavra por palavra junto com a voz. No meio do vídeo tem pausas para responder: crianças fazem missões valendo estrelas, jovens encaram o desafio relâmpago com 10 segundos por pergunta, XP e combo, e adultos têm pausas para pensar e a dica de quem trabalha com isso.
+- **Aulas organizadas por tema:** as matérias ficam em áreas (Criar páginas, Programar, Dados), e as aulas de cada matéria em temas na ordem do que precisa ser aprendido, cada um com o seu objetivo.
 - **Videoaulas com o mascote:** cada tecnologia virou uma matéria (Python, JavaScript, TypeScript, HTML, CSS e SQL), com cinco aulas em sequência e curiosidades: 48 vídeos no total. O mascote explica mexendo a boca e a cabeça junto com a voz, e o quadro mostra o código (com a linha explicada marcada), o caminho passo a passo ou uma comparação lado a lado, com legenda. Fica em Aprender → Matérias.
 - **"Entendeu?" e prática:** no fim de cada videoaula, perguntas sobre o que ela mostrou; e cada matéria tem um "Praticar" com perguntas sorteadas de todas as aulas — outras perguntas a cada vez.
 - **Ensino do jeito da sua idade:** crianças veem a comparação do dia a dia logo de cara, ganham a dica já no primeiro erro e ouvem a voz mais calma; adultos têm a explicação técnica aberta e práticas mais longas. Aparece em Perfil → "Como você aprende".

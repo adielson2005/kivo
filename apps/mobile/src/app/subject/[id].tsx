@@ -11,7 +11,9 @@ import { Section, Tag } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { TopBar } from '@/components/ui/TopBar';
 import { checksOf } from '@/content/videoChecks';
-import { subjectById, videoMinutes, videosOf } from '@/content/videoLessons';
+import { themesOf } from '@/content/themes';
+import { subjectById, videoById, videosOf } from '@/content/videoLessons';
+import { episodeMinutes } from '@/domain/episode';
 import { useTeaching } from '@/hooks/useTeaching';
 import { isHovered } from '@/lib/interaction';
 import { shuffled } from '@/lib/random';
@@ -44,6 +46,8 @@ export default function SubjectScreen() {
   const started = lessons.some((v) => watched[v.id]);
   const practice = videosOf(subject.id).some((v) => checksOf(v.id).length);
   const open = (videoId: string) => router.push({ pathname: '/video/[id]', params: { id: videoId } });
+  const minutes = (v: Parameters<typeof episodeMinutes>[0]) => episodeMinutes(v, teaching.id);
+  const subjectThemes = themesOf(subject.id);
 
   return (
     <Screen topBar={<TopBar title={subject.name} fallbackHref="/learn" />} gap={space['2xl']}>
@@ -64,7 +68,7 @@ export default function SubjectScreen() {
           <Pressable
             testID={`subject-video-${lesson.id}`}
             accessibilityRole="button"
-            accessibilityLabel={`Assistir: ${lesson.title}, ${videoMinutes(lesson)} ${videoMinutes(lesson) === 1 ? 'minuto' : 'minutos'}`}
+            accessibilityLabel={`Assistir: ${lesson.title}, ${minutes(lesson)} ${minutes(lesson) === 1 ? 'minuto' : 'minutos'}`}
             onPress={() => open(lesson.id)}
             style={(s) => [styles.feature, { backgroundColor: s.pressed || isHovered(s) ? c.heroRaised : c.hero }]}>
             <Mascot pose="wave" size={112} animate={false} interactive={false} motion={false} />
@@ -81,7 +85,7 @@ export default function SubjectScreen() {
                 </View>
                 <Text variant="caption" color={c.onHero}>
                   {watched[lesson.id] ? 'Assistida · ' : ''}
-                  {videoMinutes(lesson)} min
+                  {minutes(lesson)} min
                 </Text>
               </View>
             </View>
@@ -105,33 +109,48 @@ export default function SubjectScreen() {
         </Section>
       ) : null}
 
-      {lessons.length > 1 ? (
-        <Section title="Aulas">
-          <ListGroup>
-            {lessons.map((v, i) => {
-              const seen = !!watched[v.id];
-              return (
-                <ListRow
-                  key={v.id}
-                  testID={`subject-lesson-${v.id}`}
-                  title={v.title}
-                  subtitle={`Aula ${i + 1} · ${videoMinutes(v)} min`}
-                  leading={
-                    <IconTile bg={seen ? c.successSoft : c.surfaceMuted}>
-                      {seen ? <Check size={18} color={c.success} strokeWidth={3} /> : <Play size={16} color={c.text} />}
-                    </IconTile>
-                  }
-                  meta={seen ? <Tag label="Assistida" bg={c.successSoft} fg={c.success} style={styles.tag} /> : null}
-                  onPress={() => open(v.id)}
-                />
-              );
-            })}
-          </ListGroup>
-        </Section>
-      ) : null}
+      {subjectThemes.map((t, ti) => {
+        const list = t.lessons.map((lid) => videoById(lid)).filter((v): v is NonNullable<typeof v> => !!v);
+        const seenCount = list.filter((v) => watched[v.id]).length;
+        return (
+          <Section key={t.id} title={`Tema ${ti + 1}: ${t.title}`}>
+            <View style={styles.themeHead} testID={`subject-theme-${t.id}`}>
+              <Text variant="callout" color="textMuted" style={styles.flex}>
+                {t.goal}
+              </Text>
+              <Tag
+                label={seenCount === list.length ? 'Concluído' : `${seenCount}/${list.length}`}
+                bg={seenCount === list.length ? c.successSoft : c.surfaceMuted}
+                fg={seenCount === list.length ? c.success : c.textMuted}
+              />
+            </View>
+            <ListGroup>
+              {list.map((v) => {
+                const seen = !!watched[v.id];
+                const n = lessons.findIndex((l) => l.id === v.id) + 1;
+                return (
+                  <ListRow
+                    key={v.id}
+                    testID={`subject-lesson-${v.id}`}
+                    title={v.title}
+                    subtitle={`Episódio ${n} · ${minutes(v)} min`}
+                    leading={
+                      <IconTile bg={seen ? c.successSoft : c.surfaceMuted}>
+                        {seen ? <Check size={18} color={c.success} strokeWidth={3} /> : <Play size={16} color={c.text} />}
+                      </IconTile>
+                    }
+                    meta={seen ? <Tag label="Assistido" bg={c.successSoft} fg={c.success} style={styles.tag} /> : null}
+                    onPress={() => open(v.id)}
+                  />
+                );
+              })}
+            </ListGroup>
+          </Section>
+        );
+      })}
 
       {curiosities.length ? (
-        <Section title="Curiosidades">
+        <Section title="Curiosidades rápidas">
           <ListGroup>
             {curiosities.map((v) => {
               const seen = !!watched[v.id];
@@ -140,7 +159,7 @@ export default function SubjectScreen() {
                   key={v.id}
                   testID={`subject-video-${v.id}`}
                   title={v.title}
-                  subtitle={`${v.summary} · ${videoMinutes(v)} min`}
+                  subtitle={`${v.summary} · ${minutes(v)} min`}
                   leading={
                     <IconTile bg={seen ? c.successSoft : c.accentSoft}>
                       {seen ? <Check size={18} color={c.success} strokeWidth={3} /> : <Lightbulb size={18} color={c.accentPressed} />}
@@ -181,4 +200,5 @@ const styles = StyleSheet.create({
   play: { width: 30, height: 30, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   note: { gap: space.md, padding: space.lg, borderRadius: radius.md },
   tag: { marginTop: space.xs },
+  themeHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

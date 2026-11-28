@@ -20,6 +20,8 @@ type Talk = { player: AudioPlayer | null; cues: Cue[] | null; since: number };
 
 let talk: Talk | null = null;
 let watchers = 0;
+/** Quantas frases já começaram a tocar (as legendas das videoaulas acompanham por ela). */
+let spokenCount = 0;
 const cache = new Map<string, Promise<Cue[] | null>>();
 
 /** Ritmo de fala quando não há marcas: abre e fecha como quem conversa. */
@@ -65,6 +67,7 @@ export function fetchCues(url: string): Promise<Cue[] | null> {
 export function startTalking(player: AudioPlayer | null, cues: Promise<Cue[] | null> | null = null) {
   const mine: Talk = { player, cues: null, since: Date.now() };
   talk = mine;
+  spokenCount += 1;
   void cues?.then((found) => {
     mine.cues = found;
   });
@@ -95,9 +98,27 @@ export function currentMouth(now = Date.now()): MouthShape | null {
   return FLAP[Math.floor((now - talk.since) / FLAP_MS) % FLAP.length];
 }
 
+/**
+ * O relógio da fala, para as legendas palavra por palavra: quantas frases já começaram
+ * (`count`) e quanto da frase atual já foi dito (`progress`, de 0 a 1 — do áudio, quando ele
+ * diz a duração; senão, `null` e as legendas estimam pelo tempo, `ms`).
+ */
+export function speechClock(now = Date.now()): { count: number; talking: boolean; ms: number; progress: number | null } {
+  if (!talk) return { count: spokenCount, talking: false, ms: 0, progress: null };
+  const player = talk.player;
+  const duration = player?.duration ?? 0;
+  return {
+    count: spokenCount,
+    talking: true,
+    ms: player && duration > 0 ? player.currentTime * 1000 : now - talk.since,
+    progress: player && duration > 0 ? Math.min(1, player.currentTime / duration) : null,
+  };
+}
+
 /** Só nos testes. */
 export function resetMouthForTests() {
   talk = null;
+  spokenCount = 0;
   watchers = 0;
   cache.clear();
 }

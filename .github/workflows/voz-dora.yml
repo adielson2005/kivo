@@ -24,6 +24,8 @@ on:
     paths:
       - apps/mobile/src/content/**
       - apps/mobile/src/domain/spoken.ts
+      - apps/mobile/src/domain/episode.ts
+      - apps/mobile/src/domain/teaching.ts
       - apps/mobile/src/domain/lessonSpeech.ts
       - apps/mobile/src/lib/voices.ts
       - services/api/src/kivo_api/speech.py

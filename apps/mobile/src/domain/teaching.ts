@@ -32,8 +32,10 @@ export type TeachingStyle = {
   /** Títulos do retorno nas aulas. */
   right: string;
   wrong: string;
-  /** O que o mascote diz ao abrir uma videoaula. */
+  /** O que o mascote diz ao abrir uma videoaula curta (curiosidade). */
   videoHello: string;
+  /** O que aparece ao abrir um episódio (as aulas em capítulos: domain/episode.ts). */
+  episodeHello: string;
 };
 
 export const TEACHING: Record<AgeGroup, TeachingStyle> = {
@@ -50,6 +52,7 @@ export const TEACHING: Record<AgeGroup, TeachingStyle> = {
     right: 'Isso aí, você acertou!',
     wrong: 'Quase! Vamos ver juntos',
     videoHello: 'Aperte assistir e preste atenção no quadro: no fim, tem duas perguntinhas.',
+    episodeHello: 'No meio do vídeo tem missões: acerte e ganhe estrelas!',
   },
   teens: {
     id: 'teens',
@@ -64,6 +67,7 @@ export const TEACHING: Record<AgeGroup, TeachingStyle> = {
     right: 'Isso mesmo!',
     wrong: 'Ainda não — e tudo bem',
     videoHello: 'Assista com calma: no fim, três perguntas mostram se ficou claro.',
+    episodeHello: 'Tem pausa rápida no meio e desafio relâmpago no fim, valendo XP. Bora?',
   },
   adults: {
     id: 'adults',
@@ -78,6 +82,7 @@ export const TEACHING: Record<AgeGroup, TeachingStyle> = {
     right: 'Correto.',
     wrong: 'Não é essa — veja por quê',
     videoHello: 'No fim da aula, três perguntas conferem o que você entendeu.',
+    episodeHello: 'Episódio em capítulos, com pausas para pensar e uma dica de quem trabalha com isso.',
   },
 };
 
