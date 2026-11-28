@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Kivo Lab · Reels Parauapebas v2</title>
+<style>
+  @font-face { font-family: Manrope; font-weight: 500; src: url(fontes/Manrope_500Medium.ttf); }
+  @font-face { font-family: Manrope; font-weight: 700; src: url(fontes/Manrope_700Bold.ttf); }
+  @font-face { font-family: Manrope; font-weight: 800; src: url(fontes/Manrope_800ExtraBold.ttf); }
+  :root {
+    --navy950: #060C22; --navy900: #0B1533; --navy800: #13214A; --navy700: #1E3063;
+    --blue500: #2F6BFF; --blue400: #7FA2FF; --ivory50: #FBF9F4; --ivory100: #F7F4EC;
+    --orange500: #FF7A2F; --orange600: #F06A22; --teal500: #19B39E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--navy950); }
+  body { font-family: Manrope, sans-serif; color: var(--ivory100); -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  #camera { position: absolute; inset: 0; transform-origin: 50% 40%; }
+  .layer { position: absolute; inset: 0; }
+  /* Cenas um pouco abaixo do topo (a barra do Reels cobre o alto da tela). */
+  #scenes { top: 90px; bottom: -90px; }
+  .abs { position: absolute; }
+  .center-x { left: 0; right: 0; display: flex; justify-content: center; }
+
+  #bg { background: var(--navy950); }
+  #bg-orange { background: var(--orange500); clip-path: circle(0% at 50% 50%); }
+  #dots { opacity: .2; }
+  .shape { position: absolute; border-radius: 50%; }
+
+  /* Legendas grandes: uma frase por vez, palavra por palavra no tempo da fala. */
+  #captions { position: absolute; left: 60px; right: 60px; top: 1290px; height: 300px; }
+  .chunk { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-weight: 800; font-size: 92px;
+    line-height: 1.04; letter-spacing: -0.035em; }
+  .chunk .w { display: inline-block; margin: 0 .12em; color: var(--ivory50);
+    text-shadow: 0 6px 0 rgba(6, 12, 34, .55), 0 14px 34px rgba(6, 12, 34, .55); }
+  .chunk .w.hi { color: var(--orange500); }
+  .chunk.on-orange .w { color: var(--ivory50); text-shadow: 0 6px 0 rgba(122, 44, 4, .35), 0 14px 30px rgba(122, 44, 4, .3); }
+  .chunk.on-orange .w.hi { color: var(--navy900); text-shadow: none; }
+
+  /* Celular com telas reais do app. */
+  .phone { position: absolute; width: 560px; height: 1212px; border-radius: 74px; background: var(--navy900);
+    padding: 16px; box-shadow: 0 50px 90px rgba(0, 0, 0, .45), inset 0 0 0 3px #1E3063; transform-origin: 50% 0; }
+  .phone::before { content: ""; position: absolute; top: 30px; left: 50%; width: 140px; height: 34px;
+    margin-left: -70px; border-radius: 20px; background: var(--navy950); z-index: 3; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 58px; overflow: hidden; background: var(--ivory100); }
+  .screen img { position: absolute; inset: 0; width: 100%; height: auto; display: block; }
+
+  .pill { display: inline-flex; align-items: center; gap: 16px; padding: 22px 34px; border-radius: 999px;
+    font-weight: 800; font-size: 46px; letter-spacing: -0.02em; white-space: nowrap; }
+  .chip { position: absolute; padding: 20px 30px; border-radius: 28px; background: var(--ivory50); color: var(--navy900);
+    font-weight: 800; font-size: 42px; box-shadow: 0 20px 44px rgba(6, 12, 34, .32); white-space: nowrap; line-height: 1.1; }
+  .chip small { display: block; font-weight: 700; font-size: 24px; color: #5A6273; margin-top: 4px; }
+  .icon-card { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 18px;
+    padding: 34px 40px; border-radius: 40px; background: var(--ivory50); color: var(--navy900);
+    font-weight: 800; font-size: 42px; box-shadow: 0 24px 50px rgba(122, 44, 4, .25); }
+  .stamp { position: absolute; padding: 18px 44px; border-radius: 22px; border: 7px solid var(--navy900);
+    color: var(--navy900); font-weight: 800; font-size: 70px; letter-spacing: -0.02em; background: var(--ivory50); }
+
+  /* Mascote em camadas (mesmo desenho do app). */
+  .mascot { position: absolute; }
+  .mascot .ml { position: absolute; inset: 0; }
+  .mascot .ml svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .ring { position: absolute; border-radius: 50%; border: 8px solid var(--orange500); }
+  .confetti { position: absolute; width: 22px; height: 34px; border-radius: 6px; }
+  #progress { position: absolute; left: 0; top: 0; height: 10px; width: 1080px; background: var(--orange500); transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="camera">
+    <div id="bg" class="layer"></div>
+    <svg id="dots" class="layer" width="1080" height="1920">
+      <defs><pattern id="dot" width="54" height="54" patternUnits="userSpaceOnUse">
+        <circle cx="2.5" cy="2.5" r="2.5" fill="#7FA2FF"/></pattern></defs>
+      <rect id="dots-rect" x="-108" y="-108" width="1300" height="2140" fill="url(#dot)"/>
+    </svg>
+    <div id="shapes" class="layer"></div>
+    <div id="bg-orange" class="layer"></div>
+    <div id="scenes" class="layer"></div>
+  </div>
+  <div id="captions"></div>
+  <div id="progress"></div>
+</div>
+<script src="cena.js"></script>
+</body>
+</html>

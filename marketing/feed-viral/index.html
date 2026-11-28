@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Kivo Lab · feed</title>
+<style>
+  @font-face { font-family: Manrope; font-weight: 500; src: url(fontes/Manrope_500Medium.ttf); }
+  @font-face { font-family: Manrope; font-weight: 700; src: url(fontes/Manrope_700Bold.ttf); }
+  @font-face { font-family: Manrope; font-weight: 800; src: url(fontes/Manrope_800ExtraBold.ttf); }
+  @font-face { font-family: Mono; font-weight: 500; src: url(fontes/JetBrainsMono_500Medium.ttf); }
+  @font-face { font-family: Mono; font-weight: 700; src: url(fontes/JetBrainsMono_700Bold.ttf); }
+  @font-face { font-family: Mono; font-weight: 800; src: url(fontes/JetBrainsMono_800ExtraBold.ttf); }
+  :root {
+    --navy950: #060C22; --navy900: #0B1533; --navy800: #13214A; --navy700: #1E3063;
+    --blue500: #2F6BFF; --blue400: #7FA2FF;
+    --ivory50: #FBF9F4; --ivory100: #F7F4EC; --ivory200: #EFEADF; --ivory300: #E3DDD0;
+    --orange500: #FF7A2F; --orange100: #FFE9DC; --teal500: #19B39E; --red500: #E5484D; --graphite: #5A6273;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Manrope, sans-serif; background: #2b2b2b; display: flex; flex-direction: column; gap: 40px; padding: 40px; -webkit-font-smoothing: antialiased; }
+  .row { display: flex; gap: 40px; width: max-content; }
+
+  /* Tela do carrossel: 1080x1350 (4:5). */
+  .slide { position: relative; width: 1080px; height: 1350px; overflow: hidden; flex: none; }
+  .paper { background-color: var(--ivory100); color: var(--navy900);
+    background-image: linear-gradient(rgba(11,21,51,.055) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(11,21,51,.055) 1.5px, transparent 1.5px);
+    background-size: 54px 54px; background-position: -1px -1px; }
+  .ink { background: var(--navy950); color: var(--ivory100); }
+  .orange { background: var(--orange500); color: var(--navy950); }
+  .abs { position: absolute; }
+  .pad { position: absolute; left: 80px; right: 80px; }
+
+  /* Rodapé de todas as telas: marca e página. */
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 64px; display: flex; align-items: center; justify-content: space-between; }
+  .foot img { height: 38px; }
+  .foot .pg { font-family: Mono; font-weight: 700; font-size: 26px; opacity: .55; }
+  .swipe { display: inline-flex; align-items: center; gap: 14px; font-weight: 800; font-size: 30px; }
+  .swipe svg { width: 86px; height: 40px; }
+
+  /* Tipografia. */
+  .h { font-weight: 800; letter-spacing: -0.045em; line-height: .98; }
+  .t { font-weight: 700; font-size: 40px; line-height: 1.32; letter-spacing: -0.015em; }
+  .paper .t, .paper .soft { color: #3E4659; }
+  .ink .t, .ink .soft { color: #B9C2DA; }
+  .orange .t { color: var(--navy900); }
+  .tag { display: inline-block; padding: 12px 24px; border-radius: 999px; font-weight: 800; font-size: 28px; }
+  .o { color: var(--orange500); }
+  .orange .o { color: var(--ivory50); }
+  /* Marca-texto: um traço atrás da palavra, meio torto. */
+  .mk { position: relative; white-space: nowrap; z-index: 0; }
+  .mk::before { content: ""; position: absolute; left: -.08em; right: -.1em; top: .93em; height: .2em; z-index: -1;
+    background: var(--orange500); border-radius: .12em .3em .2em .4em; transform: rotate(-1.4deg); opacity: .9; }
+  .ink .mk::before { background: var(--blue500); }
+  .orange .mk::before { background: var(--ivory50); opacity: .55; }
+  .mono { font-family: Mono; font-variant-ligatures: none; }
+  .key { display: inline-block; min-width: 1.1em; padding: 0 .12em; border-radius: .18em; background: var(--orange500); text-align: center; line-height: 1.1; font-size: .86em; vertical-align: .06em; }
+
+  /* Janela de código. */
+  .code { border-radius: 30px; background: var(--navy900); color: var(--ivory100); box-shadow: 0 26px 60px rgba(6,12,34,.22); overflow: hidden; }
+  .ink .code { background: var(--navy800); box-shadow: none; }
+  .code .bar { display: flex; align-items: center; gap: 16px; padding: 22px 32px; border-bottom: 2px solid rgba(255,255,255,.07);
+    font-family: Mono; font-weight: 700; font-size: 24px; color: #8E99B8; }
+  .code .bar b { width: 16px; height: 16px; border-radius: 50%; background: var(--orange500); }
+  .code pre { font-family: Mono; font-variant-ligatures: none; font-weight: 700; font-size: 44px; line-height: 1.5; padding: 30px 36px 34px; white-space: pre; }
+  .code .out { border-top: 2px dashed rgba(255,255,255,.12); font-family: Mono; font-weight: 700; font-size: 34px; padding: 24px 36px 28px; color: #8E99B8; }
+  .code .out span { color: var(--ivory50); } .code .out .e { color: #FF8A8E; } .code .out .c { color: #67739A; }
+  .s { color: #FFB27A; } .k { color: var(--blue400); } .c { color: #67739A; font-weight: 500; } .n { color: #5FE0CB; } .f { color: #FFE08A; } .e { color: #FF8A8E; }
+
+  /* Desenhos à mão (traço que não muda de espessura quando estica). */
+  .draw { position: absolute; overflow: visible; fill: none; stroke: var(--orange500); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  .draw path { vector-effect: non-scaling-stroke; }
+  .draw.thin { stroke-width: 6; }
+  .draw.navy { stroke: var(--navy900); }
+  .draw.ivory { stroke: var(--ivory50); }
+  .draw.red { stroke: var(--red500); }
+
+  /* Mascote como adesivo: contorno branco. */
+  .sticker { position: absolute; filter: drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 18px 24px rgba(6,12,34,.25)); }
+
+  /* Alternativas de quiz. */
+  .opts { display: grid; gap: 20px; }
+  .opt { display: flex; align-items: center; gap: 26px; padding: 22px 30px; border-radius: 24px; border: 3px solid var(--navy900); background: var(--ivory50); font-weight: 800; font-size: 46px; letter-spacing: -0.02em; }
+  .opt i { font-style: normal; flex: none; width: 64px; height: 64px; border-radius: 18px; background: var(--navy900); color: var(--ivory50); display: flex; align-items: center; justify-content: center; font-size: 34px; }
+  .ink .opt { background: var(--navy900); border-color: var(--navy700); color: var(--ivory100); }
+  .ink .opt i { background: var(--orange500); color: var(--navy950); }
+
+  /* Mentira x verdade. */
+  .lie { position: relative; display: inline-block; font-weight: 800; font-size: 92px; letter-spacing: -0.04em; line-height: 1.08; color: #8A90A0; }
+  .lie > span { position: relative; display: inline-block; }
+  .lie > span::after { content: ""; position: absolute; left: -8px; right: -12px; top: 50%; height: 10px; border-radius: 6px; background: var(--red500); transform: rotate(-1.6deg); }
+  .lie > span:nth-child(3)::after { transform: rotate(1.1deg); top: 54%; }
+  .truth { border-left: 10px solid var(--teal500); padding: 6px 0 6px 34px; }
+
+  .card { border-radius: 30px; background: var(--ivory50); border: 3px solid var(--navy900); padding: 38px 42px; }
+  .step { display: inline-flex; align-items: center; justify-content: center; width: 96px; height: 96px; border-radius: 28px; background: var(--navy900); color: var(--ivory50); font-weight: 800; font-size: 54px; }
+  .step.big { width: 150px; height: 150px; border-radius: 40px; font-size: 84px; }
+  .miss { position: relative; display: inline-block; width: 1.25em; height: 1em; }
+  .miss svg { left: -.3em; top: -.42em; width: 1.85em; height: 1.85em; stroke-width: 7; }
+  .pill { display: inline-block; padding: 12px 22px; border-radius: 16px; background: var(--navy900); color: var(--ivory50); font-weight: 800; font-size: 32px; margin: 0 10px 12px 0; }
+  .pill.o2 { background: var(--orange500); color: var(--navy950); }
+</style>
+</head>
+<body>
+
+<!-- Desenhos à mão, reaproveitados com <use>. -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="circ" viewBox="0 0 200 100" preserveAspectRatio="none"><path d="M138 9 C 96 0, 34 6, 13 33 C -4 56, 24 92, 96 93 C 164 94, 197 70, 191 42 C 186 18, 146 5, 98 9"/></symbol>
+  <symbol id="under" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M3 13 C 46 5, 118 16, 197 6"/></symbol>
+  <symbol id="strike" viewBox="0 0 200 40" preserveAspectRatio="none"><path d="M2 26 C 54 16, 128 24, 198 12"/><path d="M8 34 C 70 26, 140 30, 194 22"/></symbol>
+  <symbol id="arrow" viewBox="0 0 200 100" preserveAspectRatio="none"><path d="M6 76 C 46 26, 116 8, 182 40"/><path d="M146 20 L 184 41 L 154 70"/></symbol>
+  <symbol id="arrow-down" viewBox="0 0 100 200" preserveAspectRatio="none"><path d="M30 6 C 70 50, 74 120, 52 190"/><path d="M24 160 L 52 192 L 80 162"/></symbol>
+  <symbol id="swipe" viewBox="0 0 86 40"><path d="M4 22 C 24 14, 50 26, 78 18"/><path d="M62 6 L 80 18 L 64 32"/></symbol>
+</svg>
+
+<!-- ============================================================
+     C1 · Teste: o que esse código imprime? (comentários)
+     ============================================================ -->
+<div class="row">
+<section class="slide paper" data-post="c1-o-que-imprime" data-n="1">
+  <div class="pad" style="top:86px"><span class="tag" style="background:var(--navy900);color:var(--ivory50)">Teste de 10 segundos</span></div>
+  <div class="pad h" style="top:186px;font-size:106px">Você acerta essa<br><span class="mk">de primeira?</span></div>
+  <div class="pad code" style="top:470px">
+    <div class="bar"><b></b>teste.py</div>
+    <pre><span class="f">print</span>(<span class="s">"3"</span> + <span class="s">"3"</span>)</pre>
+  </div>
+  <div class="pad opts" style="top:760px;grid-template-columns:1fr 1fr 1fr">
+    <div class="opt"><i>A</i>6</div><div class="opt"><i>B</i>33</div><div class="opt"><i>C</i>Erro</div>
+  </div>
+  <div class="pad t" style="top:930px;font-size:44px;color:var(--navy900)">Comenta <b class="o">A, B ou C</b> antes<br>de arrastar. Sem rodar o código.</div>
+  <img class="sticker" src="marca/mascote-think-curious.svg" style="right:40px;top:930px;width:270px">
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="swipe">arrasta<svg class="draw thin" style="position:static"><use href="#swipe"/></svg></span></div>
+</section>
+
+<section class="slide ink" data-post="c1-o-que-imprime" data-n="2">
+  <img class="sticker" src="marca/mascote-cover-curious.svg" style="left:50%;margin-left:-260px;top:150px;width:520px">
+  <div class="pad h" style="top:800px;font-size:104px;text-align:center">Já comentou<br>a sua?</div>
+  <div class="pad t" style="top:1040px;text-align:center">Combinado: nada de espiar a resposta.</div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-dark.svg"><span class="pg">2/5</span></div>
+</section>
+
+<section class="slide paper" data-post="c1-o-que-imprime" data-n="3">
+  <div class="pad h" style="top:96px;font-size:104px">Resposta:</div>
+  <div class="abs h" style="left:80px;top:212px;font-size:250px;letter-spacing:-0.06em">B) 33</div>
+  <svg class="draw" style="left:290px;top:190px;width:430px;height:300px"><use href="#circ"/></svg>
+  <div class="pad t" style="top:520px">As aspas transformam o 3 em <span class="mk">texto</span>.<br>E texto + texto não soma: <b style="color:var(--navy900)">gruda um no outro.</b></div>
+  <div class="abs code" style="left:80px;top:760px;width:440px">
+    <div class="bar"><b></b>com aspas</div>
+    <pre style="font-size:40px"><span class="s">"3"</span> + <span class="s">"3"</span></pre>
+    <div class="out">→ <span>33</span></div>
+  </div>
+  <div class="abs code" style="left:560px;top:760px;width:440px">
+    <div class="bar"><b style="background:var(--teal500)"></b>sem aspas</div>
+    <pre style="font-size:40px"><span class="n">3</span> + <span class="n">3</span></pre>
+    <div class="out">→ <span>6</span></div>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">3/5</span></div>
+</section>
+</div>
+
+<div class="row">
+<section class="slide paper" data-post="c1-o-que-imprime" data-n="4">
+  <div class="pad"><span class="tag" style="top:86px;position:absolute;background:var(--orange500);color:var(--navy950)">Nível 2</span></div>
+  <div class="pad h" style="top:186px;font-size:100px">E se trocar<br>o <span class="mono key">+</span> por <span class="mono key">*</span> ?</div>
+  <div class="pad code" style="top:440px">
+    <div class="bar"><b></b>nivel2.py</div>
+    <pre><span class="f">print</span>(<span class="s">"3"</span> * <span class="n">3</span>)</pre>
+    <div class="out">→ <span>333</span>  <span class="c" style="font-family:Mono">  # texto vezes número repete o texto</span></div>
+  </div>
+  <div class="pad t" style="top:820px;color:var(--navy900);font-weight:800;font-size:46px">Agora a última, essa pega muita gente:</div>
+  <div class="pad code" style="top:900px">
+    <pre style="font-size:42px;padding-top:28px"><span class="f">print</span>(<span class="s">"3"</span> + <span class="n">3</span>)</pre>
+    <div class="out"><span class="e">TypeError</span>: texto + número não dá</div>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">4/5</span></div>
+</section>
+
+<section class="slide orange" data-post="c1-o-que-imprime" data-n="5">
+  <div class="pad h" style="top:120px;font-size:112px">Isso é a aula 1<br>de Python.</div>
+  <div class="pad t" style="top:380px;width:600px;font-size:44px">No Kivo Lab ela vira um episódio de 4 minutos, com desafio no final. <b>De graça.</b></div>
+  <img class="sticker" src="marca/mascote-thumbsUp-happy.svg" style="right:60px;top:330px;width:400px">
+  <div class="pad card" style="top:850px;background:var(--navy950);border-color:var(--navy950);color:var(--ivory100)">
+    <div class="h" style="font-size:58px">Salva e manda pro amigo<br>que respondeu <span style="color:var(--orange500)">A</span>.</div>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="swipe">link na bio</span></div>
+</section>
+</div>
+
+<!-- ============================================================
+     C2 · Você já programa todo dia (compartilhamento)
+     ============================================================ -->
+<div class="row">
+<section class="slide ink" data-post="c2-seu-dia-ja-e-codigo" data-n="1">
+  <div class="pad h" style="top:130px;font-size:132px">Você já<br>programa<br><span class="o">todo dia.</span></div>
+  <div class="pad h" style="top:580px;font-size:64px;color:#B9C2DA;letter-spacing:-0.03em">Só ninguém te<br>contou ainda.</div>
+  <img class="sticker" src="marca/mascote-point-wink.svg" style="right:20px;top:640px;width:470px">
+  <div class="pad t" style="top:930px;width:460px;font-size:36px">4 coisas que você faz antes do almoço e que são programação pura.</div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-dark.svg"><span class="swipe">arrasta<svg class="draw thin ivory" style="position:static"><use href="#swipe"/></svg></span></div>
+</section>
+
+<section class="slide paper" data-post="c2-seu-dia-ja-e-codigo" data-n="2">
+  <div class="pad"><span class="tag" style="position:absolute;top:86px;background:var(--navy900);color:var(--ivory50)">1 · Soneca do despertador</span></div>
+  <div class="pad mono" style="top:200px;font-weight:800;font-size:96px;letter-spacing:-0.04em;line-height:1.08">
+    <span style="opacity:.3;text-decoration:line-through;text-decoration-thickness:8px">07:00</span><br>
+    <span style="opacity:.55;text-decoration:line-through;text-decoration-thickness:8px">07:09</span><br>
+    <span style="opacity:.8;text-decoration:line-through;text-decoration-thickness:8px">07:18</span><br>
+    <span class="o">07:27</span>
+  </div>
+  <div class="abs code" style="left:470px;top:230px;width:530px">
+    <div class="bar"><b></b>manha.py</div>
+    <pre style="font-size:36px"><span class="k">while</span> <span class="k">not</span> acordou:
+    soneca(<span class="n">9</span>)</pre>
+  </div>
+  <div class="pad h" style="top:760px;font-size:92px">Isso é um <span class="mk">laço</span>.</div>
+  <div class="pad t" style="top:880px">Repete a mesma coisa até a condição mudar. Jogo, app e site: tudo tem laço rodando.</div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">2/6</span></div>
+</section>
+
+<section class="slide paper" data-post="c2-seu-dia-ja-e-codigo" data-n="3">
+  <div class="pad"><span class="tag" style="position:absolute;top:86px;background:var(--navy900);color:var(--ivory50)">2 · Desbloquear o celular</span></div>
+  <div class="pad code" style="top:200px">
+    <div class="bar"><b></b>tela_de_bloqueio.py</div>
+    <pre><span class="k">if</span> senha == <span class="s">"1234"</span>:
+    abrir()
+<span class="k">else</span>:
+    tremer_a_tela()</pre>
+  </div>
+  <div class="pad h" style="top:740px;font-size:92px">Isso é uma <span class="mk">condição</span>.</div>
+  <div class="pad t" style="top:860px">Se for assim, faz isto. Senão, faz aquilo.<br>(E se a sua senha é 1234, a gente precisa conversar.)</div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">3/6</span></div>
+</section>
+</div>
+
+<div class="row">
+<section class="slide paper" data-post="c2-seu-dia-ja-e-codigo" data-n="4">
+  <div class="pad"><span class="tag" style="position:absolute;top:86px;background:var(--navy900);color:var(--ivory50)">3 · Playlist no aleatório</span></div>
+  <div class="pad code" style="top:200px">
+    <div class="bar"><b></b>playlist.py</div>
+    <pre style="font-size:40px">proxima = random.choice(playlist)</pre>
+    <div class="out">→ <span>aquela música que você pulou 3 vezes</span></div>
+  </div>
+  <div class="pad h" style="top:620px;font-size:92px">Isso é <span class="mk">sorteio</span>.</div>
+  <div class="pad t" style="top:740px;width:620px">Todo jogo usa para não ficar previsível: o item que cai, o inimigo que aparece, a carta que vem.</div>
+  <img class="sticker" src="marca/mascote-laptop-focus.svg" style="right:50px;top:720px;width:280px">
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">4/6</span></div>
+</section>
+
+<section class="slide paper" data-post="c2-seu-dia-ja-e-codigo" data-n="5">
+  <div class="pad"><span class="tag" style="position:absolute;top:86px;background:var(--navy900);color:var(--ivory50)">4 · GPS fugindo do trânsito</span></div>
+  <div class="pad" style="top:210px;display:grid;gap:18px">
+    <div class="card" style="display:flex;justify-content:space-between;padding:28px 38px;font-weight:800;font-size:48px;opacity:.5"><span>Pela avenida</span><span class="mono">32 min</span></div>
+    <div class="card" style="display:flex;justify-content:space-between;padding:28px 38px;font-weight:800;font-size:48px;opacity:.5"><span>Pelo centro</span><span class="mono">27 min</span></div>
+    <div class="card" style="display:flex;justify-content:space-between;padding:28px 38px;font-weight:800;font-size:48px;background:var(--navy900);color:var(--ivory50)"><span>Pelo bairro</span><span class="mono o">19 min</span></div>
+  </div>
+  <svg class="draw" style="left:36px;top:452px;width:1010px;height:200px"><use href="#circ"/></svg>
+  <div class="pad h" style="top:700px;font-size:92px">Isso é um <span class="mk">algoritmo</span>.</div>
+  <div class="pad t" style="top:820px">Um passo a passo: ver as rotas, comparar o tempo, escolher a menor. Em código, uma linha:</div>
+  <div class="pad mono" style="top:1010px;font-weight:700;font-size:40px;color:var(--navy900)">melhor = <span style="color:var(--blue500)">min</span>(rotas, key=tempo)</div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">5/6</span></div>
+</section>
+
+<section class="slide orange" data-post="c2-seu-dia-ja-e-codigo" data-n="6">
+  <div class="pad" style="top:110px">
+    <span class="pill">laço</span><span class="pill">condição</span><span class="pill">sorteio</span><span class="pill">algoritmo</span>
+  </div>
+  <div class="pad h" style="top:260px;font-size:104px">Pronto: você<br>já sabe 4 ideias<br>de programação.</div>
+  <div class="pad t" style="top:640px;width:560px;font-size:42px">No Kivo Lab cada uma vira um episódio curto, com jogo no final. Grátis, em português.</div>
+  <img class="sticker" src="marca/mascote-celebrate-joy.svg" style="right:40px;top:600px;width:330px">
+  <div class="pad card" style="top:1000px;background:var(--navy950);border-color:var(--navy950);color:var(--ivory100)">
+    <div class="h" style="font-size:50px">Manda pra quem jura que<br>programação é difícil.</div>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="swipe">link na bio</span></div>
+</section>
+</div>
+
+<!-- ============================================================
+     C3 · 5 mentiras sobre aprender programação (salvar e comentar)
+     ============================================================ -->
+<div class="row">
+<section class="slide orange" data-post="c3-5-mentiras" data-n="1">
+  <div class="pad h" style="top:110px;font-size:200px;letter-spacing:-0.07em">5 mentiras</div>
+  <div class="pad h" style="top:330px;font-size:84px">que te contaram<br>sobre aprender<br>programação.</div>
+  <div class="pad card" style="top:720px;width:560px;background:var(--navy950);border-color:var(--navy950);color:var(--ivory100);transform:rotate(-2deg)">
+    <div class="h" style="font-size:46px;line-height:1.1">A nº 4 é a que mais faz gente desistir antes de começar.</div>
+  </div>
+  <img class="sticker" src="marca/mascote-think-curious.svg" style="right:30px;top:640px;width:400px">
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="swipe">arrasta<svg class="draw thin navy" style="position:static"><use href="#swipe"/></svg></span></div>
+</section>
+
+<section class="slide paper" data-post="c3-5-mentiras" data-n="2">
+  <div class="pad h o" style="top:96px;font-size:56px">Mentira nº 1</div>
+  <div class="pad" style="top:210px"><span class="lie"><span>Precisa ser gênio</span><br><span>em matemática.</span></span></div>
+  <div class="pad truth" style="top:560px">
+    <div class="h" style="font-size:80px">Pra começar, você usa<br><span class="mk">soma e lógica</span>.</div>
+    <div class="t" style="margin-top:32px;font-size:44px">A mesma lógica de dividir a conta da pizza. Matemática pesada é para áreas específicas, e dá pra aprender depois, se um dia precisar.</div>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">2/7</span></div>
+</section>
+
+<section class="slide paper" data-post="c3-5-mentiras" data-n="3">
+  <div class="pad h o" style="top:96px;font-size:56px">Mentira nº 2</div>
+  <div class="pad" style="top:210px"><span class="lie"><span>Precisa de um</span><br><span>computador caro.</span></span></div>
+  <div class="pad truth" style="top:560px">
+    <div class="h" style="font-size:80px">Os primeiros passos<br>dá pra dar <span class="mk">no celular</span>.</div>
+    <div class="t" style="margin-top:32px;font-size:44px">Entender a lógica vem antes do teclado. Quando chegar a hora de criar projetos, um computador simples já dá conta.</div>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">3/7</span></div>
+</section>
+</div>
+
+<div class="row">
+<section class="slide paper" data-post="c3-5-mentiras" data-n="4">
+  <div class="pad h o" style="top:96px;font-size:56px">Mentira nº 3</div>
+  <div class="pad" style="top:210px"><span class="lie"><span>Programador decora</span><br><span>todos os comandos.</span></span></div>
+  <div class="pad truth" style="top:560px">
+    <div class="h" style="font-size:80px">Ninguém decora.<br>Todo mundo <span class="mk">pesquisa</span>.</div>
+    <div class="t" style="margin-top:32px;font-size:44px">Até quem programa há 20 anos abre a documentação todo dia. Saber procurar faz parte do trabalho.</div>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">4/7</span></div>
+</section>
+
+<section class="slide ink" data-post="c3-5-mentiras" data-n="5">
+  <div class="pad h o" style="top:96px;font-size:56px">Mentira nº 4 <span style="color:#B9C2DA;font-size:38px;letter-spacing:-0.01em">(a que mais trava)</span></div>
+  <div class="pad" style="top:210px"><span class="lie" style="color:#6F7A99"><span>Já passou da</span><br><span>idade de começar.</span></span></div>
+  <div class="pad truth" style="top:560px">
+    <div class="h" style="font-size:80px">Tem gente começando<br>aos 10, aos 40 e aos 60.</div>
+    <div class="t" style="margin-top:32px;font-size:44px">Não existe prazo de validade pra aprender. A melhor idade para começar é <b style="color:var(--ivory50)">a que você tem hoje.</b></div>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-dark.svg"><span class="pg">5/7</span></div>
+</section>
+
+<section class="slide paper" data-post="c3-5-mentiras" data-n="6">
+  <div class="pad h o" style="top:96px;font-size:56px">Mentira nº 5</div>
+  <div class="pad" style="top:210px"><span class="lie"><span>Precisa saber</span><br><span>inglês antes.</span></span></div>
+  <div class="pad truth" style="top:560px">
+    <div class="h" style="font-size:80px">Você aprende as palavras<br><span class="mk">junto com o código</span>.</div>
+    <div class="t" style="margin-top:32px;font-size:44px">São poucas e se repetem muito: <span class="mono" style="color:var(--navy900)">if</span> é “se”, <span class="mono" style="color:var(--navy900)">while</span> é “enquanto”, <span class="mono" style="color:var(--navy900)">print</span> é “mostrar”. Em uma semana, já virou rotina.</div>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">6/7</span></div>
+</section>
+</div>
+
+<div class="row">
+<section class="slide orange" data-post="c3-5-mentiras" data-n="7">
+  <div class="pad h" style="top:120px;font-size:112px">Qual dessas<br>você acreditava?</div>
+  <div class="pad t" style="top:400px;width:560px;font-size:44px">Conta o número nos comentários. A gente lê todos.</div>
+  <img class="sticker" src="marca/mascote-wave-happy.svg" style="right:40px;top:380px;width:400px">
+  <div class="pad card" style="top:860px;background:var(--navy950);border-color:var(--navy950);color:var(--ivory100)">
+    <div class="h" style="font-size:52px">Kivo Lab: aulas curtas, em português, do zero. <span class="o">Grátis.</span></div>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="swipe">link na bio</span></div>
+</section>
+
+<!-- ============================================================
+     C4 · A ordem pra aprender do zero (salvamentos)
+     ============================================================ -->
+<section class="slide paper" data-post="c4-ordem-do-zero" data-n="1">
+  <div class="pad h" style="top:120px;font-size:96px">Se eu fosse aprender<br>programação do zero<br>hoje, seguiria<br><span class="mk">essa ordem</span>:</div>
+  <div class="pad" style="top:620px;display:flex;align-items:center;gap:22px">
+    <span class="step big">1</span><svg class="draw thin navy" style="position:static;width:120px;height:56px"><use href="#arrow"/></svg>
+    <span class="step big">2</span><svg class="draw thin navy" style="position:static;width:120px;height:56px"><use href="#arrow"/></svg>
+    <span class="step big" style="background:var(--orange500);color:var(--navy950)">3</span>
+  </div>
+  <div class="pad card" style="top:880px;width:560px;transform:rotate(-1.5deg)">
+    <div class="h" style="font-size:44px;line-height:1.12">Salva agora. Você vai querer voltar nele.</div>
+  </div>
+  <img class="sticker" src="marca/mascote-laptop-focus.svg" style="right:50px;top:830px;width:320px">
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="swipe">arrasta<svg class="draw thin navy" style="position:static"><use href="#swipe"/></svg></span></div>
+</section>
+</div>
+
+<div class="row">
+<section class="slide paper" data-post="c4-ordem-do-zero" data-n="2">
+  <div class="pad" style="top:96px;display:flex;align-items:center;gap:28px"><span class="step">1</span><span class="h" style="font-size:84px">Criar páginas</span></div>
+  <div class="pad" style="top:250px"><span class="pill o2">HTML</span><span class="pill o2">CSS</span></div>
+  <div class="pad t" style="top:360px;font-size:42px">Por que primeiro: você muda uma linha e <b style="color:var(--navy900)">vê o resultado na hora</b>. Essa recompensa rápida é o que te faz continuar.</div>
+  <div class="pad code" style="top:620px">
+    <div class="bar"><b></b>index.html</div>
+    <pre style="font-size:34px"><span class="k">&lt;h1&gt;</span>Meu primeiro site<span class="k">&lt;/h1&gt;</span>
+<span class="k">&lt;style&gt;</span> h1 { <span class="f">color</span>: <span class="s">tomato</span>; } <span class="k">&lt;/style&gt;</span></pre>
+  </div>
+  <div class="pad card" style="top:940px">
+    <div class="h o" style="font-size:34px;letter-spacing:-0.01em;margin-bottom:8px">Primeiro projeto</div><span class="h" style="font-size:52px;letter-spacing:-0.03em;line-height:1.1">Uma página sobre você, com foto e links.</span>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">2/6</span></div>
+</section>
+
+<section class="slide paper" data-post="c4-ordem-do-zero" data-n="3">
+  <div class="pad" style="top:96px;display:flex;align-items:center;gap:28px"><span class="step">2</span><span class="h" style="font-size:84px">Programar</span></div>
+  <div class="pad" style="top:250px"><span class="pill o2">JavaScript</span><span class="pill o2">Python</span><span class="pill">TypeScript, depois</span></div>
+  <div class="pad t" style="top:360px;font-size:42px">Aqui a página ganha cérebro: decide, repete, guarda. Comece por uma; a segunda vem muito mais rápido.</div>
+  <div class="pad code" style="top:620px">
+    <div class="bar"><b></b>adivinha.js</div>
+    <pre style="font-size:40px"><span class="k">if</span> (chute === numero) {
+  <span class="f">alert</span>(<span class="s">"Acertou!"</span>);
+}</pre>
+  </div>
+  <div class="pad card" style="top:1000px">
+    <div class="h o" style="font-size:34px;letter-spacing:-0.01em;margin-bottom:8px">Primeiro projeto</div><span class="h" style="font-size:52px;letter-spacing:-0.03em;line-height:1.1">Um jogo de adivinhar o número.</span>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">3/6</span></div>
+</section>
+
+<section class="slide paper" data-post="c4-ordem-do-zero" data-n="4">
+  <div class="pad" style="top:96px;display:flex;align-items:center;gap:28px"><span class="step" style="background:var(--orange500);color:var(--navy950)">3</span><span class="h" style="font-size:84px">Dados</span></div>
+  <div class="pad" style="top:250px"><span class="pill o2">SQL</span></div>
+  <div class="pad t" style="top:360px;font-size:42px">Todo app guarda informação em algum lugar. Quem sabe perguntar para os dados <b style="color:var(--navy900)">é procurado em todo tipo de empresa</b>.</div>
+  <div class="pad code" style="top:620px">
+    <div class="bar"><b></b>consulta.sql</div>
+    <pre style="font-size:40px"><span class="k">SELECT</span> titulo <span class="k">FROM</span> filmes
+<span class="k">ORDER BY</span> vistos <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">1</span>;</pre>
+  </div>
+  <div class="pad card" style="top:940px">
+    <div class="h o" style="font-size:34px;letter-spacing:-0.01em;margin-bottom:8px">Primeiro projeto</div><span class="h" style="font-size:52px;letter-spacing:-0.03em;line-height:1.1">Descobrir o filme mais visto de uma lista.</span>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="pg">4/6</span></div>
+</section>
+</div>
+
+<div class="row">
+<section class="slide ink" data-post="c4-ordem-do-zero" data-n="5">
+  <div class="pad h" style="top:110px;font-size:96px">O erro que faz<br>quase todo mundo<br><span class="o">desistir</span>:</div>
+  <div class="pad h" style="top:520px;font-size:70px;color:#B9C2DA;letter-spacing:-0.03em">Pular de linguagem em linguagem toda semana.</div>
+  <div class="pad truth" style="top:800px">
+    <div class="h" style="font-size:66px">Termine uma etapa antes de olhar a próxima.</div>
+    <div class="t" style="margin-top:24px;font-size:44px">Uma aula curta por dia anda mais do que uma maratona por mês.</div>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-dark.svg"><span class="pg">5/6</span></div>
+</section>
+
+<section class="slide orange" data-post="c4-ordem-do-zero" data-n="6">
+  <div class="pad h" style="top:120px;font-size:96px">É exatamente essa<br>a ordem das trilhas<br>do Kivo Lab.</div>
+  <div class="pad t" style="top:460px;width:580px;font-size:42px">Episódios de 3 a 5 minutos, com legenda, pausa pra pensar e desafio no final. Grátis.</div>
+  <img class="sticker" src="marca/mascote-wave-joy.svg" style="right:40px;top:440px;width:400px">
+  <div class="pad card" style="top:900px;background:var(--navy950);border-color:var(--navy950);color:var(--ivory100)">
+    <div class="h" style="font-size:52px">Marca quem vai começar<br>com você.</div>
+  </div>
+  <div class="foot"><img src="marca/kivo-lab-horizontal-light.svg"><span class="swipe">link na bio</span></div>
+</section>
+
+<!-- ============================================================
+     P5 · Expectativa x realidade (post único, humor)
+     ============================================================ -->
+<section class="slide paper" data-post="p5-expectativa-realidade" data-n="1">
+  <div class="abs ink" style="left:0;right:0;top:0;height:600px"></div>
+  <div class="pad t" style="top:80px;color:#B9C2DA;font-size:38px">O que eu achava que ia fazer quando aprendesse a programar:</div>
+  <div class="pad mono" style="top:220px;font-weight:800;font-size:64px;color:#5FE0CB;letter-spacing:-0.03em;line-height:1.15">&gt; invadindo_nasa.exe<br><span style="color:var(--ivory100)">acesso liberado_</span></div>
+  <img class="sticker" src="marca/mascote-laptop-focus.svg" style="right:70px;top:360px;width:200px">
+  <div class="pad t" style="top:650px;font-size:38px">O que eu fiz na primeira semana:</div>
+  <div class="pad h" style="top:720px;font-size:72px">Procurei por <span class="mk">40 minutos</span><br>um parêntese que faltou.</div>
+  <div class="pad code" style="top:930px">
+    <pre style="font-size:40px;padding-top:26px">console.<span class="f">log</span>(<span class="s">"Olá, mundo!"</span><span class="miss"><svg class="draw"><use href="#circ"/></svg></span>;</pre>
+    <div class="out" style="font-size:28px"><span class="e">SyntaxError</span>: missing ) after argument list</div>
+  </div>
+  <div class="foot" style="bottom:44px"><img src="marca/kivo-lab-horizontal-light.svg" style="height:32px"><span class="pg">1/1</span></div>
+</section>
+</div>
+
+<!-- ============================================================
+     P6 · Qual NÃO é linguagem de programação? (debate)
+     ============================================================ -->
+<div class="row">
+<section class="slide ink" data-post="p6-qual-nao-e-linguagem" data-n="1">
+  <div class="pad h" style="top:110px;font-size:100px">Qual dessas<br><span class="mk">NÃO</span> é uma<br>linguagem de<br>programação?</div>
+  <div class="pad opts" style="top:620px;grid-template-columns:1fr 1fr">
+    <div class="opt"><i>A</i>Python</div><div class="opt"><i>B</i>JavaScript</div>
+    <div class="opt"><i>C</i>HTML</div><div class="opt"><i>D</i>TypeScript</div>
+  </div>
+  <div class="pad t" style="top:920px;width:560px">Comenta a letra. Sem pesquisar, hein.</div>
+  <img class="sticker" src="marca/mascote-cover-curious.svg" style="right:40px;top:880px;width:260px">
+  <div class="foot"><img src="marca/kivo-lab-horizontal-dark.svg"><span class="swipe">resposta<svg class="draw thin ivory" style="position:static"><use href="#swipe"/></svg></span></div>
+</section>
+
+<section class="slide paper" data-post="p6-qual-nao-e-linguagem" data-n="2">
+  <div class="pad h" style="top:96px;font-size:84px">Resposta:</div>
+  <div class="abs h" style="left:80px;top:190px;font-size:220px;letter-spacing:-0.06em">C) HTML</div>
+  <svg class="draw" style="left:300px;top:170px;width:700px;height:270px"><use href="#circ"/></svg>
+  <div class="pad t" style="top:500px">HTML é <span class="mk">linguagem de marcação</span>: diz o que é título, imagem e botão. Não decide nada, não repete nada. Não tem <span class="mono" style="color:var(--navy900)">if</span>, não tem laço.</div>
+  <div class="pad t" style="top:790px;color:var(--navy900);font-weight:800">Mesmo assim, é o primeiro passo de quase todo mundo que programa.</div>
+  <div class="pad card" style="top:990px;transform:rotate(-1deg)">
+    <div class="h" style="font-size:44px;line-height:1.12">Discorda? Os comentários estão abertos.</div>
+  </div>
+  <div class="foot" style="bottom:40px"><img src="marca/kivo-lab-horizontal-light.svg" style="height:32px"><span class="pg">2/2</span></div>
+</section>
+</div>
+
+</body>
+</html>

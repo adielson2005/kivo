@@ -1,0 +1,165 @@
+[
+ {
+  "id": "gancho",
+  "text": "Você passa horas rolando o feed.",
+  "destaque": [
+   "horas"
+  ],
+  "gap": 0.15,
+  "sons": []
+ },
+ {
+  "id": "virada",
+  "text": "E se 4 minutos virassem programação?",
+  "fala": "E se quatro minutos virassem programação?",
+  "destaque": [
+   "4",
+   "minutos",
+   "programação?"
+  ],
+  "gap": 0.25,
+  "sons": [
+   [
+    "tock",
+    0.45
+   ]
+  ]
+ },
+ {
+  "id": "marca",
+  "text": "Esse é o Kivo Lab.",
+  "destaque": [
+   "Kivo",
+   "Lab."
+  ],
+  "gap": 0.45,
+  "sons": [],
+  "drop": true
+ },
+ {
+  "id": "episodios",
+  "text": "Cada aula é um episódio curto, com legenda colorida e desafio no meio.",
+  "destaque": [
+   "episódio",
+   "colorida",
+   "desafio"
+  ],
+  "gap": 0.2,
+  "sons": [
+   [
+    "whoosh",
+    -0.35
+   ],
+   [
+    "pop",
+    1.4
+   ],
+   [
+    "pop2",
+    2.2
+   ],
+   [
+    "pop",
+    3.0
+   ]
+  ]
+ },
+ {
+  "id": "jogos",
+  "text": "Errou? Tem jogo pra treinar até acertar.",
+  "destaque": [
+   "Errou?",
+   "jogo"
+  ],
+  "gap": 0.2,
+  "sons": [
+   [
+    "buzz",
+    0.0
+   ],
+   [
+    "ding",
+    1.4
+   ]
+  ]
+ },
+ {
+  "id": "idade",
+  "text": "E o jeito de ensinar muda com a sua idade.",
+  "destaque": [
+   "idade."
+  ],
+  "gap": 0.25,
+  "sons": [
+   [
+    "whoosh",
+    -0.35
+   ],
+   [
+    "pop",
+    0.9
+   ],
+   [
+    "pop2",
+    1.3
+   ],
+   [
+    "pop",
+    1.7
+   ]
+  ]
+ },
+ {
+  "id": "gratis",
+  "text": "O básico é grátis. Pra sempre.",
+  "destaque": [
+   "grátis.",
+   "sempre."
+  ],
+  "gap": 0.35,
+  "sons": [
+   [
+    "whoosh",
+    -0.35
+   ],
+   [
+    "ding",
+    0.55
+   ]
+  ]
+ },
+ {
+  "id": "cta",
+  "text": "Toca no link da bio e faz a sua primeira aula hoje.",
+  "destaque": [
+   "link",
+   "bio",
+   "hoje."
+  ],
+  "gap": 0.35,
+  "sons": [
+   [
+    "whoosh",
+    -0.35
+   ],
+   [
+    "pop2",
+    1.0
+   ]
+  ]
+ },
+ {
+  "id": "assinatura",
+  "text": "Kivo Lab. Tecnologia se aprende fazendo.",
+  "destaque": [
+   "fazendo."
+  ],
+  "gap": 1.6,
+  "sons": [
+   [
+    "whoosh",
+    -0.35
+   ]
+  ]
+ }
+]

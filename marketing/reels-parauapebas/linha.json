@@ -1,0 +1,78 @@
+{
+ "total": 46.195,
+ "fps": 30,
+ "linhas": [
+  {
+   "id": "gancho",
+   "text": "Já pensou aprender tecnologia jogando, no seu ritmo?",
+   "start": 0.6,
+   "dur": 3.115
+  },
+  {
+   "id": "marca",
+   "text": "Esse é o Kivo Lab.",
+   "start": 4.065,
+   "dur": 1.365
+  },
+  {
+   "id": "aulas",
+   "text": "Aulas curtinhas, com linguagem simples e exemplos do dia a dia.",
+   "start": 6.18,
+   "dur": 3.755
+  },
+  {
+   "id": "jogos",
+   "text": "Jogos que ensinam lógica, programação e inteligência artificial.",
+   "start": 10.385,
+   "dur": 4.011
+  },
+  {
+   "id": "dicionario",
+   "text": "Um dicionário que explica cada termo, em cinco idiomas.",
+   "start": 14.846,
+   "dur": 3.285
+  },
+  {
+   "id": "voz",
+   "text": "E eu, a Dora, leio tudo em voz alta, no celular ou no computador.",
+   "start": 18.581,
+   "dur": 3.797
+  },
+  {
+   "id": "gratis",
+   "text": "O básico é gratuito para sempre, e os dados dos alunos ficam protegidos.",
+   "start": 22.828,
+   "dur": 4.331
+  },
+  {
+   "id": "sonho",
+   "text": "Agora, nosso sonho é levar o Kivo Lab para as escolas de Parauapebas,",
+   "start": 27.959,
+   "dur": 3.84
+  },
+  {
+   "id": "escolas",
+   "text": "com aulas e aplicativo gratuitos para os alunos.",
+   "start": 31.949,
+   "dur": 3.008
+  },
+  {
+   "id": "apoio",
+   "text": "Para isso, estamos buscando patrocínio e apoio.",
+   "start": 35.457,
+   "dur": 2.752
+  },
+  {
+   "id": "convite",
+   "text": "Quer fazer parte? Fale com a gente.",
+   "start": 38.659,
+   "dur": 2.261
+  },
+  {
+   "id": "assinatura",
+   "text": "Kivo Lab. Tecnologia se aprende fazendo.",
+   "start": 41.52,
+   "dur": 2.475
+  }
+ ]
+}

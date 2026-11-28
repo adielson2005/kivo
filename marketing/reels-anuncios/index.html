@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Kivo Lab · anúncio</title>
+<style>
+  @font-face { font-family: Manrope; font-weight: 500; src: url(fontes/Manrope_500Medium.ttf); }
+  @font-face { font-family: Manrope; font-weight: 700; src: url(fontes/Manrope_700Bold.ttf); }
+  @font-face { font-family: Manrope; font-weight: 800; src: url(fontes/Manrope_800ExtraBold.ttf); }
+  @font-face { font-family: Mono; font-weight: 700; src: url(fontes/JetBrainsMono_700Bold.ttf); }
+  @font-face { font-family: Mono; font-weight: 800; src: url(fontes/JetBrainsMono_800ExtraBold.ttf); }
+  :root {
+    --navy950: #060C22; --navy900: #0B1533; --navy800: #13214A; --navy700: #1E3063;
+    --blue500: #2F6BFF; --blue400: #7FA2FF; --ivory50: #FBF9F4; --ivory100: #F7F4EC;
+    --orange500: #FF7A2F; --teal500: #19B39E; --yellow: #FFD54A; --cyan: #5FE0E8; --pink: #FF5C9A; --red: #FF4D5E; --green: #3DDC97;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--navy950); }
+  body { font-family: Manrope, sans-serif; color: var(--ivory100); -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  #camera { position: absolute; inset: 0; transform-origin: 50% 38%; }
+  .layer { position: absolute; inset: 0; }
+  .abs { position: absolute; }
+  .cx { left: 0; right: 0; display: flex; justify-content: center; }
+  .mono { font-family: Mono; font-variant-ligatures: none; }
+
+  #bg { background: var(--navy950); }
+  #grid { opacity: .5; }
+  .shape { position: absolute; border-radius: 50%; }
+  .wipe { position: absolute; left: -300px; width: 1700px; height: 2600px; top: -340px; transform: skewX(-14deg) translateX(-130%); }
+
+  /* Legendas: uma frase curta por vez, palavra por palavra no tempo da fala. */
+  #captions { position: absolute; left: 70px; right: 70px; top: 1320px; height: 260px; }
+  .chunk { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-weight: 800; font-size: 86px;
+    line-height: 1.06; letter-spacing: -0.035em; }
+  .chunk .w { display: inline-block; margin: 0 .11em; color: var(--ivory50);
+    text-shadow: 0 6px 0 rgba(6, 12, 34, .7), 0 14px 30px rgba(6, 12, 34, .6); -webkit-text-stroke: 2px rgba(6,12,34,.35); paint-order: stroke fill; }
+
+  .phone { position: absolute; width: 560px; height: 1212px; border-radius: 74px; background: var(--navy900);
+    padding: 16px; box-shadow: 0 50px 90px rgba(0, 0, 0, .45), inset 0 0 0 3px #1E3063; }
+  .phone::before { content: ""; position: absolute; top: 30px; left: 50%; width: 140px; height: 34px;
+    margin-left: -70px; border-radius: 20px; background: var(--navy950); z-index: 3; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 58px; overflow: hidden; background: var(--ivory100); }
+  .screen img, .screen .feed { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+
+  .card-video { position: absolute; border-radius: 44px; overflow: hidden; box-shadow: 0 40px 90px rgba(0,0,0,.5), 0 0 0 4px rgba(255,255,255,.08); background: var(--navy900); }
+  .card-video img { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+
+  .pill { display: inline-flex; align-items: center; gap: 16px; padding: 22px 34px; border-radius: 999px;
+    font-weight: 800; font-size: 46px; letter-spacing: -0.02em; white-space: nowrap; }
+  .chip { position: absolute; padding: 20px 30px; border-radius: 28px; background: var(--ivory50); color: var(--navy900);
+    font-weight: 800; font-size: 44px; box-shadow: 0 20px 44px rgba(6, 12, 34, .4); white-space: nowrap; line-height: 1.1; letter-spacing: -0.02em; }
+  .chip small { display: block; font-weight: 700; font-size: 26px; color: #5A6273; margin-top: 4px; letter-spacing: 0; }
+  .stamp { position: absolute; padding: 14px 40px; border-radius: 22px; border: 8px solid currentColor; font-weight: 800; font-size: 76px; letter-spacing: -0.02em; }
+  .big { font-weight: 800; letter-spacing: -0.06em; line-height: .9; }
+
+  .code { position: absolute; border-radius: 34px; background: var(--navy900); box-shadow: 0 34px 80px rgba(0,0,0,.5), inset 0 0 0 3px var(--navy700); overflow: hidden; }
+  .code .bar { display: flex; align-items: center; gap: 14px; padding: 24px 34px; border-bottom: 3px solid rgba(255,255,255,.06);
+    font-family: Mono; font-weight: 700; font-size: 28px; color: #8E99B8; }
+  .code .bar b { width: 18px; height: 18px; border-radius: 50%; background: var(--orange500); }
+  .code pre { font-family: Mono; font-variant-ligatures: none; font-weight: 800; font-size: 68px; line-height: 1.4; padding: 34px 40px 40px; white-space: pre; color: var(--ivory50); }
+  .s { color: #FFB27A; } .f { color: #FFE08A; } .n { color: var(--cyan); } .op { color: var(--pink); }
+  .caret { display: inline-block; width: .55em; height: 1em; margin-left: 2px; background: var(--orange500); vertical-align: -0.12em; }
+
+  .opt { position: absolute; display: flex; align-items: center; gap: 22px; padding: 22px 34px; border-radius: 30px; border: 5px solid var(--navy700);
+    background: var(--navy900); font-weight: 800; font-size: 58px; letter-spacing: -0.02em; }
+  .opt i { font-style: normal; width: 70px; height: 70px; border-radius: 20px; background: var(--orange500); color: var(--navy950); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+
+  .mascot { position: absolute; }
+  .mascot .ml { position: absolute; inset: 0; }
+  .mascot .ml svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .confetti { position: absolute; width: 22px; height: 34px; border-radius: 6px; }
+  .ring { position: absolute; border-radius: 50%; border: 8px solid var(--orange500); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="camera">
+    <div id="bg" class="layer"></div>
+    <svg id="grid" class="layer" width="1080" height="1920">
+      <defs><pattern id="dot" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="3" fill="#1E3063"/></pattern></defs>
+      <rect id="grid-rect" x="-120" y="-120" width="1320" height="2160" fill="url(#dot)"/>
+    </svg>
+    <div id="shapes" class="layer"></div>
+    <div id="scenes" class="layer"></div>
+  </div>
+  <div id="wipes" class="layer"></div>
+  <div id="captions"></div>
+</div>
+<script src="motor.js"></script>
+<script src="cena.js"></script>
+</body>
+</html>

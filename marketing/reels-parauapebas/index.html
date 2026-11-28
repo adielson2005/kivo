@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Kivo Lab · Reels Parauapebas</title>
+<style>
+  @font-face { font-family: Manrope; font-weight: 500; src: url(fontes/Manrope_500Medium.ttf); }
+  @font-face { font-family: Manrope; font-weight: 700; src: url(fontes/Manrope_700Bold.ttf); }
+  @font-face { font-family: Manrope; font-weight: 800; src: url(fontes/Manrope_800ExtraBold.ttf); }
+  :root {
+    --navy950: #060C22; --navy900: #0B1533; --navy800: #13214A; --navy700: #1E3063;
+    --blue600: #2457E6; --blue500: #2F6BFF; --blue400: #7FA2FF; --blue100: #E4ECFF;
+    --ivory50: #FBF9F4; --ivory100: #F7F4EC; --ivory200: #EFEADF;
+    --orange500: #FF7A2F; --orange400: #FF9457; --orange100: #FFE9DC;
+    --teal500: #19B39E; --teal100: #D7F4EE; --yellow: #E0A800; --purple: #7C5CFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--navy950); }
+  body { font-family: Manrope, sans-serif; color: var(--ivory100); -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  .layer { position: absolute; inset: 0; }
+  .abs { position: absolute; }
+  .center-x { left: 0; right: 0; display: flex; justify-content: center; }
+
+  /* Fundo: cor por cena, grade de pontos e formas chapadas que flutuam devagar. */
+  #bg { background: var(--navy950); }
+  #bg-tint { background: var(--navy900); opacity: 0; }
+  #bg-orange { background: var(--orange500); clip-path: circle(0% at 50% 50%); }
+  #bg-ivory { background: var(--ivory100); clip-path: circle(0% at 50% 100%); }
+  #dots { opacity: .22; }
+  .shape { position: absolute; border-radius: 50%; }
+
+  /* Título cinético (palavra por palavra, com máscara). */
+  .headline { position: absolute; left: 80px; right: 80px; top: 300px; font-weight: 800; font-size: 96px;
+    line-height: 1.02; letter-spacing: -0.035em; }
+  .headline .line { display: block; overflow: hidden; padding-bottom: 10px; margin-bottom: -6px; }
+  .headline .w { display: inline-block; will-change: transform; }
+  .headline .accent { color: var(--orange500); }
+  .headline.dark { color: var(--navy900); }
+  .headline.dark .accent { color: var(--ivory50); }
+
+  /* Legenda da fala (karaokê), na área segura do Reels. */
+  #caption { position: absolute; left: 80px; right: 80px; top: 290px; font-weight: 700; font-size: 40px;
+    line-height: 1.3; letter-spacing: -0.01em; }
+  .cap { position: absolute; inset: 0; opacity: 0; }
+  .cap .cw { color: rgba(247, 244, 236, .38); }
+  .cap.on-light .cw { color: rgba(11, 21, 51, .38); }
+
+  /* Celular com telas reais do app. */
+  .phone { position: absolute; width: 560px; height: 1212px; border-radius: 74px; background: var(--navy900);
+    padding: 16px; box-shadow: 0 40px 80px rgba(0, 0, 0, .35); }
+  .phone::before { content: ""; position: absolute; top: 30px; left: 50%; width: 140px; height: 34px;
+    margin-left: -70px; border-radius: 20px; background: var(--navy950); z-index: 3; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 58px; overflow: hidden; background: var(--ivory100); }
+  .screen img { position: absolute; inset: 0; width: 100%; height: auto; display: block; }
+
+  .pill { display: inline-flex; align-items: center; gap: 16px; padding: 22px 34px; border-radius: 999px;
+    font-weight: 800; font-size: 44px; letter-spacing: -0.02em; white-space: nowrap; }
+  .chip { position: absolute; padding: 18px 28px; border-radius: 26px; background: var(--ivory50); color: var(--navy900);
+    font-weight: 800; font-size: 40px; box-shadow: 0 18px 40px rgba(6, 12, 34, .28); white-space: nowrap; }
+  .chip small { display: block; font-weight: 700; font-size: 22px; color: #5A6273; letter-spacing: .01em; margin-top: 2px; }
+
+  .bars { position: absolute; display: flex; align-items: center; gap: 16px; height: 220px; }
+  .bars i { display: block; width: 22px; border-radius: 11px; background: var(--orange500); height: 20px; }
+
+  .icon-card { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 18px;
+    padding: 34px 40px; border-radius: 40px; background: var(--ivory50); color: var(--navy900);
+    font-weight: 800; font-size: 40px; box-shadow: 0 24px 50px rgba(6, 12, 34, .22); }
+  .stamp { position: absolute; padding: 18px 40px; border-radius: 20px; border: 6px solid var(--navy900);
+    color: var(--navy900); font-weight: 800; font-size: 64px; letter-spacing: -0.02em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="layer"></div>
+  <div id="bg-tint" class="layer"></div>
+  <svg id="dots" class="layer" width="1080" height="1920">
+    <defs><pattern id="dot" width="54" height="54" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="2.5" fill="#7FA2FF"/></pattern></defs>
+    <rect id="dots-rect" x="-108" y="-108" width="1300" height="2140" fill="url(#dot)"/>
+  </svg>
+  <div id="shapes" class="layer"></div>
+  <div id="bg-orange" class="layer"></div>
+  <div id="bg-ivory" class="layer"></div>
+  <div id="scenes" class="layer"></div>
+  <div id="caption"></div>
+</div>
+<script src="cena.js"></script>
+</body>
+</html>

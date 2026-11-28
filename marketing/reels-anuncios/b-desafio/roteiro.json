@@ -1,0 +1,194 @@
+[
+ {
+  "id": "gancho",
+  "text": "Você tem 5 segundos.",
+  "fala": "Você tem cinco segundos.",
+  "destaque": [
+   "5",
+   "segundos."
+  ],
+  "gap": 0.15,
+  "sons": [
+   [
+    "tock",
+    0.0
+   ]
+  ]
+ },
+ {
+  "id": "pergunta",
+  "text": "O que esse código mostra na tela?",
+  "destaque": [
+   "código"
+  ],
+  "gap": 5.0,
+  "sons": [
+   [
+    "tick",
+    "fim+0.10"
+   ],
+   [
+    "tick",
+    "fim+1.10"
+   ],
+   [
+    "tick",
+    "fim+2.10"
+   ],
+   [
+    "tick",
+    "fim+3.10"
+   ],
+   [
+    "tock",
+    "fim+4.10"
+   ]
+  ]
+ },
+ {
+  "id": "resposta",
+  "text": "33! Com aspas, o 3 vira texto.",
+  "fala": "Trinta e três! Com aspas, o três vira texto.",
+  "destaque": [
+   "33!",
+   "texto."
+  ],
+  "gap": 0.15,
+  "sons": [
+   [
+    "ding",
+    0.0
+   ]
+  ],
+  "drop": true
+ },
+ {
+  "id": "explica",
+  "text": "E texto mais texto não soma: gruda.",
+  "destaque": [
+   "gruda."
+  ],
+  "gap": 0.35,
+  "sons": []
+ },
+ {
+  "id": "nivel2",
+  "text": "E se fosse vezes 3?",
+  "fala": "E se fosse vezes três?",
+  "destaque": [
+   "vezes",
+   "3?"
+  ],
+  "gap": 2.0,
+  "sons": [
+   [
+    "tick",
+    "fim+0.30"
+   ],
+   [
+    "tock",
+    "fim+1.20"
+   ],
+   [
+    "whoosh",
+    -0.35
+   ]
+  ]
+ },
+ {
+  "id": "resposta2",
+  "text": "333! O texto se repete.",
+  "fala": "Três, três, três! O texto se repete.",
+  "destaque": [
+   "333!",
+   "repete."
+  ],
+  "gap": 0.35,
+  "sons": [
+   [
+    "ding",
+    0.0
+   ]
+  ]
+ },
+ {
+  "id": "app",
+  "text": "No Kivo Lab, toda aula tem pausas assim, valendo XP e combo.",
+  "fala": "No Kivo Lab, toda aula tem pausas assim, valendo xis pê e combo.",
+  "destaque": [
+   "pausas",
+   "XP",
+   "combo."
+  ],
+  "gap": 0.2,
+  "sons": [
+   [
+    "whoosh",
+    -0.35
+   ],
+   [
+    "pop",
+    1.8
+   ],
+   [
+    "pop2",
+    2.6
+   ]
+  ]
+ },
+ {
+  "id": "gratis",
+  "text": "Episódios de 3 a 5 minutos, do zero e de graça.",
+  "fala": "Episódios de três a cinco minutos, do zero e de graça.",
+  "destaque": [
+   "3",
+   "5",
+   "graça."
+  ],
+  "gap": 0.3,
+  "sons": [
+   [
+    "whoosh",
+    -0.35
+   ],
+   [
+    "pop",
+    0.6
+   ],
+   [
+    "pop2",
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "cta",
+  "text": "Acertou? Comenta aí e faz a próxima no link da bio.",
+  "destaque": [
+   "Acertou?",
+   "link",
+   "bio."
+  ],
+  "gap": 0.35,
+  "sons": [
+   [
+    "whoosh",
+    -0.35
+   ]
+  ]
+ },
+ {
+  "id": "assinatura",
+  "text": "Kivo Lab. Tecnologia se aprende fazendo.",
+  "destaque": [
+   "fazendo."
+  ],
+  "gap": 1.6,
+  "sons": [
+   [
+    "whoosh",
+    -0.35
+   ]
+  ]
+ }
+]

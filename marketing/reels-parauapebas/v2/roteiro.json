@@ -1,0 +1,14 @@
+[
+  {"id": "gancho", "text": "Já pensou em aprender tecnologia jogando, e no seu ritmo?", "destaque": ["tecnologia", "jogando"]},
+  {"id": "marca", "text": "Esse é o Kivo Lab!", "destaque": ["Kivo", "Lab!"]},
+  {"id": "aulas", "text": "São aulas curtinhas, com linguagem simples e exemplos do dia a dia.", "destaque": ["curtinhas", "simples"]},
+  {"id": "jogos", "text": "Tem jogos que ensinam lógica, programação e até inteligência artificial.", "destaque": ["jogos", "inteligência", "artificial."]},
+  {"id": "dicionario", "text": "E um dicionário que explica cada termo em cinco idiomas.", "destaque": ["dicionário", "cinco", "idiomas."]},
+  {"id": "voz", "text": "Ah, e eu sou a Dora! Eu leio tudo em voz alta pra você.", "destaque": ["Dora!", "voz", "alta"]},
+  {"id": "gratis", "text": "O básico é grátis pra sempre, e os dados dos alunos ficam protegidos.", "destaque": ["grátis", "sempre,", "protegidos."]},
+  {"id": "sonho", "text": "Agora, o nosso sonho é levar o Kivo Lab para as escolas de Parauapebas,", "destaque": ["sonho", "escolas", "Parauapebas,"], "fala": "Agora, o nosso sonho é levar o Kivo Lab para as escolas de Parauapébas,"},
+  {"id": "escolas", "text": "com aulas e aplicativo gratuitos para os alunos.", "destaque": ["gratuitos"]},
+  {"id": "apoio", "text": "E pra isso, a gente está buscando patrocínio e apoio.", "destaque": ["patrocínio", "apoio."]},
+  {"id": "convite", "text": "Quer fazer parte dessa história? Fale com a gente!", "destaque": ["parte", "Fale"]},
+  {"id": "assinatura", "text": "Kivo Lab. Tecnologia se aprende fazendo.", "destaque": ["fazendo."]}
+]

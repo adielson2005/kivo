@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Kivo Lab · posts</title>
+<style>
+  @font-face { font-family: Manrope; font-weight: 500; src: url(fontes/Manrope_500Medium.ttf); }
+  @font-face { font-family: Manrope; font-weight: 700; src: url(fontes/Manrope_700Bold.ttf); }
+  @font-face { font-family: Manrope; font-weight: 800; src: url(fontes/Manrope_800ExtraBold.ttf); }
+  :root {
+    --navy950: #060C22; --navy900: #0B1533; --navy800: #13214A; --navy700: #1E3063;
+    --blue600: #2457E6; --blue500: #2F6BFF; --blue400: #7FA2FF; --blue100: #E4ECFF;
+    --ivory50: #FBF9F4; --ivory100: #F7F4EC; --ivory200: #EFEADF; --ivory300: #E3DDD0;
+    --orange500: #FF7A2F; --orange100: #FFE9DC; --teal500: #19B39E; --graphite: #5A6273;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Manrope, sans-serif; background: #333; display: flex; flex-direction: column; gap: 40px; padding: 40px; -webkit-font-smoothing: antialiased; }
+  .post { position: relative; width: 1080px; height: 1350px; overflow: hidden; flex: none; }
+  .abs { position: absolute; }
+  .navy { background: var(--navy950); color: var(--ivory100); }
+  .ivory { background: var(--ivory100); color: var(--navy900); }
+  .orange { background: var(--orange500); color: var(--navy900); }
+  .blue { background: var(--blue500); color: var(--ivory50); }
+
+  .logo { position: absolute; right: 72px; top: 76px; height: 42px; }
+  .foot { position: absolute; right: 72px; bottom: 72px; font-weight: 700; font-size: 26px; opacity: .7; }
+  .kicker { position: absolute; left: 72px; top: 72px; display: inline-flex; align-items: center; gap: 12px;
+    padding: 12px 22px; border-radius: 999px; font-weight: 800; font-size: 26px; letter-spacing: .01em; }
+  .h1 { position: absolute; left: 72px; font-weight: 800; letter-spacing: -0.045em; line-height: .98; }
+  .h1 em { font-style: normal; color: var(--orange500); }
+  .orange .h1 em { color: var(--ivory50); }
+  .sub { position: absolute; left: 72px; font-weight: 600; font-size: 36px; line-height: 1.32; letter-spacing: -0.01em; }
+  .navy .sub { color: #B9C2DA; }
+  .ivory .sub { color: var(--graphite); }
+
+  /* Celular com tela real. */
+  .phone { position: absolute; width: 400px; height: 866px; border-radius: 56px; background: var(--navy900); padding: 12px;
+    box-shadow: 0 40px 80px rgba(6, 12, 34, .35), inset 0 0 0 2px #1E3063; }
+  .phone::before { content: ""; position: absolute; top: 22px; left: 50%; width: 100px; height: 26px; margin-left: -50px;
+    border-radius: 14px; background: var(--navy950); z-index: 2; }
+  .phone .scr { width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: var(--ivory100); }
+  .phone img { width: 100%; display: block; }
+
+  .chip { position: absolute; padding: 18px 28px; border-radius: 26px; background: var(--ivory50); color: var(--navy900);
+    font-weight: 800; font-size: 34px; box-shadow: 0 18px 40px rgba(6, 12, 34, .22); white-space: nowrap; line-height: 1.1; }
+  .chip small { display: block; font-weight: 700; font-size: 22px; color: var(--graphite); margin-top: 4px; }
+  .tile { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 40px; }
+  .check { display: flex; align-items: center; gap: 22px; font-weight: 800; font-size: 40px; letter-spacing: -0.02em; }
+  .check i { flex: none; width: 56px; height: 56px; border-radius: 18px; background: var(--teal500); display: flex; align-items: center; justify-content: center; }
+  .dots { position: absolute; inset: 0; opacity: .14;
+    background-image: radial-gradient(circle, #7FA2FF 2.5px, transparent 2.6px); background-size: 48px 48px; }
+  .ivory .dots, .orange .dots { background-image: radial-gradient(circle, #0B1533 2.2px, transparent 2.3px); opacity: .07; }
+  .blob { position: absolute; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Marca -->
+<section class="post navy" id="p1-tecnologia-se-aprende-fazendo">
+  <div class="dots"></div>
+  <div class="blob" style="width:760px;height:760px;right:-240px;top:520px;background:#13214A"></div>
+  <div class="blob" style="width:300px;height:300px;left:-120px;top:-80px;background:#FF7A2F;opacity:.16"></div>
+  <img class="abs" src="marca/kivo-lab-horizontal-dark.svg" style="left:72px;top:72px;height:54px">
+  <div class="h1" style="top:190px;font-size:132px">Tecnologia<br>se aprende<br><em>fazendo.</em></div>
+  <div class="sub" style="top:640px;width:520px">Aulas curtas, jogos e desafios para sair do zero e chegar aonde você quiser.</div>
+  <div class="phone" style="left:610px;top:520px;transform:rotate(7deg)"><div class="scr"><img src="telas/inicio.png"></div></div>
+  <img class="abs" src="marca/mascote-wave-joy.svg" style="left:140px;top:840px;width:430px">
+  <div class="chip" style="left:470px;top:1110px;transform:rotate(-4deg);background:#FF7A2F">Comece grátis</div>
+</section>
+
+<!-- 2 · Aulas de 4 minutos -->
+<section class="post ivory" id="p2-aulas-de-4-minutos">
+  <div class="dots"></div>
+  <div class="kicker" style="background:var(--navy900);color:var(--ivory50)">Microaulas</div>
+  <div class="abs" style="left:56px;top:150px;font-weight:800;font-size:430px;letter-spacing:-0.07em;line-height:.9;color:var(--orange500)">4</div>
+  <div class="abs" style="left:330px;top:300px;font-weight:800;font-size:96px;letter-spacing:-0.04em;line-height:1">min</div>
+  <div class="h1" style="top:560px;font-size:76px;width:520px">Aulas curtinhas, do jeito que você entende.</div>
+  <div class="phone" style="left:620px;top:150px;transform:rotate(5deg)"><div class="scr"><img src="telas/aula-explica.png"></div></div>
+  <div class="chip" style="left:72px;top:960px;transform:rotate(-3deg)">Linguagem simples</div>
+  <div class="chip" style="left:120px;top:1070px;transform:rotate(2deg);background:var(--navy900);color:var(--ivory50)">Exemplos do dia a dia</div>
+  <div class="chip" style="left:560px;top:1080px;transform:rotate(-2deg);background:var(--blue500);color:#fff">Explica de outro jeito</div>
+  <img class="logo" src="marca/kivo-lab-horizontal-light.svg">
+</section>
+
+<!-- 3 · Aprenda jogando -->
+<section class="post orange" id="p3-aprenda-jogando">
+  <div class="dots"></div>
+  <div class="kicker" style="background:var(--navy900);color:var(--ivory50)">Mini-jogos</div>
+  <div class="h1" style="top:150px;font-size:130px">Aprenda<br><em>jogando.</em></div>
+  <div class="sub" style="top:450px;width:900px;color:#3A1A06">Organize algoritmos, encontre bugs, complete códigos e teste seus reflexos.</div>
+  <div class="phone" style="left:90px;top:620px;transform:rotate(-8deg)"><div class="scr"><img src="telas/jogo-bug.png"></div></div>
+  <div class="phone" style="left:560px;top:600px;transform:rotate(7deg)"><div class="scr"><img src="telas/jogo-memoria.png"></div></div>
+  <img class="abs" src="marca/mascote-laptop-focus.svg" style="left:380px;top:950px;width:330px">
+  <div class="chip" style="left:640px;top:530px;transform:rotate(4deg);background:var(--navy900);color:var(--ivory50)">5 jogos</div>
+  <img class="logo" src="marca/kivo-lab-horizontal-light.svg">
+</section>
+
+<!-- 4 · Dicionário em 5 idiomas -->
+<section class="post navy" id="p4-dicionario-5-idiomas">
+  <div class="dots"></div>
+  <div class="kicker" style="background:var(--blue500);color:#fff">Dicionário tecnológico</div>
+  <div class="h1" style="top:160px;font-size:90px">Cada termo explicado.<br><em>Em 5 idiomas.</em></div>
+  <div class="abs" style="left:72px;top:470px;width:700px;padding:44px 48px;border-radius:44px;background:var(--ivory50);color:var(--navy900);box-shadow:0 40px 80px rgba(0,0,0,.35)">
+    <div style="font-weight:800;font-size:76px;letter-spacing:-0.04em">algoritmo</div>
+    <div style="font-weight:600;font-size:30px;color:var(--graphite);margin:10px 0 26px;line-height:1.35">Uma lista de passos, em ordem, para resolver um problema.</div>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:16px 26px;font-size:34px;align-items:baseline">
+      <b style="color:var(--orange500)">EN</b><span style="font-weight:800">algorithm</span>
+      <b style="color:var(--orange500)">ES</b><span style="font-weight:800">algoritmo</span>
+      <b style="color:var(--orange500)">FR</b><span style="font-weight:800">algorithme</span>
+      <b style="color:var(--orange500)">ZH</b><span style="font-weight:800">算法 · suànfǎ</span>
+    </div>
+  </div>
+  <img class="abs" src="marca/mascote-think-curious.svg" style="left:700px;top:820px;width:340px">
+  <div class="sub" style="top:1150px;width:600px;font-size:30px">Com exemplo do dia a dia e o botão Ouvir em cada idioma.</div>
+  <img class="logo" src="marca/kivo-lab-horizontal-dark.svg">
+</section>
+
+<!-- 5 · A Dora lê para você -->
+<section class="post blue" id="p5-a-dora-le-para-voce">
+  <div class="dots" style="opacity:.12;background-image:radial-gradient(circle,#fff 2.5px,transparent 2.6px)"></div>
+  <div class="kicker" style="background:var(--ivory50);color:var(--blue600)">Acessibilidade</div>
+  <div class="h1" style="top:150px;font-size:118px;color:var(--ivory50)">A Dora lê<br><span style="color:var(--navy900)">para você.</span></div>
+  <div class="sub" style="top:430px;width:900px;color:#E4ECFF">Toque em Ouvir: aulas, provas, jogos e o dicionário em voz alta. No celular e no computador.</div>
+  <div class="blob" style="width:640px;height:640px;left:220px;top:640px;border:10px solid rgba(255,255,255,.18)"></div>
+  <div class="blob" style="width:820px;height:820px;left:130px;top:550px;border:8px solid rgba(255,255,255,.1)"></div>
+  <img class="abs" src="marca/mascote-wave-happy.svg" style="left:300px;top:640px;width:480px">
+  <div class="chip" style="left:72px;top:760px;transform:rotate(-4deg);color:var(--blue600);display:flex;align-items:center;gap:14px">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Ouvir</div>
+  <div class="chip" style="left:720px;top:900px;transform:rotate(3deg)">Texto maior</div>
+  <div class="chip" style="left:690px;top:1020px;transform:rotate(-2deg);background:var(--navy900);color:var(--ivory50)">Leitura facilitada</div>
+  <img class="logo" src="marca/kivo-lab-horizontal-dark.svg">
+</section>
+
+<!-- 6 · Grátis para sempre -->
+<section class="post navy" id="p6-gratis-para-sempre">
+  <div class="dots"></div>
+  <div class="kicker" style="background:var(--teal500);color:#06231F">Para todo mundo</div>
+  <div class="abs" style="left:64px;top:140px;font-weight:800;font-size:250px;letter-spacing:-0.06em;line-height:1;color:var(--orange500)">R$&nbsp;0</div>
+  <div class="h1" style="top:420px;font-size:92px">O essencial é grátis.<br>Para sempre.</div>
+  <div class="abs" style="left:72px;top:690px;display:flex;flex-direction:column;gap:30px">
+    <div class="check"><i><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06231F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i>Sem anúncios</div>
+    <div class="check"><i><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06231F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i>Dados protegidos (LGPD)</div>
+    <div class="check"><i><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06231F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i>Cuidado extra com crianças</div>
+    <div class="check"><i><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06231F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></i>XP nunca é comprado</div>
+  </div>
+  <img class="abs" src="marca/mascote-thumbsUp-happy.svg" style="left:700px;top:700px;width:360px">
+  <img class="logo" src="marca/kivo-lab-horizontal-dark.svg">
+</section>
+
+<!-- 7 · Carreiras -->
+<section class="post ivory" id="p7-54-carreiras">
+  <div class="dots"></div>
+  <div class="kicker" style="background:var(--orange500);color:var(--navy900)">Explorar</div>
+  <div class="h1" style="top:160px;font-size:84px;width:540px">Descubra sua <em>carreira</em> em tecnologia.</div>
+  <div class="sub" style="top:560px;width:500px"><b style="color:var(--navy900)">54 profissões</b>, cada uma com roadmap, ferramentas e projetos.</div>
+  <div class="phone" style="left:620px;top:200px;transform:rotate(6deg)"><div class="scr"><img src="telas/explorar.png"></div></div>
+  <div class="chip" style="left:72px;top:800px;transform:rotate(-3deg)">Desenvolvimento Frontend</div>
+  <div class="chip" style="left:150px;top:910px;transform:rotate(2deg);background:var(--navy900);color:var(--ivory50)">Ciência de Dados</div>
+  <div class="chip" style="left:90px;top:1020px;transform:rotate(-2deg);background:var(--blue500);color:#fff">Mobile Android</div>
+  <img class="abs" src="marca/mascote-point-wink.svg" style="left:520px;top:960px;width:300px">
+  <img class="logo" src="marca/kivo-lab-horizontal-light.svg">
+</section>
+
+<!-- 8 · Missões e conquistas -->
+<section class="post navy" id="p8-missoes-e-conquistas">
+  <div class="dots"></div>
+  <div class="blob" style="width:620px;height:620px;left:-200px;top:780px;background:#13214A"></div>
+  <div class="kicker" style="background:var(--orange500);color:var(--navy900)">Missões</div>
+  <div class="h1" style="top:150px;font-size:110px">Aprender<br>vira <em>hábito.</em></div>
+  <div class="sub" style="top:430px;width:560px">Missões diárias, níveis e conquistas. O XP vem do que você aprende, nunca de pagamento.</div>
+  <div class="phone" style="left:620px;top:380px;transform:rotate(6deg)"><div class="scr"><img src="telas/missoes.png"></div></div>
+  <div class="chip" style="left:90px;top:800px;transform:rotate(-4deg);font-size:56px;color:var(--orange500)">+20 XP</div>
+  <div class="tile" style="left:110px;top:940px;width:170px;height:170px;background:#E0A800;transform:rotate(6deg);box-shadow:0 24px 50px rgba(0,0,0,.35)">
+    <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.8 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.2.5 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg></div>
+  <img class="abs" src="marca/mascote-celebrate-joy.svg" style="left:300px;top:860px;width:330px">
+  <img class="logo" src="marca/kivo-lab-horizontal-dark.svg">
+</section>
+
+<!-- 9 · Parauapebas -->
+<section class="post orange" id="p9-escolas-de-parauapebas">
+  <div class="dots"></div>
+  <div class="kicker" style="background:var(--navy900);color:var(--ivory50)">Projeto social</div>
+  <div class="h1" style="top:150px;font-size:100px">Kivo Lab nas escolas de <span style="color:var(--ivory50)">Parauapebas.</span></div>
+  <div class="sub" style="top:470px;width:900px;color:#3A1A06">Nosso sonho: aulas + aplicativo gratuitos para os alunos. Para isso, buscamos patrocínio e apoio.</div>
+  <svg class="abs" style="left:640px;top:640px" width="300" height="392" viewBox="0 0 130 170">
+    <path d="M65 6 C33 6 10 30 10 61 C10 103 65 162 65 162 C65 162 120 103 120 61 C120 30 97 6 65 6 Z" fill="#0B1533"/>
+    <circle cx="65" cy="61" r="22" fill="#FBF9F4"/>
+  </svg>
+  <div class="abs" style="left:600px;top:1020px;width:380px;height:70px;border-radius:50%;border:6px solid rgba(11,21,51,.35)"></div>
+  <img class="abs" src="marca/mascote-point-wink.svg" style="left:110px;top:660px;width:400px">
+  <div class="abs" style="left:72px;top:1150px;display:inline-flex;align-items:center;gap:18px;padding:26px 44px;border-radius:999px;background:var(--navy900);color:var(--ivory50);font-weight:800;font-size:44px">
+    Seja um apoiador · fale com a gente <span>→</span></div>
+  <img class="logo" src="marca/kivo-lab-horizontal-light.svg">
+</section>
+
+</body>
+</html>
