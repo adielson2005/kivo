@@ -56,6 +56,8 @@ export function createFakeApi() {
   const calls: { method: string; path: string; body: unknown }[] = [];
   let online = true;
   let billingEnabled = true;
+  /** Captcha pedido pela API (quem parece suspeito): a chave do widget; null: sem captcha. */
+  let captchaSiteKey: string | null = null;
   let seq = 0;
   let catalog: Catalog = { version: 'v0', items: [], withdrawn: [] };
 
@@ -125,6 +127,10 @@ export function createFakeApi() {
         return respond(201, { user: userOut(account), tokens: issue(account.id) });
       }
       case 'POST /api/v1/auth/login': {
+        if (captchaSiteKey !== null && body.captcha_token !== 'captcha-ok') {
+          const code = body.captcha_token ? 'captcha_invalid' : 'captcha_required';
+          return respond(403, { detail: { code, message: 'Por segurança, confirme que você não é um robô.', site_key: captchaSiteKey } });
+        }
         const account = accounts.get(body.email);
         if (!account || account.password !== body.password) return detail(401, 'E-mail ou senha incorretos.');
         return respond(200, { user: userOut(account), tokens: issue(account.id) });
@@ -329,6 +335,10 @@ export function createFakeApi() {
     /** Com ou sem as credenciais do Mercado Pago no servidor. */
     setBilling(value: boolean) {
       billingEnabled = value;
+    },
+    /** A API passa a pedir captcha no login (token aceito: "captcha-ok"). null: não pede. */
+    setCaptcha(siteKey: string | null) {
+      captchaSiteKey = siteKey;
     },
     /** O que o painel publicou (cada publicação muda a versão). */
     publish(version: string, items: Published[], withdrawn: Catalog['withdrawn'] = []) {

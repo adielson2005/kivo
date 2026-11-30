@@ -6,9 +6,11 @@ Senhas (Argon2id) e tokens.
   Cada uso gera um novo (rotação); reusar um token já usado revoga a sessão inteira.
 """
 
+import asyncio
 import hashlib
 import secrets
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -16,14 +18,28 @@ from typing import Any
 import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
+from starlette.concurrency import run_in_threadpool
 
 from .config import Settings
 
 ACCESS_TOKEN_TYPE = "access"  # noqa: S105 — tipo de token, não é segredo
 
 
+class ServerBusy(Exception):
+    """Fila cheia (ex.: senhas demais sendo conferidas ao mesmo tempo): a API responde 503."""
+
+
 class Passwords:
+    """
+    Argon2id. Use os métodos `a…` nas rotas: rodam fora do laço de eventos e passam por uma
+    fila com poucos lugares (`max_concurrent_password_hashes`). Cada senha conferida ocupa
+    64 MiB de memória por alguns décimos de segundo; sem a fila, uma enxurrada de logins
+    (de muitos IPs ao mesmo tempo) derrubaria o servidor por falta de memória.
+    """
+
     def __init__(self, settings: Settings) -> None:
+        self._slots = asyncio.Semaphore(settings.max_concurrent_password_hashes)
+        self._queue_seconds = settings.password_queue_seconds
         self._hasher = PasswordHasher(
             time_cost=settings.argon2_time_cost,
             memory_cost=settings.argon2_memory_kib,
@@ -47,6 +63,26 @@ class Passwords:
 
     def needs_rehash(self, password_hash: str) -> bool:
         return self._hasher.check_needs_rehash(password_hash)
+
+    async def _queued[T](self, fn: Callable[..., T], *args: str) -> T:
+        try:
+            async with asyncio.timeout(self._queue_seconds):
+                await self._slots.acquire()
+        except TimeoutError:
+            raise ServerBusy from None
+        try:
+            return await run_in_threadpool(fn, *args)
+        finally:
+            self._slots.release()
+
+    async def ahash(self, password: str) -> str:
+        return await self._queued(self.hash, password)
+
+    async def averify(self, password_hash: str, password: str) -> bool:
+        return await self._queued(self.verify, password_hash, password)
+
+    async def averify_dummy(self, password: str) -> None:
+        await self._queued(self.verify_dummy, password)
 
 
 @dataclass(frozen=True)

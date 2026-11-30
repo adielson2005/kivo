@@ -207,6 +207,27 @@ describe('Tela de entrada com a API', () => {
     expect(screen.queryByTestId('login-form-error')).toBeNull();
   });
 
+  it('quando a API pede captcha, no celular avisa para esperar ou usar o site (sem travar o botão)', async () => {
+    api.seed({ id: 'u-ana', name: 'Ana', email: 'ana@exemplo.com', password: 'segredo123' });
+    api.setCaptcha('site-key-teste');
+    await wrap();
+    await fireEvent.changeText(screen.getByTestId('login-email'), 'ana@exemplo.com');
+    await fireEvent.changeText(screen.getByTestId('login-password'), 'segredo123');
+    await fireEvent.press(screen.getByTestId('login-submit'));
+    for (let i = 0; i < 5; i++) await settle();
+
+    expect(screen.getByTestId('login-captcha')).toHaveTextContent(/espere alguns minutos/);
+    expect(screen.queryByTestId('login-form-error')).toBeNull();
+    expect(useSession.getState().session).toBeNull();
+
+    // Passada a desconfiança, o mesmo botão entra.
+    api.setCaptcha(null);
+    await fireEvent.press(screen.getByTestId('login-submit'));
+    for (let i = 0; i < 10; i++) await settle();
+    await advance(1200);
+    expect(useSession.getState().session).toMatchObject({ kind: 'account', userId: 'u-ana' });
+  });
+
   it('entra com a conta do servidor e mostra o aviso de sessão encerrada antes', async () => {
     api.seed({ id: 'u-ana', name: 'Ana', email: 'ana@exemplo.com', password: 'segredo123' });
     useSession.setState({ notice: 'Sua sessão terminou. Entre de novo.' });

@@ -30,7 +30,16 @@ import { libraryForServer, preferencesForServer, profileForServer, type ServerUs
 import { connect, flush, forgetAccountProgress } from './sync';
 import { type TokenPair, tokens } from './tokens';
 
-export type AuthResult = { ok: true; session: Session } | { ok: false; errors: FieldErrors; message?: string };
+/**
+ * `captcha`: a API pediu para confirmar que não é um robô (quem parece suspeito: senhas erradas
+ * seguidas, muitos cadastros do mesmo lugar). Vem a chave pública do widget (Cloudflare
+ * Turnstile); a tela mostra o captcha e manda de novo com o token.
+ */
+export type AuthResult =
+  | { ok: true; session: Session }
+  | { ok: false; errors: FieldErrors; message?: string; captcha?: string };
+
+const CAPTCHA_CODES = new Set(['captcha_required', 'captcha_invalid']);
 
 /** Primeira vez com Google: falta criar a conta (o e-mail e o nome vêm do Google). */
 export type GoogleSignup = { email: string; name: string };
@@ -46,6 +55,10 @@ const now = () => new Date().toISOString();
 const FIELDS: (keyof FieldErrors)[] = ['name', 'email', 'password', 'terms'];
 
 function failure(error: unknown): AuthResult {
+  if (error instanceof ApiError && error.status === 403 && CAPTCHA_CODES.has(String(error.detail.code))) {
+    const siteKey = typeof error.detail.site_key === 'string' ? error.detail.site_key : '';
+    return { ok: false, errors: {}, message: error.message, captcha: siteKey };
+  }
   if (error instanceof ApiError) {
     const errors: FieldErrors = {};
     for (const f of FIELDS) if (error.fields[f]) errors[f] = error.fields[f];
@@ -76,18 +89,27 @@ async function open(path: string, body: object, newAccount: boolean): Promise<Au
 }
 
 export const auth = {
-  async signIn(input: { email: string; password: string }): Promise<AuthResult> {
+  /** `captchaToken`: a resposta do captcha, quando a API pediu (ver AuthResult). */
+  async signIn(input: { email: string; password: string; captchaToken?: string }): Promise<AuthResult> {
     const errors = validateAuth('signin', input);
     if (Object.keys(errors).length) return { ok: false, errors };
     const email = normalizeEmail(input.email);
-    if (apiEnabled()) return open('/api/v1/auth/login', { email, password: input.password }, false);
+    if (apiEnabled()) {
+      return open('/api/v1/auth/login', { email, password: input.password, captcha_token: input.captchaToken }, false);
+    }
 
     await wait(LATENCY_MS);
     return { ok: true, session: { kind: 'account', name: nameFromEmail(email), email, since: now(), local: true } };
   },
 
   /** `acceptTerms`: a caixinha dos Termos de Uso e da Política de Privacidade (obrigatória). */
-  async signUp(input: { name: string; email: string; password: string; acceptTerms: boolean }): Promise<AuthResult> {
+  async signUp(input: {
+    name: string;
+    email: string;
+    password: string;
+    acceptTerms: boolean;
+    captchaToken?: string;
+  }): Promise<AuthResult> {
     const errors = validateAuth('signup', input);
     if (Object.keys(errors).length) return { ok: false, errors };
     const name = input.name.trim();
@@ -109,6 +131,7 @@ export const auth = {
           accept_terms: true,
           terms_version: TERMS_VERSION,
           guardian_consent: guardianConsent,
+          captcha_token: input.captchaToken,
         },
         true,
       );

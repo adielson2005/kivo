@@ -148,6 +148,8 @@ class SignUpIn(BaseModel):
     #: Preferências e biblioteca de quem usou o app como visitante antes de criar a conta.
     preferences: Preferences | None = None
     library: Library | None = None
+    #: Resposta do captcha (Turnstile), quando a API pediu (`code: "captcha_required"`).
+    captcha_token: str | None = Field(default=None, max_length=2048)
 
 
 class GoogleSignInIn(BaseModel):
@@ -167,6 +169,8 @@ class GoogleSignInIn(BaseModel):
 class SignInIn(BaseModel):
     email: str = Field(max_length=254)
     password: str = Field(max_length=256)
+    #: Resposta do captcha (Turnstile), quando a API pediu (`code: "captcha_required"`).
+    captcha_token: str | None = Field(default=None, max_length=2048)
 
 
 class RefreshIn(BaseModel):

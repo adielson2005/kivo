@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { Alert } from '@/components/ui';
+import { turnstileSiteKey } from '@/lib/captcha';
 import { one } from '@/lib/schemas';
 
 import { LoginForm } from './LoginForm';
@@ -55,7 +56,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <Alert>{reason}</Alert>
             </div>
           ) : null}
-          <LoginForm />
+          <LoginForm siteKey={turnstileSiteKey()} />
         </div>
       </section>
     </main>

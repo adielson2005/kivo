@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
+from ..captcha import check_captcha
 from ..db import utcnow
 from ..deps import (
     LimiterDep,
@@ -45,6 +46,11 @@ async def signup(
     ip = client_ip(request)
     if (wait := signups.retry_after(ip)) is not None:
         raise too_many_attempts(wait)
+    # Vários cadastros seguidos do mesmo IP: o próximo pede captcha (antes de contar e de gastar
+    # o Argon2).
+    await check_captcha(
+        request, body.captcha_token, suspicious=signups.count(ip) >= settings.captcha_after_signups_per_ip
+    )
     signups.fail(ip)
     errors = validate_signup(body.name, body.email, body.password)
     # LGPD: sem aceitar os Termos e a Política (na versão atual), não há cadastro.
@@ -61,7 +67,7 @@ async def signup(
         raise HTTPException(status.HTTP_409_CONFLICT, detail=EMAIL_TAKEN)
 
     # Argon2id é pesado de propósito: roda fora do laço de eventos para não travar a API.
-    password_hash = await run_in_threadpool(passwords.hash, body.password)
+    password_hash = await passwords.ahash(body.password)
     user = User(email=email, name=body.name.strip(), password_hash=password_hash, age_group=body.age_group)
     now = utcnow()
     user.terms_version = TERMS_VERSION
@@ -106,15 +112,22 @@ async def login(
     waits = [w for w in (limiter.retry_after(key), by_email.retry_after(email), by_ip.retry_after(ip)) if w]
     if waits:
         raise too_many_attempts(max(waits))
+    # Senhas erradas seguidas (neste e-mail, de qualquer IP, ou neste IP, para qualquer e-mail):
+    # antes de conferir mais uma, o captcha.
+    suspicious = (
+        by_email.count(email) >= settings.captcha_after_email_failures
+        or by_ip.count(ip) >= settings.captcha_after_ip_failures
+    )
+    await check_captcha(request, body.captcha_token, suspicious=suspicious)
 
     user = await session.scalar(select(User).where(User.email == email))
     if user is None or user.password_hash is None:
         # Mesmo custo de uma senha errada: não revela quais e-mails têm conta (nem quais
         # entram só com Google).
-        await run_in_threadpool(passwords.verify_dummy, body.password)
+        await passwords.averify_dummy(body.password)
         ok = False
     else:
-        ok = await run_in_threadpool(passwords.verify, user.password_hash, body.password)
+        ok = await passwords.averify(user.password_hash, body.password)
     if not ok or user is None:
         limiter.fail(key)
         by_email.fail(email)
@@ -125,7 +138,7 @@ async def login(
     by_email.reset(email)
     if user.password_hash and passwords.needs_rehash(user.password_hash):
         # Parâmetros do Argon2 mudaram: atualiza o hash agora que temos a senha certa.
-        user.password_hash = await run_in_threadpool(passwords.hash, body.password)
+        user.password_hash = await passwords.ahash(body.password)
     tokens = await issue_tokens(session, user, settings)
     await session.commit()
     return AuthOut(user=UserOut.model_validate(user), tokens=tokens)

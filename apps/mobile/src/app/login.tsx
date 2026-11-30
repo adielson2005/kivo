@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthField } from '@/components/auth/AuthField';
 import { AuthTabs } from '@/components/auth/AuthTabs';
+import { Captcha, captchaSupported } from '@/components/auth/Captcha';
 import { Confetti } from '@/components/auth/Confetti';
 import { GoogleButton } from '@/components/auth/GoogleButton';
 import { LoginStage } from '@/components/auth/LoginStage';
@@ -90,6 +91,9 @@ export default function LoginScreen() {
   const [resetOpen, setResetOpen] = useState(false);
   /** Erro que não é de um campo (senha errada, sem conexão, muitas tentativas). */
   const [formError, setFormError] = useState<string | null>(null);
+  /** A API pediu captcha (quem parece suspeito): a chave do widget e o token resolvido (vale uma vez). */
+  const [captcha, setCaptcha] = useState<{ siteKey: string; round: number } | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   /** Primeira vez com Google: o token do Google e o que falta para criar a conta. */
   const [google, setGoogle] = useState<{ token: string; email: string } | null>(null);
   const [googleName, setGoogleName] = useState('');
@@ -200,13 +204,33 @@ export default function LoginScreen() {
     setErrors({});
     setFormError(null);
     useSession.getState().clearNotice();
+    if (captcha && captchaSupported && !captchaToken) {
+      // O widget ainda não terminou (ou expirou): sem o token, a API recusaria de novo.
+      setFormError('Confirme que você não é um robô e tente de novo.');
+      haptic.error();
+      nudge();
+      return;
+    }
     setStatus('loading');
     Keyboard.dismiss();
-    const result = signup ? await auth.signUp({ name, email, password, acceptTerms }) : await auth.signIn({ email, password });
+    const token = captchaToken ?? undefined;
+    const result = signup
+      ? await auth.signUp({ name, email, password, acceptTerms, captchaToken: token })
+      : await auth.signIn({ email, password, captchaToken: token });
+    if (token) {
+      // O token vale uma vez só: se ainda precisar, o widget começa de novo.
+      setCaptchaToken(null);
+      setCaptcha((now) => (now ? { ...now, round: now.round + 1 } : now));
+    }
     if (!result.ok) {
       setStatus('idle');
       setErrors(result.errors);
       setFormError(result.message ?? null);
+      if (result.captcha !== undefined) {
+        setCaptcha((now) => ({ siteKey: result.captcha ?? '', round: (now?.round ?? 0) + 1 }));
+        // No celular não há widget: fica só o aviso do Captcha (esperar ou usar o site).
+        if (!captchaSupported) setFormError(null);
+      }
       haptic.error();
       nudge();
       const f = firstErrorField(mode, result.errors);
@@ -528,6 +552,7 @@ export default function LoginScreen() {
         ) : null}
 
         <Animated.View layout={flow} style={styles.actions}>
+          {captcha ? <Captcha key={captcha.round} siteKey={captcha.siteKey} onToken={setCaptchaToken} testID="login-captcha" /> : null}
           {formError ? (
             <Text variant="small" color="danger" accessibilityRole="alert" testID="login-form-error">
               {formError}
