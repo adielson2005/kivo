@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ContentEditor } from '@/components/content/ContentEditor';
+import { DataDiff } from '@/components/content/DataDiff';
 import { RejectForm, StepButton } from '@/components/content/Workflow';
 import { Alert, Card, PageHeader, StatusBadge } from '@/components/ui';
 import { ApiError } from '@/lib/api-core';
@@ -73,6 +74,18 @@ export default async function ContentDetailPage({
       </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-6">
+        {item.published_data && item.status !== 'published' ? (
+          <Card>
+            <h2 className="mb-1 font-bold text-navy-900">{live ? 'O que muda no app se for aprovado' : 'Diferença para a última versão publicada'}</h2>
+            <DataDiff
+              published={item.published_data}
+              draft={item.draft_data}
+              publishedTitle={item.published_title}
+              draftTitle={item.title}
+            />
+          </Card>
+        ) : null}
         <Card>
           {has('edit') ? (
             <ContentEditor key={item.version} item={item} save={saveContent.bind(null, item.id, item.version)} />
@@ -85,6 +98,7 @@ export default async function ContentDetailPage({
             </>
           )}
         </Card>
+        </div>
 
         <aside className="flex flex-col gap-4">
           <Card>

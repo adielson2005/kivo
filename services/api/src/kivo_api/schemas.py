@@ -331,11 +331,45 @@ class EventsPage(BaseModel):
 # ── Painel administrativo ───────────────────────────────────────────
 
 
+class DayCountOut(BaseModel):
+    #: Dia no fuso de Brasília (AAAA-MM-DD).
+    day: str
+    signups: int
+    #: Contas com alguma ação de aprendizagem naquele dia.
+    active: int
+
+
+class SignupsOut(BaseModel):
+    today: int
+    week: int
+    month: int
+
+
 class AdminStatsOut(BaseModel):
     users: int
     events: int
     #: Itens do catálogo por situação (draft, review, published, archived).
     content: dict[str, int]
+    #: Cadastros hoje, nos últimos 7 e 30 dias (fuso de Brasília).
+    signups: SignupsOut
+    #: Contas com alguma ação de aprendizagem nos últimos 7 dias.
+    active_week: int
+    #: Contas que já fizeram pelo menos uma ação de aprendizagem.
+    ever_active: int
+    #: Contas que terminaram o onboarding.
+    onboarded: int
+    #: Contas ligadas ao Google.
+    google: int
+    #: Contas por faixa etária ("unknown": sem faixa).
+    age_groups: dict[str, int]
+    #: Contas por perfil (aluno, editor...).
+    roles: dict[str, int]
+    #: Assinaturas válidas agora, por plano.
+    plans: dict[str, int]
+    #: Pedidos de escolas ainda sem resposta.
+    open_org_requests: int
+    #: Os últimos 30 dias, do mais antigo para hoje.
+    daily: list[DayCountOut]
 
 
 class ContentCreateIn(BaseModel):
@@ -424,6 +458,17 @@ class AdminUserOut(BaseModel):
     email: str
     role: Role
     created_at: datetime
+    username: str | None = None
+    age_group: AgeGroup | None = None
+    onboarded: bool = False
+    google_linked: bool = False
+    has_password: bool = True
+    #: XP somado, ações de aprendizagem e a última delas (None: nunca usou).
+    xp: int = 0
+    events: int = 0
+    last_active_at: datetime | None = None
+    #: Plano pago válido agora (assinatura própria); None: Free.
+    plan: str | None = None
 
 
 class AdminUsersPage(BaseModel):
@@ -450,3 +495,43 @@ class AuditOut(BaseModel):
 class AuditPage(BaseModel):
     items: list[AuditOut]
     total: int
+
+
+class AdminEventOut(BaseModel):
+    type: str
+    ref_id: str
+    occurred_at: datetime
+    xp: int
+
+
+class AdminUserDetailOut(AdminUserOut):
+    bio: str | None = None
+    profile: dict[str, Any] | None = None
+    onboarded_at: datetime | None = None
+    terms_version: str | None = None
+    terms_accepted_at: datetime | None = None
+    guardian_consent_at: datetime | None = None
+    #: Mesmo resumo que o app mostra (nível, aulas, fases, sequência).
+    summary: dict[str, Any]
+    #: Quantas ações de cada tipo (aulas, fases, respostas...).
+    events_by_type: dict[str, int]
+    recent_events: list[AdminEventOut]
+    #: O plano como o app vê (própria, Família ou escola).
+    plan_detail: dict[str, Any]
+    #: Alterações administrativas feitas nesta conta.
+    history: list[AuditOut]
+
+
+class SubscriptionAdminOut(BaseModel):
+    id: uuid.UUID
+    email: str | None
+    plan_id: str
+    mode: str
+    status: str
+    current_period_end: datetime | None
+    canceled_at: datetime | None
+    created_at: datetime
+
+
+class OrgRequestUpdateIn(BaseModel):
+    status: Literal["new", "contacted", "closed"]

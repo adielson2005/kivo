@@ -8,6 +8,8 @@ const NAV: NavItem[] = [
   { href: '/conteudo', label: 'Conteúdo', needs: ['content.read'] },
   { href: '/revisao', label: 'Revisão', needs: ['content.review', 'content.edit'] },
   { href: '/usuarios', label: 'Usuários e perfis', needs: ['users.read'] },
+  { href: '/pagamentos', label: 'Pagamentos', needs: ['billing.read'] },
+  { href: '/escolas', label: 'Escolas', needs: ['billing.read'] },
   { href: '/auditoria', label: 'Auditoria', needs: ['audit.read'] },
 ];
 

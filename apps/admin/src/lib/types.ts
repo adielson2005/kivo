@@ -48,7 +48,47 @@ export type ContentDetail = ContentSummary & {
 
 export type Page<T> = { items: T[]; total: number };
 
-export type AdminUser = { id: string; name: string; email: string; role: Role; created_at: string };
+export type AgeGroup = 'kids' | 'teens' | 'adults';
+
+export type AdminUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  created_at: string;
+  username: string | null;
+  age_group: AgeGroup | null;
+  onboarded: boolean;
+  google_linked: boolean;
+  has_password: boolean;
+  xp: number;
+  events: number;
+  last_active_at: string | null;
+  /** Plano pago válido agora (assinatura própria); null: Free. */
+  plan: string | null;
+};
+
+export type AdminEvent = { type: string; ref_id: string; occurred_at: string; xp: number };
+
+export type AdminUserDetail = AdminUser & {
+  bio: string | null;
+  profile: Record<string, unknown> | null;
+  onboarded_at: string | null;
+  terms_version: string | null;
+  terms_accepted_at: string | null;
+  guardian_consent_at: string | null;
+  summary: {
+    xp: number;
+    level: { level: number; xp_into_level: number; xp_for_next: number; progress: number };
+    lessons_completed: number;
+    game_levels_completed: number;
+    streak: number;
+  };
+  events_by_type: Record<string, number>;
+  recent_events: AdminEvent[];
+  plan_detail: Record<string, unknown> & { plan?: string; source?: string | null; until?: string | null };
+  history: AuditEntry[];
+};
 
 export type AuditEntry = {
   id: string;
@@ -60,7 +100,73 @@ export type AuditEntry = {
   details: Record<string, unknown>;
 };
 
-export type Stats = { users: number; events: number; content: Record<ContentStatus, number> };
+export type DayCount = { day: string; signups: number; active: number };
+
+export type Stats = {
+  users: number;
+  events: number;
+  content: Record<ContentStatus, number>;
+  signups: { today: number; week: number; month: number };
+  active_week: number;
+  ever_active: number;
+  onboarded: number;
+  google: number;
+  age_groups: Record<string, number>;
+  roles: Record<string, number>;
+  plans: Record<string, number>;
+  open_org_requests: number;
+  daily: DayCount[];
+};
+
+export type PaymentRow = {
+  id: string;
+  provider_payment_id: string;
+  email: string | null;
+  org_id: string | null;
+  amount_cents: number;
+  status: string;
+  method: string | null;
+  created_at: string;
+};
+
+export type SubscriptionRow = {
+  id: string;
+  email: string | null;
+  plan_id: string;
+  plan_name: string;
+  mode: string;
+  status: string;
+  current_period_end: string | null;
+  renews: boolean;
+  canceled_at: string | null;
+  created_at: string;
+};
+
+export type Org = {
+  id: string;
+  name: string;
+  kind: 'school' | 'company';
+  plan_id: string;
+  seats: number;
+  used: number;
+  active_until: string | null;
+  contact_email: string | null;
+  has_code: boolean;
+};
+
+export type OrgRequestStatus = 'new' | 'contacted' | 'closed';
+
+export type OrgRequest = {
+  id: string;
+  institution: string;
+  contact_name: string;
+  contact_email: string;
+  city: string;
+  students: number;
+  message: string | null;
+  status: OrgRequestStatus;
+  created_at: string;
+};
 
 /** Resultado de uma ação de formulário (Server Action). */
-export type ActionState = { ok?: boolean; message?: string; errors?: Record<string, string> };
+export type ActionState = { ok?: boolean; message?: string; errors?: Record<string, string>; secret?: string };

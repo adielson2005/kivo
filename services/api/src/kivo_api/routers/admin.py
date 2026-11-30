@@ -3,22 +3,34 @@ Painel administrativo: conteúdo com revisão, usuários e perfis, auditoria e n
 Cada rota confere a permissão do perfil (permissions.py) — esconder um botão no painel não basta.
 """
 
+import csv
+import io
 import uuid
-from typing import Annotated
+from collections import Counter
+from collections.abc import Sequence
+from datetime import date, datetime, timedelta, timezone
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, or_, select
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import Response
+from sqlalchemy import Select, distinct, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .. import catalog
+from ..billing import service as billing
 from ..catalog import CatalogError
+from ..db import as_utc, utcnow
 from ..deps import SessionDep, require
-from ..models import AuditEntry, ContentItem, ProgressEvent, User
+from ..models import AuditEntry, ContentItem, OrgRequest, ProgressEvent, Subscription, User
 from ..permissions import Perm
+from ..progress import build_summary
 from ..schemas import (
+    AdminEventOut,
     AdminStatsOut,
+    AdminUserDetailOut,
     AdminUserOut,
     AdminUsersPage,
+    AgeGroup,
     ApproveIn,
     AuditOut,
     AuditPage,
@@ -28,9 +40,11 @@ from ..schemas import (
     ContentPage,
     ContentStatus,
     ContentUpdateIn,
+    DayCountOut,
     ReviewNoteIn,
     Role,
     RoleUpdateIn,
+    SignupsOut,
 )
 
 router = APIRouter(prefix="/admin", tags=["administração"])
@@ -59,12 +73,105 @@ async def _item(session: AsyncSession, item_id: uuid.UUID) -> ContentItem:
         raise _http(error) from None
 
 
+#: Fuso de Brasília (sem horário de verão desde 2019): os "dias" do painel são os do Brasil.
+BRT = timezone(timedelta(hours=-3), "BRT")
+DAILY_DAYS = 30
+
+
+def _brt_day(moment: datetime) -> date:
+    return as_utc(moment).astimezone(BRT).date()
+
+
+async def _valid_plans(
+    session: AsyncSession, user_ids: Sequence[uuid.UUID] | None = None
+) -> dict[uuid.UUID, str]:
+    """Plano pago válido agora de cada conta (assinatura própria; o melhor, se houver mais de um)."""
+    now = utcnow()
+    query = select(Subscription).where(
+        Subscription.status.in_(("active", "past_due", "canceled")),
+        Subscription.current_period_end.is_not(None),
+    )
+    if user_ids is not None:
+        query = query.where(Subscription.user_id.in_(user_ids))
+    rank = {"pro": 1, "family": 1, "high": 2, "max": 3}
+    best: dict[uuid.UUID, str] = {}
+    for sub in await session.scalars(query):
+        if sub.current_period_end is None or as_utc(sub.current_period_end) <= now:
+            continue
+        current = best.get(sub.user_id)
+        if current is None or rank.get(sub.plan_id, 0) > rank.get(current, 0):
+            best[sub.user_id] = sub.plan_id
+    return best
+
+
 @router.get("/stats", response_model=AdminStatsOut)
 async def stats(session: SessionDep, _staff: Staff) -> AdminStatsOut:
-    users = await session.scalar(select(func.count()).select_from(User))
-    events = await session.scalar(select(func.count()).select_from(ProgressEvent))
+    users = int(await session.scalar(select(func.count()).select_from(User)) or 0)
+    events = int(await session.scalar(select(func.count()).select_from(ProgressEvent)) or 0)
+
+    now = utcnow()
+    today = _brt_day(now)
+    first_day = today - timedelta(days=DAILY_DAYS - 1)
+    since = datetime.combine(first_day, datetime.min.time(), BRT).astimezone(now.tzinfo)
+
+    signup_days = Counter(
+        _brt_day(created)
+        for created in await session.scalars(select(User.created_at).where(User.created_at >= since))
+    )
+    # Uma linha por conta e momento; o dia é calculado aqui (o mesmo no SQLite e no PostgreSQL).
+    active_by_day: dict[date, set[uuid.UUID]] = {}
+    rows = await session.execute(
+        select(ProgressEvent.user_id, ProgressEvent.received_at).where(ProgressEvent.received_at >= since)
+    )
+    for user_id, received_at in rows:
+        active_by_day.setdefault(_brt_day(received_at), set()).add(user_id)
+
+    daily = []
+    for offset in range(DAILY_DAYS):
+        day = first_day + timedelta(days=offset)
+        daily.append(
+            DayCountOut(day=day.isoformat(), signups=signup_days[day], active=len(active_by_day.get(day, ())))
+        )
+    week_start = today - timedelta(days=6)
+    active_week: set[uuid.UUID] = set()
+    for day, ids in active_by_day.items():
+        if day >= week_start:
+            active_week |= ids
+
+    async def grouped(column: Any) -> dict[str, int]:
+        result = await session.execute(select(column, func.count()).group_by(column))
+        return {str(key) if key is not None else "unknown": int(n) for key, n in result}
+
+    plans = Counter(await _valid_plans(session))
     return AdminStatsOut(
-        users=int(users or 0), events=int(events or 0), content=await catalog.counts_by_status(session)
+        users=users,
+        events=events,
+        content=await catalog.counts_by_status(session),
+        signups=SignupsOut(
+            today=signup_days[today],
+            week=sum(n for d, n in signup_days.items() if d >= week_start),
+            month=sum(signup_days.values()),
+        ),
+        active_week=len(active_week),
+        ever_active=int(await session.scalar(select(func.count(distinct(ProgressEvent.user_id)))) or 0),
+        onboarded=int(
+            await session.scalar(select(func.count()).select_from(User).where(User.onboarded_at.is_not(None)))
+            or 0
+        ),
+        google=int(
+            await session.scalar(select(func.count()).select_from(User).where(User.google_sub.is_not(None)))
+            or 0
+        ),
+        age_groups=await grouped(User.age_group),
+        roles=await grouped(User.role),
+        plans=dict(plans),
+        open_org_requests=int(
+            await session.scalar(
+                select(func.count()).select_from(OrgRequest).where(OrgRequest.status == "new")
+            )
+            or 0
+        ),
+        daily=daily,
     )
 
 
@@ -175,26 +282,237 @@ async def restore_content(item_id: uuid.UUID, session: SessionDep, user: Archivi
 # ── Usuários e perfis ───────────────────────────────────────────────
 
 
+UserSort = Literal["recent", "oldest", "name", "active", "xp"]
+
+
+def _activity() -> Any:
+    """XP, número de ações e a última ação de cada conta (subconsulta para juntar com users)."""
+    return (
+        select(
+            ProgressEvent.user_id.label("user_id"),
+            func.coalesce(func.sum(ProgressEvent.xp), 0).label("xp"),
+            func.count(ProgressEvent.id).label("events"),
+            func.max(ProgressEvent.received_at).label("last_active_at"),
+        )
+        .group_by(ProgressEvent.user_id)
+        .subquery()
+    )
+
+
+def _users_query(
+    q: str | None, role: str | None, age_group: str | None, activity: Any, active: bool | None
+) -> Select[Any]:
+    query = select(User, activity.c.xp, activity.c.events, activity.c.last_active_at).outerjoin(
+        activity, activity.c.user_id == User.id
+    )
+    if q and q.strip():
+        like = f"%{q.strip().lower()}%"
+        query = query.where(
+            or_(User.email.like(like), func.lower(User.name).like(like), User.username.like(like))
+        )
+    if role:
+        query = query.where(User.role == role)
+    if age_group == "unknown":
+        query = query.where(User.age_group.is_(None))
+    elif age_group:
+        query = query.where(User.age_group == age_group)
+    if active is True:
+        query = query.where(activity.c.last_active_at >= utcnow() - timedelta(days=7))
+    elif active is False:
+        query = query.where(activity.c.user_id.is_(None))
+    return query
+
+
+def _order(query: Select[Any], sort: str, activity: Any) -> Select[Any]:
+    if sort == "oldest":
+        return query.order_by(User.created_at.asc(), User.email)
+    if sort == "name":
+        return query.order_by(func.lower(User.name), User.email)
+    if sort == "active":
+        return query.order_by(
+            activity.c.last_active_at.is_(None), activity.c.last_active_at.desc(), User.email
+        )
+    if sort == "xp":
+        return query.order_by(func.coalesce(activity.c.xp, 0).desc(), User.created_at.desc())
+    return query.order_by(User.created_at.desc(), User.email)
+
+
+def _user_out(
+    user: User, xp: int | None, events: int | None, last: datetime | None, plan: str | None
+) -> dict[str, Any]:
+    return {
+        "id": user.id,
+        "name": user.name,
+        "email": user.email,
+        "role": user.role,
+        "created_at": user.created_at,
+        "username": user.username,
+        "age_group": user.age_group,
+        "onboarded": user.onboarded_at is not None,
+        "google_linked": user.google_linked,
+        "has_password": user.has_password,
+        "xp": int(xp or 0),
+        "events": int(events or 0),
+        "last_active_at": last,
+        "plan": plan,
+    }
+
+
 @router.get("/users", response_model=AdminUsersPage)
 async def list_users(
     session: SessionDep,
     _reader: UserReader,
     q: Annotated[str | None, Query(max_length=100)] = None,
     role: Role | None = None,
+    age_group: Annotated[AgeGroup | Literal["unknown"] | None, Query()] = None,
+    active: bool | None = None,
+    sort: UserSort = "recent",
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> AdminUsersPage:
-    query = select(User)
-    if q:
-        like = f"%{q.strip().lower()}%"
-        query = query.where(or_(User.email.like(like), func.lower(User.name).like(like)))
-    if role:
-        query = query.where(User.role == role)
+    """Todas as contas, com o uso de cada uma. `active`: usou nos últimos 7 dias (false: nunca usou)."""
+    activity = _activity()
+    query = _users_query(q, role, age_group, activity, active)
     total = await session.scalar(select(func.count()).select_from(query.subquery()))
-    rows = await session.scalars(
-        query.order_by(User.created_at.desc(), User.email).limit(limit).offset(offset)
+    rows = (await session.execute(_order(query, sort, activity).limit(limit).offset(offset))).all()
+    plans = await _valid_plans(session, [row[0].id for row in rows])
+    return AdminUsersPage(
+        items=[
+            AdminUserOut.model_validate(_user_out(u, xp, n, last, plans.get(u.id))) for u, xp, n, last in rows
+        ],
+        total=int(total or 0),
     )
-    return AdminUsersPage(items=[AdminUserOut.model_validate(u) for u in rows], total=int(total or 0))
+
+
+CSV_COLUMNS = (
+    "nome",
+    "email",
+    "usuario",
+    "perfil",
+    "faixa_etaria",
+    "cadastro",
+    "onboarding",
+    "google",
+    "plano",
+    "xp",
+    "acoes",
+    "ultima_atividade",
+)
+
+
+@router.get("/users/export.csv", response_class=Response)
+async def export_users(request: Request, session: SessionDep, admin: RoleManager) -> Response:
+    """
+    Todas as contas numa planilha (CSV, separada por ponto e vírgula, para o Excel em português).
+    Só administradores; cada exportação entra na auditoria (são dados pessoais — LGPD).
+    """
+    activity = _activity()
+    rows = (
+        await session.execute(_order(_users_query(None, None, None, activity, None), "oldest", activity))
+    ).all()
+    plans = await _valid_plans(session)
+    buffer = io.StringIO()
+    buffer.write("\ufeff")  # BOM: o Excel abre os acentos certos
+    writer = csv.writer(buffer, delimiter=";")
+    writer.writerow(CSV_COLUMNS)
+
+    def when(value: datetime | None) -> str:
+        return as_utc(value).astimezone(BRT).strftime("%Y-%m-%d %H:%M") if value else ""
+
+    def safe(value: str | None) -> str:
+        # Evita que uma célula vire fórmula no Excel (CSV injection).
+        text = value or ""
+        return f"'{text}" if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+    for user, xp, events, last in rows:
+        writer.writerow(
+            (
+                safe(user.name),
+                user.email,
+                safe(user.username),
+                user.role,
+                user.age_group or "",
+                when(user.created_at),
+                "sim" if user.onboarded_at else "não",
+                "sim" if user.google_sub else "não",
+                plans.get(user.id, "free"),
+                int(xp or 0),
+                int(events or 0),
+                when(last),
+            )
+        )
+    catalog.audit(session, admin, "user.export", "users", "todas", {"rows": len(rows)})
+    await session.commit()
+    stamp = _brt_day(utcnow()).isoformat()
+    return Response(
+        content=buffer.getvalue().encode("utf-8"),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="kivo-contas-{stamp}.csv"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get("/users/{user_id}", response_model=AdminUserDetailOut)
+async def read_user(
+    user_id: uuid.UUID, request: Request, session: SessionDep, _reader: UserReader
+) -> AdminUserDetailOut:
+    """Uma conta: perfil do onboarding, consentimentos, progresso, plano e histórico administrativo."""
+    user = await session.get(User, user_id)
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Usuário não encontrado."})
+    activity = _activity()
+    row = (
+        await session.execute(
+            select(activity.c.xp, activity.c.events, activity.c.last_active_at).where(
+                activity.c.user_id == user.id
+            )
+        )
+    ).first()
+    xp, events, last = row if row else (0, 0, None)
+    plans = await _valid_plans(session, [user.id])
+    summary = await build_summary(session, user.id, _brt_day(utcnow()))
+    by_type = {
+        str(kind): int(n)
+        for kind, n in await session.execute(
+            select(ProgressEvent.type, func.count())
+            .where(ProgressEvent.user_id == user.id)
+            .group_by(ProgressEvent.type)
+        )
+    }
+    recent = await session.scalars(
+        select(ProgressEvent)
+        .where(ProgressEvent.user_id == user.id)
+        .order_by(ProgressEvent.occurred_at.desc())
+        .limit(30)
+    )
+    history = await session.scalars(
+        select(AuditEntry)
+        .where(AuditEntry.target_type == "user", AuditEntry.target_id == user.email)
+        .order_by(AuditEntry.at.desc())
+        .limit(50)
+    )
+    plan_detail = await billing.plan_of(session, user, request.app.state.settings)
+    return AdminUserDetailOut.model_validate(
+        {
+            **_user_out(user, xp, events, last, plans.get(user.id)),
+            "bio": user.bio,
+            "profile": user.profile,
+            "onboarded_at": user.onboarded_at,
+            "terms_version": user.terms_version,
+            "terms_accepted_at": user.terms_accepted_at,
+            "guardian_consent_at": user.guardian_consent_at,
+            "summary": summary.model_dump(mode="json"),
+            "events_by_type": by_type,
+            "recent_events": [
+                AdminEventOut(type=e.type, ref_id=e.ref_id, occurred_at=e.occurred_at, xp=e.xp)
+                for e in recent
+            ],
+            "plan_detail": plan_detail,
+            "history": [AuditOut.model_validate(e) for e in history],
+        }
+    )
 
 
 @router.patch("/users/{user_id}", response_model=AdminUserOut)
@@ -225,12 +543,16 @@ async def list_audit(
     session: SessionDep,
     _auditor: Auditor,
     action: Annotated[str | None, Query(max_length=48)] = None,
+    actor: Annotated[str | None, Query(max_length=254)] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> AuditPage:
+    """`action`: começo da ação ("content.", "user.role"); `actor`: parte do e-mail de quem fez."""
     query = select(AuditEntry)
     if action:
         query = query.where(AuditEntry.action.startswith(action))
+    if actor and actor.strip():
+        query = query.where(AuditEntry.actor_email.like(f"%{actor.strip().lower()}%"))
     total = await session.scalar(select(func.count()).select_from(query.subquery()))
     rows = await session.scalars(
         query.order_by(AuditEntry.at.desc(), AuditEntry.id).limit(limit).offset(offset)
