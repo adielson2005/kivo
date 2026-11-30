@@ -68,7 +68,7 @@ O app tem "Continuar com o Google" na tela de entrada: na web, o botão oficial 
 
 1. **Tela de consentimento OAuth** (Google Auth Platform → Branding): nome do app, e-mail de suporte, logo e os links da Política e dos Termos (as páginas `/legal/privacy` e `/legal/terms` do site). Escopos: só `openid`, `email` e `profile` (não exigem verificação do Google).
 2. **Cliente "Aplicativo da Web"** (Clients → Create client):
-   - Origens JavaScript autorizadas: os endereços do site — `https://kivo-delta-lilac.vercel.app`, `https://kivo-web-p47p.onrender.com` — e do painel no Render, `https://kivo-admin.onrender.com` (na Vercel o painel está no mesmo endereço do site). Para testar no computador: `http://localhost:8081` (app) e `http://localhost:3000` (painel).
+   - Origens JavaScript autorizadas: os endereços do site — `https://kivo-delta-lilac.vercel.app`, `https://kivo-web-p47p.onrender.com` e, para testar no computador, `http://localhost:8081`.
    - Copie o **ID do cliente** (`….apps.googleusercontent.com`). Ele é público.
 3. **Cliente "Android"**: pacote `app.kivolab.mobile` e a impressão SHA-1 de quem assina o APK. O APK de prévia usa a chave de teste padrão (`5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`). Para a Google Play, cadastre também a SHA-1 da chave de assinatura da loja (a chave de teste é pública: não serve para produção).
 
@@ -78,7 +78,6 @@ O app tem "Continuar com o Google" na tela de entrada: na web, o botão oficial 
 |---|---|
 | API (Render `kivo-api`; Vercel, no projeto) | `KIVO_GOOGLE_CLIENT_IDS` = `["<id>.apps.googleusercontent.com"]` |
 | Site (Render `kivo-web`; Vercel, no projeto) | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` = `<id>.apps.googleusercontent.com` (gravado no build: faça um novo deploy) |
-| Painel (Render `kivo-admin`; na Vercel já lê as do projeto) | `KIVO_GOOGLE_WEB_CLIENT_ID` = `<id>.apps.googleusercontent.com` (lido a cada acesso: sem novo build) |
 | APK (GitHub → Settings → Variables) | `KIVO_GOOGLE_WEB_CLIENT_ID` = `<id>.apps.googleusercontent.com` |
 
 Sem essas variáveis, o botão do Google não aparece e a rota responde 503 — o resto funciona igual. A CSP do site já libera `accounts.google.com/gsi` (script, estilo e o quadro do login).

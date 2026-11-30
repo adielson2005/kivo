@@ -22,32 +22,6 @@ export async function login(_prev: ActionState, form: FormData): Promise<ActionS
   } catch (error) {
     return { message: error instanceof ApiError ? error.message : 'Não deu para entrar agora. Tente de novo.' };
   }
-  return openPanel(out);
-}
-
-/**
- * Entrar com Google: o navegador recebe do Google o token de identidade (`credential`) e o
- * entrega aqui; quem confere o token é a API. O painel nunca cria conta: sem cadastro no app,
- * a API pede o aceite dos Termos (409 `signup_required`) e o painel só avisa.
- */
-export async function loginWithGoogle(credential: string): Promise<ActionState> {
-  if (typeof credential !== 'string' || !credential || credential.length > 8192) {
-    return { message: 'Não deu para entrar com Google. Tente de novo.' };
-  }
-  let out: AuthOut;
-  try {
-    out = await callApi<AuthOut>('/api/v1/auth/google', { method: 'POST', body: { id_token: credential } });
-  } catch (error) {
-    if (error instanceof ApiError && error.code === 'signup_required') {
-      return { message: 'Essa conta Google ainda não tem cadastro no Kivo Lab. Crie a conta pelo app e peça acesso ao painel.' };
-    }
-    return { message: error instanceof ApiError ? error.message : 'Não deu para entrar agora. Tente de novo.' };
-  }
-  return openPanel(out);
-}
-
-/** Só quem tem um perfil do painel fica com a sessão; os outros têm a sessão encerrada. */
-async function openPanel(out: AuthOut): Promise<ActionState> {
   if (!out.user.permissions.includes('panel')) {
     // Conta sem perfil do painel: encerra a sessão que acabou de abrir.
     await endSession(out.tokens.refresh_token);

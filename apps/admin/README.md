@@ -127,7 +127,7 @@ A importação só **acrescenta** o que ainda não existe no servidor. O que já
 
 ```
 src/proxy.ts            antes de cada página: sem sessão → entrada; token vencido → renova
-src/app/entrar          tela de entrada: e-mail e senha ou Google (só perfis do painel entram)
+src/app/entrar          tela de entrada (só perfis do painel entram)
 src/app/(painel)        início, conteúdo, revisão, usuários (lista, ficha, planilha), pagamentos, escolas, auditoria
 src/components          peças de interface (ui.tsx) e formulários de conteúdo
 src/lib/api-core.ts     chamadas à API (só no servidor do painel)
