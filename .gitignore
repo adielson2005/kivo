@@ -27,3 +27,6 @@ __pycache__/
 *.egg-info/
 # Bancos SQLite locais (desenvolvimento e testes)
 *.db
+
+# Material de divulgação (posts, reels, áudios) — fica fora do git
+marketing/
