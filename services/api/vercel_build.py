@@ -7,6 +7,11 @@ nem apagam nada.
 Antes, confere a configuração: na Vercel, sem banco PostgreSQL ou sem segredo forte o
 build para, com a lista do que falta — melhor do que publicar um site em que entrar e criar
 conta dão erro 500. Com KIVO_MIGRATE_ON_BUILD=0, não mexe no banco.
+
+Prévias (VERCEL_ENV=preview: cada push num branch ou PR) não conferem nem mexem no banco:
+as variáveis costumam existir só em Produção, e uma prévia nunca deve aplicar no banco de
+verdade as migrações de um branch ainda não aprovado. Para migrar numa prévia (com um banco
+só de testes), defina KIVO_MIGRATE_ON_BUILD=1 no ambiente Preview.
 """
 
 import os
@@ -46,6 +51,9 @@ def check_config() -> list[str]:
 
 
 def main() -> int:
+    if os.environ.get("VERCEL_ENV") == "preview" and os.environ.get("KIVO_MIGRATE_ON_BUILD") != "1":
+        print("Prévia: configuração e banco não conferidos (só a Produção migra o banco).")
+        return 0
     if os.environ.get("VERCEL"):
         problems = check_config()
         if problems:

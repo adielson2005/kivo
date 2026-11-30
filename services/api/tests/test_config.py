@@ -83,6 +83,13 @@ def test_vercel_build_lists_what_is_missing(
     monkeypatch.setenv("VERCEL", "1")
     monkeypatch.delenv("KIVO_DATABASE_URL", raising=False)
     monkeypatch.delenv("KIVO_JWT_SECRET", raising=False)
+    monkeypatch.delenv("KIVO_MIGRATE_ON_BUILD", raising=False)
+    # Prévia de um branch/PR: as variáveis ficam só em Produção, e o build não para.
+    monkeypatch.setenv("VERCEL_ENV", "preview")
+    assert build.main() == 0
+    capsys.readouterr()
+
+    monkeypatch.setenv("VERCEL_ENV", "production")
     assert build.main() == 1
     assert "KIVO_DATABASE_URL" in capsys.readouterr().err
 
