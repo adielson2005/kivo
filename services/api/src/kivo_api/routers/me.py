@@ -325,9 +325,7 @@ async def delete_me(
     if (wait := limiter.retry_after(key)) is not None:
         raise too_many_attempts(wait)
     if user.password_hash is not None:
-        ok = body.password is not None and await run_in_threadpool(
-            passwords.verify, user.password_hash, body.password
-        )
+        ok = body.password is not None and await passwords.averify(user.password_hash, body.password)
         if not ok:
             limiter.fail(key)
             raise HTTPException(status.HTTP_403_FORBIDDEN, detail={"message": "Senha incorreta."})

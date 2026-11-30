@@ -15,6 +15,7 @@ from .models import User
 from .permissions import Perm, can
 from .ratelimit import LoginLimiter
 from .security import Passwords, decode_access_token
+from .shield import ip_from
 from .validation import normalize_email
 
 bearer = HTTPBearer(auto_error=False)
@@ -47,11 +48,8 @@ def client_ip(request: Request) -> str:
     no X-Forwarded-For — contado da direita, porque os primeiros quem chama inventa à vontade.
     """
     hops: int = request.app.state.settings.trusted_proxy_hops
-    peer = request.client.host if request.client else "desconhecido"
-    if hops <= 0:
-        return peer
-    chain = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
-    return chain[-hops] if len(chain) >= hops else peer
+    peer = request.client.host if request.client else None
+    return ip_from(hops, peer, request.headers.get("x-forwarded-for", ""))
 
 
 def attempt_key(email: str, request: Request) -> str:

@@ -68,6 +68,40 @@ class Settings(BaseSettings):
 
     max_events_per_request: int = Field(100, ge=1, le=500)
 
+    # ── Captcha (Cloudflare Turnstile, captcha.py) ───────────────────────
+    #: Chaves do widget criado em dash.cloudflare.com > Turnstile. Sem as duas, não há captcha.
+    turnstile_site_key: str | None = None
+    turnstile_secret_key: SecretStr | None = None
+    #: `adaptive`: só quem parece suspeito resolve o captcha (senhas erradas, muitos cadastros do
+    #: mesmo IP, chamada sem navegador). `always`: todo login e cadastro. `off`: nunca.
+    captcha_mode: Literal["off", "adaptive", "always"] = "adaptive"
+    #: Senhas erradas para um e-mail (de qualquer IP) a partir das quais o login pede captcha.
+    captcha_after_email_failures: int = Field(3, ge=1)
+    #: Senhas erradas vindas de um IP (para qualquer e-mail) a partir das quais ele pede captcha.
+    captcha_after_ip_failures: int = Field(8, ge=1)
+    #: Cadastros do mesmo IP na hora a partir dos quais o próximo pede captcha.
+    captcha_after_signups_per_ip: int = Field(2, ge=0)
+
+    # ── Escudo contra abuso e DoS (shield.py) ────────────────────────────
+    #: Pedidos por minuto de um mesmo IP, em toda a API (escolas e famílias dividem o IP: folgado).
+    #: 0 desliga.
+    requests_per_minute_per_ip: int = Field(900, ge=0)
+    #: Pedidos por minuto de um mesmo IP nas rotas de conta (/auth: entrar, cadastrar, renovar).
+    auth_requests_per_minute_per_ip: int = Field(40, ge=0)
+    #: Pedidos sendo atendidos ao mesmo tempo nesta instância. Acima disso: 503 na hora, em vez
+    #: de enfileirar até cair. 0 desliga.
+    max_concurrent_requests: int = Field(80, ge=0)
+    #: Senhas (Argon2, 64 MiB cada) conferidas ao mesmo tempo. Protege a memória contra uma
+    #: enxurrada de logins; o resto espera na fila até `password_queue_seconds`, depois 503.
+    max_concurrent_password_hashes: int = Field(2, ge=1, le=32)
+    password_queue_seconds: float = Field(10, gt=0, le=60)
+    #: Prazo de um pedido inteiro (inclusive o envio do corpo). Acima disso: 504.
+    request_timeout_seconds: float = Field(60, gt=0, le=600)
+
+    @property
+    def captcha_enabled(self) -> bool:
+        return self.captcha_mode != "off" and bool(self.turnstile_site_key and self.turnstile_secret_key)
+
     # Segurança de borda.
     #: Tamanho máximo do corpo de uma requisição (bytes). Acima disso: 413.
     max_body_bytes: int = Field(1_000_000, ge=10_000)

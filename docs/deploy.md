@@ -108,6 +108,7 @@ O [`vercel.json`](../vercel.json) da raiz descreve três serviços num domínio 
 | `KIVO_TTS_GENERATE` | `false`: a função não gera voz; entrega os áudios da voz do app já guardados no banco (ver "Voz do app no plano gratuito"). |
 | `KIVO_GOOGLE_CLIENT_IDS` e `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | entrar com Google (ver "Entrar com Google") |
 | `EXPO_PUBLIC_PRIVACY_EMAIL` | contato do encarregado de dados (LGPD) |
+| `KIVO_TURNSTILE_SITE_KEY` e `KIVO_TURNSTILE_SECRET_KEY` | captcha para quem parece suspeito (ver [segurança](seguranca.md)). A API e o painel leem a mesma site key. |
 
 Não defina `KIVO_API_URL` (é o binding) nem `KIVO_ALLOWED_HOSTS` (o painel chama a API por um endereço interno, que seria recusado). `KIVO_CORS_ORIGINS` não é necessário: o app web está no mesmo domínio.
 
@@ -149,6 +150,7 @@ Local: `vercel dev` sobe os três serviços juntos e injeta o binding.
 | `KIVO_GOOGLE_CLIENT_IDS` | para entrar com Google | Lista JSON com o ID do cliente OAuth "Web" do Google Cloud (ver "Entrar com Google"). Vazio: o botão some e a rota responde 503. |
 | `KIVO_TTS_GENERATE` | não | `false`: a API não gera voz, só entrega os áudios já guardados (plano gratuito; ver "Voz do app no plano gratuito"). Padrão: `true`. |
 | `KIVO_TTS_VOICE` | não | Voz do app (em todos os idiomas): `kivo` (padrão: menino adolescente, a voz `pm_alex` rejuvenescida pelo Praat, ver `speech.TIMBRES`), `pf_dora` (feminina, a voz até 2026-11-25), `pm_alex` ou `pm_santa` (masculinas). O modelo já vem na imagem (`KIVO_TTS_MODEL_DIR=/opt/voice`). |
+| `KIVO_TURNSTILE_SITE_KEY`, `KIVO_TURNSTILE_SECRET_KEY` | recomendado | Captcha (Cloudflare Turnstile) só para quem parece suspeito. Sem as duas, não há captcha. Passo a passo e os limites contra DoS (`KIVO_REQUESTS_PER_MINUTE_PER_IP`, `KIVO_MAX_CONCURRENT_REQUESTS`…): [segurança](seguranca.md). |
 | `KIVO_TRUSTED_PROXY_HOPS` | não | Quantos proxies de confiança há na frente da API (a imagem usa `1`, o do provedor). O IP de quem chama é lido da direita do `X-Forwarded-For`: o começo do cabeçalho quem chama inventa, então nunca vale para os limites de tentativas. Use `0` se a API ficar exposta direto. |
 
 ### Painel
@@ -156,6 +158,7 @@ Local: `vercel dev` sobe os três serviços juntos e injeta o binding.
 | Variável | O que é |
 |---|---|
 | `KIVO_API_URL` | Endereço da API, como o servidor do painel a enxerga. |
+| `KIVO_TURNSTILE_SITE_KEY` | Captcha no login do painel (a mesma site key da API). |
 
 O painel precisa de **HTTPS** (os cookies de sessão são `Secure` em produção) — todos os provedores acima já servem com HTTPS.
 

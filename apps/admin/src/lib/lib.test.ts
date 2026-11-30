@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { contentProblems } from '../../../mobile/src/content/schema';
 
 import { toApiError } from './api-core';
+import { captchaTokenFrom, turnstileSiteKey } from './captcha';
 import { diffCounts, diffLines, withContext } from './diff';
 import { panelUrl, safeReturnPath, withoutBase } from './paths';
 import { formatAgo, formatMoney, KIND_LABELS, percent, planLabel, ROLE_HINTS, ROLE_LABELS, STATUS_LABELS } from './labels';
@@ -240,5 +241,25 @@ describe('formulários de escolas', () => {
   it('ativação manual pede como foi pago', () => {
     expect(orgActivateSchema.safeParse({ months: '12', note: '' }).success).toBe(false);
     expect(orgActivateSchema.safeParse({ months: '12', note: 'empenho 123' }).success).toBe(true);
+  });
+});
+
+describe('captcha do login', () => {
+  it('só aceita algo com cara de token', () => {
+    expect(captchaTokenFrom('0.abc_DEF-123.xyz')).toBe('0.abc_DEF-123.xyz');
+    expect(captchaTokenFrom('  0.abc  ')).toBe('0.abc');
+    for (const bad of [null, '', '   ', 'com espaço', 'x'.repeat(2049), 'quebra\nde linha']) {
+      expect(captchaTokenFrom(bad)).toBeNull();
+    }
+  });
+
+  it('a chave pública vem do ambiente, lida a cada pedido', () => {
+    const before = process.env.KIVO_TURNSTILE_SITE_KEY;
+    delete process.env.KIVO_TURNSTILE_SITE_KEY;
+    expect(turnstileSiteKey()).toBeNull();
+    process.env.KIVO_TURNSTILE_SITE_KEY = ' 0x4AAA-site ';
+    expect(turnstileSiteKey()).toBe('0x4AAA-site');
+    if (before === undefined) delete process.env.KIVO_TURNSTILE_SITE_KEY;
+    else process.env.KIVO_TURNSTILE_SITE_KEY = before;
   });
 });

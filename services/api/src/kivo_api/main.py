@@ -20,12 +20,14 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from . import __version__, catalog
 from .billing.mercadopago import MercadoPago
+from .captcha import make_captcha_verifier
 from .config import Settings, get_settings
 from .db import make_engine, make_sessionmaker
 from .google import make_google_verifier
 from .ratelimit import LoginLimiter
 from .routers import admin, auth, billing, content, health, me, meta, progress, speech
-from .security import Passwords
+from .security import Passwords, ServerBusy
+from .shield import Shield
 from .speech import SpeechService
 
 API_PREFIX = "/api/v1"
@@ -120,7 +122,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Códigos de família e escola: poucas tentativas (contra adivinhação).
     app.state.code_limiter = LoginLimiter(8, 900)
     app.state.school_request_limiter = LoginLimiter(3, 3600)
+    # Captcha para quem parece suspeito (captcha.py): None sem as chaves do Turnstile.
+    app.state.captcha_verifier = make_captcha_verifier(config)
+    if config.deployed and not config.captcha_enabled and config.captcha_mode != "off":
+        logger.warning(
+            "Captcha desligado: defina KIVO_TURNSTILE_SITE_KEY e KIVO_TURNSTILE_SECRET_KEY "
+            "(ver docs/seguranca.md)."
+        )
 
+    @app.exception_handler(ServerBusy)
+    async def server_busy(_request: Request, _error: ServerBusy) -> JSONResponse:
+        return JSONResponse(
+            {"detail": {"message": "O servidor está ocupado agora. Tente de novo em alguns segundos."}},
+            status_code=503,
+            headers={"Retry-After": "5"},
+        )
+
+    # Escudo contra abuso e DoS (shield.py), por dentro do CORS: as recusas dele também
+    # chegam ao app web com os cabeçalhos certos.
+    app.add_middleware(Shield, settings=config, auth_prefix=f"{API_PREFIX}/auth/")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
