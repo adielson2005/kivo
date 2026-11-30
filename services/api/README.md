@@ -76,11 +76,14 @@ KIVO_TEST_DATABASE_URL=postgresql+asyncpg://kivo:kivo@localhost:5432/kivo_test p
 | `GET /progress/summary` | XP, nível, aulas, fases e sequência de dias (`?today=AAAA-MM-DD`, o dia local do app) |
 | `GET /content` | Conteúdo **publicado** (`?kind=lesson`, `term`…), aberto |
 | `GET /content/catalog` | O que o app baixa: o que está no ar, o que saiu do ar e a versão. Com `?have=<versão>` igual à atual, volta `changed: false` e nada mais |
-| `GET /admin/stats` | Números do painel (qualquer perfil do painel) |
+| `GET /admin/stats` | Números do painel (qualquer perfil do painel): contas, cadastros e uso por dia (30 dias, fuso de Brasília), ativos em 7 dias, idade, perfis, planos, pedidos de escola sem resposta |
 | `GET` / `POST /admin/content`, `GET` / `PATCH /admin/content/{id}` | Catálogo: listar (`?kind=`, `?status=`, `?q=`), criar rascunho, ler e editar (com a `version` que você abriu) |
 | `POST /admin/content/{id}/submit` · `approve` · `reject` · `archive` · `restore` | Fluxo de revisão. `approve` leva a `version` revisada e é recusado para quem fez a última edição; `reject` leva o comentário |
-| `GET /admin/users`, `PATCH /admin/users/{id}` | Usuários e perfis (mudar perfil: só administrador, e nunca o próprio) |
-| `GET /admin/audit` | Registro das alterações administrativas |
+| `GET /admin/users`, `PATCH /admin/users/{id}` | Todas as contas, com XP, ações, último uso e plano (`?q=`, `?role=`, `?age_group=`, `?active=`, `?sort=recent\|oldest\|name\|active\|xp`, `?limit=`, `?offset=`); mudar perfil: só administrador, e nunca o próprio |
+| `GET /admin/users/{id}` | Ficha da conta: onboarding, Termos, resumo do progresso, últimas ações, plano e histórico administrativo (sem senha nem hashes) |
+| `GET /admin/users/export.csv` | Todas as contas numa planilha CSV (só administrador; entra na auditoria) |
+| `GET /admin/billing/subscriptions`, `PATCH /admin/org-requests/{id}` | Assinaturas para o painel; situação de um pedido de escola (`new`, `contacted`, `closed`) |
+| `GET /admin/audit` | Registro das alterações administrativas (`?action=` começo da ação, `?actor=` parte do e-mail) |
 | `GET /health`, `GET /health/db` | Saúde do serviço e do banco (fora do prefixo) |
 
 Erros vêm como `{"detail": {"message": "...", "errors": {"campo": "..."}}}`, com mensagens prontas para a tela. Datas vêm sempre em UTC, com fuso (`2026-11-10T22:52:00Z`), no SQLite e no PostgreSQL.

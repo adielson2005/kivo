@@ -11,8 +11,14 @@ O painel **só conversa com a API** (`services/api`): não tem banco próprio e 
 - **Conteúdo com revisão:** aulas, provas, fases dos jogos, termos do dicionário, profissões e desafios rápidos. O caminho é sempre *rascunho → em revisão → publicado*. Quem aprova é **outra pessoa** (nem um administrador aprova o que ele mesmo editou) e a aprovação vale para a versão que ela leu: se o texto mudar no meio, a API recusa.
 - **A versão publicada continua no ar** enquanto um rascunho novo é escrito e revisado.
 - **Devolver para ajustes** pede um comentário. **Arquivar** tira do catálogo publicado; para voltar, passa pela revisão de novo.
-- **Perfis:** um administrador muda o perfil das contas (menos o próprio).
-- **Auditoria:** toda alteração administrativa fica registrada — quem, o quê, em quê e quando.
+- **Comparação antes de aprovar:** na página do item, o rascunho aparece linha a linha contra a versão publicada (o que entra em verde, o que sai em vermelho), para o revisor ver só o que muda.
+- **Início:** contas cadastradas, cadastros e uso por dia (últimos 30 dias), quem usou nos últimos 7 dias, idade, onboarding, conta Google, planos pagos, últimos cadastros e pedidos de escola sem resposta.
+- **Usuários:** **todas** as contas cadastradas, com página, busca (nome, e-mail ou @usuário) e filtros (perfil, idade, quem usou nos últimos 7 dias, quem nunca usou), em ordem de cadastro, nome, uso recente ou XP. Cada conta tem a sua ficha: XP, nível, aulas, fases, sequência, últimas ações, respostas do onboarding, plano, aceite dos Termos e alterações feitas pela equipe.
+- **Planilha:** o administrador baixa todas as contas num CSV (abre no Excel). Cada exportação entra na auditoria — são dados pessoais.
+- **Perfis:** um administrador muda o perfil das contas (menos o próprio), na ficha da conta.
+- **Pagamentos:** assinaturas e pagamentos do Mercado Pago, com o total recebido; o administrador pede reembolso (o painel avisa quando já passou dos 7 dias do direito de arrependimento).
+- **Escolas:** pedidos de proposta (novo → respondido → encerrado), cadastro de escolas, código dos alunos (mostrado uma vez só), link de pagamento e ativação manual (empenho, transferência), com as vagas usadas.
+- **Auditoria:** toda alteração administrativa fica registrada — quem, o quê, em quê e quando —, com filtro por tipo e por quem fez.
 
 | Perfil | No painel |
 |---|---|
@@ -20,8 +26,8 @@ O painel **só conversa com a API** (`services/api`): não tem banco próprio e 
 | Professor, Editor | Criam e editam rascunhos; enviam para revisão |
 | Revisor técnico | Aprova e publica, ou devolve com um comentário |
 | Moderador | Lê o conteúdo |
-| Suporte | Lê o conteúdo e consulta usuários |
-| Administrador | Tudo, inclusive perfis, arquivo e auditoria |
+| Suporte | Lê o conteúdo, consulta usuários e vê pagamentos e escolas |
+| Administrador | Tudo, inclusive perfis, planilha, reembolso, escolas, arquivo e auditoria |
 
 > **Publicado aqui, aparece no app** (com a API configurada) na próxima vez que ele for aberto: item editado substitui o que veio com o app, item novo entra, item arquivado some. Aulas novas aparecem numa lista própria em Aprender — a trilha ainda é dado do app ([ADR 0013](../../docs/adr/0013-app-le-o-catalogo-do-servidor.md)).
 >
@@ -122,7 +128,7 @@ A importação só **acrescenta** o que ainda não existe no servidor. O que já
 ```
 src/proxy.ts            antes de cada página: sem sessão → entrada; token vencido → renova
 src/app/entrar          tela de entrada (só perfis do painel entram)
-src/app/(painel)        início, conteúdo, revisão, usuários e perfis, auditoria
+src/app/(painel)        início, conteúdo, revisão, usuários (lista, ficha, planilha), pagamentos, escolas, auditoria
 src/components          peças de interface (ui.tsx) e formulários de conteúdo
 src/lib/api-core.ts     chamadas à API (só no servidor do painel)
 src/lib/session.ts      sessão em cookies HttpOnly e permissões
@@ -146,6 +152,6 @@ e2e/                    Playwright
 ## Ainda não tem
 
 - Trilhas no catálogo: aula nova não entra no roadmap do app (aparece em "Mais para aprender").
-- Editor visual: os dados de cada item são editados em JSON, no mesmo formato do app.
-- Comparação lado a lado entre o rascunho e a versão publicada (hoje as duas aparecem na página do item).
-- Moderação de comunidade e atendimento: os perfis Moderador e Suporte já existem, mas só leem.
+- Editor visual: os dados de cada item são editados em JSON, no mesmo formato do app (com a comparação contra a versão publicada).
+- Moderação de comunidade: o app ainda não tem comunidade (fórum, comentários); o perfil Moderador só lê o conteúdo.
+- Ações sobre a conta de outra pessoa (excluir, trocar a senha, encerrar sessões): ficam com a própria pessoa, no app.

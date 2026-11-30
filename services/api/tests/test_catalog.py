@@ -259,11 +259,8 @@ async def test_stats_for_the_panel_home(app: FastAPI, client: AsyncClient) -> No
     editor = await with_role(app, client, "editor@exemplo.com", "editor")
     await create(client, editor)
     stats = (await client.get(f"{API}/admin/stats", headers=bearer(editor))).json()
-    assert stats == {
-        "users": 1,
-        "events": 0,
-        "content": {"draft": 1, "review": 0, "published": 0, "archived": 0},
-    }
+    assert (stats["users"], stats["events"]) == (1, 0)
+    assert stats["content"] == {"draft": 1, "review": 0, "published": 0, "archived": 0}
 
 
 async def test_dates_always_say_they_are_utc(app: FastAPI, client: AsyncClient) -> None:

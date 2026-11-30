@@ -426,3 +426,33 @@ export function templateFor(kind: ContentKind, ref: string): Record<string, unkn
       return { ...question(id), question: '' };
   }
 }
+
+// ── Escolas e pagamentos ─────────────────────────────────────────────
+
+export const orgSchema = z.object({
+  name: z.string().trim().min(2, 'Dê o nome da escola (2 letras ou mais).').max(120, 'Use até 120 caracteres.'),
+  kind: z.enum(['school', 'company'], 'Escolha o tipo.'),
+  plan_id: z.enum(['pro', 'high', 'max'], 'Escolha o plano.'),
+  seats: z.coerce.number('Diga quantas vagas.').int('Use um número inteiro.').min(1, 'Pelo menos 1 vaga.').max(100_000, 'No máximo 100.000 vagas.'),
+  contact_email: z
+    .string()
+    .trim()
+    .max(254)
+    .transform((v) => v || undefined)
+    .pipe(z.email('Confira o e-mail.').optional()),
+});
+
+export const orgActivateSchema = z.object({
+  months: z.coerce.number('Diga quantos meses.').int('Use um número inteiro.').min(1, 'Pelo menos 1 mês.').max(36, 'No máximo 36 meses.'),
+  note: z.string().trim().min(3, 'Diga como foi pago (ex.: transferência, nota de empenho nº …).').max(200, 'Use até 200 caracteres.'),
+});
+
+export const orgCheckoutSchema = z.object({
+  months: z.coerce.number('Diga quantos meses.').int('Use um número inteiro.').min(1, 'Pelo menos 1 mês.').max(24, 'No máximo 24 meses.'),
+});
+
+export const ORG_REQUEST_STATUSES = ['new', 'contacted', 'closed'] as const;
+
+/** Lê os campos de um formulário como texto (o que não veio fica vazio). */
+export const formValues = (form: FormData, fields: readonly string[]) =>
+  Object.fromEntries(fields.map((field) => [field, String(form.get(field) ?? '')]));

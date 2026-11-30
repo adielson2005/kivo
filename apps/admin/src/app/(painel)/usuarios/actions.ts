@@ -21,5 +21,6 @@ export async function changeRole(userId: string, _prev: ActionState, form: FormD
     throw error;
   }
   revalidatePath('/usuarios');
+  revalidatePath(`/usuarios/${userId}`);
   return { ok: true, message: `Perfil alterado para ${ROLE_LABELS[role as Role]}.` };
 }

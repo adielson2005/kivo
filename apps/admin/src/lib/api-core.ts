@@ -81,3 +81,19 @@ export async function callApi<T>(path: string, { method = 'GET', body, query, to
   if (!response.ok) throw toApiError(response.status, data);
   return data as T;
 }
+
+/** Para arquivos (ex.: a planilha CSV): devolve a resposta crua, sem ler como JSON. */
+export async function callApiFile(path: string, token: string): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(`${apiUrl()}${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch {
+    throw new ApiError(503, 'A API não respondeu. Confira se ela está no ar.');
+  }
+  if (!response.ok) throw toApiError(response.status, await response.json().catch(() => null));
+  return response;
+}

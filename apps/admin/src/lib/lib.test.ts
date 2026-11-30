@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { contentProblems } from '../../../mobile/src/content/schema';
 
 import { toApiError } from './api-core';
+import { diffCounts, diffLines, withContext } from './diff';
 import { panelUrl, safeReturnPath, withoutBase } from './paths';
-import { KIND_LABELS, ROLE_HINTS, ROLE_LABELS, STATUS_LABELS } from './labels';
+import { formatAgo, formatMoney, KIND_LABELS, percent, planLabel, ROLE_HINTS, ROLE_LABELS, STATUS_LABELS } from './labels';
 import { navFor } from './navigation';
 import {
   isId,
@@ -15,6 +16,8 @@ import {
   loginSchema,
   newContentSchema,
   one,
+  orgActivateSchema,
+  orgSchema,
   parseJsonObject,
   templateFor,
 } from './schemas';
@@ -174,5 +177,68 @@ describe('caminhos sem prefixo (painel rodando sozinho)', () => {
   it('não mexe no caminho e monta o endereço na raiz', () => {
     expect(withoutBase('/conteudo')).toBe('/conteudo');
     expect(panelUrl('/entrar?motivo=expirou', 'https://kivo.app/conteudo').href).toBe('https://kivo.app/entrar?motivo=expirou');
+  });
+});
+
+describe('diferença entre a versão publicada e o rascunho', () => {
+  it('marca só as linhas que mudaram', () => {
+    const lines = diffLines('a\nb\nc\nd', 'a\nB\nc\nd\ne');
+    expect(lines.map((l) => `${l.kind[0]}${l.text}`)).toEqual(['sa', 'rb', 'aB', 'sc', 'sd', 'ae']);
+    expect(diffCounts(lines)).toEqual({ added: 2, removed: 1 });
+  });
+
+  it('textos iguais não têm diferença', () => {
+    expect(diffCounts(diffLines('x\ny', 'x\ny'))).toEqual({ added: 0, removed: 0 });
+  });
+
+  it('esconde os trechos longos sem mudança', () => {
+    const before = Array.from({ length: 20 }, (_, i) => `l${i}`).join('\n');
+    const after = before.replace('l10', 'L10');
+    const chunks = withContext(diffLines(before, after), 2);
+    expect(chunks[0]).toEqual({ kind: 'skip', count: 8 });
+    expect(chunks.filter((c) => c.kind !== 'skip')).toHaveLength(6);
+    expect(chunks.at(-1)).toEqual({ kind: 'skip', count: 7 });
+  });
+
+  it('numera as linhas dos dois lados', () => {
+    const [, removed, added] = diffLines('a\nb', 'a\nc');
+    expect(removed).toMatchObject({ kind: 'removed', oldNo: 2 });
+    expect(added).toMatchObject({ kind: 'added', newNo: 2 });
+  });
+});
+
+describe('textos do painel', () => {
+  it('último uso em palavras', () => {
+    const now = new Date('2026-11-30T12:00:00Z');
+    expect(formatAgo(null, now)).toBe('Nunca');
+    expect(formatAgo('2026-11-30T11:59:40Z', now)).toBe('Agora');
+    expect(formatAgo('2026-11-30T11:15:00Z', now)).toBe('Há 45 min');
+    expect(formatAgo('2026-11-30T07:00:00Z', now)).toBe('Há 5 h');
+    expect(formatAgo('2026-11-29T10:00:00Z', now)).toBe('Ontem');
+    expect(formatAgo('2026-11-20T12:00:00Z', now)).toBe('Há 10 dias');
+  });
+
+  it('porcentagem sem dividir por zero', () => {
+    expect(percent(1, 3)).toBe(33);
+    expect(percent(5, 0)).toBe(0);
+  });
+
+  it('valores em reais e planos', () => {
+    expect(formatMoney(2990)).toMatch(/R\$\s?29,90/);
+    expect(planLabel(null)).toBe('Free');
+    expect(planLabel('family')).toBe('Família');
+  });
+});
+
+describe('formulários de escolas', () => {
+  it('aceita uma escola sem e-mail e confere as vagas', () => {
+    expect(orgSchema.safeParse({ name: 'Escola A', kind: 'school', plan_id: 'pro', seats: '30', contact_email: '' }).success).toBe(true);
+    const bad = orgSchema.safeParse({ name: 'E', kind: 'school', plan_id: 'pro', seats: '0', contact_email: 'x' });
+    expect(bad.success).toBe(false);
+  });
+
+  it('ativação manual pede como foi pago', () => {
+    expect(orgActivateSchema.safeParse({ months: '12', note: '' }).success).toBe(false);
+    expect(orgActivateSchema.safeParse({ months: '12', note: 'empenho 123' }).success).toBe(true);
   });
 });

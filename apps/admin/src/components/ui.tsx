@@ -125,3 +125,42 @@ export function EmptyState({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+const TAG_TONES = {
+  blue: 'bg-blue-100 text-navy-800',
+  amber: 'bg-amber-100 text-amber-700',
+  teal: 'bg-teal-100 text-teal-700',
+  red: 'bg-red-100 text-red-600',
+  gray: 'bg-ivory-200 text-graphite-700',
+} as const;
+
+export type TagTone = keyof typeof TAG_TONES;
+
+/** Etiqueta curta (sempre com texto: a cor nunca é a única pista). */
+export function Tag({ children, tone = 'blue' }: { children: ReactNode; tone?: TagTone }) {
+  return (
+    <span className={cx('inline-flex rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap', TAG_TONES[tone])}>
+      {children}
+    </span>
+  );
+}
+
+/** Número de destaque, com rótulo e uma dica opcional; vira link quando há `href`. */
+export function Stat({ label, value, href, hint }: { label: string; value: number | string; href?: string; hint?: string }) {
+  const body = (
+    <>
+      <p className="text-sm font-semibold text-graphite-500">{label}</p>
+      <p className="mt-1 text-3xl font-extrabold text-navy-900 tabular-nums">
+        {typeof value === 'number' ? value.toLocaleString('pt-BR') : value}
+      </p>
+      {hint ? <p className="mt-1 text-xs text-graphite-500">{hint}</p> : null}
+    </>
+  );
+  return href ? (
+    <Link href={href} className="rounded-2xl border border-ivory-300 bg-white p-5 transition-colors hover:border-navy-600">
+      {body}
+    </Link>
+  ) : (
+    <Card>{body}</Card>
+  );
+}

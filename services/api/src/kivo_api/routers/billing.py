@@ -654,3 +654,49 @@ async def admin_org_requests(_: BillingReader, session: SessionDep) -> list[dict
         }
         for r in rows
     ]
+
+
+class OrgRequestStatusIn(BaseModel):
+    status: str = Field(pattern="^(new|contacted|closed)$")
+
+
+@router.patch("/admin/org-requests/{request_id}")
+async def admin_org_request_status(
+    request_id: uuid.UUID, body: OrgRequestStatusIn, admin: BillingAdmin, session: SessionDep
+) -> dict[str, str]:
+    """Marca o pedido como respondido (contacted) ou encerrado (closed). Fica na auditoria."""
+    row = await session.get(OrgRequest, request_id)
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Pedido não encontrado."})
+    if row.status != body.status:
+        audit(
+            session,
+            admin,
+            "org.request",
+            "org_request",
+            str(row.id),
+            {"institution": row.institution, "from": row.status, "to": body.status},
+        )
+        row.status = body.status
+        await session.commit()
+    return {"id": str(row.id), "status": row.status}
+
+
+@router.get("/admin/billing/subscriptions")
+async def admin_subscriptions(
+    _: BillingReader, session: SessionDep, limit: int = 200
+) -> list[dict[str, Any]]:
+    """Assinaturas (as mais novas primeiro), com o e-mail da conta e a situação de agora."""
+    now = utcnow()
+    rows = (
+        await session.execute(
+            select(Subscription, User.email)
+            .outerjoin(User, User.id == Subscription.user_id)
+            .order_by(Subscription.created_at.desc())
+            .limit(min(max(limit, 1), 500))
+        )
+    ).all()
+    return [
+        {**service.sub_out(sub, now), "email": email, "created_at": as_utc(sub.created_at).isoformat()}
+        for sub, email in rows
+    ]
