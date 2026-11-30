@@ -5,6 +5,7 @@ import { contentProblems } from '../../../mobile/src/content/schema';
 
 import { toApiError } from './api-core';
 import { diffCounts, diffLines, withContext } from './diff';
+import { googleClientId } from './google';
 import { panelUrl, safeReturnPath, withoutBase } from './paths';
 import { formatAgo, formatMoney, KIND_LABELS, percent, planLabel, ROLE_HINTS, ROLE_LABELS, STATUS_LABELS } from './labels';
 import { navFor } from './navigation';
@@ -240,5 +241,27 @@ describe('formulários de escolas', () => {
   it('ativação manual pede como foi pago', () => {
     expect(orgActivateSchema.safeParse({ months: '12', note: '' }).success).toBe(false);
     expect(orgActivateSchema.safeParse({ months: '12', note: 'empenho 123' }).success).toBe(true);
+  });
+});
+
+describe('googleClientId', () => {
+  const id = '123-abc.apps.googleusercontent.com';
+  it('usa o do painel, depois o do app web, depois o primeiro da API', () => {
+    expect(googleClientId({ KIVO_GOOGLE_WEB_CLIENT_ID: id, EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: 'x' })).toBe(id);
+    expect(googleClientId({ EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ` ${id} ` })).toBe(id);
+    expect(googleClientId({ KIVO_GOOGLE_CLIENT_IDS: JSON.stringify([id, 'outro.apps.googleusercontent.com']) })).toBe(id);
+  });
+  it('sem ID válido, o botão não aparece', () => {
+    expect(googleClientId({})).toBeUndefined();
+    expect(googleClientId({ KIVO_GOOGLE_CLIENT_IDS: 'não é json' })).toBeUndefined();
+    expect(googleClientId({ EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: '"><script>' })).toBeUndefined();
+  });
+});
+
+describe('toApiError com código', () => {
+  it('guarda o detail.code da API', () => {
+    const error = toApiError(409, { detail: { code: 'signup_required', message: 'Falta pouco.' } });
+    expect(error.code).toBe('signup_required');
+    expect(toApiError(409, { detail: { message: 'Já existe.' } }).code).toBeUndefined();
   });
 });

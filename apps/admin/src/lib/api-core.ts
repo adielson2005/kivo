@@ -17,6 +17,8 @@ export class ApiError extends Error {
     readonly status: number,
     message: string,
     readonly fields: Record<string, string> = {},
+    /** `detail.code` da API, quando ela manda (ex.: `signup_required`). */
+    readonly code?: string,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -38,12 +40,17 @@ export function toApiError(status: number, data: unknown): ApiError {
     return new ApiError(status, 'Confira os campos.', fields);
   }
   if (detail && typeof detail === 'object') {
-    const { message, errors } = detail as { message?: unknown; errors?: unknown };
+    const { message, errors, code } = detail as { message?: unknown; errors?: unknown; code?: unknown };
     const fields: Record<string, string> = {};
     if (errors && typeof errors === 'object') {
       for (const [key, value] of Object.entries(errors)) if (typeof value === 'string') fields[key] = value;
     }
-    return new ApiError(status, typeof message === 'string' ? message : fallback(status), fields);
+    return new ApiError(
+      status,
+      typeof message === 'string' ? message : fallback(status),
+      fields,
+      typeof code === 'string' ? code : undefined,
+    );
   }
   return new ApiError(status, fallback(status));
 }

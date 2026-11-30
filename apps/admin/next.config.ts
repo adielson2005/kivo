@@ -23,6 +23,12 @@ const nextConfig: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
         ],
       },
+      {
+        // "Entrar com Google": o botão do Google precisa saber a origem da página (só a origem,
+        // nunca o caminho). Vem depois, então vale no lugar do no-referrer acima só aqui.
+        source: '/entrar',
+        headers: [{ key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }],
+      },
     ];
   },
 };

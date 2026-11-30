@@ -66,6 +66,10 @@ services:
       # Endereço da API. Ex.: https://kivo-api.onrender.com
       - key: KIVO_API_URL
         sync: false
+      # Entrar com Google no painel: o mesmo ID do cliente "Web" do app. Ex.: 123-abc.apps.googleusercontent.com
+      # (e https://kivo-admin.onrender.com nas origens autorizadas do cliente, no Google Cloud).
+      - key: KIVO_GOOGLE_WEB_CLIENT_ID
+        sync: false
 
   # App na web (Expo Web, site estático).
   - type: web

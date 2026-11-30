@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 
 import { Alert } from '@/components/ui';
+import { googleClientId } from '@/lib/google';
 import { one } from '@/lib/schemas';
 
+import { GoogleLogin } from './GoogleLogin';
 import { LoginForm } from './LoginForm';
 
 export const metadata: Metadata = { title: 'Entrar' };
@@ -16,6 +18,7 @@ const REASONS: Record<string, string> = {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ motivo?: string | string[] }> }) {
   const motivo = one((await searchParams).motivo);
   const reason = motivo ? REASONS[motivo] : undefined;
+  const clientId = googleClientId();
 
   return (
     <main className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
@@ -54,6 +57,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <div className="mb-4">
               <Alert>{reason}</Alert>
             </div>
+          ) : null}
+          {clientId ? (
+            <>
+              <GoogleLogin clientId={clientId} />
+              <p className="my-5 flex items-center gap-3 text-xs font-semibold text-graphite-500 uppercase before:h-px before:flex-1 before:bg-ivory-300 after:h-px after:flex-1 after:bg-ivory-300">
+                ou com e-mail e senha
+              </p>
+            </>
           ) : null}
           <LoginForm />
         </div>
