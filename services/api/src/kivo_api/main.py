@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from . import __version__, catalog
+from . import __version__, avatar, catalog
 from .billing.mercadopago import MercadoPago
 from .captcha import make_captcha_verifier
 from .config import Settings, get_settings
@@ -27,7 +27,7 @@ from .google import make_google_verifier
 from .ratelimit import LoginLimiter
 from .routers import admin, auth, billing, content, health, me, meta, progress, speech
 from .security import Passwords, ServerBusy
-from .shield import Shield
+from .shield import Shield, body_limit
 from .speech import SpeechService
 
 API_PREFIX = "/api/v1"
@@ -140,7 +140,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Escudo contra abuso e DoS (shield.py), por dentro do CORS: as recusas dele também
     # chegam ao app web com os cabeçalhos certos.
-    app.add_middleware(Shield, settings=config, auth_prefix=f"{API_PREFIX}/auth/")
+    # A foto do perfil (até 2 MB, em base64) é a única rota com corpo maior que o normal.
+    large_bodies = {f"{API_PREFIX}/me/avatar": avatar.AVATAR_BODY_BYTES}
+    app.add_middleware(Shield, settings=config, auth_prefix=f"{API_PREFIX}/auth/", large_bodies=large_bodies)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
@@ -155,7 +157,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     ) -> Response:
         # Corpo grande demais é recusado antes de ser lido (proteção contra abuso de memória).
         length = request.headers.get("content-length")
-        if length is not None and (not length.isdigit() or int(length) > config.max_body_bytes):
+        max_body = body_limit(config.max_body_bytes, large_bodies, request.url.path)
+        if length is not None and (not length.isdigit() or int(length) > max_body):
             return JSONResponse({"detail": {"message": "Requisição grande demais."}}, status_code=413)
         response = await call_next(request)
         if config.deployed:

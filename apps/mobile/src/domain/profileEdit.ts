@@ -58,3 +58,34 @@ export function validateProfile(input: { name: string; username: string; bio: st
   if (bio) errors.bio = bio;
   return errors;
 }
+
+/** Foto do perfil: só PNG ou JPEG, de até 2 MB (o mesmo limite da API, em kivo_api/avatar.py). */
+export const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
+export const PHOTO_TYPES = ['image/png', 'image/jpeg'] as const;
+export const PHOTO_RULE = 'PNG ou JPEG, até 2 MB';
+
+const EXTENSION_TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', jpe: 'image/jpeg' };
+
+/** O que o seletor de fotos informa do arquivo escolhido (cada aparelho informa uma parte). */
+export type PhotoFile = { mimeType?: string | null; fileName?: string | null; uri?: string | null; fileSize?: number | null };
+
+/** O tipo do arquivo: o que o aparelho informou, senão pela extensão do nome ou pelo começo do endereço (data:). */
+export function photoType(file: PhotoFile): string | null {
+  const mime = file.mimeType?.trim().toLowerCase();
+  if (mime) return mime === 'image/jpg' || mime === 'image/pjpeg' ? 'image/jpeg' : mime;
+  const ext = file.fileName?.split('.').pop()?.toLowerCase();
+  if (ext && file.fileName?.includes('.')) return EXTENSION_TYPES[ext] ?? `image/${ext}`;
+  const data = /^data:([^;,]+)[;,]/i.exec(file.uri ?? '');
+  return data ? data[1].toLowerCase() : null;
+}
+
+/**
+ * Confere o arquivo escolhido antes de usar. Sem tipo ou tamanho informados (alguns aparelhos
+ * não dizem), deixa passar: o app reduz a foto e o servidor confere de novo.
+ */
+export function photoFileError(file: PhotoFile): string | null {
+  const type = photoType(file);
+  if (type && !(PHOTO_TYPES as readonly string[]).includes(type)) return 'Use uma foto em PNG ou JPEG.';
+  if (file.fileSize != null && file.fileSize > PHOTO_MAX_BYTES) return 'A foto passa de 2 MB. Escolha uma menor.';
+  return null;
+}

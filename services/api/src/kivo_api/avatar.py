@@ -1,8 +1,9 @@
 """
 Foto do perfil: o app manda a imagem (base64) e o servidor refaz a foto do zero.
 
-- Aceita JPEG, PNG e WebP de até 700 KB e 6000 x 6000 px (nada de "bombas" de descompressão).
-  O app já reduz a foto antes de enviar; o pedido inteiro cabe no limite da API (1 MB).
+- Aceita só PNG e JPEG, de até 2 MB e 6000 x 6000 px (nada de "bombas" de descompressão).
+  O app confere o arquivo escolhido e já reduz a foto antes de enviar; esta rota aceita um
+  corpo maior que o resto da API (`AVATAR_BODY_BYTES`) para caber a foto de 2 MB em base64.
 - Endireita pela orientação da câmera, corta no centro em quadrado e reduz para 320 x 320 px.
 - Grava um JPEG novo: os metadados da foto original (localização, aparelho, data) não vêm junto.
 """
@@ -15,9 +16,13 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 #: Tamanho final (px) e limites da imagem recebida.
 SIZE = 320
-MAX_BYTES = 700 * 1024
+MAX_BYTES = 2 * 1024 * 1024
 MAX_PIXELS = 6000 * 6000
-FORMATS = ("JPEG", "PNG", "WEBP")
+FORMATS = ("JPEG", "PNG")
+#: Corpo máximo de PUT /me/avatar: a foto de 2 MB em base64 ocupa ~2,8 MB. Com folga, para
+#: que uma foto um pouco maior receba a mensagem certa ("passa de 2 MB") e não um 413 genérico.
+AVATAR_BODY_BYTES = 4_000_000
+TOO_BIG = "A foto passa de 2 MB. Escolha uma menor."
 CONTENT_TYPE = "image/jpeg"
 
 
@@ -36,7 +41,7 @@ def decode(data: str) -> bytes:
     if not raw:
         raise AvatarError("Não deu para ler a imagem. Escolha outra foto.")
     if len(raw) > MAX_BYTES:
-        raise AvatarError("A foto é grande demais. Escolha uma menor.")
+        raise AvatarError(TOO_BIG)
     return raw
 
 
@@ -45,10 +50,10 @@ def process(raw: bytes) -> bytes:
     try:
         with Image.open(io.BytesIO(raw)) as probe:
             if probe.format not in FORMATS:
-                raise AvatarError("Use uma foto em JPEG, PNG ou WebP.")
+                raise AvatarError("Use uma foto em PNG ou JPEG.")
             width, height = probe.size
             if width * height > MAX_PIXELS:
-                raise AvatarError("A foto é grande demais. Escolha uma menor.")
+                raise AvatarError("A foto tem pixels demais (máximo 6000 x 6000). Escolha uma menor.")
             if min(width, height) < 64:
                 raise AvatarError("A foto é pequena demais. Escolha uma com pelo menos 64 px.")
             probe.load()
