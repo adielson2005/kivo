@@ -43,5 +43,6 @@ export const concepts: Record<string, Concept> = {
   tipos: { id: 'tipos', name: 'Tipos de dados', gameHref: '/game/types' },
   arvores: { id: 'arvores', name: 'Árvores de busca', gameHref: '/game/bst' },
   estados: { id: 'estados', name: 'Máquinas de estados', gameHref: '/game/states' },
+  otimizacao: { id: 'otimizacao', name: 'Escolhas e otimização', lessonId: 'algoritmos', gameHref: '/game/natal-saco' },
   lista: { id: 'lista', name: 'Listas', lessonId: 'listas', gameHref: '/game/complete-code' },
 };

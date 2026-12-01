@@ -118,6 +118,18 @@ describe('formulários', () => {
         'types',
         'bst',
         'states',
+        'natal-treno',
+        'natal-fabrica',
+        'natal-pisca',
+        'natal-lista',
+        'natal-rota',
+        'natal-meias',
+        'natal-esteira',
+        'natal-prateleira',
+        'natal-biscoitos',
+        'natal-golpe',
+        'natal-sueter',
+        'natal-saco',
       ].map((game) => ['game_level', `${game}:nova`] as const),
     ];
     for (const [kind, ref] of refs) {

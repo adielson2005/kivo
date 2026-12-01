@@ -1,0 +1,163 @@
+import type { RouteLevel } from '@/domain/games/natal/rota';
+
+/** Rota da Noite de Natal: a volta mais curta por todas as casas. */
+export const rotaLevels: RouteLevel[] = [
+  {
+    id: 'vizinhanca',
+    title: 'A vizinhança',
+    xp: 20,
+    concept: 'Grafos e caminhos',
+    conceptId: 'grafos',
+    story:
+      'O trenó sai do Polo Norte, passa uma vez em cada casa e volta para casa. Cada estrada tem a sua distância. Toque nas casas na ordem da viagem: vence quem fizer a volta mais curta.',
+    success:
+      'Pontos ligados por caminhos com custo formam um grafo. Aplicativos de entrega e de mapa resolvem problemas assim o tempo todo.',
+    maps: [
+      {
+        id: 'tres-casas',
+        nodes: [
+          { id: 'polo', label: 'Polo Norte', x: 50, y: 10 },
+          { id: 'ana', label: 'Ana', x: 15, y: 62 },
+          { id: 'beto', label: 'Beto', x: 50, y: 90 },
+          { id: 'cris', label: 'Cris', x: 85, y: 62 },
+        ],
+        edges: [
+          { a: 'polo', b: 'ana', km: 6 },
+          { a: 'polo', b: 'beto', km: 9 },
+          { a: 'polo', b: 'cris', km: 5 },
+          { a: 'ana', b: 'beto', km: 4 },
+          { a: 'ana', b: 'cris', km: 8 },
+          { a: 'beto', b: 'cris', km: 3 },
+        ],
+        hint: 'A estrada até o Beto saindo do Polo é longa. Deixe o Beto para o meio da viagem.',
+        explanation: 'Polo → Ana → Beto → Cris → Polo: 6 + 4 + 3 + 5 = 18 km. Indo pela ordem contrária, dá o mesmo.',
+      },
+      {
+        id: 'atalho-enganoso',
+        nodes: [
+          { id: 'polo', label: 'Polo Norte', x: 50, y: 8 },
+          { id: 'davi', label: 'Davi', x: 18, y: 42 },
+          { id: 'eva', label: 'Eva', x: 82, y: 42 },
+          { id: 'fabi', label: 'Fabi', x: 50, y: 88 },
+        ],
+        edges: [
+          { a: 'polo', b: 'davi', km: 4 },
+          { a: 'polo', b: 'eva', km: 4 },
+          { a: 'polo', b: 'fabi', km: 7 },
+          { a: 'davi', b: 'eva', km: 3 },
+          { a: 'davi', b: 'fabi', km: 5 },
+          { a: 'eva', b: 'fabi', km: 5 },
+        ],
+        hint: 'A estrada de 3 km parece ótima, mas depois dela a volta pela Fabi custa 7. Some a volta inteira.',
+        explanation:
+          'Polo → Davi → Fabi → Eva → Polo: 4 + 5 + 5 + 4 = 18 km. Usar o atalho Davi–Eva dá 19, porque obriga a voltar da Fabi pela estrada de 7.',
+      },
+      {
+        id: 'quatro-casas',
+        nodes: [
+          { id: 'polo', label: 'Polo Norte', x: 50, y: 6 },
+          { id: 'gabi', label: 'Gabi', x: 15, y: 36 },
+          { id: 'hugo', label: 'Hugo', x: 85, y: 36 },
+          { id: 'iris', label: 'Íris', x: 22, y: 88 },
+          { id: 'joao', label: 'João', x: 78, y: 88 },
+        ],
+        edges: [
+          { a: 'polo', b: 'gabi', km: 5 },
+          { a: 'polo', b: 'hugo', km: 5 },
+          { a: 'polo', b: 'iris', km: 9 },
+          { a: 'polo', b: 'joao', km: 9 },
+          { a: 'gabi', b: 'hugo', km: 9 },
+          { a: 'gabi', b: 'iris', km: 4 },
+          { a: 'gabi', b: 'joao', km: 8 },
+          { a: 'hugo', b: 'joao', km: 4 },
+          { a: 'hugo', b: 'iris', km: 8 },
+          { a: 'iris', b: 'joao', km: 6 },
+        ],
+        hint: 'Desça por um lado, atravesse embaixo e suba pelo outro.',
+        explanation: 'Polo → Gabi → Íris → João → Hugo → Polo: 5 + 4 + 6 + 4 + 5 = 24 km.',
+      },
+    ],
+  },
+  {
+    id: 'cidade',
+    title: 'A cidade inteira',
+    xp: 30,
+    concept: 'Grafos e caminhos',
+    conceptId: 'grafos',
+    story: 'Na cidade nem toda casa tem estrada até as outras. Planeje antes de sair: um caminho sem volta deixa o trenó preso.',
+    success:
+      'Com 5 casas há 12 voltas diferentes; com 15, mais de 40 bilhões. Por isso a computação estuda atalhos espertos para esse problema.',
+    maps: [
+      {
+        id: 'contorno',
+        nodes: [
+          { id: 'polo', label: 'Polo Norte', x: 50, y: 6 },
+          { id: 'kai', label: 'Kai', x: 15, y: 30 },
+          { id: 'lia', label: 'Lia', x: 85, y: 30 },
+          { id: 'mel', label: 'Mel', x: 10, y: 75 },
+          { id: 'noa', label: 'Noá', x: 50, y: 94 },
+          { id: 'oto', label: 'Oto', x: 90, y: 75 },
+        ],
+        edges: [
+          { a: 'polo', b: 'kai', km: 4 },
+          { a: 'polo', b: 'lia', km: 4 },
+          { a: 'kai', b: 'mel', km: 4 },
+          { a: 'lia', b: 'oto', km: 4 },
+          { a: 'mel', b: 'noa', km: 4 },
+          { a: 'noa', b: 'oto', km: 4 },
+          { a: 'kai', b: 'lia', km: 7 },
+          { a: 'kai', b: 'noa', km: 6 },
+          { a: 'lia', b: 'noa', km: 6 },
+          { a: 'mel', b: 'oto', km: 9 },
+        ],
+        hint: 'As estradas de 4 km formam um anel. Dá para fazer a volta toda só com elas?',
+        explanation: 'O contorno usa só estradas de 4 km: 6 × 4 = 24 km. Qualquer estrada pelo meio custa mais.',
+      },
+      {
+        id: 'centro',
+        nodes: [
+          { id: 'polo', label: 'Polo Norte', x: 50, y: 50 },
+          { id: 'pia', label: 'Pia', x: 15, y: 15 },
+          { id: 'rui', label: 'Rui', x: 85, y: 15 },
+          { id: 'sol', label: 'Sol', x: 85, y: 85 },
+          { id: 'teo', label: 'Téo', x: 15, y: 85 },
+        ],
+        edges: [
+          { a: 'polo', b: 'pia', km: 5 },
+          { a: 'polo', b: 'rui', km: 5 },
+          { a: 'polo', b: 'sol', km: 5 },
+          { a: 'polo', b: 'teo', km: 5 },
+          { a: 'pia', b: 'rui', km: 6 },
+          { a: 'rui', b: 'sol', km: 6 },
+          { a: 'sol', b: 'teo', km: 6 },
+          { a: 'teo', b: 'pia', km: 6 },
+          { a: 'pia', b: 'sol', km: 9 },
+        ],
+        hint: 'Desta vez o Polo está no meio. Só dá para passar por ele no começo e no fim.',
+        explanation: 'Sai do centro para uma esquina, contorna as quatro casas e volta: 5 + 6 + 6 + 6 + 5 = 28 km.',
+      },
+      {
+        id: 'beco',
+        nodes: [
+          { id: 'polo', label: 'Polo Norte', x: 8, y: 50 },
+          { id: 'uri', label: 'Uri', x: 35, y: 18 },
+          { id: 'vic', label: 'Vic', x: 35, y: 82 },
+          { id: 'wil', label: 'Wil', x: 66, y: 50 },
+          { id: 'yan', label: 'Yan', x: 94, y: 50 },
+        ],
+        edges: [
+          { a: 'polo', b: 'uri', km: 3 },
+          { a: 'polo', b: 'vic', km: 4 },
+          { a: 'uri', b: 'vic', km: 6 },
+          { a: 'uri', b: 'wil', km: 5 },
+          { a: 'vic', b: 'wil', km: 5 },
+          { a: 'wil', b: 'yan', km: 2 },
+          { a: 'uri', b: 'yan', km: 8 },
+          { a: 'vic', b: 'yan', km: 7 },
+        ],
+        hint: 'A casa do Yan fica no fim da rua. Entre e saia dela por estradas diferentes.',
+        explanation: 'Polo → Uri → Wil → Yan → Vic → Polo: 3 + 5 + 2 + 7 + 4 = 21 km.',
+      },
+    ],
+  },
+];

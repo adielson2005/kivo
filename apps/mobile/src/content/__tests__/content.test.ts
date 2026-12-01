@@ -163,9 +163,9 @@ describe('roadmaps', () => {
 });
 
 describe('novos jogos', () => {
-  it('trinta jogos jogáveis, cada um com rota e fases', () => {
+  it('quarenta e dois jogos jogáveis (30 + 12 de Natal), cada um com rota e fases', () => {
     const playable = games.filter((g) => g.status === 'available');
-    expect(playable).toHaveLength(30);
+    expect(playable).toHaveLength(42);
     expect(playable.map((g) => g.id).sort()).toEqual([...PLAYABLE_GAMES].sort());
     for (const g of playable) expect(bundled.levels[g.id as PlayableGame].length).toBeGreaterThan(0);
     for (const g of playable) expect(g.href).toBeTruthy();

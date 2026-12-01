@@ -39,6 +39,20 @@ import { terminalLevels } from './terminalLevels';
 import { typesLevels } from './typesLevels';
 import { bstLevels } from './bstLevels';
 import { statesLevels } from './statesLevels';
+import {
+  biscoitosLevels,
+  esteiraLevels,
+  fabricaLevels,
+  golpeLevels,
+  listaLevels,
+  meiasLevels,
+  piscaLevels,
+  prateleiraLevels,
+  rotaLevels,
+  sacoLevels,
+  sueterLevels,
+  trenoLevels,
+} from './natal';
 
 export type CatalogKind = 'lesson' | 'assessment' | 'game_level' | 'term' | 'profession' | 'quick_challenge';
 export type CatalogItem = { kind: CatalogKind; ref: string; title: string; data: unknown };
@@ -82,6 +96,18 @@ export function buildCatalog(): CatalogItem[] {
     ...levels('types', typesLevels),
     ...levels('bst', bstLevels),
     ...levels('states', statesLevels),
+    ...levels('natal-treno', trenoLevels),
+    ...levels('natal-fabrica', fabricaLevels),
+    ...levels('natal-pisca', piscaLevels),
+    ...levels('natal-lista', listaLevels),
+    ...levels('natal-rota', rotaLevels),
+    ...levels('natal-meias', meiasLevels),
+    ...levels('natal-esteira', esteiraLevels),
+    ...levels('natal-prateleira', prateleiraLevels),
+    ...levels('natal-biscoitos', biscoitosLevels),
+    ...levels('natal-golpe', golpeLevels),
+    ...levels('natal-sueter', sueterLevels),
+    ...levels('natal-saco', sacoLevels),
     ...terms.map((t) => item('term', t.id, t.name, t)),
     ...professions.map((p) => item('profession', p.id, p.name, p)),
     ...quickChallenges.map((q) => item('quick_challenge', q.id, q.question.slice(0, 200), q)),

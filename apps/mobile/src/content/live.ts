@@ -43,6 +43,18 @@ import type { TerminalLevel } from '@/domain/games/terminal';
 import type { TypesLevel } from '@/domain/games/types';
 import type { BstLevel } from '@/domain/games/bst';
 import type { StatesLevel } from '@/domain/games/states';
+import type { SleighLevel } from '@/domain/games/natal/treno';
+import type { FactoryLevel } from '@/domain/games/natal/fabrica';
+import type { BlinkLevel } from '@/domain/games/natal/pisca';
+import type { ListLevel } from '@/domain/games/natal/lista';
+import type { RouteLevel } from '@/domain/games/natal/rota';
+import type { StockingLevel } from '@/domain/games/natal/meias';
+import type { BeltLevel } from '@/domain/games/natal/esteira';
+import type { ShelfLevel } from '@/domain/games/natal/prateleira';
+import type { MysteryLevel } from '@/domain/games/natal/biscoitos';
+import type { LinkLevel } from '@/domain/games/natal/golpe';
+import type { SweaterLevel } from '@/domain/games/natal/sueter';
+import type { SackLevel } from '@/domain/games/natal/saco';
 
 import { algorithmLevels } from './algorithmLevels';
 import { binaryLevels } from './binaryLevels';
@@ -79,6 +91,20 @@ import { terminalLevels } from './terminalLevels';
 import { typesLevels } from './typesLevels';
 import { bstLevels } from './bstLevels';
 import { statesLevels } from './statesLevels';
+import {
+  biscoitosLevels,
+  esteiraLevels,
+  fabricaLevels,
+  golpeLevels,
+  listaLevels,
+  meiasLevels,
+  piscaLevels,
+  prateleiraLevels,
+  rotaLevels,
+  sacoLevels,
+  sueterLevels,
+  trenoLevels,
+} from './natal';
 import {
   CONTENT_KINDS,
   type ContentKind,
@@ -119,6 +145,18 @@ export type Levels = {
   types: TypesLevel[];
   bst: BstLevel[];
   states: StatesLevel[];
+  'natal-treno': SleighLevel[];
+  'natal-fabrica': FactoryLevel[];
+  'natal-pisca': BlinkLevel[];
+  'natal-lista': ListLevel[];
+  'natal-rota': RouteLevel[];
+  'natal-meias': StockingLevel[];
+  'natal-esteira': BeltLevel[];
+  'natal-prateleira': ShelfLevel[];
+  'natal-biscoitos': MysteryLevel[];
+  'natal-golpe': LinkLevel[];
+  'natal-sueter': SweaterLevel[];
+  'natal-saco': SackLevel[];
 };
 
 export type Content = {
@@ -168,6 +206,18 @@ export const bundled: Content = {
     types: typesLevels,
     bst: bstLevels,
     states: statesLevels,
+    'natal-treno': trenoLevels,
+    'natal-fabrica': fabricaLevels,
+    'natal-pisca': piscaLevels,
+    'natal-lista': listaLevels,
+    'natal-rota': rotaLevels,
+    'natal-meias': meiasLevels,
+    'natal-esteira': esteiraLevels,
+    'natal-prateleira': prateleiraLevels,
+    'natal-biscoitos': biscoitosLevels,
+    'natal-golpe': golpeLevels,
+    'natal-sueter': sueterLevels,
+    'natal-saco': sacoLevels,
   },
 };
 
@@ -283,6 +333,18 @@ export function mergeCatalog(base: Content, server: ServerCatalog): Content {
       types: levels('types') as TypesLevel[],
       bst: levels('bst') as BstLevel[],
       states: levels('states') as StatesLevel[],
+      'natal-treno': levels('natal-treno') as SleighLevel[],
+      'natal-fabrica': levels('natal-fabrica') as FactoryLevel[],
+      'natal-pisca': levels('natal-pisca') as BlinkLevel[],
+      'natal-lista': levels('natal-lista') as ListLevel[],
+      'natal-rota': levels('natal-rota') as RouteLevel[],
+      'natal-meias': levels('natal-meias') as StockingLevel[],
+      'natal-esteira': levels('natal-esteira') as BeltLevel[],
+      'natal-prateleira': levels('natal-prateleira') as ShelfLevel[],
+      'natal-biscoitos': levels('natal-biscoitos') as MysteryLevel[],
+      'natal-golpe': levels('natal-golpe') as LinkLevel[],
+      'natal-sueter': levels('natal-sueter') as SweaterLevel[],
+      'natal-saco': levels('natal-saco') as SackLevel[],
     },
   };
 }

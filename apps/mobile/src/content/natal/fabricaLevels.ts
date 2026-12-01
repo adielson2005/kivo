@@ -1,0 +1,155 @@
+import type { FactoryLevel } from '@/domain/games/natal/fabrica';
+
+/** Fábrica do Duende: descobrir a função pelos exemplos de entrada e saída. */
+export const fabricaLevels: FactoryLevel[] = [
+  {
+    id: 'pecas',
+    title: 'A máquina de brinquedos',
+    xp: 20,
+    concept: 'Funções',
+    conceptId: 'funcao',
+    story:
+      'Na fábrica do Papai Noel, cada máquina recebe um número de brinquedos e devolve outro, sempre do mesmo jeito. Olhe os exemplos e monte as peças da máquina.',
+    success: 'Uma função é isso: recebe uma entrada, faz sempre as mesmas contas e devolve uma saída.',
+    machines: [
+      {
+        id: 'dobro',
+        ask: 'Qual peça transforma cada entrada na saída?',
+        examples: [
+          { input: 3, output: 6 },
+          { input: 5, output: 10 },
+          { input: 7, output: 14 },
+        ],
+        palette: ['+2', 'x2', '-1'],
+        slots: 1,
+        hint: 'Compare 3 com 6 e 5 com 10. Somar 3 não serve para os dois.',
+        explanation: 'A saída é sempre o dobro: a máquina é ×2. Uma regra só funciona se servir para todos os exemplos.',
+      },
+      {
+        id: 'mais-um-dobro',
+        ask: 'Duas peças: descubra quais e em que ordem.',
+        examples: [
+          { input: 1, output: 4 },
+          { input: 2, output: 6 },
+          { input: 5, output: 12 },
+        ],
+        palette: ['+1', 'x2', '+3', '-1'],
+        slots: 2,
+        hint: 'As saídas são todas pares. Que peça dá número par? O que vem antes dela?',
+        explanation: '+1 e depois ×2: 1 vira 2 e depois 4; 5 vira 6 e depois 12.',
+      },
+      {
+        id: 'triplo-menos-dois',
+        ask: 'Monte a máquina de enfeites.',
+        examples: [
+          { input: 2, output: 4 },
+          { input: 4, output: 10 },
+          { input: 6, output: 16 },
+        ],
+        palette: ['x3', '-2', '+1', 'x2'],
+        slots: 2,
+        hint: 'Quando a entrada sobe 2, a saída sobe 6. Isso aponta para ×3.',
+        explanation: '×3 e depois −2: 2 vira 6 e depois 4; 6 vira 18 e depois 16.',
+      },
+    ],
+  },
+  {
+    id: 'ordem',
+    title: 'A ordem das peças',
+    xp: 25,
+    concept: 'Funções',
+    conceptId: 'funcao',
+    story: 'As mesmas peças, em outra ordem, fazem outra máquina. Teste de cabeça antes de ligar: qual vem primeiro?',
+    success: 'Numa função, a ordem dos passos muda o resultado: (x + 2) × 3 não é x × 3 + 2.',
+    machines: [
+      {
+        id: 'soma-antes',
+        ask: 'Só duas peças. Qual vai primeiro?',
+        examples: [
+          { input: 1, output: 9 },
+          { input: 2, output: 12 },
+        ],
+        palette: ['+2', 'x3'],
+        slots: 2,
+        hint: 'Teste o 1: ×3 e depois +2 dá 5. E na outra ordem?',
+        explanation: '+2 primeiro: 1 vira 3, e ×3 dá 9. Na ordem contrária daria 5.',
+      },
+      {
+        id: 'menos-antes',
+        ask: 'Monte a máquina de embrulhos.',
+        examples: [
+          { input: 5, output: 2 },
+          { input: 7, output: 6 },
+          { input: 10, output: 12 },
+        ],
+        palette: ['x2', '-4', '+4', '/2'],
+        slots: 2,
+        hint: 'A entrada 5 virou 2, que é menor. Algo tira antes de dobrar?',
+        explanation: '−4 e depois ×2: 5 vira 1 e depois 2; 10 vira 6 e depois 12.',
+      },
+      {
+        id: 'tres-pecas',
+        ask: 'Agora com três peças.',
+        examples: [
+          { input: 2, output: 3 },
+          { input: 4, output: 7 },
+          { input: 5, output: 9 },
+        ],
+        palette: ['+1', 'x2', '-3'],
+        slots: 3,
+        hint: 'A saída é quase o dobro da entrada: falta 1. Com +1, ×2 e −3, que ordem dá isso?',
+        explanation: '+1, ×2, −3: 2 vira 3, 6 e 3. É o mesmo que dobrar e tirar 1.',
+      },
+    ],
+  },
+  {
+    id: 'divisao',
+    title: 'Dividir em partes',
+    xp: 30,
+    concept: 'Funções',
+    conceptId: 'funcao',
+    story: 'Chegaram as peças de dividir. Elas só funcionam quando a conta dá exata: se não der, a máquina trava.',
+    success: 'Funções podem juntar vários passos. Quem usa a função só precisa saber a entrada e a saída.',
+    machines: [
+      {
+        id: 'metade-mais-um',
+        ask: 'Monte a máquina de laços.',
+        examples: [
+          { input: 4, output: 3 },
+          { input: 8, output: 5 },
+          { input: 10, output: 6 },
+        ],
+        palette: ['/2', '+1', 'x3', '-1'],
+        slots: 2,
+        hint: 'As entradas são pares e as saídas, menores. Divida antes.',
+        explanation: '÷2 e depois +1: 8 vira 4 e depois 5. Somar antes faria 9 ÷ 2, que não dá exato.',
+      },
+      {
+        id: 'tres-tercos',
+        ask: 'Três peças para a máquina de estrelas.',
+        examples: [
+          { input: 1, output: 2 },
+          { input: 4, output: 4 },
+          { input: 7, output: 6 },
+        ],
+        palette: ['x2', '/3', '+2', '-1'],
+        slots: 3,
+        hint: 'Para dividir por 3 dar exato, 1, 4 e 7 precisam virar 3, 6 e 9 antes.',
+        explanation: '+2, ÷3, ×2: 7 vira 9, depois 3, depois 6.',
+      },
+      {
+        id: 'triplo-menos-um-metade',
+        ask: 'A máquina mais difícil da fábrica.',
+        examples: [
+          { input: 1, output: 1 },
+          { input: 3, output: 4 },
+          { input: 5, output: 7 },
+        ],
+        palette: ['x3', '-1', '/2', '+3'],
+        slots: 3,
+        hint: 'Termine com ÷2. Antes dele, 5 precisa virar 14.',
+        explanation: '×3, −1, ÷2: 5 vira 15, 14 e 7. 3 vira 9, 8 e 4.',
+      },
+    ],
+  },
+];

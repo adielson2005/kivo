@@ -9940,6 +9940,3595 @@
     }
   },
   {
+    "kind": "game_level",
+    "ref": "natal-treno:telhados",
+    "title": "Primeiros telhados",
+    "data": {
+      "id": "telhados",
+      "title": "Primeiros telhados",
+      "xp": 20,
+      "concept": "Repetições (laços)",
+      "conceptId": "repeticao",
+      "story": "Noite de Natal! O trenó precisa deixar um presente em cada chaminé, mas o programa só tem alguns blocos. Use o ×2, ×3 de cada bloco e o \"Repetir tudo\" para fazer mais com menos.",
+      "success": "Repetir um pedaço do programa é um laço. Em Python seria um for: o mesmo bloco, várias vezes.",
+      "maps": [
+        {
+          "id": "rua-reta",
+          "cols": 6,
+          "rows": 3,
+          "start": {
+            "x": 0,
+            "y": 1,
+            "dir": "L"
+          },
+          "chimneys": [
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 1
+            }
+          ],
+          "trees": [
+            {
+              "x": 3,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 5,
+              "y": 2
+            }
+          ],
+          "maxBlocks": 2,
+          "solution": {
+            "blocks": [
+              {
+                "cmd": "frente",
+                "times": 2
+              },
+              {
+                "cmd": "entregar",
+                "times": 1
+              }
+            ],
+            "repeat": 2
+          },
+          "hint": "As duas chaminés ficam a 2 casas de distância. Monte \"Frente ×2, Entregar\" e repita tudo duas vezes.",
+          "explanation": "Frente ×2 e Entregar, repetidos 2 vezes: 2 blocos fazem o trabalho de 6 ações."
+        },
+        {
+          "id": "casa-sim-casa-nao",
+          "cols": 7,
+          "rows": 3,
+          "start": {
+            "x": 0,
+            "y": 1,
+            "dir": "L"
+          },
+          "chimneys": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 5,
+              "y": 1
+            }
+          ],
+          "trees": [
+            {
+              "x": 2,
+              "y": 0
+            },
+            {
+              "x": 4,
+              "y": 2
+            },
+            {
+              "x": 6,
+              "y": 0
+            }
+          ],
+          "maxBlocks": 3,
+          "solution": {
+            "blocks": [
+              {
+                "cmd": "frente",
+                "times": 1
+              },
+              {
+                "cmd": "entregar",
+                "times": 1
+              },
+              {
+                "cmd": "frente",
+                "times": 1
+              }
+            ],
+            "repeat": 3
+          },
+          "hint": "Uma chaminé sim, uma casa não. O padrão é: anda, entrega, anda.",
+          "explanation": "\"Frente, Entregar, Frente\" repetido 3 vezes passa por todas as chaminés, uma casa sim e outra não."
+        },
+        {
+          "id": "escada",
+          "cols": 5,
+          "rows": 5,
+          "start": {
+            "x": 0,
+            "y": 4,
+            "dir": "N"
+          },
+          "chimneys": [
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 0
+            }
+          ],
+          "trees": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 2,
+              "y": 4
+            }
+          ],
+          "maxBlocks": 5,
+          "solution": {
+            "blocks": [
+              {
+                "cmd": "frente",
+                "times": 1
+              },
+              {
+                "cmd": "direita",
+                "times": 1
+              },
+              {
+                "cmd": "frente",
+                "times": 1
+              },
+              {
+                "cmd": "entregar",
+                "times": 1
+              },
+              {
+                "cmd": "esquerda",
+                "times": 1
+              }
+            ],
+            "repeat": 4
+          },
+          "hint": "É uma escada: sobe um, vira, anda um, entrega e desvira para subir de novo.",
+          "explanation": "Cada degrau é o mesmo pedaço de programa. Repetir o degrau 4 vezes sobe a escada inteira."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-treno:quarteirao",
+    "title": "Voltas no quarteirão",
+    "data": {
+      "id": "quarteirao",
+      "title": "Voltas no quarteirão",
+      "xp": 25,
+      "concept": "Repetições (laços)",
+      "conceptId": "repeticao",
+      "story": "Agora as casas ficam em volta de quarteirões. Encontre o pedaço que se repete em cada lado e deixe o laço fazer o resto.",
+      "success": "Achar o padrão que se repete é o primeiro passo de todo laço: depois é só dizer quantas vezes.",
+      "maps": [
+        {
+          "id": "quadrado",
+          "cols": 4,
+          "rows": 4,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "L"
+          },
+          "chimneys": [
+            {
+              "x": 3,
+              "y": 0
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 0,
+              "y": 3
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "trees": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 2
+            }
+          ],
+          "maxBlocks": 3,
+          "solution": {
+            "blocks": [
+              {
+                "cmd": "frente",
+                "times": 3
+              },
+              {
+                "cmd": "entregar",
+                "times": 1
+              },
+              {
+                "cmd": "direita",
+                "times": 1
+              }
+            ],
+            "repeat": 4
+          },
+          "hint": "Cada lado do quarteirão é igual: anda até a esquina, entrega e vira.",
+          "explanation": "Um lado: Frente ×3, Entregar, Virar à direita. Quatro lados: repetir tudo 4 vezes. A última entrega é na casa da largada."
+        },
+        {
+          "id": "retangulo",
+          "cols": 6,
+          "rows": 3,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "L"
+          },
+          "chimneys": [
+            {
+              "x": 5,
+              "y": 0
+            },
+            {
+              "x": 5,
+              "y": 2
+            },
+            {
+              "x": 0,
+              "y": 2
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "trees": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 1
+            }
+          ],
+          "maxBlocks": 6,
+          "solution": {
+            "blocks": [
+              {
+                "cmd": "frente",
+                "times": 5
+              },
+              {
+                "cmd": "entregar",
+                "times": 1
+              },
+              {
+                "cmd": "direita",
+                "times": 1
+              },
+              {
+                "cmd": "frente",
+                "times": 2
+              },
+              {
+                "cmd": "entregar",
+                "times": 1
+              },
+              {
+                "cmd": "direita",
+                "times": 1
+              }
+            ],
+            "repeat": 2
+          },
+          "hint": "O retângulo tem lado comprido e lado curto. Um lado comprido mais um curto é metade da volta.",
+          "explanation": "Lado comprido (Frente ×5), entrega, vira; lado curto (Frente ×2), entrega, vira. Isso é meia volta: repetir 2 vezes fecha o retângulo."
+        },
+        {
+          "id": "descida",
+          "cols": 7,
+          "rows": 7,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "L"
+          },
+          "chimneys": [
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 6,
+              "y": 6
+            }
+          ],
+          "trees": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 5,
+              "y": 5
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 6,
+              "y": 1
+            }
+          ],
+          "maxBlocks": 5,
+          "solution": {
+            "blocks": [
+              {
+                "cmd": "frente",
+                "times": 2
+              },
+              {
+                "cmd": "direita",
+                "times": 1
+              },
+              {
+                "cmd": "frente",
+                "times": 2
+              },
+              {
+                "cmd": "entregar",
+                "times": 1
+              },
+              {
+                "cmd": "esquerda",
+                "times": 1
+              }
+            ],
+            "repeat": 3
+          },
+          "hint": "Os degraus agora têm 2 casas. Os pinheiros no meio não deixam cortar caminho.",
+          "explanation": "Frente ×2, vira, Frente ×2, entrega e desvira: um degrau. Três degraus chegam à última casa."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-treno:grande-noite",
+    "title": "A grande noite",
+    "data": {
+      "id": "grande-noite",
+      "title": "A grande noite",
+      "xp": 30,
+      "concept": "Repetições (laços)",
+      "conceptId": "repeticao",
+      "story": "É a rota mais longa do ano. Cada bloco que você economiza é tempo a mais para o Papai Noel. Procure o padrão antes de montar.",
+      "success": "Laços deixam programas curtos e fáceis de mudar: para mais casas, basta trocar o número de repetições.",
+      "maps": [
+        {
+          "id": "perimetro",
+          "cols": 7,
+          "rows": 7,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "L"
+          },
+          "chimneys": [
+            {
+              "x": 3,
+              "y": 0
+            },
+            {
+              "x": 6,
+              "y": 0
+            },
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 6,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 3
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "trees": [
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 4,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 4
+            },
+            {
+              "x": 4,
+              "y": 4
+            }
+          ],
+          "maxBlocks": 5,
+          "solution": {
+            "blocks": [
+              {
+                "cmd": "frente",
+                "times": 3
+              },
+              {
+                "cmd": "entregar",
+                "times": 1
+              },
+              {
+                "cmd": "frente",
+                "times": 3
+              },
+              {
+                "cmd": "entregar",
+                "times": 1
+              },
+              {
+                "cmd": "direita",
+                "times": 1
+              }
+            ],
+            "repeat": 4
+          },
+          "hint": "São 8 chaminés: duas em cada lado da praça, a cada 3 casas.",
+          "explanation": "Um lado: (Frente ×3, Entregar) duas vezes e vira. Repetindo 4 vezes, o trenó contorna a praça e entrega nas 8 chaminés com 5 blocos."
+        },
+        {
+          "id": "diagonal",
+          "cols": 6,
+          "rows": 6,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "L"
+          },
+          "chimneys": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 5
+            }
+          ],
+          "trees": [
+            {
+              "x": 0,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 0
+            },
+            {
+              "x": 5,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 4
+            },
+            {
+              "x": 4,
+              "y": 5
+            }
+          ],
+          "maxBlocks": 5,
+          "solution": {
+            "blocks": [
+              {
+                "cmd": "frente",
+                "times": 1
+              },
+              {
+                "cmd": "direita",
+                "times": 1
+              },
+              {
+                "cmd": "frente",
+                "times": 1
+              },
+              {
+                "cmd": "entregar",
+                "times": 1
+              },
+              {
+                "cmd": "esquerda",
+                "times": 1
+              }
+            ],
+            "repeat": 5
+          },
+          "hint": "O trenó não anda na diagonal: cada passo da diagonal é \"um para o lado e um para baixo\".",
+          "explanation": "Frente, vira para baixo, Frente, entrega e desvira: um passo da diagonal. Cinco repetições, cinco chaminés."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-fabrica:pecas",
+    "title": "A máquina de brinquedos",
+    "data": {
+      "id": "pecas",
+      "title": "A máquina de brinquedos",
+      "xp": 20,
+      "concept": "Funções",
+      "conceptId": "funcao",
+      "story": "Na fábrica do Papai Noel, cada máquina recebe um número de brinquedos e devolve outro, sempre do mesmo jeito. Olhe os exemplos e monte as peças da máquina.",
+      "success": "Uma função é isso: recebe uma entrada, faz sempre as mesmas contas e devolve uma saída.",
+      "machines": [
+        {
+          "id": "dobro",
+          "ask": "Qual peça transforma cada entrada na saída?",
+          "examples": [
+            {
+              "input": 3,
+              "output": 6
+            },
+            {
+              "input": 5,
+              "output": 10
+            },
+            {
+              "input": 7,
+              "output": 14
+            }
+          ],
+          "palette": [
+            "+2",
+            "x2",
+            "-1"
+          ],
+          "slots": 1,
+          "hint": "Compare 3 com 6 e 5 com 10. Somar 3 não serve para os dois.",
+          "explanation": "A saída é sempre o dobro: a máquina é ×2. Uma regra só funciona se servir para todos os exemplos."
+        },
+        {
+          "id": "mais-um-dobro",
+          "ask": "Duas peças: descubra quais e em que ordem.",
+          "examples": [
+            {
+              "input": 1,
+              "output": 4
+            },
+            {
+              "input": 2,
+              "output": 6
+            },
+            {
+              "input": 5,
+              "output": 12
+            }
+          ],
+          "palette": [
+            "+1",
+            "x2",
+            "+3",
+            "-1"
+          ],
+          "slots": 2,
+          "hint": "As saídas são todas pares. Que peça dá número par? O que vem antes dela?",
+          "explanation": "+1 e depois ×2: 1 vira 2 e depois 4; 5 vira 6 e depois 12."
+        },
+        {
+          "id": "triplo-menos-dois",
+          "ask": "Monte a máquina de enfeites.",
+          "examples": [
+            {
+              "input": 2,
+              "output": 4
+            },
+            {
+              "input": 4,
+              "output": 10
+            },
+            {
+              "input": 6,
+              "output": 16
+            }
+          ],
+          "palette": [
+            "x3",
+            "-2",
+            "+1",
+            "x2"
+          ],
+          "slots": 2,
+          "hint": "Quando a entrada sobe 2, a saída sobe 6. Isso aponta para ×3.",
+          "explanation": "×3 e depois −2: 2 vira 6 e depois 4; 6 vira 18 e depois 16."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-fabrica:ordem",
+    "title": "A ordem das peças",
+    "data": {
+      "id": "ordem",
+      "title": "A ordem das peças",
+      "xp": 25,
+      "concept": "Funções",
+      "conceptId": "funcao",
+      "story": "As mesmas peças, em outra ordem, fazem outra máquina. Teste de cabeça antes de ligar: qual vem primeiro?",
+      "success": "Numa função, a ordem dos passos muda o resultado: (x + 2) × 3 não é x × 3 + 2.",
+      "machines": [
+        {
+          "id": "soma-antes",
+          "ask": "Só duas peças. Qual vai primeiro?",
+          "examples": [
+            {
+              "input": 1,
+              "output": 9
+            },
+            {
+              "input": 2,
+              "output": 12
+            }
+          ],
+          "palette": [
+            "+2",
+            "x3"
+          ],
+          "slots": 2,
+          "hint": "Teste o 1: ×3 e depois +2 dá 5. E na outra ordem?",
+          "explanation": "+2 primeiro: 1 vira 3, e ×3 dá 9. Na ordem contrária daria 5."
+        },
+        {
+          "id": "menos-antes",
+          "ask": "Monte a máquina de embrulhos.",
+          "examples": [
+            {
+              "input": 5,
+              "output": 2
+            },
+            {
+              "input": 7,
+              "output": 6
+            },
+            {
+              "input": 10,
+              "output": 12
+            }
+          ],
+          "palette": [
+            "x2",
+            "-4",
+            "+4",
+            "/2"
+          ],
+          "slots": 2,
+          "hint": "A entrada 5 virou 2, que é menor. Algo tira antes de dobrar?",
+          "explanation": "−4 e depois ×2: 5 vira 1 e depois 2; 10 vira 6 e depois 12."
+        },
+        {
+          "id": "tres-pecas",
+          "ask": "Agora com três peças.",
+          "examples": [
+            {
+              "input": 2,
+              "output": 3
+            },
+            {
+              "input": 4,
+              "output": 7
+            },
+            {
+              "input": 5,
+              "output": 9
+            }
+          ],
+          "palette": [
+            "+1",
+            "x2",
+            "-3"
+          ],
+          "slots": 3,
+          "hint": "A saída é quase o dobro da entrada: falta 1. Com +1, ×2 e −3, que ordem dá isso?",
+          "explanation": "+1, ×2, −3: 2 vira 3, 6 e 3. É o mesmo que dobrar e tirar 1."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-fabrica:divisao",
+    "title": "Dividir em partes",
+    "data": {
+      "id": "divisao",
+      "title": "Dividir em partes",
+      "xp": 30,
+      "concept": "Funções",
+      "conceptId": "funcao",
+      "story": "Chegaram as peças de dividir. Elas só funcionam quando a conta dá exata: se não der, a máquina trava.",
+      "success": "Funções podem juntar vários passos. Quem usa a função só precisa saber a entrada e a saída.",
+      "machines": [
+        {
+          "id": "metade-mais-um",
+          "ask": "Monte a máquina de laços.",
+          "examples": [
+            {
+              "input": 4,
+              "output": 3
+            },
+            {
+              "input": 8,
+              "output": 5
+            },
+            {
+              "input": 10,
+              "output": 6
+            }
+          ],
+          "palette": [
+            "/2",
+            "+1",
+            "x3",
+            "-1"
+          ],
+          "slots": 2,
+          "hint": "As entradas são pares e as saídas, menores. Divida antes.",
+          "explanation": "÷2 e depois +1: 8 vira 4 e depois 5. Somar antes faria 9 ÷ 2, que não dá exato."
+        },
+        {
+          "id": "tres-tercos",
+          "ask": "Três peças para a máquina de estrelas.",
+          "examples": [
+            {
+              "input": 1,
+              "output": 2
+            },
+            {
+              "input": 4,
+              "output": 4
+            },
+            {
+              "input": 7,
+              "output": 6
+            }
+          ],
+          "palette": [
+            "x2",
+            "/3",
+            "+2",
+            "-1"
+          ],
+          "slots": 3,
+          "hint": "Para dividir por 3 dar exato, 1, 4 e 7 precisam virar 3, 6 e 9 antes.",
+          "explanation": "+2, ÷3, ×2: 7 vira 9, depois 3, depois 6."
+        },
+        {
+          "id": "triplo-menos-um-metade",
+          "ask": "A máquina mais difícil da fábrica.",
+          "examples": [
+            {
+              "input": 1,
+              "output": 1
+            },
+            {
+              "input": 3,
+              "output": 4
+            },
+            {
+              "input": 5,
+              "output": 7
+            }
+          ],
+          "palette": [
+            "x3",
+            "-1",
+            "/2",
+            "+3"
+          ],
+          "slots": 3,
+          "hint": "Termine com ÷2. Antes dele, 5 precisa virar 14.",
+          "explanation": "×3, −1, ÷2: 5 vira 15, 14 e 7. 3 vira 9, 8 e 4."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-pisca:par-impar",
+    "title": "Pares e ímpares",
+    "data": {
+      "id": "par-impar",
+      "title": "Pares e ímpares",
+      "xp": 20,
+      "concept": "Padrões e resto da divisão",
+      "conceptId": "padroes",
+      "story": "O pisca-pisca da árvore segue um programa. A cada passo do relógio, cada lâmpada confere a sua regra: \"passo % 2 == 0\" quer dizer que acende quando o passo é par. Olhe o desenho e escolha a regra de cada lâmpada.",
+      "success": "O % dá o resto da divisão. Com ele, um programa faz coisas \"de 2 em 2\" ou \"de 3 em 3\" sem contar na mão.",
+      "puzzles": [
+        {
+          "id": "alternado",
+          "steps": 6,
+          "bulbs": [
+            {
+              "id": "l1",
+              "color": "vermelho",
+              "rule": {
+                "every": 2,
+                "offset": 0
+              }
+            },
+            {
+              "id": "l2",
+              "color": "verde",
+              "rule": {
+                "every": 2,
+                "offset": 1
+              }
+            }
+          ],
+          "choices": [
+            {
+              "every": 1,
+              "offset": 0
+            },
+            {
+              "every": 2,
+              "offset": 0
+            },
+            {
+              "every": 2,
+              "offset": 1
+            }
+          ],
+          "hint": "O relógio começa no passo 0, que é par. Qual lâmpada acende no 0?",
+          "explanation": "A vermelha acende nos passos pares (resto 0) e a verde nos ímpares (resto 1): elas se revezam."
+        },
+        {
+          "id": "sempre-acesa",
+          "steps": 6,
+          "bulbs": [
+            {
+              "id": "l1",
+              "color": "dourado",
+              "rule": {
+                "every": 1,
+                "offset": 0
+              }
+            },
+            {
+              "id": "l2",
+              "color": "azul",
+              "rule": {
+                "every": 2,
+                "offset": 0
+              }
+            },
+            {
+              "id": "l3",
+              "color": "vermelho",
+              "rule": {
+                "every": 2,
+                "offset": 1
+              }
+            }
+          ],
+          "choices": [
+            {
+              "every": 1,
+              "offset": 0
+            },
+            {
+              "every": 2,
+              "offset": 0
+            },
+            {
+              "every": 2,
+              "offset": 1
+            },
+            {
+              "every": 3,
+              "offset": 0
+            }
+          ],
+          "hint": "Uma lâmpada não apaga nunca. Para as outras, olhe o passo 0.",
+          "explanation": "A estrela dourada fica sempre acesa; a azul acende nos pares e a vermelha nos ímpares."
+        },
+        {
+          "id": "de-quatro",
+          "steps": 8,
+          "bulbs": [
+            {
+              "id": "l1",
+              "color": "vermelho",
+              "rule": {
+                "every": 4,
+                "offset": 0
+              }
+            },
+            {
+              "id": "l2",
+              "color": "verde",
+              "rule": {
+                "every": 4,
+                "offset": 2
+              }
+            },
+            {
+              "id": "l3",
+              "color": "dourado",
+              "rule": {
+                "every": 2,
+                "offset": 1
+              }
+            }
+          ],
+          "choices": [
+            {
+              "every": 2,
+              "offset": 0
+            },
+            {
+              "every": 2,
+              "offset": 1
+            },
+            {
+              "every": 4,
+              "offset": 0
+            },
+            {
+              "every": 4,
+              "offset": 2
+            }
+          ],
+          "hint": "Conte o espaço entre duas vezes que a vermelha acende. E em que passo ela acende pela primeira vez?",
+          "explanation": "A vermelha acende a cada 4 passos começando no 0; a verde também, começando no 2; a dourada, nos ímpares."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-pisca:de-tres-em-tres",
+    "title": "De três em três",
+    "data": {
+      "id": "de-tres-em-tres",
+      "title": "De três em três",
+      "xp": 25,
+      "concept": "Padrões e resto da divisão",
+      "conceptId": "padroes",
+      "story": "Agora o pisca-pisca é mais comprido e as regras usam % 3, % 4 e % 6. Descubra de quanto em quanto cada lâmpada acende e em que passo ela começa.",
+      "success": "O resto da divisão sempre se repete: 0, 1, 2, 0, 1, 2… Por isso ele é ótimo para criar padrões.",
+      "puzzles": [
+        {
+          "id": "tres-cores",
+          "steps": 9,
+          "bulbs": [
+            {
+              "id": "l1",
+              "color": "vermelho",
+              "rule": {
+                "every": 3,
+                "offset": 0
+              }
+            },
+            {
+              "id": "l2",
+              "color": "verde",
+              "rule": {
+                "every": 3,
+                "offset": 1
+              }
+            },
+            {
+              "id": "l3",
+              "color": "dourado",
+              "rule": {
+                "every": 3,
+                "offset": 2
+              }
+            }
+          ],
+          "choices": [
+            {
+              "every": 2,
+              "offset": 0
+            },
+            {
+              "every": 3,
+              "offset": 0
+            },
+            {
+              "every": 3,
+              "offset": 1
+            },
+            {
+              "every": 3,
+              "offset": 2
+            }
+          ],
+          "hint": "As três acendem uma de cada vez, em fila. Quem acende no passo 0? E no 1?",
+          "explanation": "Resto 0, 1 e 2 de passo por 3: cada lâmpada tem a sua vez, e o desenho se repete a cada 3 passos."
+        },
+        {
+          "id": "encontro",
+          "steps": 12,
+          "bulbs": [
+            {
+              "id": "l1",
+              "color": "azul",
+              "rule": {
+                "every": 3,
+                "offset": 0
+              }
+            },
+            {
+              "id": "l2",
+              "color": "branco",
+              "rule": {
+                "every": 2,
+                "offset": 0
+              }
+            },
+            {
+              "id": "l3",
+              "color": "vermelho",
+              "rule": {
+                "every": 6,
+                "offset": 0
+              }
+            }
+          ],
+          "choices": [
+            {
+              "every": 2,
+              "offset": 0
+            },
+            {
+              "every": 3,
+              "offset": 0
+            },
+            {
+              "every": 6,
+              "offset": 0
+            },
+            {
+              "every": 6,
+              "offset": 3
+            }
+          ],
+          "hint": "A vermelha só acende quando a azul e a branca acendem juntas.",
+          "explanation": "De 2 em 2 e de 3 em 3 se encontram de 6 em 6: no passo 0 e no passo 6 as três acendem juntas."
+        },
+        {
+          "id": "festa",
+          "steps": 12,
+          "bulbs": [
+            {
+              "id": "l1",
+              "color": "verde",
+              "rule": {
+                "every": 4,
+                "offset": 1
+              }
+            },
+            {
+              "id": "l2",
+              "color": "dourado",
+              "rule": {
+                "every": 3,
+                "offset": 2
+              }
+            },
+            {
+              "id": "l3",
+              "color": "vermelho",
+              "rule": {
+                "every": 6,
+                "offset": 5
+              }
+            },
+            {
+              "id": "l4",
+              "color": "azul",
+              "rule": {
+                "every": 2,
+                "offset": 0
+              }
+            }
+          ],
+          "choices": [
+            {
+              "every": 2,
+              "offset": 0
+            },
+            {
+              "every": 3,
+              "offset": 2
+            },
+            {
+              "every": 4,
+              "offset": 1
+            },
+            {
+              "every": 4,
+              "offset": 3
+            },
+            {
+              "every": 6,
+              "offset": 5
+            }
+          ],
+          "hint": "Para cada lâmpada: em que passo acende pela primeira vez, e quantos passos até acender de novo?",
+          "explanation": "Verde: passos 1, 5 e 9 (de 4 em 4). Dourada: 2, 5, 8 e 11 (de 3 em 3). Vermelha: 5 e 11 (de 6 em 6). Azul: os pares."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-lista:um-filtro",
+    "title": "Um filtro só",
+    "data": {
+      "id": "um-filtro",
+      "title": "Um filtro só",
+      "xp": 20,
+      "concept": "Consultas em tabelas (SQL)",
+      "conceptId": "consulta",
+      "story": "A lista do Papai Noel virou uma tabela de banco de dados. Os duendes marcaram algumas crianças com uma estrela. Monte o WHERE que devolve exatamente as crianças marcadas, nem uma a mais, nem uma a menos.",
+      "success": "O WHERE é o filtro da consulta: só as linhas em que a condição é verdadeira entram no resultado.",
+      "table": {
+        "name": "criancas",
+        "columns": [
+          {
+            "id": "nome",
+            "label": "nome",
+            "kind": "text"
+          },
+          {
+            "id": "cidade",
+            "label": "cidade",
+            "kind": "text"
+          },
+          {
+            "id": "idade",
+            "label": "idade",
+            "kind": "number"
+          },
+          {
+            "id": "comportou",
+            "label": "comportou",
+            "kind": "text"
+          },
+          {
+            "id": "pedido",
+            "label": "pedido",
+            "kind": "text"
+          }
+        ],
+        "rows": [
+          {
+            "id": "ana",
+            "cells": {
+              "nome": "Ana",
+              "cidade": "Recife",
+              "idade": 7,
+              "comportou": "sim",
+              "pedido": "bicicleta"
+            }
+          },
+          {
+            "id": "bruno",
+            "cells": {
+              "nome": "Bruno",
+              "cidade": "Manaus",
+              "idade": 10,
+              "comportou": "sim",
+              "pedido": "livro"
+            }
+          },
+          {
+            "id": "caio",
+            "cells": {
+              "nome": "Caio",
+              "cidade": "Recife",
+              "idade": 5,
+              "comportou": "não",
+              "pedido": "bola"
+            }
+          },
+          {
+            "id": "duda",
+            "cells": {
+              "nome": "Duda",
+              "cidade": "Curitiba",
+              "idade": 9,
+              "comportou": "sim",
+              "pedido": "bola"
+            }
+          },
+          {
+            "id": "enzo",
+            "cells": {
+              "nome": "Enzo",
+              "cidade": "Manaus",
+              "idade": 6,
+              "comportou": "sim",
+              "pedido": "boneca"
+            }
+          },
+          {
+            "id": "flor",
+            "cells": {
+              "nome": "Flor",
+              "cidade": "Curitiba",
+              "idade": 12,
+              "comportou": "não",
+              "pedido": "livro"
+            }
+          },
+          {
+            "id": "gabi",
+            "cells": {
+              "nome": "Gabi",
+              "cidade": "Recife",
+              "idade": 11,
+              "comportou": "sim",
+              "pedido": "patins"
+            }
+          },
+          {
+            "id": "heitor",
+            "cells": {
+              "nome": "Heitor",
+              "cidade": "Manaus",
+              "idade": 8,
+              "comportou": "não",
+              "pedido": "bicicleta"
+            }
+          }
+        ]
+      },
+      "queries": [
+        {
+          "id": "recife",
+          "ask": "O trenó começa por uma cidade. Quem mora nela?",
+          "target": [
+            "ana",
+            "caio",
+            "gabi"
+          ],
+          "maxConds": 1,
+          "hint": "O que as três crianças marcadas têm em comum? Olhe coluna por coluna.",
+          "explanation": "WHERE cidade = 'Recife' devolve Ana, Caio e Gabi."
+        },
+        {
+          "id": "pequenos",
+          "ask": "Os presentes dos menores saem primeiro.",
+          "target": [
+            "ana",
+            "caio",
+            "enzo"
+          ],
+          "maxConds": 1,
+          "hint": "Compare as idades das marcadas com as das outras. Use < ou <=.",
+          "explanation": "WHERE idade < 8 (ou idade <= 7) devolve Ana (7), Caio (5) e Enzo (6). O Heitor tem 8 e fica de fora."
+        },
+        {
+          "id": "cartinha",
+          "ask": "Quem vai receber uma cartinha de incentivo para o ano que vem?",
+          "target": [
+            "caio",
+            "flor",
+            "heitor"
+          ],
+          "maxConds": 1,
+          "hint": "Não é a cidade nem a idade. Que outra coluna separa esses três?",
+          "explanation": "WHERE comportou = 'não' devolve Caio, Flor e Heitor."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-lista:e-ou",
+    "title": "Juntando condições",
+    "data": {
+      "id": "e-ou",
+      "title": "Juntando condições",
+      "xp": 25,
+      "concept": "Consultas em tabelas (SQL)",
+      "conceptId": "consulta",
+      "story": "Agora uma condição só não basta. Junte duas: com AND, a linha precisa cumprir as duas; com OR, basta cumprir uma.",
+      "success": "AND estreita o resultado; OR alarga. Escolher entre os dois é metade de uma boa consulta.",
+      "table": {
+        "name": "criancas",
+        "columns": [
+          {
+            "id": "nome",
+            "label": "nome",
+            "kind": "text"
+          },
+          {
+            "id": "cidade",
+            "label": "cidade",
+            "kind": "text"
+          },
+          {
+            "id": "idade",
+            "label": "idade",
+            "kind": "number"
+          },
+          {
+            "id": "comportou",
+            "label": "comportou",
+            "kind": "text"
+          },
+          {
+            "id": "pedido",
+            "label": "pedido",
+            "kind": "text"
+          }
+        ],
+        "rows": [
+          {
+            "id": "ana",
+            "cells": {
+              "nome": "Ana",
+              "cidade": "Recife",
+              "idade": 7,
+              "comportou": "sim",
+              "pedido": "bicicleta"
+            }
+          },
+          {
+            "id": "bruno",
+            "cells": {
+              "nome": "Bruno",
+              "cidade": "Manaus",
+              "idade": 10,
+              "comportou": "sim",
+              "pedido": "livro"
+            }
+          },
+          {
+            "id": "caio",
+            "cells": {
+              "nome": "Caio",
+              "cidade": "Recife",
+              "idade": 5,
+              "comportou": "não",
+              "pedido": "bola"
+            }
+          },
+          {
+            "id": "duda",
+            "cells": {
+              "nome": "Duda",
+              "cidade": "Curitiba",
+              "idade": 9,
+              "comportou": "sim",
+              "pedido": "bola"
+            }
+          },
+          {
+            "id": "enzo",
+            "cells": {
+              "nome": "Enzo",
+              "cidade": "Manaus",
+              "idade": 6,
+              "comportou": "sim",
+              "pedido": "boneca"
+            }
+          },
+          {
+            "id": "flor",
+            "cells": {
+              "nome": "Flor",
+              "cidade": "Curitiba",
+              "idade": 12,
+              "comportou": "não",
+              "pedido": "livro"
+            }
+          },
+          {
+            "id": "gabi",
+            "cells": {
+              "nome": "Gabi",
+              "cidade": "Recife",
+              "idade": 11,
+              "comportou": "sim",
+              "pedido": "patins"
+            }
+          },
+          {
+            "id": "heitor",
+            "cells": {
+              "nome": "Heitor",
+              "cidade": "Manaus",
+              "idade": 8,
+              "comportou": "não",
+              "pedido": "bicicleta"
+            }
+          }
+        ]
+      },
+      "queries": [
+        {
+          "id": "manaus-bons",
+          "ask": "Entregas de Manaus, só para quem se comportou.",
+          "target": [
+            "bruno",
+            "enzo"
+          ],
+          "maxConds": 2,
+          "hint": "Duas coisas precisam ser verdade ao mesmo tempo: a cidade e o comportamento.",
+          "explanation": "WHERE cidade = 'Manaus' AND comportou = 'sim' devolve Bruno e Enzo. O Heitor é de Manaus, mas não se comportou."
+        },
+        {
+          "id": "bolas-bikes",
+          "ask": "A oficina de rodas e a de bolas trabalham juntas hoje.",
+          "target": [
+            "ana",
+            "caio",
+            "duda",
+            "heitor"
+          ],
+          "maxConds": 2,
+          "hint": "Um pedido OU outro. AND aqui não devolveria ninguém: ninguém pediu as duas coisas.",
+          "explanation": "WHERE pedido = 'bola' OR pedido = 'bicicleta' devolve Ana, Caio, Duda e Heitor."
+        },
+        {
+          "id": "maiores-bons",
+          "ask": "Os maiores que se comportaram ajudam a embrulhar.",
+          "target": [
+            "bruno",
+            "gabi"
+          ],
+          "maxConds": 2,
+          "hint": "A Flor tem 12, mas não está marcada. O que falta no filtro para tirar ela?",
+          "explanation": "WHERE idade >= 10 AND comportou = 'sim' devolve Bruno (10) e Gabi (11). A Flor (12) não se comportou."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-rota:vizinhanca",
+    "title": "A vizinhança",
+    "data": {
+      "id": "vizinhanca",
+      "title": "A vizinhança",
+      "xp": 20,
+      "concept": "Grafos e caminhos",
+      "conceptId": "grafos",
+      "story": "O trenó sai do Polo Norte, passa uma vez em cada casa e volta para casa. Cada estrada tem a sua distância. Toque nas casas na ordem da viagem: vence quem fizer a volta mais curta.",
+      "success": "Pontos ligados por caminhos com custo formam um grafo. Aplicativos de entrega e de mapa resolvem problemas assim o tempo todo.",
+      "maps": [
+        {
+          "id": "tres-casas",
+          "nodes": [
+            {
+              "id": "polo",
+              "label": "Polo Norte",
+              "x": 50,
+              "y": 10
+            },
+            {
+              "id": "ana",
+              "label": "Ana",
+              "x": 15,
+              "y": 62
+            },
+            {
+              "id": "beto",
+              "label": "Beto",
+              "x": 50,
+              "y": 90
+            },
+            {
+              "id": "cris",
+              "label": "Cris",
+              "x": 85,
+              "y": 62
+            }
+          ],
+          "edges": [
+            {
+              "a": "polo",
+              "b": "ana",
+              "km": 6
+            },
+            {
+              "a": "polo",
+              "b": "beto",
+              "km": 9
+            },
+            {
+              "a": "polo",
+              "b": "cris",
+              "km": 5
+            },
+            {
+              "a": "ana",
+              "b": "beto",
+              "km": 4
+            },
+            {
+              "a": "ana",
+              "b": "cris",
+              "km": 8
+            },
+            {
+              "a": "beto",
+              "b": "cris",
+              "km": 3
+            }
+          ],
+          "hint": "A estrada até o Beto saindo do Polo é longa. Deixe o Beto para o meio da viagem.",
+          "explanation": "Polo → Ana → Beto → Cris → Polo: 6 + 4 + 3 + 5 = 18 km. Indo pela ordem contrária, dá o mesmo."
+        },
+        {
+          "id": "atalho-enganoso",
+          "nodes": [
+            {
+              "id": "polo",
+              "label": "Polo Norte",
+              "x": 50,
+              "y": 8
+            },
+            {
+              "id": "davi",
+              "label": "Davi",
+              "x": 18,
+              "y": 42
+            },
+            {
+              "id": "eva",
+              "label": "Eva",
+              "x": 82,
+              "y": 42
+            },
+            {
+              "id": "fabi",
+              "label": "Fabi",
+              "x": 50,
+              "y": 88
+            }
+          ],
+          "edges": [
+            {
+              "a": "polo",
+              "b": "davi",
+              "km": 4
+            },
+            {
+              "a": "polo",
+              "b": "eva",
+              "km": 4
+            },
+            {
+              "a": "polo",
+              "b": "fabi",
+              "km": 7
+            },
+            {
+              "a": "davi",
+              "b": "eva",
+              "km": 3
+            },
+            {
+              "a": "davi",
+              "b": "fabi",
+              "km": 5
+            },
+            {
+              "a": "eva",
+              "b": "fabi",
+              "km": 5
+            }
+          ],
+          "hint": "A estrada de 3 km parece ótima, mas depois dela a volta pela Fabi custa 7. Some a volta inteira.",
+          "explanation": "Polo → Davi → Fabi → Eva → Polo: 4 + 5 + 5 + 4 = 18 km. Usar o atalho Davi–Eva dá 19, porque obriga a voltar da Fabi pela estrada de 7."
+        },
+        {
+          "id": "quatro-casas",
+          "nodes": [
+            {
+              "id": "polo",
+              "label": "Polo Norte",
+              "x": 50,
+              "y": 6
+            },
+            {
+              "id": "gabi",
+              "label": "Gabi",
+              "x": 15,
+              "y": 36
+            },
+            {
+              "id": "hugo",
+              "label": "Hugo",
+              "x": 85,
+              "y": 36
+            },
+            {
+              "id": "iris",
+              "label": "Íris",
+              "x": 22,
+              "y": 88
+            },
+            {
+              "id": "joao",
+              "label": "João",
+              "x": 78,
+              "y": 88
+            }
+          ],
+          "edges": [
+            {
+              "a": "polo",
+              "b": "gabi",
+              "km": 5
+            },
+            {
+              "a": "polo",
+              "b": "hugo",
+              "km": 5
+            },
+            {
+              "a": "polo",
+              "b": "iris",
+              "km": 9
+            },
+            {
+              "a": "polo",
+              "b": "joao",
+              "km": 9
+            },
+            {
+              "a": "gabi",
+              "b": "hugo",
+              "km": 9
+            },
+            {
+              "a": "gabi",
+              "b": "iris",
+              "km": 4
+            },
+            {
+              "a": "gabi",
+              "b": "joao",
+              "km": 8
+            },
+            {
+              "a": "hugo",
+              "b": "joao",
+              "km": 4
+            },
+            {
+              "a": "hugo",
+              "b": "iris",
+              "km": 8
+            },
+            {
+              "a": "iris",
+              "b": "joao",
+              "km": 6
+            }
+          ],
+          "hint": "Desça por um lado, atravesse embaixo e suba pelo outro.",
+          "explanation": "Polo → Gabi → Íris → João → Hugo → Polo: 5 + 4 + 6 + 4 + 5 = 24 km."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-rota:cidade",
+    "title": "A cidade inteira",
+    "data": {
+      "id": "cidade",
+      "title": "A cidade inteira",
+      "xp": 30,
+      "concept": "Grafos e caminhos",
+      "conceptId": "grafos",
+      "story": "Na cidade nem toda casa tem estrada até as outras. Planeje antes de sair: um caminho sem volta deixa o trenó preso.",
+      "success": "Com 5 casas há 12 voltas diferentes; com 15, mais de 40 bilhões. Por isso a computação estuda atalhos espertos para esse problema.",
+      "maps": [
+        {
+          "id": "contorno",
+          "nodes": [
+            {
+              "id": "polo",
+              "label": "Polo Norte",
+              "x": 50,
+              "y": 6
+            },
+            {
+              "id": "kai",
+              "label": "Kai",
+              "x": 15,
+              "y": 30
+            },
+            {
+              "id": "lia",
+              "label": "Lia",
+              "x": 85,
+              "y": 30
+            },
+            {
+              "id": "mel",
+              "label": "Mel",
+              "x": 10,
+              "y": 75
+            },
+            {
+              "id": "noa",
+              "label": "Noá",
+              "x": 50,
+              "y": 94
+            },
+            {
+              "id": "oto",
+              "label": "Oto",
+              "x": 90,
+              "y": 75
+            }
+          ],
+          "edges": [
+            {
+              "a": "polo",
+              "b": "kai",
+              "km": 4
+            },
+            {
+              "a": "polo",
+              "b": "lia",
+              "km": 4
+            },
+            {
+              "a": "kai",
+              "b": "mel",
+              "km": 4
+            },
+            {
+              "a": "lia",
+              "b": "oto",
+              "km": 4
+            },
+            {
+              "a": "mel",
+              "b": "noa",
+              "km": 4
+            },
+            {
+              "a": "noa",
+              "b": "oto",
+              "km": 4
+            },
+            {
+              "a": "kai",
+              "b": "lia",
+              "km": 7
+            },
+            {
+              "a": "kai",
+              "b": "noa",
+              "km": 6
+            },
+            {
+              "a": "lia",
+              "b": "noa",
+              "km": 6
+            },
+            {
+              "a": "mel",
+              "b": "oto",
+              "km": 9
+            }
+          ],
+          "hint": "As estradas de 4 km formam um anel. Dá para fazer a volta toda só com elas?",
+          "explanation": "O contorno usa só estradas de 4 km: 6 × 4 = 24 km. Qualquer estrada pelo meio custa mais."
+        },
+        {
+          "id": "centro",
+          "nodes": [
+            {
+              "id": "polo",
+              "label": "Polo Norte",
+              "x": 50,
+              "y": 50
+            },
+            {
+              "id": "pia",
+              "label": "Pia",
+              "x": 15,
+              "y": 15
+            },
+            {
+              "id": "rui",
+              "label": "Rui",
+              "x": 85,
+              "y": 15
+            },
+            {
+              "id": "sol",
+              "label": "Sol",
+              "x": 85,
+              "y": 85
+            },
+            {
+              "id": "teo",
+              "label": "Téo",
+              "x": 15,
+              "y": 85
+            }
+          ],
+          "edges": [
+            {
+              "a": "polo",
+              "b": "pia",
+              "km": 5
+            },
+            {
+              "a": "polo",
+              "b": "rui",
+              "km": 5
+            },
+            {
+              "a": "polo",
+              "b": "sol",
+              "km": 5
+            },
+            {
+              "a": "polo",
+              "b": "teo",
+              "km": 5
+            },
+            {
+              "a": "pia",
+              "b": "rui",
+              "km": 6
+            },
+            {
+              "a": "rui",
+              "b": "sol",
+              "km": 6
+            },
+            {
+              "a": "sol",
+              "b": "teo",
+              "km": 6
+            },
+            {
+              "a": "teo",
+              "b": "pia",
+              "km": 6
+            },
+            {
+              "a": "pia",
+              "b": "sol",
+              "km": 9
+            }
+          ],
+          "hint": "Desta vez o Polo está no meio. Só dá para passar por ele no começo e no fim.",
+          "explanation": "Sai do centro para uma esquina, contorna as quatro casas e volta: 5 + 6 + 6 + 6 + 5 = 28 km."
+        },
+        {
+          "id": "beco",
+          "nodes": [
+            {
+              "id": "polo",
+              "label": "Polo Norte",
+              "x": 8,
+              "y": 50
+            },
+            {
+              "id": "uri",
+              "label": "Uri",
+              "x": 35,
+              "y": 18
+            },
+            {
+              "id": "vic",
+              "label": "Vic",
+              "x": 35,
+              "y": 82
+            },
+            {
+              "id": "wil",
+              "label": "Wil",
+              "x": 66,
+              "y": 50
+            },
+            {
+              "id": "yan",
+              "label": "Yan",
+              "x": 94,
+              "y": 50
+            }
+          ],
+          "edges": [
+            {
+              "a": "polo",
+              "b": "uri",
+              "km": 3
+            },
+            {
+              "a": "polo",
+              "b": "vic",
+              "km": 4
+            },
+            {
+              "a": "uri",
+              "b": "vic",
+              "km": 6
+            },
+            {
+              "a": "uri",
+              "b": "wil",
+              "km": 5
+            },
+            {
+              "a": "vic",
+              "b": "wil",
+              "km": 5
+            },
+            {
+              "a": "wil",
+              "b": "yan",
+              "km": 2
+            },
+            {
+              "a": "uri",
+              "b": "yan",
+              "km": 8
+            },
+            {
+              "a": "vic",
+              "b": "yan",
+              "km": 7
+            }
+          ],
+          "hint": "A casa do Yan fica no fim da rua. Entre e saia dela por estradas diferentes.",
+          "explanation": "Polo → Uri → Wil → Yan → Vic → Polo: 3 + 5 + 2 + 7 + 4 = 21 km."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-meias:doces",
+    "title": "Doces nas meias",
+    "data": {
+      "id": "doces",
+      "title": "Doces nas meias",
+      "xp": 20,
+      "concept": "Variáveis",
+      "conceptId": "variavel",
+      "story": "Cada meia pendurada na lareira é uma variável: tem um nome e guarda um número de doces. Leia o programa de cima para baixo e coloque em cada meia quantos doces ela tem no fim.",
+      "success": "Uma variável guarda um valor até alguém trocar. O = não é \"igual\": é \"guarde aqui\".",
+      "programs": [
+        {
+          "id": "somar",
+          "lines": [
+            "ana = 3",
+            "leo = 5",
+            "ana = ana + 2"
+          ],
+          "hint": "Na última linha, a conta usa o valor que a Ana tinha antes.",
+          "explanation": "A Ana começa com 3 e ganha 2: fica com 5. O Leo não muda: 5."
+        },
+        {
+          "id": "copia",
+          "lines": [
+            "bia = 4",
+            "davi = bia",
+            "bia = 1"
+          ],
+          "hint": "davi = bia copia o número 4. Mudar a Bia depois não muda o Davi.",
+          "explanation": "O Davi recebeu uma cópia do 4. Quando a Bia vira 1, o Davi continua com 4."
+        },
+        {
+          "id": "multiplicar",
+          "lines": [
+            "ana = 2",
+            "leo = ana * 3",
+            "ana = leo - 1",
+            "leo += 1"
+          ],
+          "hint": "leo += 1 é o mesmo que leo = leo + 1.",
+          "explanation": "Leo = 2 × 3 = 6. Ana = 6 − 1 = 5. Leo += 1 vira 7."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-meias:troca",
+    "title": "Troca de meias",
+    "data": {
+      "id": "troca",
+      "title": "Troca de meias",
+      "xp": 25,
+      "concept": "Variáveis",
+      "conceptId": "variavel",
+      "story": "Os duendes querem trocar os doces de duas meias. Parece fácil, mas a ordem das linhas pode fazer doce sumir.",
+      "success": "Para trocar duas variáveis, guarde uma delas antes ou use a troca do Python: a, b = b, a.",
+      "programs": [
+        {
+          "id": "troca-python",
+          "lines": [
+            "ana = 6",
+            "leo = 2",
+            "ana, leo = leo, ana"
+          ],
+          "hint": "Na troca do Python, o lado direito é lido inteiro antes de guardar.",
+          "explanation": "O Python lê (2, 6) primeiro e depois guarda: Ana fica com 2 e Leo com 6."
+        },
+        {
+          "id": "troca-errada",
+          "lines": [
+            "ana = 6",
+            "leo = 2",
+            "ana = leo",
+            "leo = ana"
+          ],
+          "hint": "Depois da terceira linha, quanto a Ana tem? É isso que o Leo copia.",
+          "explanation": "A terceira linha apaga o 6 da Ana. Quando o Leo copia a Ana, já é 2: as duas meias ficam com 2."
+        },
+        {
+          "id": "meia-extra",
+          "lines": [
+            "bia = 3",
+            "davi = 4",
+            "tmp = bia",
+            "bia = davi",
+            "davi = tmp"
+          ],
+          "hint": "A meia tmp guarda os doces da Bia para eles não se perderem.",
+          "explanation": "tmp guarda o 3. A Bia recebe o 4 do Davi e o Davi recebe o 3 guardado. A tmp continua com 3."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-meias:contas",
+    "title": "Contas de duende",
+    "data": {
+      "id": "contas",
+      "title": "Contas de duende",
+      "xp": 30,
+      "concept": "Variáveis",
+      "conceptId": "variavel",
+      "story": "Agora as contas são maiores. Lembre: a multiplicação vem antes da soma, e cada linha usa os valores daquele momento.",
+      "success": "Programas de verdade são isso: variáveis mudando linha a linha. Quem acompanha os valores entende o programa.",
+      "programs": [
+        {
+          "id": "precedencia",
+          "lines": [
+            "ana = 2 + 3 * 2",
+            "leo = ana - 4",
+            "bia = ana + leo * 2"
+          ],
+          "hint": "2 + 3 * 2 não é 10: a multiplicação vem primeiro.",
+          "explanation": "Ana = 2 + 6 = 8. Leo = 8 − 4 = 4. Bia = 8 + 4 × 2 = 16."
+        },
+        {
+          "id": "pote",
+          "lines": [
+            "doces = 10",
+            "ana = doces - 7",
+            "doces -= ana",
+            "leo = doces",
+            "doces = 0"
+          ],
+          "hint": "doces -= ana tira da meia doces os doces que a Ana tem.",
+          "explanation": "Ana = 3. Doces = 10 − 3 = 7. O Leo copia 7. Depois o pote zera."
+        },
+        {
+          "id": "dobrando",
+          "lines": [
+            "ana = 1",
+            "ana *= 2",
+            "ana *= 2",
+            "ana += ana",
+            "leo = ana - 3"
+          ],
+          "hint": "ana += ana soma a Ana com ela mesma: é dobrar de novo.",
+          "explanation": "1, 2, 4 e 8: a Ana dobra três vezes. O Leo fica com 8 − 3 = 5."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-esteira:se-senao",
+    "title": "Se, senão",
+    "data": {
+      "id": "se-senao",
+      "title": "Se, senão",
+      "xp": 20,
+      "concept": "Condições (se / senão)",
+      "conceptId": "condicional",
+      "story": "Os presentes chegam pela esteira e cada um vai para uma saída. As regras são lidas de cima para baixo: o presente vai para a PRIMEIRA regra que vale para ele. Toque na saída certa de cada presente.",
+      "success": "Um \"se / senão se / senão\" testa as condições em ordem e para na primeira verdadeira.",
+      "belts": [
+        {
+          "id": "peso",
+          "rules": [
+            {
+              "when": {
+                "field": "peso",
+                "op": ">",
+                "value": 5
+              },
+              "to": "deposito"
+            },
+            {
+              "when": null,
+              "to": "treno"
+            }
+          ],
+          "chutes": [
+            {
+              "id": "treno",
+              "label": "Trenó"
+            },
+            {
+              "id": "oficina",
+              "label": "Oficina"
+            },
+            {
+              "id": "deposito",
+              "label": "Depósito"
+            }
+          ],
+          "gifts": [
+            {
+              "id": "g1",
+              "color": "vermelho",
+              "size": "M",
+              "weight": 3,
+              "fragile": false
+            },
+            {
+              "id": "g2",
+              "color": "verde",
+              "size": "G",
+              "weight": 8,
+              "fragile": false
+            },
+            {
+              "id": "g3",
+              "color": "azul",
+              "size": "P",
+              "weight": 5,
+              "fragile": false
+            },
+            {
+              "id": "g4",
+              "color": "dourado",
+              "size": "G",
+              "weight": 6,
+              "fragile": true
+            }
+          ],
+          "hint": "\"Maior que 5\" não inclui o 5.",
+          "explanation": "Só os presentes com mais de 5 kg vão para o depósito. O de 5 kg exatos vai para o trenó."
+        },
+        {
+          "id": "cores",
+          "rules": [
+            {
+              "when": {
+                "field": "cor",
+                "op": "==",
+                "value": "vermelho"
+              },
+              "to": "treno"
+            },
+            {
+              "when": {
+                "field": "cor",
+                "op": "==",
+                "value": "verde"
+              },
+              "to": "oficina"
+            },
+            {
+              "when": null,
+              "to": "deposito"
+            }
+          ],
+          "chutes": [
+            {
+              "id": "treno",
+              "label": "Trenó"
+            },
+            {
+              "id": "oficina",
+              "label": "Oficina"
+            },
+            {
+              "id": "deposito",
+              "label": "Depósito"
+            }
+          ],
+          "gifts": [
+            {
+              "id": "g1",
+              "color": "vermelho",
+              "size": "P",
+              "weight": 2,
+              "fragile": false
+            },
+            {
+              "id": "g2",
+              "color": "azul",
+              "size": "M",
+              "weight": 4,
+              "fragile": false
+            },
+            {
+              "id": "g3",
+              "color": "verde",
+              "size": "G",
+              "weight": 7,
+              "fragile": true
+            },
+            {
+              "id": "g4",
+              "color": "dourado",
+              "size": "P",
+              "weight": 1,
+              "fragile": false
+            }
+          ],
+          "hint": "O senão pega tudo o que não é vermelho nem verde.",
+          "explanation": "Vermelho vai para o trenó, verde para a oficina e o resto (azul, dourado) para o depósito."
+        },
+        {
+          "id": "ordem",
+          "rules": [
+            {
+              "when": {
+                "field": "fragil",
+                "op": "==",
+                "value": true
+              },
+              "to": "laco"
+            },
+            {
+              "when": {
+                "field": "tamanho",
+                "op": "==",
+                "value": "G"
+              },
+              "to": "deposito"
+            },
+            {
+              "when": null,
+              "to": "treno"
+            }
+          ],
+          "chutes": [
+            {
+              "id": "treno",
+              "label": "Trenó"
+            },
+            {
+              "id": "deposito",
+              "label": "Depósito"
+            },
+            {
+              "id": "laco",
+              "label": "Laço extra"
+            }
+          ],
+          "gifts": [
+            {
+              "id": "g1",
+              "color": "azul",
+              "size": "G",
+              "weight": 9,
+              "fragile": true
+            },
+            {
+              "id": "g2",
+              "color": "vermelho",
+              "size": "G",
+              "weight": 10,
+              "fragile": false
+            },
+            {
+              "id": "g3",
+              "color": "dourado",
+              "size": "P",
+              "weight": 1,
+              "fragile": true
+            },
+            {
+              "id": "g4",
+              "color": "verde",
+              "size": "M",
+              "weight": 3,
+              "fragile": false
+            }
+          ],
+          "hint": "Um presente grande e frágil cumpre duas regras. Qual delas vem primeiro?",
+          "explanation": "Frágil é testado primeiro: o grande e frágil ganha laço extra, nem chega a testar o tamanho."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-esteira:e-ou",
+    "title": "E, ou",
+    "data": {
+      "id": "e-ou",
+      "title": "E, ou",
+      "xp": 25,
+      "concept": "Condições (se / senão)",
+      "conceptId": "condicional",
+      "story": "As regras ficaram mais espertas: \"e\" pede as duas coisas, \"ou\" pede pelo menos uma. Leia com calma antes de mandar cada presente.",
+      "success": "Com \"e\", \"ou\" e a ordem certa, poucas linhas de código decidem para onde vai cada coisa.",
+      "belts": [
+        {
+          "id": "e-ou-misturado",
+          "rules": [
+            {
+              "when": {
+                "all": [
+                  {
+                    "field": "cor",
+                    "op": "==",
+                    "value": "vermelho"
+                  },
+                  {
+                    "field": "peso",
+                    "op": "<=",
+                    "value": 4
+                  }
+                ]
+              },
+              "to": "treno"
+            },
+            {
+              "when": {
+                "any": [
+                  {
+                    "field": "tamanho",
+                    "op": "==",
+                    "value": "G"
+                  },
+                  {
+                    "field": "fragil",
+                    "op": "==",
+                    "value": true
+                  }
+                ]
+              },
+              "to": "oficina"
+            },
+            {
+              "when": null,
+              "to": "deposito"
+            }
+          ],
+          "chutes": [
+            {
+              "id": "treno",
+              "label": "Trenó"
+            },
+            {
+              "id": "oficina",
+              "label": "Oficina"
+            },
+            {
+              "id": "deposito",
+              "label": "Depósito"
+            }
+          ],
+          "gifts": [
+            {
+              "id": "g1",
+              "color": "vermelho",
+              "size": "P",
+              "weight": 3,
+              "fragile": true
+            },
+            {
+              "id": "g2",
+              "color": "vermelho",
+              "size": "G",
+              "weight": 9,
+              "fragile": false
+            },
+            {
+              "id": "g3",
+              "color": "azul",
+              "size": "M",
+              "weight": 2,
+              "fragile": true
+            },
+            {
+              "id": "g4",
+              "color": "verde",
+              "size": "M",
+              "weight": 5,
+              "fragile": false
+            },
+            {
+              "id": "g5",
+              "color": "dourado",
+              "size": "P",
+              "weight": 4,
+              "fragile": false
+            }
+          ],
+          "hint": "O vermelho grande pesa 9: ele não passa na primeira regra. E na segunda?",
+          "explanation": "Vermelho e leve vai para o trenó. Grande ou frágil vai para a oficina. O resto vai para o depósito."
+        },
+        {
+          "id": "pesados-primeiro",
+          "rules": [
+            {
+              "when": {
+                "field": "peso",
+                "op": ">=",
+                "value": 10
+              },
+              "to": "deposito"
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "field": "peso",
+                    "op": ">=",
+                    "value": 5
+                  },
+                  {
+                    "field": "cor",
+                    "op": "!=",
+                    "value": "dourado"
+                  }
+                ]
+              },
+              "to": "oficina"
+            },
+            {
+              "when": null,
+              "to": "treno"
+            }
+          ],
+          "chutes": [
+            {
+              "id": "treno",
+              "label": "Trenó"
+            },
+            {
+              "id": "oficina",
+              "label": "Oficina"
+            },
+            {
+              "id": "deposito",
+              "label": "Depósito"
+            }
+          ],
+          "gifts": [
+            {
+              "id": "g1",
+              "color": "verde",
+              "size": "G",
+              "weight": 12,
+              "fragile": false
+            },
+            {
+              "id": "g2",
+              "color": "dourado",
+              "size": "M",
+              "weight": 7,
+              "fragile": false
+            },
+            {
+              "id": "g3",
+              "color": "azul",
+              "size": "M",
+              "weight": 5,
+              "fragile": true
+            },
+            {
+              "id": "g4",
+              "color": "vermelho",
+              "size": "P",
+              "weight": 1,
+              "fragile": false
+            },
+            {
+              "id": "g5",
+              "color": "dourado",
+              "size": "G",
+              "weight": 10,
+              "fragile": false
+            }
+          ],
+          "hint": "!= quer dizer \"diferente de\". Um dourado de 7 kg não passa na segunda regra.",
+          "explanation": "De 10 kg para cima vai para o depósito (até o dourado). De 5 a 9 kg e não dourado, oficina. O resto, trenó."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-prateleira:colocar-tirar",
+    "title": "Colocar e tirar",
+    "data": {
+      "id": "colocar-tirar",
+      "title": "Colocar e tirar",
+      "xp": 20,
+      "concept": "Listas",
+      "conceptId": "lista",
+      "story": "A prateleira da oficina é uma lista: cada brinquedo tem uma posição, começando do 0. Leia o programa e arrume a prateleira do jeito que ela fica no fim, tocando nos brinquedos da caixa em ordem.",
+      "success": "append põe no fim, pop() tira o último e lista[0] é a primeira posição.",
+      "programs": [
+        {
+          "id": "append",
+          "lines": [
+            "brinquedos = [\"urso\", \"bola\"]",
+            "brinquedos.append(\"trem\")"
+          ],
+          "box": [
+            "urso",
+            "bola",
+            "trem",
+            "pipa"
+          ],
+          "hint": "append coloca o brinquedo no fim da lista.",
+          "explanation": "A lista começa com urso e bola; o append põe o trem no fim: urso, bola, trem."
+        },
+        {
+          "id": "pop",
+          "lines": [
+            "brinquedos = [\"urso\", \"bola\", \"trem\"]",
+            "brinquedos.pop()",
+            "brinquedos.append(\"pipa\")"
+          ],
+          "box": [
+            "urso",
+            "bola",
+            "trem",
+            "pipa",
+            "livro"
+          ],
+          "hint": "pop() sem número tira o último.",
+          "explanation": "O pop() tira o trem; depois a pipa entra no fim: urso, bola, pipa."
+        },
+        {
+          "id": "trocar",
+          "lines": [
+            "brinquedos = [\"robo\", \"livro\"]",
+            "brinquedos[0] = \"boneca\"",
+            "brinquedos.append(\"robo\")"
+          ],
+          "box": [
+            "robo",
+            "livro",
+            "boneca",
+            "piao"
+          ],
+          "hint": "A posição 0 é a primeira. Trocar o que está lá não muda o resto.",
+          "explanation": "A boneca entra no lugar do robô (posição 0). Depois o robô volta no fim: boneca, livro, robô."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-prateleira:posicoes",
+    "title": "Posições",
+    "data": {
+      "id": "posicoes",
+      "title": "Posições",
+      "xp": 25,
+      "concept": "Listas",
+      "conceptId": "lista",
+      "story": "Agora com insert, remove e posições negativas. Acompanhe a lista linha por linha: cada mudança empurra os outros brinquedos.",
+      "success": "insert empurra os da frente, remove tira pelo nome e lista[-1] é o último.",
+      "programs": [
+        {
+          "id": "insert",
+          "lines": [
+            "saco = [\"bola\", \"pipa\", \"trem\"]",
+            "saco.insert(1, \"urso\")",
+            "saco.pop(0)"
+          ],
+          "box": [
+            "bola",
+            "pipa",
+            "trem",
+            "urso",
+            "livro"
+          ],
+          "hint": "insert(1, …) põe o urso na posição 1 e empurra os outros. Depois, pop(0) tira o primeiro.",
+          "explanation": "Depois do insert: bola, urso, pipa, trem. O pop(0) tira a bola: urso, pipa, trem."
+        },
+        {
+          "id": "negativo",
+          "lines": [
+            "saco = [\"piao\", \"livro\", \"bola\", \"tambor\"]",
+            "saco.remove(\"bola\")",
+            "saco[-1] = \"carrinho\"",
+            "saco.insert(0, \"boneca\")"
+          ],
+          "box": [
+            "piao",
+            "livro",
+            "bola",
+            "tambor",
+            "carrinho",
+            "boneca"
+          ],
+          "hint": "saco[-1] é o último da lista naquele momento.",
+          "explanation": "Sem a bola: pião, livro, tambor. O último vira carrinho. A boneca entra na frente: boneca, pião, livro, carrinho."
+        },
+        {
+          "id": "reverse",
+          "lines": [
+            "fila = [\"trem\", \"robo\", \"pipa\"]",
+            "fila.reverse()",
+            "fila.pop(1)",
+            "fila.insert(1, \"urso\")"
+          ],
+          "box": [
+            "trem",
+            "robo",
+            "pipa",
+            "urso"
+          ],
+          "hint": "reverse() vira a lista de trás para frente. Os números das posições mudam junto.",
+          "explanation": "Invertida: pipa, robô, trem. pop(1) tira o robô. O urso entra na posição 1: pipa, urso, trem."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-biscoitos:verdade-ou-mentira",
+    "title": "Verdade ou mentira",
+    "data": {
+      "id": "verdade-ou-mentira",
+      "title": "Verdade ou mentira",
+      "xp": 20,
+      "concept": "Lógica (verdadeiro e falso)",
+      "conceptId": "logica-booleana",
+      "story": "Os biscoitos do Papai Noel sumiram! Cada suspeito disse uma frase e você sabe quantos estão mentindo. Teste cada suspeito: se fosse ele, quais frases seriam verdade?",
+      "success": "Cada frase é verdadeira ou falsa. Testar todas as possibilidades e ver qual fecha a conta é como um computador resolve problemas de lógica.",
+      "mysteries": [
+        {
+          "id": "todos-verdade",
+          "suspects": [
+            {
+              "id": "pipoca",
+              "name": "Pipoca",
+              "kind": "duende"
+            },
+            {
+              "id": "faisca",
+              "name": "Faísca",
+              "kind": "rena"
+            },
+            {
+              "id": "bolinha",
+              "name": "Bolinha",
+              "kind": "gato"
+            }
+          ],
+          "statements": [
+            {
+              "by": "pipoca",
+              "claim": {
+                "not": "pipoca"
+              }
+            },
+            {
+              "by": "faisca",
+              "claim": {
+                "not": "bolinha"
+              }
+            },
+            {
+              "by": "bolinha",
+              "claim": {
+                "not": "bolinha"
+              }
+            }
+          ],
+          "liars": 0,
+          "hint": "Se todos dizem a verdade, quem sobra depois de tirar quem não foi?",
+          "explanation": "Não foi a Pipoca e não foi o Bolinha. Só sobra a Faísca."
+        },
+        {
+          "id": "um-mente",
+          "suspects": [
+            {
+              "id": "pipoca",
+              "name": "Pipoca",
+              "kind": "duende"
+            },
+            {
+              "id": "faisca",
+              "name": "Faísca",
+              "kind": "rena"
+            },
+            {
+              "id": "bolinha",
+              "name": "Bolinha",
+              "kind": "gato"
+            }
+          ],
+          "statements": [
+            {
+              "by": "pipoca",
+              "claim": {
+                "is": "faisca"
+              }
+            },
+            {
+              "by": "faisca",
+              "claim": {
+                "not": "faisca"
+              }
+            },
+            {
+              "by": "bolinha",
+              "claim": {
+                "is": "faisca"
+              }
+            }
+          ],
+          "liars": 1,
+          "hint": "Se fosse a Pipoca, quantas frases seriam mentira?",
+          "explanation": "Se fosse a Faísca, só ela estaria mentindo: exatamente uma mentira. Com qualquer outro culpado, seriam duas."
+        },
+        {
+          "id": "quatro-suspeitos",
+          "suspects": [
+            {
+              "id": "pipoca",
+              "name": "Pipoca",
+              "kind": "duende"
+            },
+            {
+              "id": "faisca",
+              "name": "Faísca",
+              "kind": "rena"
+            },
+            {
+              "id": "bolinha",
+              "name": "Bolinha",
+              "kind": "gato"
+            },
+            {
+              "id": "floco",
+              "name": "Floco",
+              "kind": "boneco"
+            }
+          ],
+          "statements": [
+            {
+              "by": "pipoca",
+              "claim": {
+                "is": "floco"
+              }
+            },
+            {
+              "by": "faisca",
+              "claim": {
+                "not": "floco"
+              }
+            },
+            {
+              "by": "bolinha",
+              "claim": {
+                "not": "bolinha"
+              }
+            },
+            {
+              "by": "floco",
+              "claim": {
+                "is": "pipoca"
+              }
+            }
+          ],
+          "liars": 1,
+          "hint": "A Pipoca e a Faísca dizem o contrário uma da outra: uma delas é a mentirosa. Então o que o Floco diz é verdade.",
+          "explanation": "Uma entre Pipoca e Faísca mente, então o Bolinha e o Floco falam a verdade: foi a Pipoca. Aí só a frase da Pipoca é falsa."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-biscoitos:so-um-verdade",
+    "title": "Só um fala a verdade",
+    "data": {
+      "id": "so-um-verdade",
+      "title": "Só um fala a verdade",
+      "xp": 25,
+      "concept": "Lógica (verdadeiro e falso)",
+      "conceptId": "logica-booleana",
+      "story": "Agora quase todos mentem, e as frases usam \"e\" e \"ou\". Teste um suspeito de cada vez e conte com calma.",
+      "success": "Frases com \"e\" só são verdade se as duas partes forem; com \"ou\", basta uma. É a mesma lógica dos if dos programas.",
+      "mysteries": [
+        {
+          "id": "contradicao",
+          "suspects": [
+            {
+              "id": "pipoca",
+              "name": "Pipoca",
+              "kind": "duende"
+            },
+            {
+              "id": "faisca",
+              "name": "Faísca",
+              "kind": "rena"
+            },
+            {
+              "id": "bolinha",
+              "name": "Bolinha",
+              "kind": "gato"
+            }
+          ],
+          "statements": [
+            {
+              "by": "pipoca",
+              "claim": {
+                "is": "bolinha"
+              }
+            },
+            {
+              "by": "faisca",
+              "claim": {
+                "not": "bolinha"
+              }
+            },
+            {
+              "by": "bolinha",
+              "claim": {
+                "not": "bolinha"
+              }
+            }
+          ],
+          "liars": 2,
+          "hint": "Pipoca e Faísca dizem o contrário: exatamente uma delas fala a verdade. Então o Bolinha mente.",
+          "explanation": "Se só um fala a verdade e ele está entre a Pipoca e a Faísca, a frase do Bolinha é mentira: foi o Bolinha."
+        },
+        {
+          "id": "quatro-mentem",
+          "suspects": [
+            {
+              "id": "pipoca",
+              "name": "Pipoca",
+              "kind": "duende"
+            },
+            {
+              "id": "faisca",
+              "name": "Faísca",
+              "kind": "rena"
+            },
+            {
+              "id": "bolinha",
+              "name": "Bolinha",
+              "kind": "gato"
+            },
+            {
+              "id": "floco",
+              "name": "Floco",
+              "kind": "boneco"
+            }
+          ],
+          "statements": [
+            {
+              "by": "pipoca",
+              "claim": {
+                "is": "faisca"
+              }
+            },
+            {
+              "by": "faisca",
+              "claim": {
+                "is": "floco"
+              }
+            },
+            {
+              "by": "bolinha",
+              "claim": {
+                "not": "bolinha"
+              }
+            },
+            {
+              "by": "floco",
+              "claim": {
+                "not": "faisca"
+              }
+            }
+          ],
+          "liars": 3,
+          "hint": "Teste o Bolinha: se fosse ele, quais frases ficariam verdadeiras?",
+          "explanation": "Se fosse o Bolinha, só a frase do Floco seria verdade e as outras três, mentira. Com outro culpado, sobram duas ou três verdades."
+        },
+        {
+          "id": "e-ou",
+          "suspects": [
+            {
+              "id": "pipoca",
+              "name": "Pipoca",
+              "kind": "duende"
+            },
+            {
+              "id": "faisca",
+              "name": "Faísca",
+              "kind": "rena"
+            },
+            {
+              "id": "bolinha",
+              "name": "Bolinha",
+              "kind": "gato"
+            },
+            {
+              "id": "floco",
+              "name": "Floco",
+              "kind": "boneco"
+            }
+          ],
+          "statements": [
+            {
+              "by": "pipoca",
+              "claim": {
+                "or": [
+                  {
+                    "is": "faisca"
+                  },
+                  {
+                    "is": "floco"
+                  }
+                ]
+              }
+            },
+            {
+              "by": "faisca",
+              "claim": {
+                "not": "faisca"
+              }
+            },
+            {
+              "by": "bolinha",
+              "claim": {
+                "and": [
+                  {
+                    "not": "pipoca"
+                  },
+                  {
+                    "not": "bolinha"
+                  }
+                ]
+              }
+            }
+          ],
+          "liars": 0,
+          "hint": "Todos dizem a verdade. Junte o que cada frase deixa de fora.",
+          "explanation": "Pela Pipoca, foi a Faísca ou o Floco. A Faísca não foi. Então foi o Floco, e a frase do Bolinha também fica verdadeira."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-golpe:dono-do-link",
+    "title": "O dono do link",
+    "data": {
+      "id": "dono-do-link",
+      "title": "O dono do link",
+      "xp": 20,
+      "concept": "Reconhecer golpes",
+      "conceptId": "golpes",
+      "story": "No fim do ano chovem \"promoções de Natal\". Antes de clicar, descubra quem é o dono do link: é o nome logo antes do final (.com.br, .com, .shop…). Toque nesse pedaço do endereço e depois decida se é a loja de verdade.",
+      "success": "O começo do endereço qualquer um inventa. Quem manda no link é o nome colado no final.",
+      "cases": [
+        {
+          "id": "tv-barata",
+          "channel": "sms",
+          "from": "LOJASPINHEIRO",
+          "message": "Natal Pinheiro: TV com 90% de desconto só hoje! Corra:",
+          "url": "https://lojaspinheiro.com.br.natal-ofertas.shop/tv",
+          "official": "lojaspinheiro.com.br",
+          "hint": "Leia o endereço de trás para frente: termina em .shop. Qual nome vem logo antes?",
+          "explanation": "O dono é natal-ofertas.shop. \"lojaspinheiro.com.br\" no começo é enfeite para enganar. E 90% de desconto só hoje é pressa de golpista."
+        },
+        {
+          "id": "campanha",
+          "channel": "email",
+          "from": "ofertas@lojaspinheiro.com.br",
+          "message": "Nossa campanha de Natal começou. Veja os brinquedos em oferta:",
+          "url": "https://ofertas.lojaspinheiro.com.br/natal",
+          "official": "lojaspinheiro.com.br",
+          "hint": "O que vem antes do dono (ofertas.) é só uma parte do site dele.",
+          "explanation": "O dono é lojaspinheiro.com.br, o site oficial. \"ofertas.\" é só uma seção do site. Mesmo assim, desconfie de preço bom demais."
+        },
+        {
+          "id": "vale",
+          "channel": "whatsapp",
+          "from": "Brinquedos Cometa",
+          "message": "Ganhe um vale de R$ 500 respondendo à pesquisa de Natal:",
+          "url": "http://brinquedoscometa-natal.com/vale",
+          "official": "brinquedoscometa.com",
+          "hint": "Um hífen faz outro nome. brinquedoscometa-natal é igual a brinquedoscometa?",
+          "explanation": "O dono é brinquedoscometa-natal.com, um site parecido mas diferente do oficial. Prêmio por pesquisa é golpe clássico."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-golpe:pegadinhas",
+    "title": "Pegadinhas de fim de ano",
+    "data": {
+      "id": "pegadinhas",
+      "title": "Pegadinhas de fim de ano",
+      "xp": 25,
+      "concept": "Reconhecer golpes",
+      "conceptId": "golpes",
+      "story": "Os golpistas capricharam: endereços compridos, nomes de bancos e de entregas. A regra continua a mesma: ache o dono do link.",
+      "success": "Na dúvida, não clique: abra o app ou digite o endereço oficial você mesmo.",
+      "cases": [
+        {
+          "id": "taxa",
+          "channel": "sms",
+          "from": "29110",
+          "message": "Entregas Polo: sua encomenda de Natal está parada. Pague a taxa de R$ 4,90:",
+          "url": "https://entregaspolo.com.br-rastreio.top/pagar",
+          "official": "entregaspolo.com.br",
+          "hint": "O endereço termina em .top. O \".com.br\" aparece antes, grudado num hífen.",
+          "explanation": "O dono é br-rastreio.top. O \"entregaspolo.com\" no começo é só parte do endereço deles. Taxinha para liberar encomenda é golpe comum no Natal."
+        },
+        {
+          "id": "ceia",
+          "channel": "anuncio",
+          "from": "Mercado Estrela",
+          "message": "Ceia de Natal com frete grátis para todo o Brasil.",
+          "url": "https://www.mercadoestrela.com.br/ceia",
+          "official": "mercadoestrela.com.br",
+          "hint": "www. é só o começo de muitos sites. O que vem antes de .com.br?",
+          "explanation": "O dono é mercadoestrela.com.br, o site oficial do mercado."
+        },
+        {
+          "id": "decimo-terceiro",
+          "channel": "email",
+          "from": "Banco Aurora <aviso@bancoaurora-seguro.com>",
+          "message": "Confirme seus dados para liberar o 13º salário antes do Natal:",
+          "url": "https://bancoaurora.seguranca-natal.com/login",
+          "official": "bancoaurora.com.br",
+          "hint": "O endereço termina em .com. Qual nome vem logo antes?",
+          "explanation": "O dono é seguranca-natal.com. \"bancoaurora.\" no começo é enfeite. Banco não pede seus dados por e-mail."
+        },
+        {
+          "id": "fatura",
+          "channel": "sms",
+          "from": "Banco Aurora",
+          "message": "Sua fatura de dezembro já está no app. Para ver pelo site:",
+          "url": "https://app.bancoaurora.com.br/fatura",
+          "official": "bancoaurora.com.br",
+          "hint": "app. é uma parte do site. Quem é o dono?",
+          "explanation": "O dono é bancoaurora.com.br, o oficial. Ainda assim, o mais seguro é abrir o app do banco por conta própria."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-sueter:primeiros-pontos",
+    "title": "Primeiros pontos",
+    "data": {
+      "id": "primeiros-pontos",
+      "title": "Primeiros pontos",
+      "xp": 20,
+      "concept": "Imagens em pixels",
+      "conceptId": "pixels",
+      "story": "A vovó tricota suéteres de Natal com um código esperto: \"3B 2V\" quer dizer 3 pontos brancos e 2 vermelhos. Escolha a cor da lã e toque nos pontos para tricotar cada linha.",
+      "success": "Guardar \"quantos se repetem\" em vez de cada ponto é compressão. Muitos formatos de imagem fazem assim.",
+      "sweaters": [
+        {
+          "id": "presente",
+          "name": "Presente",
+          "palette": [
+            "B",
+            "V",
+            "D"
+          ],
+          "rows": [
+            "2B 1D 2B",
+            "5V",
+            "2V 1D 2V",
+            "2V 1D 2V",
+            "5V"
+          ],
+          "hint": "Comece pela linha de cima: 2 brancos, 1 dourado, 2 brancos.",
+          "explanation": "O laço dourado fica em cima e a fita desce pelo meio da caixa vermelha."
+        },
+        {
+          "id": "arvore",
+          "name": "Arvorezinha",
+          "palette": [
+            "B",
+            "G",
+            "D",
+            "P"
+          ],
+          "rows": [
+            "2B 1D 2B",
+            "2B 1G 2B",
+            "1B 3G 1B",
+            "5G",
+            "2B 1P 2B"
+          ],
+          "hint": "A árvore engorda de cima para baixo: 1, 3 e 5 pontos verdes.",
+          "explanation": "Estrela dourada, três camadas verdes e o tronco escuro: 5 linhas, 25 pontos."
+        },
+        {
+          "id": "bengala",
+          "name": "Bengala doce",
+          "palette": [
+            "B",
+            "V"
+          ],
+          "rows": [
+            "1B 2V 1B",
+            "1V 2B 1V",
+            "1V 3B",
+            "1V 3B",
+            "1V 3B"
+          ],
+          "hint": "As três últimas linhas são iguais: 1 vermelho e 3 brancos.",
+          "explanation": "A curva da bengala fica em cima e o cabo desce pela esquerda."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-sueter:sueter-completo",
+    "title": "Suéter completo",
+    "data": {
+      "id": "sueter-completo",
+      "title": "Suéter completo",
+      "xp": 25,
+      "concept": "Imagens em pixels",
+      "conceptId": "pixels",
+      "story": "Desenhos maiores, mais cores. Dica de tricoteira: o botão de balde pinta a linha inteira de uma vez com a cor escolhida, e depois você acerta os detalhes.",
+      "success": "Quanto mais pontos iguais em sequência, mais o código encolhe. Um céu azul inteiro cabe em \"40A\".",
+      "sweaters": [
+        {
+          "id": "faixa",
+          "name": "Faixa xadrez",
+          "palette": [
+            "V",
+            "B"
+          ],
+          "rows": [
+            "8V",
+            "1B 1V 1B 1V 1B 1V 1B 1V",
+            "1V 1B 1V 1B 1V 1B 1V 1B",
+            "8V"
+          ],
+          "hint": "O xadrez alterna: a segunda linha começa com branco e a terceira com vermelho.",
+          "explanation": "Linhas lisas compactam muito (\"8V\"); o xadrez quase não compacta, porque nenhuma cor se repete em sequência."
+        },
+        {
+          "id": "rena",
+          "name": "Rena",
+          "palette": [
+            "B",
+            "D",
+            "P",
+            "V"
+          ],
+          "rows": [
+            "1D 4B 1D",
+            "1B 1D 2B 1D 1B",
+            "1B 4D 1B",
+            "1B 1P 2D 1P 1B",
+            "2B 2D 2B",
+            "2B 2V 2B"
+          ],
+          "hint": "Os chifres ficam nas pontas da primeira linha. O nariz vermelho é a última linha.",
+          "explanation": "Chifres, cabeça dourada, olhos pretos e o nariz vermelho: 36 pontos guardados em poucos códigos."
+        },
+        {
+          "id": "pinheiro",
+          "name": "Pinheiro enfeitado",
+          "palette": [
+            "B",
+            "G",
+            "D",
+            "V",
+            "P"
+          ],
+          "rows": [
+            "3B 1D 3B",
+            "3B 1G 3B",
+            "2B 3G 2B",
+            "1B 2G 1V 2G 1B",
+            "7G",
+            "3B 1P 3B"
+          ],
+          "hint": "No meio da quarta linha há uma bola vermelha entre os verdes.",
+          "explanation": "A estrela, as camadas, uma bola vermelha e o tronco: 42 pontos."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-saco:primeiro-saco",
+    "title": "O primeiro saco",
+    "data": {
+      "id": "primeiro-saco",
+      "title": "O primeiro saco",
+      "xp": 20,
+      "concept": "Escolhas e otimização",
+      "conceptId": "otimizacao",
+      "story": "O saco do Papai Noel aguenta um peso máximo. Cada presente tem um peso e uma quantidade de alegria. Escolha os presentes que dão MAIS alegria sem passar do peso.",
+      "success": "Escolher a melhor combinação com um limite é otimização. Pegar o \"melhor\" primeiro nem sempre dá o melhor total.",
+      "sacks": [
+        {
+          "id": "bicicleta",
+          "capacity": 10,
+          "gifts": [
+            {
+              "id": "g1",
+              "name": "Bicicleta",
+              "icon": "bicicleta",
+              "weight": 8,
+              "joy": 10
+            },
+            {
+              "id": "g2",
+              "name": "Livro",
+              "icon": "livro",
+              "weight": 2,
+              "joy": 4
+            },
+            {
+              "id": "g3",
+              "name": "Bola",
+              "icon": "bola",
+              "weight": 3,
+              "joy": 5
+            },
+            {
+              "id": "g4",
+              "name": "Urso",
+              "icon": "urso",
+              "weight": 4,
+              "joy": 6
+            }
+          ],
+          "hint": "A bicicleta dá a maior alegria sozinha, mas ocupa quase o saco todo. E os três menores juntos?",
+          "explanation": "Livro, bola e urso pesam 9 kg e dão 15 de alegria. Bicicleta e livro dão só 14."
+        },
+        {
+          "id": "dupla",
+          "capacity": 7,
+          "gifts": [
+            {
+              "id": "g1",
+              "name": "Boneca",
+              "icon": "boneca",
+              "weight": 4,
+              "joy": 7
+            },
+            {
+              "id": "g2",
+              "name": "Trem",
+              "icon": "trem",
+              "weight": 3,
+              "joy": 6
+            },
+            {
+              "id": "g3",
+              "name": "Videogame",
+              "icon": "jogo",
+              "weight": 5,
+              "joy": 8
+            },
+            {
+              "id": "g4",
+              "name": "Tintas",
+              "icon": "tinta",
+              "weight": 2,
+              "joy": 3
+            }
+          ],
+          "hint": "O videogame é o mais alegre, mas o que cabe junto com ele?",
+          "explanation": "Boneca e trem: 7 kg e 13 de alegria. Videogame e tintas dão só 11."
+        },
+        {
+          "id": "tres-pequenos",
+          "capacity": 12,
+          "gifts": [
+            {
+              "id": "g1",
+              "name": "Patins",
+              "icon": "patins",
+              "weight": 6,
+              "joy": 9
+            },
+            {
+              "id": "g2",
+              "name": "Violão",
+              "icon": "violao",
+              "weight": 7,
+              "joy": 11
+            },
+            {
+              "id": "g3",
+              "name": "Bola",
+              "icon": "bola",
+              "weight": 3,
+              "joy": 4
+            },
+            {
+              "id": "g4",
+              "name": "Livro",
+              "icon": "livro",
+              "weight": 2,
+              "joy": 3
+            },
+            {
+              "id": "g5",
+              "name": "Urso",
+              "icon": "urso",
+              "weight": 4,
+              "joy": 5
+            }
+          ],
+          "hint": "Tente encher o saco até os 12 kg certinhos.",
+          "explanation": "Violão, bola e livro: 12 kg e 18 de alegria. Nenhuma outra combinação passa disso."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-saco:saco-cheio",
+    "title": "Saco cheio",
+    "data": {
+      "id": "saco-cheio",
+      "title": "Saco cheio",
+      "xp": 30,
+      "concept": "Escolhas e otimização",
+      "conceptId": "otimizacao",
+      "story": "Mais presentes, mais combinações. Anote de cabeça as melhores e compare: às vezes duas escolhas diferentes empatam no topo.",
+      "success": "Com poucos presentes dá para testar todas as combinações. Com centenas, os programadores usam técnicas como a programação dinâmica.",
+      "sacks": [
+        {
+          "id": "seis",
+          "capacity": 15,
+          "gifts": [
+            {
+              "id": "g1",
+              "name": "Bicicleta",
+              "icon": "bicicleta",
+              "weight": 9,
+              "joy": 12
+            },
+            {
+              "id": "g2",
+              "name": "Videogame",
+              "icon": "jogo",
+              "weight": 5,
+              "joy": 7
+            },
+            {
+              "id": "g3",
+              "name": "Boneca",
+              "icon": "boneca",
+              "weight": 6,
+              "joy": 8
+            },
+            {
+              "id": "g4",
+              "name": "Livro",
+              "icon": "livro",
+              "weight": 3,
+              "joy": 4
+            },
+            {
+              "id": "g5",
+              "name": "Tintas",
+              "icon": "tinta",
+              "weight": 2,
+              "joy": 3
+            },
+            {
+              "id": "g6",
+              "name": "Bola",
+              "icon": "bola",
+              "weight": 4,
+              "joy": 5
+            }
+          ],
+          "hint": "Várias combinações chegam a 20 de alegria. Alguma passa disso?",
+          "explanation": "O máximo é 20: por exemplo, bicicleta e boneca, ou videogame, boneca e bola."
+        },
+        {
+          "id": "grande",
+          "capacity": 20,
+          "gifts": [
+            {
+              "id": "g1",
+              "name": "Violão",
+              "icon": "violao",
+              "weight": 11,
+              "joy": 15
+            },
+            {
+              "id": "g2",
+              "name": "Patins",
+              "icon": "patins",
+              "weight": 8,
+              "joy": 10
+            },
+            {
+              "id": "g3",
+              "name": "Trem",
+              "icon": "trem",
+              "weight": 7,
+              "joy": 9
+            },
+            {
+              "id": "g4",
+              "name": "Urso",
+              "icon": "urso",
+              "weight": 5,
+              "joy": 6
+            },
+            {
+              "id": "g5",
+              "name": "Livro",
+              "icon": "livro",
+              "weight": 3,
+              "joy": 4
+            },
+            {
+              "id": "g6",
+              "name": "Videogame",
+              "icon": "jogo",
+              "weight": 6,
+              "joy": 8
+            }
+          ],
+          "hint": "O violão pesa 11. Com os 9 kg que sobram, qual é a melhor dupla?",
+          "explanation": "Violão, videogame e livro: 20 kg e 27 de alegria. Os patins e o trem juntos pesam 15 e dão só 19."
+        }
+      ]
+    }
+  },
+  {
     "kind": "term",
     "ref": "algoritmo",
     "title": "Algoritmo",

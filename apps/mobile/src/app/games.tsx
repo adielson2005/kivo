@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { GameArt } from '@/components/art/GameArt';
 import { GameTile } from '@/components/learning/GameTile';
-import { Segmented } from '@/components/ui/Choice';
+import { NatalBanner } from '@/components/natal/NatalBanner';
+import { FilterBar } from '@/components/ui/Choice';
 import { ProgressBar } from '@/components/ui/Progress';
 import { Screen } from '@/components/ui/Screen';
 import { Section, Tag } from '@/components/ui/Section';
@@ -16,10 +17,10 @@ import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
 
-type Filter = 'all' | 'logic' | 'code' | 'computer' | 'review';
+type Filter = 'all' | 'natal' | 'logic' | 'code' | 'computer' | 'review';
 
 /** Que tipo de treino cada jogo é (o filtro do topo). */
-const kindOf: Partial<Record<GameId, Exclude<Filter, 'all'>>> = {
+const kindOf: Partial<Record<GameId, Exclude<Filter, 'all' | 'natal'>>> = {
   algorithm: 'logic',
   robot: 'logic',
   gates: 'logic',
@@ -65,7 +66,10 @@ export default function GamesScreen() {
 
   const available = games.filter((g) => g.status === 'available');
   const upcoming = games.filter((g) => g.status !== 'available');
-  const shown = available.filter((g) => filter === 'all' || kindOf[g.id] === filter);
+  const natal = available.filter((g) => g.season === 'natal');
+  // Os jogos de Natal têm a sua própria seção (e o seu filtro); os outros filtros são os de sempre.
+  const shown =
+    filter === 'natal' ? natal : available.filter((g) => !g.season && (filter === 'all' || kindOf[g.id] === filter));
   const total = available.reduce((sum, g) => sum + (levelsOf(all, g.id)?.length ?? 0), 0);
   const finished = available.reduce((sum, g) => {
     const ids = new Set((levelsOf(all, g.id) ?? []).map((l) => l.id));
@@ -88,12 +92,14 @@ export default function GamesScreen() {
         </View>
       </View>
 
-      <Segmented<Filter>
+      <FilterBar
         label="Tipo de jogo"
         value={filter}
-        onChange={setFilter}
+        onChange={(v) => setFilter(v as Filter)}
+        wrap={wide}
         options={[
           { value: 'all', label: 'Todos' },
+          { value: 'natal', label: 'Natal' },
           { value: 'logic', label: 'Lógica' },
           { value: 'code', label: 'Código' },
           { value: 'computer', label: 'Sistemas' },
@@ -101,6 +107,20 @@ export default function GamesScreen() {
         ]}
       />
 
+      {filter === 'all' || filter === 'natal' ? <NatalBanner count={natal.length} /> : null}
+      {filter === 'all' ? (
+        <Section title="Especial de Natal">
+          <View style={[styles.grid, wide && styles.gridWide]} testID="games-natal">
+            {natal.map((g) => (
+              <View key={g.id} style={wide ? styles.cellWide : null}>
+                <GameTile game={g} layout="row" />
+              </View>
+            ))}
+          </View>
+        </Section>
+      ) : null}
+
+      {filter === 'all' ? <Text variant="heading">Todos os jogos</Text> : null}
       <View style={[styles.grid, wide && styles.gridWide]}>
         {shown.map((g) => (
           <View key={g.id} style={wide ? styles.cellWide : null}>

@@ -440,5 +440,119 @@
     "cases": [
       {"name": "resposta certa fora das senhas", "path": ["rounds", 0, "correct"], "value": "z", "error": "data.rounds.0.correct"}
     ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-treno:telhados",
+    "cases": [
+      {"name": "programa válido (sem mudanças)", "path": ["title"], "value": "Primeiros telhados"},
+      {"name": "solução maior que o programa", "path": ["maps", 0, "maxBlocks"], "value": 1, "error": "data.maps.0.solution"},
+      {"name": "solução que não entrega tudo", "path": ["maps", 0, "solution", "repeat"], "value": 1, "error": "data.maps.0.solution"},
+      {"name": "pinheiro em cima de chaminé", "path": ["maps", 0, "trees", 0], "value": {"x": 2, "y": 1}, "error": "data.maps.0.trees"},
+      {"name": "direção desconhecida", "path": ["maps", 0, "start", "dir"], "value": "E", "error": "data.maps.0.start"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-fabrica:pecas",
+    "cases": [
+      {"name": "sem a peça que resolve", "path": ["machines", 0, "palette"], "value": ["+2", "-1"], "error": "data.machines.0.examples"},
+      {"name": "peça fora do formato", "path": ["machines", 0, "palette", 0], "value": "*2", "error": "data.machines.0.palette"},
+      {"name": "peças demais", "path": ["machines", 0, "slots"], "value": 4, "error": "data.machines.0.slots"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-pisca:par-impar",
+    "cases": [
+      {"name": "opções que piscam igual", "path": ["puzzles", 0, "choices", 1], "value": {"every": 2, "offset": 1}, "error": "data.puzzles.0.choices"},
+      {"name": "regra da lâmpada fora das opções", "path": ["puzzles", 0, "bulbs", 0, "rule"], "value": {"every": 3, "offset": 0}, "error": "data.puzzles.0.bulbs.0.rule"},
+      {"name": "resto maior que o divisor", "path": ["puzzles", 0, "bulbs", 0, "rule"], "value": {"every": 2, "offset": 2}, "error": "data.puzzles.0.bulbs.0.rule"},
+      {"name": "cor desconhecida", "path": ["puzzles", 0, "bulbs", 0, "color"], "value": "roxo", "error": "data.puzzles.0.bulbs.0.color"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-lista:um-filtro",
+    "cases": [
+      {"name": "alvo que nenhum filtro devolve", "path": ["queries", 0, "target"], "value": ["ana", "bruno"], "error": "data.queries.0.target"},
+      {"name": "alvo com linha que não existe", "path": ["queries", 0, "target"], "value": ["ana", "zeca"], "error": "data.queries.0.target"},
+      {"name": "número em coluna de número escrito como texto", "path": ["table", "rows", 0, "cells", "idade"], "value": "sete", "error": "data.table.rows.0.cells"},
+      {"name": "três condições", "path": ["queries", 0, "maxConds"], "value": 3, "error": "data.queries.0.maxConds"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-rota:vizinhanca",
+    "cases": [
+      {"name": "sem volta possível", "path": ["maps", 0, "edges"], "value": [{"a": "polo", "b": "ana", "km": 6}, {"a": "ana", "b": "beto", "km": 4}], "error": "data.maps.0.edges"},
+      {"name": "estrada de zero km", "path": ["maps", 0, "edges", 0, "km"], "value": 0, "error": "data.maps.0.edges.0.km"},
+      {"name": "estrada para casa que não existe", "path": ["maps", 0, "edges", 0, "b"], "value": "zeca", "error": "data.maps.0.edges.0.b"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-meias:doces",
+    "cases": [
+      {"name": "variável que ainda não existe", "path": ["programs", 0, "lines", 2], "value": "ana = zeca + 2", "error": "data.programs.0.lines"},
+      {"name": "doces demais na meia", "path": ["programs", 0, "lines", 0], "value": "ana = 30", "error": "data.programs.0.lines"},
+      {"name": "uma meia só", "path": ["programs", 0, "lines"], "value": ["ana = 1", "ana += 1"], "error": "data.programs.0.lines"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-esteira:se-senao",
+    "cases": [
+      {"name": "última regra com condição", "path": ["belts", 0, "rules", 1, "when"], "value": {"field": "peso", "op": ">", "value": 2}, "error": "data.belts.0.rules.1.when"},
+      {"name": "cor com maior que", "path": ["belts", 1, "rules", 0, "when", "op"], "value": ">", "error": "data.belts.1.rules.0.when"},
+      {"name": "saída que não existe", "path": ["belts", 0, "rules", 0, "to"], "value": "chamine", "error": "data.belts.0.rules.0.to"},
+      {"name": "peso fora do limite", "path": ["belts", 0, "gifts", 0, "weight"], "value": 50, "error": "data.belts.0.gifts.0.weight"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-prateleira:colocar-tirar",
+    "cases": [
+      {"name": "caixa sem um brinquedo da lista", "path": ["programs", 0, "box"], "value": ["urso", "bola"], "error": "data.programs.0.box"},
+      {"name": "brinquedo desconhecido", "path": ["programs", 0, "lines", 1], "value": "brinquedos.append(\"dragao\")", "error": "data.programs.0.lines"},
+      {"name": "posição que não existe", "path": ["programs", 0, "lines", 1], "value": "brinquedos.pop(5)", "error": "data.programs.0.lines"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-biscoitos:verdade-ou-mentira",
+    "cases": [
+      {"name": "mistério com dois culpados", "path": ["mysteries", 1, "liars"], "value": 2, "error": "data.mysteries.1.liars"},
+      {"name": "frase sobre quem não é suspeito", "path": ["mysteries", 0, "statements", 0, "claim"], "value": {"is": "rudolfo"}, "error": "data.mysteries.0.statements.0.claim"},
+      {"name": "mentiras demais", "path": ["mysteries", 0, "liars"], "value": 9, "error": "data.mysteries.0.liars"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-golpe:dono-do-link",
+    "cases": [
+      {"name": "link sem http", "path": ["cases", 0, "url"], "value": "lojaspinheiro.com.br/tv", "error": "data.cases.0.url"},
+      {"name": "final desconhecido", "path": ["cases", 0, "url"], "value": "https://loja.natal.zz/tv", "error": "data.cases.0.url"},
+      {"name": "oficial com enfeite", "path": ["cases", 0, "official"], "value": "www.lojaspinheiro.com.br", "error": "data.cases.0.official"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-sueter:primeiros-pontos",
+    "cases": [
+      {"name": "linha de outra largura", "path": ["sweaters", 0, "rows", 1], "value": "4V", "error": "data.sweaters.0.rows"},
+      {"name": "cor fora da paleta", "path": ["sweaters", 0, "rows", 0], "value": "2B 1A 2B", "error": "data.sweaters.0.rows"},
+      {"name": "código ilegível", "path": ["sweaters", 0, "rows", 0], "value": "dois brancos", "error": "data.sweaters.0.rows"},
+      {"name": "lã desconhecida", "path": ["sweaters", 0, "palette", 0], "value": "X", "error": "data.sweaters.0.palette"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-saco:primeiro-saco",
+    "cases": [
+      {"name": "tudo cabe no saco", "path": ["sacks", 0, "capacity"], "value": 30, "error": "data.sacks.0.capacity"},
+      {"name": "presente sem alegria", "path": ["sacks", 0, "gifts", 0, "joy"], "value": 0, "error": "data.sacks.0.gifts.0.joy"},
+      {"name": "ícone desconhecido", "path": ["sacks", 0, "gifts", 0, "icon"], "value": "foguete", "error": "data.sacks.0.gifts.0.icon"}
+    ]
   }
 ]
