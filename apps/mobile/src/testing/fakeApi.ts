@@ -6,6 +6,7 @@
  */
 import { TERMS_VERSION } from '@/content/legal';
 import { TERMS_REQUIRED } from '@/domain/auth';
+import { cpfError, onlyDigits } from '@/domain/identity';
 import type { ServerLibrary, ServerPreferences, ServerProfile } from '@/services/accountData';
 import type { ServerEvent } from '@/store/sync';
 
@@ -28,7 +29,12 @@ type Account = {
   /** Foto (data URL) e a versão dela. */
   avatar?: string | null;
   avatarVersion?: string | null;
+  /** ID público (9 números) e o CPF (aqui, os números mesmo; a API real guarda só a impressão). */
+  publicId?: number;
+  cpf?: string | null;
 };
+
+type Link = { low: string; high: string; requester: string; status: 'pending' | 'accepted'; at: string };
 
 const NOW = '2026-11-13T12:00:00Z';
 type Published = { kind: string; ref: string; data: unknown };
@@ -68,6 +74,10 @@ export function createFakeApi() {
     refresh.set(pair.refresh_token, { userId, used: false });
     return pair;
   };
+  const links: Link[] = [];
+  const blocks: { blocker: string; blocked: string }[] = [];
+  let nextPid = 500_000_000;
+  const pidOf = (a: Account) => (a.publicId ??= ++nextPid);
   const userOut = (a: Account) => ({
     id: a.id,
     name: a.name,
@@ -87,8 +97,173 @@ export function createFakeApi() {
     username: a.username ?? null,
     bio: a.bio ?? null,
     avatar_version: a.avatarVersion ?? null,
+    public_id: pidOf(a),
+    document_required: a.ageGroup !== 'kids' && !a.cpf,
+    document_masked: a.cpf ? `•••.•••.•••-${a.cpf.slice(-2)}` : null,
   });
   const byId = (id: string) => [...accounts.values()].find((a) => a.id === id);
+
+  // ── CPF e amigos (como services/api: routers/friends.py e PUT /me/document) ──
+  const pair = (a: string, b: string) => (a < b ? [a, b] : [b, a]);
+  const linkOf = (a: string, b: string) => {
+    const [low, high] = pair(a, b);
+    return links.find((l) => l.low === low && l.high === high);
+  };
+  const isBlocked = (a: string, b: string) =>
+    blocks.some((x) => (x.blocker === a && x.blocked === b) || (x.blocker === b && x.blocked === a));
+  const listed = (viewer: Account, other: Account) => other.ageGroup !== 'kids' && !!other.cpf && !isBlocked(viewer.id, other.id);
+  const relation = (viewer: Account, other: Account) => {
+    if (viewer.id === other.id) return 'self';
+    const l = linkOf(viewer.id, other.id);
+    if (!l) return 'none';
+    if (l.status === 'accepted') return 'friend';
+    return l.requester === viewer.id ? 'outgoing' : 'incoming';
+  };
+  const person = (viewer: Account, other: Account) => ({
+    public_id: pidOf(other),
+    name: other.name,
+    username: other.username ?? null,
+    avatar_url: other.avatarVersion ? `/api/v1/avatars/${other.avatarVersion}` : null,
+    relation: relation(viewer, other),
+  });
+  const byPid = (pid: number) => [...accounts.values()].find((a) => pidOf(a) === pid);
+  const NOT_FOUND = 'Não encontramos essa pessoa. Confira o @usuário ou o ID.';
+
+  function friendsRoute(
+    me: Account,
+    method: string,
+    path: string,
+    params: URLSearchParams,
+    body: Record<string, unknown>,
+  ): Response | null {
+    if (method === 'PUT' && path === '/api/v1/me/document') {
+      if (me.ageGroup === 'kids') return detail(403, 'Contas de crianças não precisam de CPF.');
+      if (me.cpf) return detail(409, 'O CPF desta conta já foi confirmado. Para trocar, fale com o suporte.');
+      const cpf = onlyDigits(String(body.cpf ?? ''));
+      const error = cpfError(cpf);
+      if (error) return detail(422, 'Confira os campos.', { cpf: error });
+      if ([...accounts.values()].some((a) => a.cpf === cpf)) {
+        const message =
+          'Este CPF já está em outra conta do Kivo Lab. Cada pessoa pode ter só uma conta. Se a outra conta não é sua, fale com o suporte.';
+        return respond(409, { detail: { code: 'document_taken', message, errors: { cpf: message } } });
+      }
+      me.cpf = cpf;
+      return respond(200, userOut(me));
+    }
+    const social = path.startsWith('/api/v1/friends') || path.startsWith('/api/v1/users/') || path === '/api/v1/me/blocks';
+    if (!social) return null;
+    const blockMatch = /^\/api\/v1\/users\/(\d+)\/block$/.exec(path);
+    if (blockMatch) {
+      const other = byPid(Number(blockMatch[1]));
+      if (!other) return detail(404, NOT_FOUND);
+      if (method === 'POST') {
+        const l = linkOf(me.id, other.id);
+        if (l) links.splice(links.indexOf(l), 1);
+        blocks.push({ blocker: me.id, blocked: other.id });
+      } else {
+        const i = blocks.findIndex((b) => b.blocker === me.id && b.blocked === other.id);
+        if (i >= 0) blocks.splice(i, 1);
+      }
+      return respond(204);
+    }
+    if (path === '/api/v1/me/blocks') {
+      return respond(
+        200,
+        blocks
+          .filter((b) => b.blocker === me.id)
+          .map((b) => {
+            const other = byId(b.blocked)!;
+            return { public_id: pidOf(other), name: other.name, username: other.username ?? null, since: NOW };
+          }),
+      );
+    }
+    if (me.ageGroup === 'kids')
+      return respond(403, {
+        detail: { code: 'kids_no_friends', message: 'Contas de crianças não usam amigos (é para a segurança delas).' },
+      });
+    if (!me.cpf) return respond(403, { detail: { code: 'document_required', message: 'Confirme seu CPF para usar amigos.' } });
+
+    if (method === 'GET' && path === '/api/v1/users/search') {
+      const q = (params.get('q') ?? '').trim();
+      const digits = onlyDigits(q);
+      const others = [...accounts.values()].filter((a) => a.id !== me.id && listed(me, a));
+      const found =
+        digits.length === 9 && /^[\d\s.\-#]+$/.test(q)
+          ? others.filter((a) => pidOf(a) === Number(digits))
+          : q.replace(/^@+/, '').length >= 3
+            ? others.filter((a) => a.username?.startsWith(q.replace(/^@+/, '').toLowerCase()))
+            : [];
+      return respond(
+        200,
+        found.map((a) => person(me, a)),
+      );
+    }
+    if (method === 'GET' && path === '/api/v1/friends') {
+      const out = { friends: [] as object[], incoming: [] as object[], outgoing: [] as object[] };
+      for (const l of links.filter((x) => x.low === me.id || x.high === me.id)) {
+        const other = byId(l.low === me.id ? l.high : l.low)!;
+        const rel = relation(me, other);
+        if (rel === 'friend') out.friends.push({ ...person(me, other), since: l.at });
+        else if (rel === 'incoming') out.incoming.push({ ...person(me, other), at: l.at });
+        else out.outgoing.push({ ...person(me, other), at: l.at });
+      }
+      return respond(200, out);
+    }
+    const target = (pid: unknown) => {
+      const other = byPid(Number(pid));
+      if (!other) return null;
+      return other.id === me.id || listed(me, other) ? other : null;
+    };
+    if (method === 'POST' && path === '/api/v1/friends/requests') {
+      const other = target(body.public_id);
+      if (!other) return detail(404, NOT_FOUND);
+      if (other.id === me.id) return detail(422, 'Esse é o seu próprio ID.');
+      const l = linkOf(me.id, other.id);
+      if (l?.status === 'accepted') return detail(409, 'Vocês já são amigos.');
+      if (l && l.requester === me.id) return detail(409, 'Você já mandou um pedido.');
+      if (l) l.status = 'accepted';
+      else {
+        const [low, high] = pair(me.id, other.id);
+        links.push({ low, high, requester: me.id, status: 'pending', at: NOW });
+      }
+      return respond(200, person(me, other));
+    }
+    const accept = /^\/api\/v1\/friends\/requests\/(\d+)\/accept$/.exec(path);
+    if (method === 'POST' && accept) {
+      const other = target(accept[1]);
+      const l = other && linkOf(me.id, other.id);
+      if (!other || !l || l.status !== 'pending' || l.requester === me.id) return detail(404, 'Pedido não encontrado.');
+      l.status = 'accepted';
+      return respond(200, person(me, other));
+    }
+    const drop = /^\/api\/v1\/friends\/(requests\/)?(\d+)$/.exec(path);
+    if (method === 'DELETE' && drop) {
+      const other = target(drop[2]);
+      const l = other && linkOf(me.id, other.id);
+      const want = drop[1] ? 'pending' : 'accepted';
+      if (!other || !l || l.status !== want) return detail(404, drop[1] ? 'Pedido não encontrado.' : 'Vocês não são amigos.');
+      links.splice(links.indexOf(l), 1);
+      return respond(204);
+    }
+    const profile = /^\/api\/v1\/users\/(\d+)$/.exec(path);
+    if (method === 'GET' && profile) {
+      const other = target(profile[1]);
+      if (!other) return detail(404, NOT_FOUND);
+      const friendsOf = (a: Account) =>
+        links.filter((l) => l.status === 'accepted' && (l.low === a.id || l.high === a.id)).map((l) => (l.low === a.id ? l.high : l.low));
+      const theirs = friendsOf(other);
+      const mine = new Set(friendsOf(me));
+      const l = linkOf(me.id, other.id);
+      return respond(200, {
+        ...person(me, other),
+        bio: other.bio ?? null,
+        friends: theirs.length,
+        mutual: other.id === me.id ? 0 : theirs.filter((x) => mine.has(x)).length,
+        friends_since: l?.status === 'accepted' ? l.at : null,
+      });
+    }
+    return null;
+  }
 
   async function handle(url: string, init: RequestInit = {}): Promise<Response> {
     if (!online) throw new TypeError('Network request failed');
@@ -205,6 +380,8 @@ export function createFakeApi() {
 
     if (!userId || !byId(userId)) return detail(401, 'Faça login para continuar.');
     const account = byId(userId)!;
+    const social = friendsRoute(account, method, pathname, searchParams, body);
+    if (social) return social;
 
     switch (`${method} ${pathname}`) {
       case 'GET /api/v1/me/plan':
@@ -357,10 +534,13 @@ export function createFakeApi() {
         termsVersion: TERMS_VERSION,
         termsAcceptedAt: NOW,
         guardianConsentAt: null,
+        publicId: 100_000_000 + accounts.size + 1,
         ...account,
       });
       for (const e of history) events.push({ ...e, userId: account.id });
     },
+    links,
+    blocks,
     /** Derruba todas as sessões (ex.: reuso detectado em outro aparelho). */
     revokeSessions() {
       access.clear();

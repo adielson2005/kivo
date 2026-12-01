@@ -119,11 +119,15 @@ export async function request<T>(
 }
 
 /** A sessão acabou de vez (renovação recusada): limpa os tokens e volta para a entrada com um aviso. */
-async function endSession() {
+async function endSession(notice = 'Sua sessão terminou. Entre de novo.') {
   await tokens.clear();
   const { session, end } = useSession.getState();
-  if (isRemoteAccount(session)) end('Sua sessão terminou. Entre de novo.');
+  if (isRemoteAccount(session)) end(notice);
 }
+
+/** Conta suspensa pela equipe: a API recusa tudo. Sai da conta com o aviso dela. */
+const isSuspended = (error: unknown): error is ApiError =>
+  error instanceof ApiError && error.status === 403 && error.detail.code === 'account_suspended';
 
 let refreshing: Promise<string> | null = null;
 
@@ -145,6 +149,7 @@ async function renew(): Promise<string> {
       await endSession();
       throw new SessionExpiredError();
     }
+    if (isSuspended(error)) await endSession(error.message);
     throw error; // sem conexão: os tokens continuam guardados para a próxima tentativa
   }
 }
@@ -163,6 +168,7 @@ export async function authed<T>(path: string, options: RequestOptions = {}): Pro
   try {
     return await request<T>(path, { ...options, token: await accessToken() });
   } catch (error) {
+    if (isSuspended(error)) await endSession(error.message);
     if (!(error instanceof ApiError) || error.status !== 401) throw error;
     tokens.forgetAccess();
     try {

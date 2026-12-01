@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Cloud, CloudOff, Crown, FileLock2, LockKeyhole, LogIn, LogOut, PenLine, ShieldCheck, Target, Trash2, Trophy, UserRound, UserX } from 'lucide-react-native';
-import { useState } from 'react';
+import { Cloud, CloudOff, Crown, FileLock2, LockKeyhole, LogIn, LogOut, PenLine, ShieldCheck, Target, Trash2, Trophy, UserRound, Users, UserX } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Badge } from '@/components/art/Badge';
@@ -19,11 +19,13 @@ import { Section } from '@/components/ui/Section';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { achievements } from '@/domain/achievements';
+import { formatPublicId } from '@/domain/identity';
 import { ageGroups } from '@/domain/profile';
 import { teachingFor } from '@/domain/teaching';
 import { useStats } from '@/hooks/useTrack';
 import { auth } from '@/services/auth';
 import { paidPlansOpen } from '@/services/config';
+import { friends } from '@/services/friends';
 import { flush } from '@/services/sync';
 import { useLibrary } from '@/store/library';
 import { type TermLanguage, type ThemePreference, usePreferences } from '@/store/preferences';
@@ -83,6 +85,18 @@ export default function ProfileScreen() {
   const kids = profile.ageGroup === 'kids';
   const age = ageGroups.find((g) => g.id === profile.ageGroup);
   const unlockedCount = Object.keys(unlocked).length;
+  /** Pedidos de amizade esperando resposta (só com conta online, com CPF). */
+  const [incoming, setIncoming] = useState(0);
+  useEffect(() => {
+    if (!remote || kids || profile.documentRequired) return;
+    let alive = true;
+    void friends.list().then((result) => {
+      if (alive && result.ok) setIncoming(result.data.incoming.length);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [remote, kids, profile.documentRequired]);
 
   const resetAll = () => {
     useProgress.getState().reset();
@@ -182,6 +196,11 @@ export default function ProfileScreen() {
                   style={styles.editButton}
                 />
               </View>
+              {remote && !kids && profile.publicId ? (
+                <Text variant="caption" color="textSubtle" selectable testID="profile-public-id">
+                  Seu ID: {formatPublicId(profile.publicId)}
+                </Text>
+              ) : null}
               {profile.bio && !kids ? (
                 <Text variant="body" testID="profile-bio">
                   {profile.bio}
@@ -235,6 +254,23 @@ export default function ProfileScreen() {
             </Section>
 
             <ListGroup>
+              {kids ? null : (
+                <ListRow
+                  title="Amigos"
+                  subtitle={
+                    incoming
+                      ? `${incoming === 1 ? '1 pedido de amizade' : `${incoming} pedidos de amizade`} esperando você`
+                      : 'Ache amigos pelo @usuário ou pelo ID'
+                  }
+                  leading={
+                    <IconTile bg={tone('career').soft}>
+                      <Users size={18} color={tone('career').ink} />
+                    </IconTile>
+                  }
+                  onPress={() => router.push(incoming ? { pathname: '/friends', params: { tab: 'pedidos' } } : '/friends')}
+                  testID="profile-friends"
+                />
+              )}
               <ListRow
                 title="Missões"
                 subtitle="Diárias, semanais e da sua trilha"

@@ -66,6 +66,25 @@ export type AdminUser = {
   last_active_at: string | null;
   /** Plano pago válido agora (assinatura própria); null: Free. */
   plan: string | null;
+  /** ID público (amigos), CPF já confirmado e se a conta está suspensa. */
+  public_id: number;
+  has_document: boolean;
+  suspended: boolean;
+};
+
+export type AttemptAccount = { id: string; name: string; email: string; public_id: number; suspended: boolean };
+
+/** Tentativa de usar um CPF que já está em outra conta (o CPF em si nunca chega ao painel). */
+export type DocumentAttempt = {
+  id: string;
+  at: string;
+  /** `duplicate`: o CPF já estava em outra conta. `locked`: a conta já estava travada e insistiu. */
+  outcome: 'duplicate' | 'locked' | string;
+  ip: string | null;
+  user: AttemptAccount | null;
+  owner: AttemptAccount | null;
+  /** Quantas contas diferentes já tentaram este mesmo CPF (sem contar a dona). */
+  accounts_tried: number;
 };
 
 export type AdminEvent = { type: string; ref_id: string; occurred_at: string; xp: number };
@@ -88,6 +107,12 @@ export type AdminUserDetail = AdminUser & {
   recent_events: AdminEvent[];
   plan_detail: Record<string, unknown> & { plan?: string; source?: string | null; until?: string | null };
   history: AuditEntry[];
+  /** CPF como aparece (•••.•••.•••-12) e quando entrou; suspensão; tentativas ligadas a esta conta. */
+  document_masked: string | null;
+  document_added_at: string | null;
+  suspended_at: string | null;
+  suspended_reason: string | null;
+  document_attempts: DocumentAttempt[];
 };
 
 export type AuditEntry = {

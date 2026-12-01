@@ -14,12 +14,13 @@ from ..deps import (
     SettingsDep,
     attempt_key,
     client_ip,
+    suspended,
     too_many_attempts,
     unauthorized,
 )
 from ..google import GoogleIdentity, GoogleTokenError, GoogleVerifier
 from ..legal import TERMS_VERSION
-from ..models import User
+from ..models import User, new_public_id
 from ..ratelimit import LoginLimiter
 from ..schemas import AuthOut, GoogleSignInIn, RefreshIn, SignInIn, SignUpIn, TokenPair, UserOut
 from ..sessions import RefreshError, issue_tokens, revoke, rotate
@@ -35,6 +36,14 @@ EMAIL_TAKEN = {
     "message": "Este e-mail já tem conta.",
     "errors": {"email": "Este e-mail já tem conta. Que tal entrar?"},
 }
+
+
+async def free_public_id(session: SessionDep) -> int:
+    """Um ID público que ninguém usa (9 dígitos aleatórios: repetir é raríssimo, mas conferimos)."""
+    while True:
+        value = new_public_id()
+        if await session.scalar(select(User.id).where(User.public_id == value)) is None:
+            return value
 
 
 @router.post("/signup", status_code=status.HTTP_201_CREATED, response_model=AuthOut)
@@ -69,6 +78,7 @@ async def signup(
     # Argon2id é pesado de propósito: roda fora do laço de eventos para não travar a API.
     password_hash = await passwords.ahash(body.password)
     user = User(email=email, name=body.name.strip(), password_hash=password_hash, age_group=body.age_group)
+    user.public_id = await free_public_id(session)
     now = utcnow()
     user.terms_version = TERMS_VERSION
     user.terms_accepted_at = now
@@ -136,6 +146,9 @@ async def login(
 
     limiter.reset(key)
     by_email.reset(email)
+    # Suspensa: só diz depois da senha certa (não revela quais contas existem).
+    if user.suspended_at is not None:
+        raise suspended()
     if user.password_hash and passwords.needs_rehash(user.password_hash):
         # Parâmetros do Argon2 mudaram: atualiza o hash agora que temos a senha certa.
         user.password_hash = await passwords.ahash(body.password)
@@ -196,7 +209,10 @@ async def google(
 
     if user is None:
         user = await _google_signup(body, request, identity, email)
+        user.public_id = await free_public_id(session)
         session.add(user)
+    elif user.suspended_at is not None:
+        raise suspended()
 
     try:
         await session.flush()
@@ -262,9 +278,13 @@ async def _google_signup(
 @router.post("/refresh", response_model=TokenPair)
 async def refresh(body: RefreshIn, session: SessionDep, settings: SettingsDep) -> TokenPair:
     try:
-        _, pair = await rotate(session, body.refresh_token, settings)
+        user, pair = await rotate(session, body.refresh_token, settings)
     except RefreshError:
         raise unauthorized("Sessão expirada. Entre de novo.") from None
+    if user.suspended_at is not None:
+        # A sessão recém-renovada também não vale: suspensa, sai de todos os aparelhos.
+        await revoke(session, pair.refresh_token)
+        raise suspended()
     return pair
 
 

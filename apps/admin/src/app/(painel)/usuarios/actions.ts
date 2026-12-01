@@ -24,3 +24,34 @@ export async function changeRole(userId: string, _prev: ActionState, form: FormD
   revalidatePath(`/usuarios/${userId}`);
   return { ok: true, message: `Perfil alterado para ${ROLE_LABELS[role as Role]}.` };
 }
+
+async function run(userId: string, path: string, init: { method: 'POST' | 'DELETE'; body?: unknown }, done: string): Promise<ActionState> {
+  if (!isId(userId)) return { message: 'Pedido inválido. Recarregue a página e tente de novo.' };
+  try {
+    await api(`/api/v1/admin/users/${userId}${path}`, init);
+  } catch (error) {
+    if (error instanceof ApiError) return { message: error.message };
+    throw error;
+  }
+  revalidatePath('/usuarios');
+  revalidatePath(`/usuarios/${userId}`);
+  revalidatePath('/seguranca');
+  return { ok: true, message: done };
+}
+
+/** Suspender: a conta sai de todos os aparelhos, não entra mais e some para os amigos. */
+export async function suspendUser(userId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const reason = form.get('reason');
+  const text = typeof reason === 'string' ? reason.trim() : '';
+  if (text.length < 3 || text.length > 200) return { errors: { reason: 'Escreva o motivo (3 a 200 letras).' } };
+  return run(userId, '/suspend', { method: 'POST', body: { reason: text } }, 'Conta suspensa.');
+}
+
+export async function unsuspendUser(userId: string): Promise<ActionState> {
+  return run(userId, '/unsuspend', { method: 'POST' }, 'Conta reativada.');
+}
+
+/** Liberar o CPF desta conta (ex.: alguém usou o CPF de outra pessoa). A conta volta a pedir CPF. */
+export async function releaseDocument(userId: string): Promise<ActionState> {
+  return run(userId, '/document', { method: 'DELETE' }, 'CPF liberado. A conta vai pedir um CPF de novo.');
+}

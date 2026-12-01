@@ -108,7 +108,13 @@ export const profileEdit = {
  * foto mudou, baixa a foto nova. Sem conexão, fica a que já estava aqui.
  */
 export async function settleProfileExtras(user: ServerUser): Promise<void> {
-  useProfile.getState().update({ username: user.username ?? '', bio: user.bio ?? '' });
+  useProfile.getState().update({
+    username: user.username ?? '',
+    bio: user.bio ?? '',
+    publicId: user.public_id ?? null,
+    documentRequired: user.document_required ?? false,
+    documentMasked: user.document_masked ?? null,
+  });
   const version = user.avatar_version ?? null;
   const { avatarVersion } = useProfile.getState();
   if (!version) {

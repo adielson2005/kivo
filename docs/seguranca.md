@@ -1,4 +1,4 @@
-# Segurança: captcha e proteção contra DoS/DDoS
+# Segurança: captcha, proteção contra DoS/DDoS e uma conta por pessoa
 
 Três camadas, da borda para dentro:
 
@@ -76,6 +76,52 @@ Um ataque distribuído vem de milhares de IPs ao mesmo tempo, e nenhum código d
 - Em **Security → WAF → Rate limiting rules**, crie um limite para `/api/v1/auth/*`.
 - Sob ataque: **Security → Settings → "I'm Under Attack Mode"**.
 - Com a Cloudflare na frente, ajuste `KIVO_TRUSTED_PROXY_HOPS` para contar o proxy dela (ver `docs/deploy.md`).
+
+## Uma pessoa, uma conta (CPF)
+
+O cadastro **não pede CPF**. Depois de criada, a conta de adolescente ou adulto só segue no app
+quando informa o CPF (tela "Confirme seu CPF"); contas de crianças não pedem (LGPD: só o
+necessário). Como funciona (`services/api/src/kivo_api/documents.py`, `PUT /api/v1/me/document`):
+
+- **O CPF não é guardado.** O servidor guarda uma impressão dele, `HMAC-SHA256(KIVO_DOCUMENT_PEPPER, "cpf:" + números)`,
+  e os 2 últimos dígitos (para a pessoa reconhecer o dela: `•••.•••.•••-25`). A impressão é
+  **única no banco**: o mesmo CPF não entra em duas contas, nem com duas pedindo ao mesmo tempo.
+  Sem o segredo, quem copiasse o banco não conseguiria testar os ~10 bilhões de CPFs possíveis.
+- **O RG novo (Carteira de Identidade Nacional) usa o próprio CPF como número**: conferir o CPF já
+  cobre o documento de identidade.
+- **Dígitos verificadores** conferidos no app e na API; CPFs como `111.111.111-11` são recusados.
+- **CPF que já está em outra conta**: recusado e **registrado** (`document_attempts`: data, a conta
+  que tentou, a conta dona do CPF, o IP e a impressão). Três tentativas assim em 24 h **travam** a
+  conta que tenta por 24 h (as próximas ficam registradas como "travada"). Erros de digitação têm
+  um limite próprio (5 a cada 15 min), sem registro.
+- **Painel → Segurança** lista as tentativas, com quantas contas diferentes tentaram o mesmo CPF.
+  Na ficha da conta, um administrador pode **suspender** (a conta sai de todos os aparelhos, não
+  entra mais e some para os amigos) ou **liberar o CPF** (quando a dona do CPF pede ajuda porque
+  alguém usou o número dela). Tudo entra na auditoria.
+- **Excluir a conta libera o CPF** (a impressão sai junto com a conta).
+- Uma vez confirmado, o CPF não se troca pelo app: só pelo suporte (liberar e informar de novo).
+
+### `KIVO_DOCUMENT_PEPPER`: defina antes do primeiro CPF
+
+Gere com `python -c "import secrets; print(secrets.token_urlsafe(48))"` e coloque no Render e na
+Vercel (**o mesmo valor** nos dois, se usam o mesmo banco). **Nunca troque depois**: com outro
+segredo, as impressões guardadas deixam de bater e a mesma pessoa conseguiria criar outra conta.
+Sem ele, a API usa um segredo derivado do `KIVO_JWT_SECRET` — funciona, mas aí trocar o
+`KIVO_JWT_SECRET` também quebraria a regra de uma conta por pessoa.
+
+## Amigos
+
+Achar alguém pelo **@usuário** ou pelo **ID público** (9 números aleatórios, mostrado no Perfil),
+mandar pedido, aceitar, recusar, cancelar, desfazer e bloquear (`routers/friends.py`).
+
+- Só contas **com CPF confirmado** usam amigos e aparecem na busca: quem foi bloqueado não volta
+  com outra conta para incomodar. **Crianças ficam de fora** (não buscam e não aparecem).
+- Ninguém vê e-mail, idade ou CPF de outra conta: só nome, @, foto e "Sobre você".
+- **Bloquear** desfaz a amizade e os pedidos, e as duas contas somem uma para a outra.
+- Limites: 40 pedidos novos por dia, 100 esperando resposta e 1.000 amigos
+  (`KIVO_FRIEND_REQUESTS_PER_DAY`, `KIVO_FRIEND_PENDING_MAX`, `KIVO_FRIENDS_MAX`).
+- A foto dos amigos sai por um endereço com a versão da foto (128 bits aleatórios), que só
+  quem recebeu numa resposta autorizada conhece.
 
 ## O que já existia (e continua)
 

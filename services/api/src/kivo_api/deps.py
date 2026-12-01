@@ -72,6 +72,16 @@ def unauthorized(message: str = "Faça login para continuar.") -> HTTPException:
     )
 
 
+SUSPENDED = {
+    "code": "account_suspended",
+    "message": "Esta conta foi suspensa pela equipe do Kivo Lab. Fale com o suporte.",
+}
+
+
+def suspended() -> HTTPException:
+    return HTTPException(status.HTTP_403_FORBIDDEN, detail=SUSPENDED)
+
+
 async def current_user(
     session: SessionDep,
     settings: SettingsDep,
@@ -87,6 +97,8 @@ async def current_user(
     user = await session.get(User, user_id)
     if user is None:
         raise unauthorized("Sessão inválida ou expirada. Entre de novo.")
+    if user.suspended_at is not None:
+        raise suspended()
     return user
 
 

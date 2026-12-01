@@ -63,6 +63,10 @@ export type ServerUser = {
   /** Como a conta entra (false em conta criada com Google, que não tem senha). */
   has_password?: boolean;
   google_linked?: boolean;
+  /** ID público (amigos) e o CPF: falta informar? como aparece (•••.•••.•••-12). */
+  public_id?: number;
+  document_required?: boolean;
+  document_masked?: string | null;
 };
 
 export function profileForServer(): ServerProfile {

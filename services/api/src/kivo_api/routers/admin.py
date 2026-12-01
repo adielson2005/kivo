@@ -13,7 +13,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import Response
-from sqlalchemy import Select, distinct, func, or_, select
+from sqlalchemy import Select, distinct, func, or_, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .. import catalog
@@ -21,7 +21,16 @@ from ..billing import service as billing
 from ..catalog import CatalogError
 from ..db import as_utc, utcnow
 from ..deps import SessionDep, require
-from ..models import AuditEntry, ContentItem, OrgRequest, ProgressEvent, Subscription, User
+from ..models import (
+    AuditEntry,
+    ContentItem,
+    DocumentAttempt,
+    OrgRequest,
+    ProgressEvent,
+    RefreshToken,
+    Subscription,
+    User,
+)
 from ..permissions import Perm
 from ..progress import build_summary
 from ..schemas import (
@@ -32,6 +41,7 @@ from ..schemas import (
     AdminUsersPage,
     AgeGroup,
     ApproveIn,
+    AttemptAccountOut,
     AuditOut,
     AuditPage,
     ContentCreateIn,
@@ -41,10 +51,13 @@ from ..schemas import (
     ContentStatus,
     ContentUpdateIn,
     DayCountOut,
+    DocumentAttemptOut,
+    DocumentAttemptsPage,
     ReviewNoteIn,
     Role,
     RoleUpdateIn,
     SignupsOut,
+    SuspendIn,
 )
 
 router = APIRouter(prefix="/admin", tags=["administração"])
@@ -307,8 +320,10 @@ def _users_query(
     )
     if q and q.strip():
         like = f"%{q.strip().lower()}%"
+        digits = "".join(ch for ch in q if ch.isdigit())
+        by_id = [User.public_id == int(digits)] if len(digits) == 9 else []
         query = query.where(
-            or_(User.email.like(like), func.lower(User.name).like(like), User.username.like(like))
+            or_(User.email.like(like), func.lower(User.name).like(like), User.username.like(like), *by_id)
         )
     if role:
         query = query.where(User.role == role)
@@ -355,6 +370,9 @@ def _user_out(
         "events": int(events or 0),
         "last_active_at": last,
         "plan": plan,
+        "public_id": user.public_id,
+        "has_document": user.has_document,
+        "suspended": user.suspended_at is not None,
     }
 
 
@@ -397,6 +415,9 @@ CSV_COLUMNS = (
     "xp",
     "acoes",
     "ultima_atividade",
+    "id_publico",
+    "cpf_confirmado",
+    "suspensa",
 )
 
 
@@ -439,6 +460,9 @@ async def export_users(request: Request, session: SessionDep, admin: RoleManager
                 int(xp or 0),
                 int(events or 0),
                 when(last),
+                user.public_id,
+                "sim" if user.document_digest else "não",
+                "sim" if user.suspended_at else "não",
             )
         )
     catalog.audit(session, admin, "user.export", "users", "todas", {"rows": len(rows)})
@@ -511,6 +535,16 @@ async def read_user(
             ],
             "plan_detail": plan_detail,
             "history": [AuditOut.model_validate(e) for e in history],
+            "document_masked": user.document_masked,
+            "document_added_at": user.document_added_at,
+            "suspended_at": user.suspended_at,
+            "suspended_reason": user.suspended_reason,
+            "document_attempts": await _attempts(
+                session,
+                where=or_(DocumentAttempt.user_id == user.id, DocumentAttempt.owner_id == user.id),
+                limit=50,
+                offset=0,
+            ),
         }
     )
 
@@ -533,6 +567,129 @@ async def change_role(
         catalog.audit(session, admin, "user.role", "user", user.email, {"from": previous, "to": body.role})
         await session.commit()
     return AdminUserOut.model_validate(user)
+
+
+# ── Segurança: contas duplicadas pelo CPF e suspensão ─────────────────
+
+
+def _account(user: User | None) -> AttemptAccountOut | None:
+    if user is None:
+        return None
+    return AttemptAccountOut(
+        id=user.id,
+        name=user.name,
+        email=user.email,
+        public_id=user.public_id,
+        suspended=user.suspended_at is not None,
+    )
+
+
+async def _attempts(session: AsyncSession, where: Any, limit: int, offset: int) -> list[DocumentAttemptOut]:
+    rows = list(
+        await session.scalars(
+            select(DocumentAttempt)
+            .where(where)
+            .order_by(DocumentAttempt.at.desc(), DocumentAttempt.id)
+            .limit(limit)
+            .offset(offset)
+        )
+    )
+    ids = {r.user_id for r in rows} | {r.owner_id for r in rows if r.owner_id}
+    people = {u.id: u for u in await session.scalars(select(User).where(User.id.in_(ids)))} if ids else {}
+    digests = {r.digest for r in rows}
+    tried: dict[str, int] = {}
+    if digests:
+        result = await session.execute(
+            select(DocumentAttempt.digest, func.count(distinct(DocumentAttempt.user_id)))
+            .where(DocumentAttempt.digest.in_(digests))
+            .group_by(DocumentAttempt.digest)
+        )
+        tried = {str(digest): int(n) for digest, n in result.all()}
+    return [
+        DocumentAttemptOut(
+            id=r.id,
+            at=r.at,
+            outcome=r.outcome,
+            ip=r.ip,
+            user=_account(people.get(r.user_id)),
+            owner=_account(people.get(r.owner_id) if r.owner_id else None),
+            accounts_tried=int(tried.get(r.digest, 1)),
+        )
+        for r in rows
+    ]
+
+
+@router.get("/identity/attempts", response_model=DocumentAttemptsPage)
+async def list_document_attempts(
+    session: SessionDep,
+    _reader: UserReader,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> DocumentAttemptsPage:
+    """
+    Tentativas de usar um CPF que já está em outra conta (as mais novas primeiro): quem tentou,
+    a conta dona do CPF e quantas contas já tentaram o mesmo CPF.
+    """
+    total = await session.scalar(select(func.count()).select_from(DocumentAttempt))
+    items = await _attempts(session, where=true(), limit=limit, offset=offset)
+    return DocumentAttemptsPage(items=items, total=int(total or 0))
+
+
+async def _target(session: AsyncSession, user_id: uuid.UUID, admin: User) -> User:
+    if user_id == admin.id:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail={"message": "Você não pode fazer isso com a própria conta."}
+        )
+    user = await session.get(User, user_id)
+    if user is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Usuário não encontrado."})
+    return user
+
+
+@router.post("/users/{user_id}/suspend", response_model=AdminUserOut)
+async def suspend_user(
+    user_id: uuid.UUID, body: SuspendIn, session: SessionDep, admin: RoleManager
+) -> AdminUserOut:
+    """Suspender: a conta sai de todos os aparelhos, não entra mais e some para os amigos."""
+    user = await _target(session, user_id, admin)
+    user.suspended_at = utcnow()
+    user.suspended_reason = body.reason.strip()
+    await session.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=utcnow())
+    )
+    catalog.audit(session, admin, "user.suspend", "user", user.email, {"reason": user.suspended_reason})
+    await session.commit()
+    return AdminUserOut.model_validate(_user_out(user, None, None, None, None))
+
+
+@router.post("/users/{user_id}/unsuspend", response_model=AdminUserOut)
+async def unsuspend_user(user_id: uuid.UUID, session: SessionDep, admin: RoleManager) -> AdminUserOut:
+    user = await _target(session, user_id, admin)
+    if user.suspended_at is not None:
+        user.suspended_at = None
+        user.suspended_reason = None
+        catalog.audit(session, admin, "user.unsuspend", "user", user.email)
+        await session.commit()
+    return AdminUserOut.model_validate(_user_out(user, None, None, None, None))
+
+
+@router.delete("/users/{user_id}/document", response_model=AdminUserOut)
+async def release_document(user_id: uuid.UUID, session: SessionDep, admin: RoleManager) -> AdminUserOut:
+    """
+    Liberar o CPF desta conta (ex.: alguém usou o CPF de outra pessoa e a dona pediu ajuda ao
+    suporte). A conta volta a precisar informar um CPF.
+    """
+    user = await _target(session, user_id, admin)
+    if user.document_digest is not None:
+        hint = user.document_hint
+        user.document_digest = None
+        user.document_hint = None
+        user.document_added_at = None
+        catalog.audit(session, admin, "user.document.release", "user", user.email, {"hint": hint})
+        await session.commit()
+    return AdminUserOut.model_validate(_user_out(user, None, None, None, None))
 
 
 # ── Auditoria ───────────────────────────────────────────────────────
