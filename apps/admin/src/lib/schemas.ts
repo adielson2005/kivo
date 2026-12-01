@@ -572,6 +572,56 @@ function levelTemplate(game: string, id: string): Record<string, unknown> {
         ],
         success: '',
       };
+    case 'natal-batalha':
+      return {
+        ...head,
+        ...about,
+        energy: 3,
+        skills: ['raio', 'antivirus', 'firewall'],
+        battles: [
+          {
+            id: 'b1',
+            place: 'oficina',
+            enemies: ['verme'],
+            intro: [{ who: 'kivo', text: '' }],
+            outro: [{ who: 'noel', text: '' }],
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
+    case 'natal-defesa':
+      return {
+        ...head,
+        ...about,
+        cookies: 10,
+        lives: 5,
+        ammo: ['bola', 'sino'],
+        conds: ['rapido'],
+        priorities: ['primeiro'],
+        map: {
+          path: [
+            [0, 2],
+            [1, 2],
+            [2, 2],
+            [3, 2],
+            [4, 2],
+            [5, 2],
+            [6, 2],
+          ],
+          slots: [
+            [2, 1],
+            [4, 3],
+          ],
+        },
+        waves: [['boneco', 'pinguim', 'boneco']],
+        intro: [{ who: 'kivo', text: '' }],
+        outro: [{ who: 'noel', text: '' }],
+        hint: '',
+        explanation: '',
+        success: '',
+      };
     default:
       // Ainda sem o jogo no id: o resto do modelo aparece quando o id for "jogo:fase".
       return head;

@@ -131,6 +131,8 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="game/natal-golpe" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/natal-sueter" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/natal-saco" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-batalha" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-defesa" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="games" />
           <Stack.Screen name="subject/[id]" />
           <Stack.Screen name="video/[id]" />

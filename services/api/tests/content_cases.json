@@ -554,5 +554,37 @@
       {"name": "presente sem alegria", "path": ["sacks", 0, "gifts", 0, "joy"], "value": 0, "error": "data.sacks.0.gifts.0.joy"},
       {"name": "ícone desconhecido", "path": ["sacks", 0, "gifts", 0, "icon"], "value": "foguete", "error": "data.sacks.0.gifts.0.icon"}
     ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-batalha:presentes-suspeitos",
+    "cases": [
+      {"name": "energia demais", "path": ["energy"], "value": 9, "error": "data.energy"},
+      {"name": "habilidade desconhecida", "path": ["skills", 0], "value": "laser", "error": "data.skills"},
+      {"name": "sem o raio", "path": ["skills"], "value": ["antivirus", "escanear", "checar"], "error": "data.skills"},
+      {"name": "troia sem escanear", "path": ["skills"], "value": ["raio", "antivirus", "checar", "doisfatores"], "error": "data.battles.0.enemies"},
+      {"name": "inimigo desconhecido", "path": ["battles", 0, "enemies", 0], "value": "dragao", "error": "data.battles.0.enemies"},
+      {"name": "inimigos demais", "path": ["battles", 0, "enemies"], "value": ["verme", "verme", "verme", "verme"], "error": "data.battles.0.enemies"},
+      {"name": "lugar desconhecido", "path": ["battles", 0, "place"], "value": "praia", "error": "data.battles.0.place"},
+      {"name": "fala de quem não existe", "path": ["battles", 0, "intro", 0, "who"], "value": "pirata", "error": "data.battles.0.intro.0.who"},
+      {"name": "fala vazia", "path": ["battles", 0, "outro", 0, "text"], "value": " ", "error": "data.battles.0.outro.0.text"}
+    ]
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-defesa:ponte-congelada",
+    "cases": [
+      {"name": "trilha com salto", "path": ["map", "path", 3], "value": [5, 5], "error": "data.map.path"},
+      {"name": "trilha fora do mapa", "path": ["map", "path", 0], "value": [-1, 0], "error": "data.map.path"},
+      {"name": "vaga em cima da trilha", "path": ["map", "slots", 0], "value": [2, 0], "error": "data.map.slots"},
+      {"name": "vaga longe da trilha", "path": ["map", "slots", 0], "value": [0, 5], "error": "data.map.slots"},
+      {"name": "sem biscoitos para uma torre", "path": ["cookies"], "value": 4, "error": "data.cookies"},
+      {"name": "vidas demais", "path": ["lives"], "value": 20, "error": "data.lives"},
+      {"name": "robô desconhecido", "path": ["waves", 0, 0], "value": "dragao", "error": "data.waves"},
+      {"name": "chefe fora da última onda", "path": ["waves", 0, 0], "value": "colosso", "error": "data.waves"},
+      {"name": "blindados sem chocolate", "path": ["ammo"], "value": ["bola", "sino"], "error": "data.ammo"},
+      {"name": "condição repetida", "path": ["conds"], "value": ["blindado", "blindado"], "error": "data.conds"},
+      {"name": "prioridade desconhecida", "path": ["priorities"], "value": ["aleatorio"], "error": "data.priorities"}
+    ]
   }
 ]

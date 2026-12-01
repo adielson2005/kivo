@@ -10,7 +10,23 @@
  * As regras garantem o formato (o app nunca quebra); se o texto está bom, quem diz é a revisão.
  */
 
+import { ENEMY_KINDS, MAX_ENERGY, MAX_LINES, MAX_START_ENEMIES, MIN_ENERGY, PLACES, SKILLS, SPEAKERS } from '../domain/games/natal/batalha';
 import { culprits, type Mystery, SUSPECT_KINDS } from '../domain/games/natal/biscoitos';
+import {
+  AMMO,
+  type Cell as DefenseCell,
+  CONDS,
+  FOE_INFO,
+  type FoeKind,
+  FOES,
+  mapProblem,
+  MAX_COOKIES,
+  MAX_LIVES,
+  MAX_WAVE_FOES,
+  MAX_WAVES,
+  PRIORITIES,
+  TOWER_COST,
+} from '../domain/games/natal/defesa';
 import { GIFT_COLORS, GIFT_SIZES, type GiftColor, type GiftSize, MAX_WEIGHT as MAX_BELT_WEIGHT } from '../domain/games/natal/esteira';
 import { findOps, isOp, type MachineExample, MAX_SLOTS } from '../domain/games/natal/fabrica';
 import { LINK_CHANNELS, parseLink, validOfficial } from '../domain/games/natal/golpe';
@@ -85,6 +101,8 @@ export const PLAYABLE_GAMES = [
   'natal-golpe',
   'natal-sueter',
   'natal-saco',
+  'natal-batalha',
+  'natal-defesa',
 ] as const;
 export type PlayableGame = (typeof PLAYABLE_GAMES)[number];
 
@@ -144,6 +162,8 @@ const NEXT_PATHS = ['/game/algorithm', '/game/bug-hunt', '/game/complete-code', 
   '/game/natal-golpe',
   '/game/natal-sueter',
   '/game/natal-saco',
+  '/game/natal-batalha',
+  '/game/natal-defesa',
   '/dictionary',
 ];
 const NEXT_ROUTES = ['/lesson/[id]', '/dictionary/[id]', '/roadmap/[id]', '/career/[id]'];
@@ -1575,6 +1595,88 @@ function checkSaco(c: Check, data: Obj) {
   });
 }
 
+/** Lista de valores conhecidos, sem repetir, com pelo menos um. */
+function subset(c: Check, o: Obj, key: string, path: string, allowed: readonly string[]): string[] | null {
+  const v = o[key];
+  const ok = Array.isArray(v) && v.length >= 1 && v.every((x) => allowed.includes(x as string)) && new Set(v).size === v.length;
+  if (!ok) c.fail(`${path}.${key}`);
+  return ok ? (v as string[]) : null;
+}
+
+/** Falas de uma cena (podem faltar: a cena é pulada). */
+function checkLines(c: Check, o: Obj, key: string, path: string) {
+  const lines = c.list(o, key, path);
+  if (!lines) return;
+  if (lines.length > MAX_LINES) c.fail(`${path}.${key}`);
+  lines.forEach((l, i) => {
+    c.oneOf(l, 'who', `${path}.${key}.${i}`, SPEAKERS);
+    c.text(l, 'text', `${path}.${key}.${i}`);
+  });
+}
+
+function checkBatalha(c: Check, data: Obj) {
+  checkAbout(c, data);
+  if (!isIntIn(data.energy, MIN_ENERGY, MAX_ENERGY)) c.fail('data.energy');
+  const skills = subset(c, data, 'skills', 'data', SKILLS);
+  if (skills && !skills.includes('raio')) c.fail('data.skills');
+  checkItems(c, data, 'battles', (b, path) => {
+    c.oneOf(b, 'place', path, PLACES);
+    const enemies = b.enemies;
+    const ok =
+      Array.isArray(enemies) &&
+      enemies.length >= 1 &&
+      enemies.length <= MAX_START_ENEMIES &&
+      enemies.every((e) => ENEMY_KINDS.includes(e as never)) &&
+      enemies.filter((e) => e === 'glitch').length <= 1;
+    if (!ok) c.fail(`${path}.enemies`);
+    else if (skills) {
+      // Cada inimigo precisa da habilidade que o vence (senão a luta não tem saída).
+      const needs: Record<string, string> = { impostor: 'checar', troia: 'escanear', glitch: 'backup' };
+      if ((enemies as string[]).some((e) => needs[e] && !skills.includes(needs[e]))) c.fail(`${path}.enemies`);
+    }
+    checkLines(c, b, 'intro', path);
+    checkLines(c, b, 'outro', path);
+    c.str(b, 'hint', path);
+    c.str(b, 'explanation', path);
+  });
+}
+
+const isCellList = (v: unknown): v is DefenseCell[] =>
+  Array.isArray(v) && v.every((x) => Array.isArray(x) && x.length === 2 && x.every((n) => isInt(n)));
+
+function checkDefesa(c: Check, data: Obj) {
+  checkAbout(c, data);
+  const map = data.map;
+  if (!isObj(map) || !isCellList(map.path) || !isCellList(map.slots)) c.fail('data.map');
+  else {
+    const problem = mapProblem({ path: map.path, slots: map.slots });
+    if (problem) c.fail(`data.map.${problem}`);
+  }
+  if (!isIntIn(data.cookies, TOWER_COST, MAX_COOKIES)) c.fail('data.cookies');
+  if (!isIntIn(data.lives, 1, MAX_LIVES)) c.fail('data.lives');
+  const ammo = subset(c, data, 'ammo', 'data', AMMO);
+  subset(c, data, 'conds', 'data', CONDS);
+  subset(c, data, 'priorities', 'data', PRIORITIES);
+  const waves = data.waves;
+  const okWaves =
+    Array.isArray(waves) &&
+    waves.length >= 1 &&
+    waves.length <= MAX_WAVES &&
+    waves.every((w) => Array.isArray(w) && w.length >= 1 && w.length <= MAX_WAVE_FOES && w.every((f) => FOES.includes(f as never)));
+  if (!okWaves) c.fail('data.waves');
+  else {
+    const all = (waves as FoeKind[][]).flat();
+    const bosses = (waves as FoeKind[][]).map((w) => w.filter((f) => f === 'colosso').length);
+    // O chefe só na última onda, uma vez; e blindados pedem uma munição que os fira.
+    if (bosses.slice(0, -1).some((x) => x > 0) || (bosses.at(-1) ?? 0) > 1) c.fail('data.waves');
+    else if (ammo && all.some((f) => FOE_INFO[f].armored) && !ammo.includes('chocolate')) c.fail('data.ammo');
+  }
+  checkLines(c, data, 'intro', 'data');
+  checkLines(c, data, 'outro', 'data');
+  c.str(data, 'hint', 'data');
+  c.str(data, 'explanation', 'data');
+}
+
 const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   algorithm: checkAlgorithm,
   'bug-hunt': checkBugHunt,
@@ -1618,6 +1720,8 @@ const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   'natal-golpe': checkGolpe,
   'natal-sueter': checkSueter,
   'natal-saco': checkSaco,
+  'natal-batalha': checkBatalha,
+  'natal-defesa': checkDefesa,
 };
 
 /** `jogo:fase` → as duas partes (ou null se o jogo não tem fases jogáveis). */

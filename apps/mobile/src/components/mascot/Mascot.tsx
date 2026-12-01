@@ -18,12 +18,16 @@ import {
   MOUTH_SHAPES,
   type MouthShape,
   mouthSvg,
+  santaHatSvg,
 } from './mascotSvg';
 import { ORIGIN, useMascotMotion } from './useMascotMotion';
 
 export type { MascotFace, MascotPose, MouthShape };
 
 /** As bocas já prontas (trocam até 25 vezes por segundo enquanto o mascote fala). */
+/** O gorro de Natal (aventuras de Natal). */
+const SANTA_HAT = santaHatSvg();
+
 const MOUTHS = Object.fromEntries(MOUTH_SHAPES.map((m) => [m, mouthSvg(m)])) as Record<MouthShape, string>;
 
 /** Quanto cada boca abre (0 fechada, 1 "A" bem aberto): a cabeça acompanha, como a de quem fala. */
@@ -58,6 +62,8 @@ type MascotProps = {
   peek?: boolean;
   /** Boca de quem fala (videoaulas), acompanhando a voz. Sem ela, o rosto de sempre. */
   mouth?: MouthShape | null;
+  /** Gorro de Natal na cabeça (acompanha os movimentos da cabeça). */
+  hat?: boolean;
   style?: ViewStyle;
 };
 
@@ -77,6 +83,7 @@ export function Mascot({
   interactive = true,
   peek = false,
   mouth = null,
+  hat = false,
   style,
 }: MascotProps) {
   const { reduceMotion } = useTheme();
@@ -133,6 +140,11 @@ export function Mascot({
             {mouth ? (
               <View pointerEvents="none" style={StyleSheet.absoluteFill} testID={`mascot-mouth-${mouth}`}>
                 <SvgXml xml={MOUTHS[mouth]} width={w} height={size} />
+              </View>
+            ) : null}
+            {hat ? (
+              <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="mascot-hat">
+                <SvgXml xml={SANTA_HAT} width={w} height={size} />
               </View>
             ) : null}
           </Animated.View>

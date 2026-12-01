@@ -13529,6 +13529,1195 @@
     }
   },
   {
+    "kind": "game_level",
+    "ref": "natal-batalha:pane-na-oficina",
+    "title": "Capítulo 1: Pane na Oficina",
+    "data": {
+      "id": "pane-na-oficina",
+      "title": "Capítulo 1: Pane na Oficina",
+      "xp": 30,
+      "concept": "Vírus, vermes e firewall",
+      "conceptId": "malware",
+      "story": "Véspera de Natal, 18h. As máquinas da oficina do Papai Noel travaram e uma nevasca de vírus tomou conta da rede do Polo Norte. Sem a rede, nenhum brinquedo fica pronto e a Lista dos Presentes não abre. O Papai Noel chama o Kivo: só um robô consegue entrar no sistema e expulsar os invasores.",
+      "success": "A oficina voltou a funcionar! Mas o rastro do vírus segue para o correio dos elfos...",
+      "energy": 3,
+      "skills": [
+        "raio",
+        "antivirus",
+        "firewall"
+      ],
+      "battles": [
+        {
+          "id": "primeiro-verme",
+          "place": "oficina",
+          "enemies": [
+            "verme"
+          ],
+          "intro": [
+            {
+              "who": "noel",
+              "text": "Ho-ho... oh, não! Kivo, a oficina parou! As máquinas de brinquedo só soltam neve!"
+            },
+            {
+              "who": "elfo",
+              "text": "Eu sou o Faísca, o elfo da informática. Tem um Verme de Gelo no sistema: ele se copia sozinho pela rede!"
+            },
+            {
+              "who": "kivo",
+              "text": "Então eu preciso ser mais rápido que ele. Antivírus carregado!"
+            }
+          ],
+          "outro": [
+            {
+              "who": "elfo",
+              "text": "Ele sumiu! A primeira máquina já está fazendo ursinhos de novo."
+            },
+            {
+              "who": "kivo",
+              "text": "Olha o registro: esse verme não estava sozinho..."
+            }
+          ],
+          "hint": "O Antivírus causa o dobro em vírus: 8 de dano derruba o verme de uma vez.",
+          "explanation": "Vermes são vírus que se copiam pela rede. Quanto antes o antivírus age, menos cópias aparecem."
+        },
+        {
+          "id": "vermes-na-esteira",
+          "place": "oficina",
+          "enemies": [
+            "verme",
+            "verme",
+            "verme"
+          ],
+          "intro": [
+            {
+              "who": "elfo",
+              "text": "Três vermes na esteira de presentes! E eles já vão se copiar!"
+            },
+            {
+              "who": "kivo",
+              "text": "Se eu deixar, viram seis. Preciso escolher bem o alvo e me proteger."
+            }
+          ],
+          "outro": [
+            {
+              "who": "noel",
+              "text": "A esteira voltou a andar! Muito bem, Kivo!"
+            },
+            {
+              "who": "elfo",
+              "text": "Mas os servidores estão lentos... tem alguma coisa entupindo a rede."
+            }
+          ],
+          "hint": "Derrube primeiro o verme que vai se copiar. Ataques \"pela rede\" podem ser bloqueados pelo Firewall.",
+          "explanation": "Atacar quem está prestes a se multiplicar evita que o problema cresça. Prioridade também é estratégia."
+        },
+        {
+          "id": "avalanche",
+          "place": "oficina",
+          "enemies": [
+            "avalanche"
+          ],
+          "intro": [
+            {
+              "who": "elfo",
+              "text": "É uma Avalanche de Pacotes! Milhares de pedidos ao mesmo tempo para derrubar a rede!"
+            },
+            {
+              "who": "kivo",
+              "text": "Um ataque DDoS. Ele vem pela rede... então o Firewall segura!"
+            }
+          ],
+          "outro": [
+            {
+              "who": "noel",
+              "text": "A rede respirou! As luzes da oficina acenderam de novo."
+            },
+            {
+              "who": "elfo",
+              "text": "Chegou um alerta do correio dos elfos. Alguém está pedindo senhas lá!"
+            }
+          ],
+          "hint": "Ligue o Firewall nos turnos em que a avalanche ataca e aproveite os turnos em que ela recarrega para atacar.",
+          "explanation": "Um ataque DDoS tenta derrubar um serviço com pedidos demais. O firewall filtra o tráfego que chega pela rede."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-batalha:correio-dos-elfos",
+    "title": "Capítulo 2: O Correio dos Elfos",
+    "data": {
+      "id": "correio-dos-elfos",
+      "title": "Capítulo 2: O Correio dos Elfos",
+      "xp": 30,
+      "concept": "Golpes, senhas e 2FA",
+      "conceptId": "golpes",
+      "story": "No correio do Polo Norte chegam as cartas de todas as crianças do mundo. Um \"elfo carteiro\" que ninguém conhece está pedindo a senha de todo mundo para \"conferir as cartas\". O Kivo desconfia: elfo de verdade nunca pede senha.",
+      "success": "O correio está seguro e as cartas, protegidas. Mas um presente estranho apareceu no estábulo das renas...",
+      "energy": 3,
+      "skills": [
+        "raio",
+        "antivirus",
+        "firewall",
+        "checar",
+        "doisfatores"
+      ],
+      "battles": [
+        {
+          "id": "carteiro-estranho",
+          "place": "correio",
+          "enemies": [
+            "impostor"
+          ],
+          "intro": [
+            {
+              "who": "mamae",
+              "text": "Kivo, que bom que você chegou! Esse carteiro pediu a senha do correio para \"conferir as cartas\"."
+            },
+            {
+              "who": "kivo",
+              "text": "Pedir senha é o primeiro sinal de golpe. Vou checar de onde ele veio."
+            },
+            {
+              "who": "glitch",
+              "text": "Hehehe... cada senha roubada deixa o Natal mais frio. Ass.: Barão Glitch."
+            }
+          ],
+          "outro": [
+            {
+              "who": "mamae",
+              "text": "Era um golpista fantasiado! Ainda bem que ninguém deu a senha."
+            },
+            {
+              "who": "kivo",
+              "text": "E quem tem 2FA fica protegido mesmo se a senha vazar. Agora quem é esse tal Barão Glitch?"
+            }
+          ],
+          "hint": "Disfarçado, o impostor não sofre dano. Use \"Checar o link\" para desmascarar, e \"Senha + 2FA\" para ele não roubar sua energia.",
+          "explanation": "Golpistas se fantasiam de alguém de confiança. Checar o remetente e usar 2FA (o código extra) protege a conta."
+        },
+        {
+          "id": "correio-lotado",
+          "place": "correio",
+          "enemies": [
+            "impostor",
+            "verme"
+          ],
+          "intro": [
+            {
+              "who": "elfo",
+              "text": "Outro carteiro falso! E ele trouxe um verme escondido no saco de cartas!"
+            },
+            {
+              "who": "kivo",
+              "text": "Dois problemas: um rouba senha, o outro se copia. Qual eu resolvo primeiro?"
+            }
+          ],
+          "outro": [
+            {
+              "who": "mamae",
+              "text": "As cartas estão salvas! Obrigada, Kivo."
+            },
+            {
+              "who": "rena",
+              "text": "Kivo! Aqui é a Estrela, do estábulo. Chegou um presente sem remetente... e ele está fazendo tique-taque!"
+            }
+          ],
+          "hint": "O verme se copia no segundo turno; o impostor pede senha no primeiro. 2FA e um Antivírus no verme resolvem os dois começos.",
+          "explanation": "Quando dois ataques chegam juntos, ler a intenção de cada um ajuda a decidir a ordem da defesa."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-batalha:presentes-suspeitos",
+    "title": "Capítulo 3: Presentes Suspeitos",
+    "data": {
+      "id": "presentes-suspeitos",
+      "title": "Capítulo 3: Presentes Suspeitos",
+      "xp": 35,
+      "concept": "Cavalo de troia e atualizações",
+      "conceptId": "malware",
+      "story": "No estábulo, as renas preparam o trenó para a grande noite. Mas apareceram presentes lindos, sem remetente, perto do trenó. O Kivo sabe que um programa que parece presente pode esconder vírus: é o famoso cavalo de troia.",
+      "success": "O estábulo está limpo e o trenó, protegido. Agora o rastro leva direto à sala dos servidores...",
+      "energy": 3,
+      "skills": [
+        "raio",
+        "antivirus",
+        "firewall",
+        "checar",
+        "doisfatores",
+        "escanear",
+        "atualizar"
+      ],
+      "battles": [
+        {
+          "id": "presente-misterioso",
+          "place": "estabulo",
+          "enemies": [
+            "troia"
+          ],
+          "intro": [
+            {
+              "who": "rena",
+              "text": "Olha que presente bonito! Será que é para mim? Posso abrir?"
+            },
+            {
+              "who": "noel",
+              "text": "Presente sem remetente, Estrela? Hmm..."
+            },
+            {
+              "who": "kivo",
+              "text": "Antes de abrir qualquer coisa, eu escaneio. Pode ser um cavalo de troia!"
+            }
+          ],
+          "outro": [
+            {
+              "who": "rena",
+              "text": "Era cheio de vírus! Ainda bem que eu não abri."
+            },
+            {
+              "who": "kivo",
+              "text": "Arquivo de quem você não conhece: escaneie antes de abrir."
+            }
+          ],
+          "hint": "Escaneie para revelar o presente; revelado, o Antivírus causa 8 de dano. Ele abre no terceiro turno e solta dois vermes.",
+          "explanation": "Um cavalo de troia parece algo bom, mas traz vírus escondido. O antivírus encontra o que os olhos não veem."
+        },
+        {
+          "id": "estabulo-invadido",
+          "place": "estabulo",
+          "enemies": [
+            "troia",
+            "impostor"
+          ],
+          "intro": [
+            {
+              "who": "elfo",
+              "text": "Um presente misterioso E um carteiro falso no estábulo! Eles estão cercando o trenó!"
+            },
+            {
+              "who": "rena",
+              "text": "Kivo, o trenó precisa estar pronto até a meia-noite!"
+            },
+            {
+              "who": "kivo",
+              "text": "Um de cada vez, mas sem esquecer de nenhum. Vamos lá."
+            }
+          ],
+          "outro": [
+            {
+              "who": "noel",
+              "text": "O trenó está a salvo! Kivo, você é o melhor ajudante que o Polo Norte já teve."
+            },
+            {
+              "who": "elfo",
+              "text": "Peguei o endereço do ataque: tudo vem da sala dos servidores!"
+            }
+          ],
+          "hint": "O presente abre no terceiro turno; o impostor pede senha no primeiro. Proteja a energia com 2FA e resolva o presente antes que ele abra.",
+          "explanation": "Ataques combinados exploram o que você esquece. Uma rotina de segurança (2FA, escanear, atualizar) cobre vários golpes de uma vez."
+        },
+        {
+          "id": "portas-dos-servidores",
+          "place": "estabulo",
+          "enemies": [
+            "avalanche",
+            "verme"
+          ],
+          "intro": [
+            {
+              "who": "glitch",
+              "text": "Você chegou longe, robozinho. Mas minha avalanche vai congelar seus circuitos!"
+            },
+            {
+              "who": "kivo",
+              "text": "Firewall para a avalanche, antivírus para o verme. Plano feito."
+            }
+          ],
+          "outro": [
+            {
+              "who": "kivo",
+              "text": "O caminho até os servidores está livre. Barão Glitch, aí vou eu!"
+            },
+            {
+              "who": "noel",
+              "text": "Vá com tudo, Kivo. O Natal inteiro está torcendo por você!"
+            }
+          ],
+          "hint": "O verme também ataca pela rede: um Firewall bloqueia a avalanche E o verme no mesmo turno.",
+          "explanation": "Uma defesa bem escolhida protege contra vários ataques ao mesmo tempo: é o caso do firewall contra tudo o que vem pela rede."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-batalha:sala-dos-servidores",
+    "title": "Capítulo 4: O Barão Glitch",
+    "data": {
+      "id": "sala-dos-servidores",
+      "title": "Capítulo 4: O Barão Glitch",
+      "xp": 50,
+      "concept": "Ransomware e backup",
+      "conceptId": "malware",
+      "story": "Faltam 30 minutos para a meia-noite. Na sala dos servidores, a tela mostra: \"A LISTA DOS PRESENTES ESTÁ TRANCADA. PAGUE UM MILHÃO DE BISCOITOS.\" É um ransomware, e quem está por trás dele é o Barão Glitch, um boneco de neve feito de pixels congelados. Objetivo final: vencer o Barão e recuperar a Lista para o trenó decolar.",
+      "success": "A Lista dos Presentes voltou, o trenó decolou à meia-noite em ponto e todas as crianças vão ganhar seus presentes. Feliz Natal, Kivo!",
+      "energy": 4,
+      "skills": [
+        "raio",
+        "antivirus",
+        "firewall",
+        "checar",
+        "doisfatores",
+        "escanear",
+        "atualizar",
+        "backup"
+      ],
+      "battles": [
+        {
+          "id": "guardas-do-barao",
+          "place": "servidores",
+          "enemies": [
+            "impostor",
+            "avalanche"
+          ],
+          "intro": [
+            {
+              "who": "elfo",
+              "text": "Os guardas do Barão estão na porta: um impostor e uma avalanche!"
+            },
+            {
+              "who": "kivo",
+              "text": "Agora tenho energia para 4 ações por turno. Hora de usar tudo o que aprendi."
+            }
+          ],
+          "outro": [
+            {
+              "who": "glitch",
+              "text": "Impressionante... mas a Lista continua trancada. E só eu tenho a chave!"
+            },
+            {
+              "who": "mamae",
+              "text": "Não precisa de chave, Kivo! Fizemos backup da Lista ontem à noite!"
+            }
+          ],
+          "hint": "Com 4 de energia dá para fazer defesa e ataque no mesmo turno: 2FA ou Firewall, e o resto em dano.",
+          "explanation": "Planejar o turno inteiro (defesa primeiro, ataque com o que sobra) é como montar uma rotina de segurança."
+        },
+        {
+          "id": "barao-glitch",
+          "place": "servidores",
+          "enemies": [
+            "glitch"
+          ],
+          "intro": [
+            {
+              "who": "glitch",
+              "text": "Eu sou o Barão Glitch! Sem a Lista, nenhum presente sai deste Polo! Vou trancar até as suas habilidades!"
+            },
+            {
+              "who": "kivo",
+              "text": "Ransomware tranca os dados e pede resgate. Mas quem tem backup não paga nada."
+            },
+            {
+              "who": "noel",
+              "text": "Faltam poucos minutos para a meia-noite. Conto com você, Kivo!"
+            }
+          ],
+          "outro": [
+            {
+              "who": "glitch",
+              "text": "Nããão! Meus pixels... estão derretendo... Feliz... Na... tal..."
+            },
+            {
+              "who": "elfo",
+              "text": "A Lista voltou inteirinha! Todos os nomes, todos os presentes!"
+            },
+            {
+              "who": "rena",
+              "text": "O trenó está carregado e as renas, prontas. Vamos voar!"
+            },
+            {
+              "who": "noel",
+              "text": "Ho-ho-ho! Meia-noite em ponto. Kivo, você salvou o Natal!"
+            },
+            {
+              "who": "kivo",
+              "text": "Objetivo cumprido: a Lista foi recuperada e o trenó decolou. Feliz Natal!"
+            }
+          ],
+          "hint": "Quando o Barão trancar suas habilidades, use o Backup. Na segunda fase ele ganha uma armadura de gelo e abre brechas: a Atualização fecha.",
+          "explanation": "Contra ransomware, a melhor defesa é ter backup: os dados voltam sem pagar resgate. Atualizações fecham as brechas que os vírus usam para entrar."
+        }
+      ]
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-defesa:trilha-da-floresta",
+    "title": "Fase 1: A Trilha da Floresta",
+    "data": {
+      "id": "trilha-da-floresta",
+      "title": "Fase 1: A Trilha da Floresta",
+      "xp": 30,
+      "concept": "Condições: SE / SENÃO",
+      "conceptId": "condicional",
+      "story": "Noite de Natal, 22h. Pela trilha da floresta vem descendo um exército de robôs de neve do Barão Glitch: eles querem roubar o trenó antes da decolagem! Os elfos montaram torres, mas cada torre só faz o que estiver programado. O Kivo escreve as regras.",
+      "success": "A floresta está segura! Mas os batedores do Barão já estão na ponte congelada...",
+      "cookies": 10,
+      "lives": 5,
+      "ammo": [
+        "bola",
+        "sino"
+      ],
+      "conds": [
+        "rapido"
+      ],
+      "priorities": [
+        "primeiro"
+      ],
+      "map": {
+        "path": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            5
+          ]
+        ],
+        "slots": [
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "waves": [
+        [
+          "boneco",
+          "boneco",
+          "boneco"
+        ],
+        [
+          "pinguim",
+          "pinguim",
+          "boneco",
+          "pinguim",
+          "pinguim",
+          "boneco",
+          "pinguim",
+          "pinguim"
+        ]
+      ],
+      "intro": [
+        {
+          "who": "noel",
+          "text": "Kivo! Robôs de neve na floresta! Se chegarem ao trenó, o Natal acaba antes de começar!"
+        },
+        {
+          "who": "elfo",
+          "text": "As torres estão prontas, mas são torres de computador: só fazem o que a regra mandar."
+        },
+        {
+          "who": "kivo",
+          "text": "Então vou programar cada uma. Por exemplo: SE o alvo é rápido, ENTÃO sino para congelar. SENÃO, bola de neve!"
+        },
+        {
+          "who": "rena",
+          "text": "E cada robô que passar apaga uma luz da nossa árvore. Proteja as luzes!"
+        }
+      ],
+      "outro": [
+        {
+          "who": "elfo",
+          "text": "Nenhum pinguim passou! A regra funcionou direitinho."
+        },
+        {
+          "who": "kivo",
+          "text": "O computador não adivinha: ele segue a condição. Por isso a regra precisa estar certa."
+        },
+        {
+          "who": "glitch",
+          "text": "Hmpf. Isso foi só o aquecimento. Meus blindados estão a caminho!"
+        }
+      ],
+      "hint": "A bola de neve é quem causa dano; o sino só segura. Use o sino numa torre perto de outra com bola de neve, e escolha vagas que veem a trilha dos dois lados.",
+      "explanation": "SE/SENÃO faz o programa escolher entre dois caminhos conforme uma condição. Aqui, a condição olha o alvo e escolhe a munição."
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-defesa:ponte-congelada",
+    "title": "Fase 2: A Ponte Congelada",
+    "data": {
+      "id": "ponte-congelada",
+      "title": "Fase 2: A Ponte Congelada",
+      "xp": 35,
+      "concept": "Escolher a condição certa",
+      "conceptId": "condicional",
+      "story": "Na ponte congelada aparecem os Bonecos Blindados: a armadura de gelo deles ignora bolas de neve. Os elfos trouxeram canecas de chocolate quente, que derretem qualquer armadura, mas demoram para recarregar.",
+      "success": "A ponte resistiu! Agora o exército vai direto para o portão da vila.",
+      "cookies": 10,
+      "lives": 5,
+      "ammo": [
+        "bola",
+        "chocolate",
+        "sino"
+      ],
+      "conds": [
+        "blindado",
+        "rapido"
+      ],
+      "priorities": [
+        "primeiro"
+      ],
+      "map": {
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            5
+          ]
+        ],
+        "slots": [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "waves": [
+        [
+          "boneco",
+          "boneco",
+          "boneco",
+          "boneco"
+        ],
+        [
+          "blindado",
+          "boneco",
+          "blindado",
+          "boneco",
+          "blindado"
+        ],
+        [
+          "pinguim",
+          "blindado",
+          "pinguim",
+          "blindado",
+          "pinguim",
+          "blindado",
+          "boneco"
+        ]
+      ],
+      "intro": [
+        {
+          "who": "elfo",
+          "text": "Kivo, olha a armadura daqueles bonecos! As bolas de neve batem e voltam!"
+        },
+        {
+          "who": "mamae",
+          "text": "Trouxe chocolate quente da cozinha. Derrete qualquer gelo... mas sai bem quentinho, demora para encher a caneca de novo."
+        },
+        {
+          "who": "kivo",
+          "text": "Então a condição muda: SE blindado, ENTÃO chocolate. SENÃO, bola de neve, que é rápida."
+        }
+      ],
+      "outro": [
+        {
+          "who": "mamae",
+          "text": "Nenhuma armadura resistiu ao chocolate quente!"
+        },
+        {
+          "who": "kivo",
+          "text": "Cada ferramenta para o seu caso. Uma condição bem escolhida economiza munição."
+        },
+        {
+          "who": "noel",
+          "text": "Kivo, os robôs mudaram de caminho. Estão indo para o portão da vila!"
+        }
+      ],
+      "hint": "Uma torre com bola de neve em tudo não fere os blindados. Programe: SE blindado ENTÃO chocolate SENÃO bola. A vaga do meio cobre a trilha dos dois lados.",
+      "explanation": "Escolher a condição certa é metade do programa: testar \"blindado\" separa quem precisa do chocolate de quem cai com bola de neve."
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-defesa:portao-da-vila",
+    "title": "Fase 3: O Portão da Vila",
+    "data": {
+      "id": "portao-da-vila",
+      "title": "Fase 3: O Portão da Vila",
+      "xp": 40,
+      "concept": "Critério de escolha (prioridade)",
+      "conceptId": "algoritmo",
+      "story": "O portão da vila é o último caminho antes da praça do trenó. Os robôs chegam misturados: rápidos, fortes e blindados ao mesmo tempo. Agora as torres também precisam de um critério: em quem mirar primeiro?",
+      "success": "O portão aguentou! Mas o chão começou a tremer... algo enorme está vindo.",
+      "cookies": 15,
+      "lives": 5,
+      "ammo": [
+        "bola",
+        "chocolate",
+        "sino"
+      ],
+      "conds": [
+        "blindado",
+        "rapido"
+      ],
+      "priorities": [
+        "primeiro",
+        "forte",
+        "fraco"
+      ],
+      "map": {
+        "path": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            6,
+            0
+          ]
+        ],
+        "slots": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      },
+      "waves": [
+        [
+          "pinguim",
+          "boneco",
+          "pinguim",
+          "boneco",
+          "pinguim",
+          "boneco"
+        ],
+        [
+          "blindado",
+          "pinguim",
+          "blindado",
+          "pinguim",
+          "blindado",
+          "pinguim"
+        ],
+        [
+          "boneco",
+          "blindado",
+          "pinguim",
+          "pinguim",
+          "blindado",
+          "boneco",
+          "pinguim",
+          "blindado",
+          "pinguim"
+        ]
+      ],
+      "intro": [
+        {
+          "who": "rena",
+          "text": "Eles estão vindo todos juntos! Rápidos na frente, blindados atrás!"
+        },
+        {
+          "who": "kivo",
+          "text": "Agora cada torre também escolhe o alvo: o primeiro da fila, o mais forte ou o mais fraco."
+        },
+        {
+          "who": "elfo",
+          "text": "Um algoritmo inteiro: o critério escolhe QUEM, a condição escolhe COMO."
+        },
+        {
+          "who": "kivo",
+          "text": "E não esqueça: uma vez por onda eu solto o Pulso de Natal em todo mundo!"
+        }
+      ],
+      "outro": [
+        {
+          "who": "noel",
+          "text": "Ho-ho-ho! Que defesa! Faltam só alguns minutos para a meia-noite."
+        },
+        {
+          "who": "glitch",
+          "text": "CHEGA! Se meus robôs não conseguem, eu mesmo vou buscar esse trenó!"
+        },
+        {
+          "who": "kivo",
+          "text": "O chão está tremendo... É o Barão, pilotando um colosso de gelo!"
+        }
+      ],
+      "hint": "Torres no fim da trilha devem mirar no primeiro da fila (quem está quase chegando). A torre do meio pode mirar no mais fraco para limpar os pinguins rápido.",
+      "explanation": "Um algoritmo junta um critério de escolha (em quem mirar) com condições (qual munição). Mudar o critério muda o resultado, mesmo com as mesmas torres."
+    }
+  },
+  {
+    "kind": "game_level",
+    "ref": "natal-defesa:colosso-de-gelo",
+    "title": "Fase 4: O Colosso de Gelo",
+    "data": {
+      "id": "colosso-de-gelo",
+      "title": "Fase 4: O Colosso de Gelo",
+      "xp": 50,
+      "concept": "Planejar o algoritmo inteiro",
+      "conceptId": "algoritmo",
+      "story": "Faltam 10 minutos para a meia-noite. Na praça, o trenó está carregado e as renas, prontas. Do outro lado, o Barão Glitch chega pilotando o Colosso de Gelo: blindado, enorme e cercado de robôs. Objetivo final: proteger o trenó até a última onda e derrotar o Colosso.",
+      "success": "O Colosso derreteu, o Barão fugiu de volta para a neve e o trenó decolou à meia-noite em ponto. Feliz Natal, Kivo!",
+      "cookies": 20,
+      "lives": 5,
+      "ammo": [
+        "bola",
+        "chocolate",
+        "sino"
+      ],
+      "conds": [
+        "blindado",
+        "rapido",
+        "chefe"
+      ],
+      "priorities": [
+        "primeiro",
+        "forte",
+        "fraco"
+      ],
+      "map": {
+        "path": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            5
+          ]
+        ],
+        "slots": [
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            6,
+            3
+          ]
+        ]
+      },
+      "waves": [
+        [
+          "boneco",
+          "pinguim",
+          "boneco",
+          "pinguim",
+          "blindado",
+          "blindado"
+        ],
+        [
+          "blindado",
+          "pinguim",
+          "blindado",
+          "pinguim",
+          "boneco",
+          "blindado",
+          "pinguim"
+        ],
+        [
+          "colosso",
+          "pinguim",
+          "blindado",
+          "pinguim"
+        ]
+      ],
+      "intro": [
+        {
+          "who": "glitch",
+          "text": "Eu sou o Barão Glitch, e este é o meu Colosso de Gelo! Nenhuma bola de neve vai me parar!"
+        },
+        {
+          "who": "noel",
+          "text": "Kivo, o trenó precisa decolar à meia-noite. É agora ou nunca!"
+        },
+        {
+          "who": "kivo",
+          "text": "O Colosso é blindado E é o chefe. Vou criar uma regra só para ele: SE chefe, ENTÃO chocolate!"
+        },
+        {
+          "who": "elfo",
+          "text": "E o sino segura ele um pouquinho no lugar. Todas as torres prontas!"
+        }
+      ],
+      "outro": [
+        {
+          "who": "glitch",
+          "text": "Meu Colosso... está derretendo! Isso não é justo, era para ser um Natal gelado!"
+        },
+        {
+          "who": "rena",
+          "text": "Ele fugiu! A praça está livre e as luzes da árvore continuam acesas!"
+        },
+        {
+          "who": "mamae",
+          "text": "O trenó está carregado com todos os presentes. Podem ir!"
+        },
+        {
+          "who": "noel",
+          "text": "Ho-ho-ho! Meia-noite em ponto! Obrigado, Kivo. Você e os elfos salvaram o Natal!"
+        },
+        {
+          "who": "kivo",
+          "text": "Objetivo cumprido: o trenó decolou. Feliz Natal para todo mundo!"
+        }
+      ],
+      "hint": "Deixe torres com \"SE chefe ENTÃO chocolate\" nas vagas que veem mais trilha. Uma torre com sino segura o Colosso no lugar enquanto o chocolate trabalha. Guarde o Pulso para a hora dos pinguins.",
+      "explanation": "Problemas grandes pedem um plano: cada torre com sua regra, cada regra com sua função. Juntas, as regras simples formam um algoritmo capaz de vencer o chefe."
+    }
+  },
+  {
     "kind": "term",
     "ref": "algoritmo",
     "title": "Algoritmo",

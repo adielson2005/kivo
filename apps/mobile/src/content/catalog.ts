@@ -50,6 +50,8 @@ import {
   prateleiraLevels,
   rotaLevels,
   sacoLevels,
+  batalhaLevels,
+  defesaLevels,
   sueterLevels,
   trenoLevels,
 } from './natal';
@@ -108,6 +110,8 @@ export function buildCatalog(): CatalogItem[] {
     ...levels('natal-golpe', golpeLevels),
     ...levels('natal-sueter', sueterLevels),
     ...levels('natal-saco', sacoLevels),
+    ...levels('natal-batalha', batalhaLevels),
+    ...levels('natal-defesa', defesaLevels),
     ...terms.map((t) => item('term', t.id, t.name, t)),
     ...professions.map((p) => item('profession', p.id, p.name, p)),
     ...quickChallenges.map((q) => item('quick_challenge', q.id, q.question.slice(0, 200), q)),

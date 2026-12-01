@@ -130,6 +130,8 @@ describe('formulários', () => {
         'natal-golpe',
         'natal-sueter',
         'natal-saco',
+        'natal-batalha',
+        'natal-defesa',
       ].map((game) => ['game_level', `${game}:nova`] as const),
     ];
     for (const [kind, ref] of refs) {

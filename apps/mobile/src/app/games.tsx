@@ -67,6 +67,7 @@ export default function GamesScreen() {
   const available = games.filter((g) => g.status === 'available');
   const upcoming = games.filter((g) => g.status !== 'available');
   const natal = available.filter((g) => g.season === 'natal');
+  const adventures = natal.filter((g) => g.adventure);
   // Os jogos de Natal têm a sua própria seção (e o seu filtro); os outros filtros são os de sempre.
   const shown =
     filter === 'natal' ? natal : available.filter((g) => !g.season && (filter === 'all' || kindOf[g.id] === filter));
@@ -108,14 +109,30 @@ export default function GamesScreen() {
       />
 
       {filter === 'all' || filter === 'natal' ? <NatalBanner count={natal.length} /> : null}
+      {filter === 'all' && adventures.length ? (
+        <Section title="Aventuras de Natal">
+          <Text variant="caption" color="textMuted">
+            Histórias com começo, meio e fim, batalhas e um chefe no final. O Kivo é o herói.
+          </Text>
+          <View style={[styles.grid, wide && styles.gridWide]} testID="games-adventures">
+            {adventures.map((g) => (
+              <View key={g.id} style={wide ? styles.cellWide : null}>
+                <GameTile game={g} />
+              </View>
+            ))}
+          </View>
+        </Section>
+      ) : null}
       {filter === 'all' ? (
         <Section title="Especial de Natal">
           <View style={[styles.grid, wide && styles.gridWide]} testID="games-natal">
-            {natal.map((g) => (
-              <View key={g.id} style={wide ? styles.cellWide : null}>
-                <GameTile game={g} layout="row" />
-              </View>
-            ))}
+            {natal
+              .filter((g) => !g.adventure)
+              .map((g) => (
+                <View key={g.id} style={wide ? styles.cellWide : null}>
+                  <GameTile game={g} layout="row" />
+                </View>
+              ))}
           </View>
         </Section>
       ) : null}

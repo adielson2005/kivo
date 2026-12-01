@@ -401,6 +401,38 @@ export const spoken = {
       wrong: 'Dá para mais alegria',
       wrongBody: (joy: number, best: number) => `Seu saco tem ${joy} de alegria. Dá para chegar a ${best}.`,
     },
+    batalha: {
+      tip: 'Cada inimigo mostra o que vai fazer no próximo turno. Gaste a energia na defesa certa e no ataque, depois encerre o turno.',
+      start: 'Sua vez! Leia as intenções dos inimigos e escolha as habilidades.',
+      right: 'Vitória!',
+      wrong: 'O Kivo ficou sem bateria',
+      wrongBody: 'Releia as intenções: qual defesa teria segurado aquele ataque? Tente de novo.',
+      summary: {
+        title: 'Natal salvo!',
+        body: 'A Lista dos Presentes voltou e o trenó decolou. Antivírus, firewall, 2FA, escanear, atualizar e backup: são as mesmas defesas que protegem o seu computador e o seu celular.',
+      },
+    },
+    defesa: {
+      tip: 'Toque numa vaga para construir uma torre-elfo e escreva a regra dela: em quem mirar e, com SE/SENÃO, qual munição usar. Depois solte a onda.',
+      plan: 'Construa as torres e programe cada uma. Quando estiver pronto, solte a onda.',
+      right: 'Vila protegida!',
+      wrong: 'A árvore apagou',
+      wrongBody: 'Alguns robôs chegaram ao trenó. Reveja as regras: qual condição deixou eles passarem?',
+      noEffect: 'Uma bola de neve bateu num blindado e não fez nada! Uma regra SE blindado ENTÃO chocolate resolve.',
+      defeat: (name: string, reward: number) => `${name} derretido! +${reward} biscoitos.`,
+      escape: (name: string) => `${name} chegou ao trenó e apagou uma luz da árvore!`,
+      boss: 'O Colosso de Gelo entrou na trilha! Ele é blindado E é o chefe.',
+      split: 'O Colosso rachou e soltou dois pinguins!',
+      pulse: 'Pulso de Natal! Todos os robôs levaram dano e congelaram.',
+      waveStart: (wave: number, total: number) => `Onda ${wave} de ${total}: lá vêm eles!`,
+      waveCleared: (next: number, total: number, bonus: number) =>
+        `Onda vencida! +${bonus} biscoitos. Ajuste as torres para a onda ${next + 1} de ${total}.`,
+      buildAbout: 'Uma torre-elfo atira em quem passa nas casas em volta dela, seguindo o programa que você escrever.',
+      summary: {
+        title: 'O trenó decolou!',
+        body: 'Cada torre rodou um programa pequeno: um critério (em quem mirar) e uma condição (SE/SENÃO). Juntas, as regras viraram um algoritmo que salvou o Natal.',
+      },
+    },
   },
 
   sample: 'Um algoritmo é uma lista de passos, em ordem, para resolver um problema.',

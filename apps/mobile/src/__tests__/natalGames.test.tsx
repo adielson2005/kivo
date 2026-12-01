@@ -99,8 +99,9 @@ const allLevels = [
 ];
 
 describe('Especial de Natal', () => {
-  it('são doze jogos jogáveis, todos na temporada de Natal', () => {
-    expect(natalGames).toHaveLength(12);
+  it('são doze jogos e duas aventuras, todos jogáveis na temporada de Natal', () => {
+    expect(natalGames).toHaveLength(14);
+    expect(natalGames.filter((g) => g.adventure).map((g) => g.id)).toEqual(['natal-batalha', 'natal-defesa']);
     expect(natalGames.every((g) => g.status === 'available' && g.href && g.id.startsWith('natal-'))).toBe(true);
   });
 
@@ -406,7 +407,9 @@ describe('telas', () => {
 describe('hub de jogos', () => {
   it('mostra o Especial de Natal à parte e o filtro só com os jogos de Natal', async () => {
     await wrap(<GamesScreen />);
-    expect(screen.getByTestId('natal-banner')).toHaveTextContent(/12 jogos novos para pensar/);
+    expect(screen.getByTestId('natal-banner')).toHaveTextContent(/14 jogos novos para pensar/);
+    expect(screen.getByTestId('games-adventures')).toBeTruthy();
+    expect(screen.getByTestId('game-tile-natal-batalha')).toBeTruthy();
     expect(screen.getByTestId('game-tile-natal-treno')).toBeTruthy();
     expect(screen.getByTestId('games-progress')).toHaveTextContent(/de \d+ fases/);
     await fireEvent.press(screen.getByText('Natal'));

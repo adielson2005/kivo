@@ -58,11 +58,11 @@ beforeEach(() => {
 });
 
 describe('30 jogos', () => {
-  it('são trinta, mais os doze do Especial de Natal, todos jogáveis e sem repetir', () => {
-    expect(games).toHaveLength(42);
+  it('são trinta, mais os catorze do Especial de Natal, todos jogáveis e sem repetir', () => {
+    expect(games).toHaveLength(44);
     expect(games.filter((g) => !g.season)).toHaveLength(30);
-    expect(new Set(games.map((g) => g.id)).size).toBe(42);
-    expect(new Set(games.map((g) => g.title)).size).toBe(42);
+    expect(new Set(games.map((g) => g.id)).size).toBe(44);
+    expect(new Set(games.map((g) => g.title)).size).toBe(44);
     expect(games.every((g) => g.status === 'available' && g.href)).toBe(true);
   });
 });

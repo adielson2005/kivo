@@ -63,6 +63,8 @@ PLAYABLE_GAMES = (
     "natal-golpe",
     "natal-sueter",
     "natal-saco",
+    "natal-batalha",
+    "natal-defesa",
 )
 
 LEVELS = ("Básico", "Intermediário", "Avançado")
@@ -138,6 +140,8 @@ NEXT_PATHS = (
     "/game/natal-golpe",
     "/game/natal-sueter",
     "/game/natal-saco",
+    "/game/natal-batalha",
+    "/game/natal-defesa",
     "/dictionary",
 )
 NEXT_ROUTES = ("/lesson/[id]", "/dictionary/[id]", "/roadmap/[id]", "/career/[id]")
@@ -1997,6 +2001,105 @@ def check_saco(c: Check, data: Obj) -> None:
     check_items(c, data, "sacks", each)
 
 
+def _subset(c: Check, o: Obj, key: str, path: str, allowed: tuple[str, ...]) -> list[str] | None:
+    """Lista de valores conhecidos, sem repetir, com pelo menos um."""
+    v = o.get(key)
+    ok = isinstance(v, list) and len(v) >= 1 and all(x in allowed for x in v) and len(set(v)) == len(v)
+    if not ok:
+        c.fail(f"{path}.{key}", f"Lista sem repetir, com valores de: {_options(allowed)}.")
+        return None
+    return list(v)  # type: ignore[arg-type]
+
+
+def _check_lines(c: Check, o: Obj, key: str, path: str) -> None:
+    """Falas de uma cena (podem faltar: a cena é pulada)."""
+    lines = c.list_(o, key, path)
+    if lines is None:
+        return
+    if len(lines) > ng.SCENE_MAX_LINES:
+        c.fail(f"{path}.{key}", f"No máximo {ng.SCENE_MAX_LINES} falas.")
+    for i, line in enumerate(lines):
+        c.one_of(line, "who", f"{path}.{key}.{i}", ng.BATTLE_SPEAKERS)
+        c.text(line, "text", f"{path}.{key}.{i}")
+
+
+def check_batalha(c: Check, data: Obj) -> None:
+    check_about(c, data)
+    if not is_int_in(data.get("energy"), ng.BATTLE_MIN_ENERGY, ng.BATTLE_MAX_ENERGY):
+        c.fail("data.energy", f"De {ng.BATTLE_MIN_ENERGY} a {ng.BATTLE_MAX_ENERGY}.")
+    skills = _subset(c, data, "skills", "data", ng.BATTLE_SKILLS)
+    if skills is not None and "raio" not in skills:
+        c.fail("data.skills", "O Raio de Dados (raio) precisa estar sempre liberado.")
+
+    def each(b: Obj, path: str) -> None:
+        c.one_of(b, "place", path, ng.BATTLE_PLACES)
+        value = b.get("enemies")
+        enemies: list[Any] = value if isinstance(value, list) else []
+        ok = (
+            isinstance(value, list)
+            and 1 <= len(enemies) <= ng.BATTLE_MAX_START_ENEMIES
+            and all(e in ng.BATTLE_ENEMIES for e in enemies)
+            and enemies.count("glitch") <= 1
+        )
+        if not ok:
+            most = ng.BATTLE_MAX_START_ENEMIES
+            c.fail(f"{path}.enemies", f"De 1 a {most} inimigos, com no máximo um chefe.")
+        elif skills is not None and any(ng.BATTLE_NEEDS.get(e, "raio") not in skills for e in enemies):
+            c.fail(f"{path}.enemies", "Falta liberar a habilidade que vence um destes inimigos.")
+        _check_lines(c, b, "intro", path)
+        _check_lines(c, b, "outro", path)
+        c.str_(b, "hint", path)
+        c.str_(b, "explanation", path)
+
+    check_items(c, data, "battles", each)
+
+
+def _cell_list(v: object) -> bool:
+    return isinstance(v, list) and all(
+        isinstance(x, list) and len(x) == 2 and all(is_int(n) for n in x) for x in v
+    )
+
+
+def check_defesa(c: Check, data: Obj) -> None:
+    check_about(c, data)
+    m = data.get("map")
+    if not isinstance(m, dict) or not _cell_list(m.get("path")) or not _cell_list(m.get("slots")):
+        c.fail("data.map", "Precisa de path e slots: listas de casas [coluna, linha].")
+    else:
+        problem = ng.defense_map_problem(m["path"], m["slots"])
+        if problem == "path":
+            c.fail("data.map.path", "A trilha anda uma casa por vez, sem repetir, no mapa de 7 por 6.")
+        elif problem == "slots":
+            c.fail("data.map.slots", "Vagas diferentes, fora da trilha e encostadas nela.")
+    if not is_int_in(data.get("cookies"), ng.DEFENSE_TOWER_COST, ng.DEFENSE_MAX_COOKIES):
+        c.fail("data.cookies", f"De {ng.DEFENSE_TOWER_COST} a {ng.DEFENSE_MAX_COOKIES}.")
+    if not is_int_in(data.get("lives"), 1, ng.DEFENSE_MAX_LIVES):
+        c.fail("data.lives", f"De 1 a {ng.DEFENSE_MAX_LIVES}.")
+    ammo = _subset(c, data, "ammo", "data", ng.DEFENSE_AMMO)
+    _subset(c, data, "conds", "data", ng.DEFENSE_CONDS)
+    _subset(c, data, "priorities", "data", ng.DEFENSE_PRIORITIES)
+    waves = data.get("waves")
+    max_foes = ng.DEFENSE_MAX_WAVE_FOES
+    if not (
+        isinstance(waves, list)
+        and 1 <= len(waves) <= ng.DEFENSE_MAX_WAVES
+        and all(isinstance(w, list) and 1 <= len(w) <= max_foes for w in waves)
+        and all(f in ng.DEFENSE_FOES for w in waves for f in w)
+    ):
+        c.fail("data.waves", f"De 1 a {ng.DEFENSE_MAX_WAVES} ondas, cada uma com 1 a {max_foes} robôs.")
+    else:
+        bosses = [w.count("colosso") for w in waves]
+        armored = any(f in ng.DEFENSE_ARMORED for w in waves for f in w)
+        if any(bosses[:-1]) or bosses[-1] > 1:
+            c.fail("data.waves", "O Colosso só aparece na última onda, uma vez.")
+        elif ammo is not None and armored and "chocolate" not in ammo:
+            c.fail("data.ammo", "Com blindados, libere o chocolate quente.")
+    _check_lines(c, data, "intro", "data")
+    _check_lines(c, data, "outro", "data")
+    c.str_(data, "hint", "data")
+    c.str_(data, "explanation", "data")
+
+
 GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "algorithm": check_algorithm,
     "bug-hunt": check_bug_hunt,
@@ -2040,6 +2143,8 @@ GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "natal-golpe": check_golpe,
     "natal-sueter": check_sueter,
     "natal-saco": check_saco,
+    "natal-batalha": check_batalha,
+    "natal-defesa": check_defesa,
 }
 
 
