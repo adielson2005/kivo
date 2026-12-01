@@ -2,10 +2,12 @@
 
 import base64
 import io
+import os
 
 from httpx import AsyncClient
 from PIL import Image
 
+from kivo_api import avatar
 from kivo_api.legal import TERMS_VERSION
 from kivo_api.validation import username_error
 from support import API, PASSWORD, bearer, signup
@@ -126,6 +128,48 @@ async def test_photo_that_is_not_an_image_is_refused(client: AsyncClient) -> Non
         response = await client.put(f"{API}/me/avatar", json={"image": image}, headers=headers)
         assert response.status_code == 422, image[:20]
         assert response.json()["detail"]["errors"]["image"]
+
+
+def noise(fmt: str, size: tuple[int, int]) -> str:
+    """Foto de "ruído" (não comprime): o arquivo fica do tamanho que o teste precisa."""
+    image = Image.frombytes("RGB", size, os.urandom(size[0] * size[1] * 3))
+    out = io.BytesIO()
+    image.save(out, format=fmt)
+    return base64.b64encode(out.getvalue()).decode("ascii")
+
+
+async def test_photo_only_png_or_jpeg_up_to_2_mb(client: AsyncClient) -> None:
+    headers = bearer(await signup(client))
+
+    # WebP (ou GIF) não: só PNG e JPEG.
+    for fmt in ("WEBP", "GIF"):
+        response = await client.put(f"{API}/me/avatar", json={"image": photo(fmt)}, headers=headers)
+        assert response.status_code == 422, fmt
+        assert response.json()["detail"]["errors"]["image"] == "Use uma foto em PNG ou JPEG."
+
+    # PNG de ~1,6 MB: passa (a rota aceita mais que o 1 MB do resto da API).
+    big = noise("PNG", (760, 720))
+    assert 1_500_000 < len(base64.b64decode(big)) <= avatar.MAX_BYTES
+    response = await client.put(
+        f"{API}/me/avatar", json={"image": "data:image/png;base64," + big}, headers=headers
+    )
+    assert response.status_code == 200, response.text
+
+    # Acima de 2 MB: recusada com a mensagem certa (não um 413 genérico).
+    huge = noise("PNG", (1000, 900))
+    assert len(base64.b64decode(huge)) > avatar.MAX_BYTES
+    response = await client.put(f"{API}/me/avatar", json={"image": huge}, headers=headers)
+    assert response.status_code == 422
+    assert response.json()["detail"]["errors"]["image"] == "A foto passa de 2 MB. Escolha uma menor."
+
+    # Corpo maior que o teto da rota: 413 antes de ler.
+    response = await client.put(
+        f"{API}/me/avatar", json={"image": "A" * (avatar.AVATAR_BODY_BYTES + 10)}, headers=headers
+    )
+    assert response.status_code == 413
+    # As outras rotas continuam com o teto normal.
+    response = await client.patch(f"{API}/me", json={"bio": "A" * 1_200_000}, headers=headers)
+    assert response.status_code == 413
 
 
 async def test_children_have_no_photo_and_no_bio(client: AsyncClient) -> None:

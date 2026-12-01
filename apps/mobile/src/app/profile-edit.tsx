@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { AtSign, Camera, Trash2, UserRound } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AuthField } from '@/components/auth/AuthField';
 import { Avatar } from '@/components/ui/Avatar';
@@ -13,7 +13,7 @@ import { Section } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { TopBar } from '@/components/ui/TopBar';
-import { BIO_MAX, normalizeUsername, type ProfileErrors, USERNAME_MAX } from '@/domain/profileEdit';
+import { BIO_MAX, normalizeUsername, PHOTO_RULE, type ProfileErrors, USERNAME_MAX } from '@/domain/profileEdit';
 import { ageGroups, dailyMinuteOptions, type Goal, goalOptions, type Interest, interestOptions, type Knowledge, knowledgeOptions } from '@/domain/profile';
 import { haptic } from '@/lib/haptics';
 import { pickProfilePhoto } from '@/services/photo';
@@ -110,7 +110,23 @@ export default function ProfileEditScreen() {
       testID="profile-edit">
       {/* Foto */}
       <View style={styles.photoRow}>
-        <Avatar size={88} testID="profile-edit-avatar" />
+        {kid ? (
+          <Avatar size={88} testID="profile-edit-avatar" />
+        ) : (
+          <Pressable
+            onPress={changePhoto}
+            disabled={photoBusy}
+            accessibilityRole="button"
+            accessibilityLabel={profile.avatar ? 'Trocar foto do perfil' : 'Adicionar foto do perfil'}
+            accessibilityHint={`${PHOTO_RULE}. Abre a sua galeria.`}
+            style={({ pressed }) => [pressed && styles.pressed]}
+            testID="profile-edit-avatar-button">
+            <Avatar size={88} testID="profile-edit-avatar" />
+            <View style={[styles.photoBadge, { backgroundColor: c.accent, borderColor: c.bg }]}>
+              <Camera size={16} color={c.onAccent} strokeWidth={2.4} />
+            </View>
+          </Pressable>
+        )}
         <View style={styles.photoText}>
           {kid ? (
             <Text variant="callout" color="textMuted">
@@ -120,7 +136,7 @@ export default function ProfileEditScreen() {
             <>
               <View style={styles.photoActions}>
                 <Button
-                  label={profile.avatar ? 'Trocar foto' : 'Escolher foto'}
+                  label={profile.avatar ? 'Trocar foto' : 'Adicionar foto'}
                   variant="outline"
                   compact
                   block={false}
@@ -133,8 +149,8 @@ export default function ProfileEditScreen() {
                   <Button label="Remover" variant="quiet" compact block={false} leadingIcon={Trash2} onPress={removePhoto} testID="profile-edit-photo-remove" />
                 ) : null}
               </View>
-              <Text variant="small" color="textSubtle">
-                Da sua galeria. Guardamos uma versão pequena, sem localização nem dados do aparelho.
+              <Text variant="small" color="textSubtle" testID="profile-edit-photo-rule">
+                Da sua galeria: {PHOTO_RULE}. Guardamos uma versão pequena, sem localização nem dados do aparelho.
               </Text>
             </>
           )}
@@ -287,6 +303,18 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   photoText: { flex: 1, gap: space.sm },
+  photoBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: { opacity: 0.75 },
   photoActions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
   card: { borderWidth: 1, borderRadius: radius.lg, padding: space.lg, gap: space.xl },
   fieldGroup: { gap: space.sm },

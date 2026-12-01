@@ -6,6 +6,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
+from .avatar import AVATAR_BODY_BYTES
 from .permissions import permissions_of
 from .rules import MAX_GAME_LEVEL_BASE_XP, MAX_LIGHTNING_QUESTIONS
 
@@ -228,7 +229,7 @@ class UserUpdateIn(BaseModel):
 class AvatarIn(BaseModel):
     """Foto do perfil em base64 (ou data URL). O servidor refaz a imagem (avatar.py)."""
 
-    image: str = Field(min_length=16, max_length=960_000)
+    image: str = Field(min_length=16, max_length=AVATAR_BODY_BYTES)
 
 
 class AvatarOut(BaseModel):

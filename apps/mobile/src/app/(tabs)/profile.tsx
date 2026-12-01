@@ -149,7 +149,14 @@ export default function ProfileScreen() {
             {/* Identidade */}
             <View style={styles.identityBlock}>
               <View style={styles.identity}>
-                <Avatar size={64} testID="profile-avatar" />
+                <Pressable
+                  onPress={() => router.push('/profile-edit')}
+                  accessibilityRole="button"
+                  accessibilityLabel={kids ? 'Editar perfil' : profile.avatar ? 'Trocar foto do perfil' : 'Adicionar foto do perfil'}
+                  style={({ pressed }) => [pressed && styles.pressed]}
+                  testID="profile-avatar-button">
+                  <Avatar size={64} testID="profile-avatar" />
+                </Pressable>
                 <View style={styles.flex}>
                   <Text variant="title" accessibilityRole="header" numberOfLines={1}>
                     {profile.nickname || 'Seu perfil'}
@@ -552,6 +559,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  pressed: { opacity: 0.75 },
   flex: { flex: 1 },
   identityBlock: { gap: space.lg },
   identity: { flexDirection: 'row', alignItems: 'center', gap: space.lg },

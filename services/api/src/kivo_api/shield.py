@@ -8,7 +8,7 @@ antes de qualquer banco ou Argon2, e custa quase nada por pedido:
    recebem 503 na hora, em vez de enfileirar até a instância cair (quem já estava sendo
    atendido termina normalmente).
 3. **Corpo grande demais**, mesmo sem Content-Length (envio em pedaços): para de ler e
-   responde 413.
+   responde 413. Algumas rotas têm um teto próprio, maior (a foto do perfil: `large_bodies`).
 4. **Prazo por pedido**: quem manda o corpo devagar de propósito (slowloris) ou um pedido
    que travou não seguram a instância para sempre: 504.
 
@@ -48,6 +48,11 @@ def ip_from(hops: int, peer: str | None, forwarded_for: str) -> str:
     return chain[-hops] if len(chain) >= hops else peer
 
 
+def body_limit(default: int, large_bodies: dict[str, int], path: str) -> int:
+    """Teto do corpo para esta rota: o da API, ou o próprio da rota se for maior."""
+    return max(default, large_bodies.get(path.rstrip("/"), 0))
+
+
 def _header(scope: Scope, name: bytes) -> str:
     for key, value in scope.get("headers", ()):
         if key == name:
@@ -56,10 +61,13 @@ def _header(scope: Scope, name: bytes) -> str:
 
 
 class Shield:
-    def __init__(self, app: ASGIApp, settings: Settings, auth_prefix: str) -> None:
+    def __init__(
+        self, app: ASGIApp, settings: Settings, auth_prefix: str, large_bodies: dict[str, int] | None = None
+    ) -> None:
         self.app = app
         self.settings = settings
         self.auth_prefix = auth_prefix
+        self.large_bodies = large_bodies or {}
         self.per_ip = RequestCounter(settings.requests_per_minute_per_ip, 60)
         self.auth_per_ip = RequestCounter(settings.auth_requests_per_minute_per_ip, 60)
         self.in_flight = 0
@@ -91,13 +99,14 @@ class Shield:
         self.in_flight += 1
         started = False
         received = 0
+        max_body = body_limit(config.max_body_bytes, self.large_bodies, scope["path"])
 
         async def limited_receive() -> Message:
             nonlocal received
             message = await receive()
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > config.max_body_bytes:
+                if received > max_body:
                     # A rota para de ler e o FastAPI responde 413 com esta mensagem.
                     raise HTTPException(413, detail={"message": TOO_LARGE})
             return message
