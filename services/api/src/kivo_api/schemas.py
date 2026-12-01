@@ -204,6 +204,12 @@ class UserOut(BaseModel):
     #: Como a conta entra: com senha e/ou com a conta Google ligada.
     has_password: bool = True
     google_linked: bool = False
+    #: ID público (9 dígitos): para os amigos acharem a conta.
+    public_id: int
+    #: CPF: falta informar (adolescentes e adultos, depois de criar a conta) e como aparece
+    #: (•••.•••.•••-12). O CPF em si nunca sai do servidor — nem fica guardado nele.
+    document_required: bool = False
+    document_masked: str | None = None
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -224,6 +230,12 @@ class UserUpdateIn(BaseModel):
     age_group: AgeGroup | None = None
     username: str | None = Field(default=None, max_length=40)
     bio: str | None = Field(default=None, max_length=400)
+
+
+class DocumentIn(BaseModel):
+    """CPF (com ou sem pontos e traço)."""
+
+    cpf: str = Field(min_length=1, max_length=20)
 
 
 class AvatarIn(BaseModel):
@@ -474,6 +486,10 @@ class AdminUserOut(BaseModel):
     last_active_at: datetime | None = None
     #: Plano pago válido agora (assinatura própria); None: Free.
     plan: str | None = None
+    #: ID público, CPF já confirmado e se a conta está suspensa.
+    public_id: int = 0
+    has_document: bool = False
+    suspended: bool = False
 
 
 class AdminUsersPage(BaseModel):
@@ -525,6 +541,48 @@ class AdminUserDetailOut(AdminUserOut):
     plan_detail: dict[str, Any]
     #: Alterações administrativas feitas nesta conta.
     history: list[AuditOut]
+    #: CPF: como aparece (•••.•••.•••-12) e quando foi confirmado. O CPF em si não é guardado.
+    document_masked: str | None = None
+    document_added_at: datetime | None = None
+    suspended_at: datetime | None = None
+    suspended_reason: str | None = None
+    #: Tentativas de usar o CPF de outra conta: feitas por esta conta ou contra o CPF dela.
+    document_attempts: list["DocumentAttemptOut"] = Field(default_factory=list)
+
+
+class AttemptAccountOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    email: str
+    public_id: int
+    suspended: bool = False
+
+
+class DocumentAttemptOut(BaseModel):
+    """Uma tentativa de conta duplicada pelo CPF (painel > Segurança)."""
+
+    id: uuid.UUID
+    at: datetime
+    #: `duplicate`: CPF já estava em outra conta. `locked`: a conta já estava travada e insistiu.
+    outcome: str
+    ip: str | None = None
+    #: Quem tentou e a conta que já tem o CPF (None: excluída).
+    user: AttemptAccountOut | None = None
+    owner: AttemptAccountOut | None = None
+    #: Quantas contas diferentes já tentaram este mesmo CPF (sem contar a dona).
+    accounts_tried: int = 1
+
+
+class DocumentAttemptsPage(BaseModel):
+    items: list[DocumentAttemptOut]
+    total: int
+
+
+class SuspendIn(BaseModel):
+    reason: str = Field(min_length=3, max_length=200)
+
+
+AdminUserDetailOut.model_rebuild()
 
 
 class SubscriptionAdminOut(BaseModel):
@@ -540,3 +598,54 @@ class SubscriptionAdminOut(BaseModel):
 
 class OrgRequestUpdateIn(BaseModel):
     status: Literal["new", "contacted", "closed"]
+
+
+# ── Amigos (routers/friends.py) ──────────────────────────────────────
+
+Relation = Literal["self", "friend", "incoming", "outgoing", "none"]
+
+
+class PublicUserOut(BaseModel):
+    """O que outra pessoa vê de uma conta: nada de e-mail, idade ou CPF."""
+
+    public_id: int
+    name: str
+    username: str | None = None
+    #: Caminho da foto (relativo à API), ou None. Muda quando a foto muda.
+    avatar_url: str | None = None
+    #: Como esta conta se liga a quem pergunta.
+    relation: Relation = "none"
+
+
+class PublicProfileOut(PublicUserOut):
+    bio: str | None = None
+    friends: int = 0
+    #: Amigos em comum com quem pergunta.
+    mutual: int = 0
+    friends_since: datetime | None = None
+
+
+class FriendOut(PublicUserOut):
+    since: datetime
+
+
+class FriendRequestOut(PublicUserOut):
+    at: datetime
+
+
+class FriendsOut(BaseModel):
+    friends: list[FriendOut]
+    #: Pedidos recebidos (esperando sua resposta) e enviados (esperando a outra pessoa).
+    incoming: list[FriendRequestOut]
+    outgoing: list[FriendRequestOut]
+
+
+class FriendRequestIn(BaseModel):
+    public_id: int = Field(ge=100_000_000, le=999_999_999)
+
+
+class BlockedOut(BaseModel):
+    public_id: int
+    name: str
+    username: str | None = None
+    since: datetime

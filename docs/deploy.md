@@ -104,6 +104,7 @@ O [`vercel.json`](../vercel.json) da raiz descreve três serviços num domínio 
 | `KIVO_ENV` | `staging` (servidor de teste, o padrão na Vercel) ou `prod` |
 | `KIVO_DATABASE_URL` | PostgreSQL. Pode ser o **mesmo banco do Render** (a *External Database URL* do `kivo-db`, com `?sslmode=require` no fim): o site da Vercel passa a ter as mesmas contas e os áudios da voz do app. Ou um Neon pela integração da Vercel (URL com *pooling*). Use um banco separado para as prévias, senão os deploys de prévia migram o banco de produção. |
 | `KIVO_JWT_SECRET` | 32+ caracteres (`python -c "import secrets; print(secrets.token_urlsafe(48))"`) |
+| `KIVO_DOCUMENT_PEPPER` | 32+ caracteres, **o mesmo do Render** se o banco for o mesmo. Nunca troque depois (ver [segurança](seguranca.md)). |
 | `KIVO_TRUSTED_PROXY_HOPS` | `1` (a Vercel anota o IP de quem chama no `X-Forwarded-For`) |
 | `KIVO_TTS_GENERATE` | `false`: a função não gera voz; entrega os áudios da voz do app já guardados no banco (ver "Voz do app no plano gratuito"). |
 | `KIVO_GOOGLE_CLIENT_IDS` e `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | entrar com Google (ver "Entrar com Google") |
@@ -142,6 +143,7 @@ Local: `vercel dev` sobe os três serviços juntos e injeta o binding.
 | `KIVO_ENV` | sim | `staging` (servidor de teste; o `render.yaml` usa este) ou `prod` (padrão da imagem). Nos dois, a API se recusa a subir com segredo fraco, SQLite, CORS `*` ou origens sem `https://`, fecha o `/docs` e manda HSTS. |
 | `KIVO_DATABASE_URL` | sim | URL do PostgreSQL. |
 | `KIVO_JWT_SECRET` | sim | Segredo dos tokens, 32+ caracteres. Gere com `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Trocar derruba todas as sessões. |
+| `KIVO_DOCUMENT_PEPPER` | **recomendado** | Segredo da impressão do CPF (uma pessoa, uma conta), 32+ caracteres; gere como o de cima. **Defina uma vez e nunca troque**: com outro valor, os CPFs já guardados deixam de bater e a mesma pessoa conseguiria outra conta. Render e Vercel no mesmo banco: **o mesmo valor nos dois**. Sem ele, a API usa um segredo derivado do `KIVO_JWT_SECRET` (aí não troque aquele). Ver [segurança](seguranca.md). |
 | `KIVO_CORS_ORIGINS` | para o app web | Lista JSON dos endereços que chamam a API pelo navegador: o app web. O painel não precisa (chama pelo servidor). |
 | `PORT` | não | Porta (os provedores definem sozinhos; padrão 8000). |
 | `WEB_CONCURRENCY` | não | Processos do uvicorn (padrão 1). Com mais de 1, o limite de tentativas de senha passa a valer por processo — ver `services/api/README.md`. |

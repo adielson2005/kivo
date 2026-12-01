@@ -5,6 +5,7 @@ import {
   Download,
   FileText,
   Heart,
+  IdCard,
   KeyRound,
   Mail,
   PencilLine,
@@ -45,6 +46,7 @@ export default function PrivacyScreen() {
   const remote = isRemoteAccount(session);
   const consent = useConsent();
   const kids = useProfile((s) => s.ageGroup === 'kids');
+  const documentMasked = useProfile((s) => s.documentMasked);
   const [exporting, setExporting] = useState(false);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
 
@@ -86,6 +88,15 @@ export default function PrivacyScreen() {
             }
             leading={tile(UserRound)}
           />
+          {isRemoteAccount(session) && !kids ? (
+            <ListRow
+              subtitleLines={0}
+              title="CPF e amigos"
+              subtitle={`Do CPF, só uma impressão que não revela o número e os 2 últimos dígitos${documentMasked ? ` (${documentMasked})` : ''}: uma pessoa, uma conta. Também seu ID público, seus amigos, pedidos e bloqueios. Na sua conta.`}
+              leading={tile(IdCard)}
+              testID="privacy-cpf"
+            />
+          ) : null}
           <ListRow
             subtitleLines={0}
             title="Perfil de estudo"

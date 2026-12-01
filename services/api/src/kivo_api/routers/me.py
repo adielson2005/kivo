@@ -5,25 +5,47 @@ biblioteca), consentimentos (LGPD), baixar os próprios dados e excluir a conta.
 
 import base64
 import uuid
+from datetime import timedelta
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
-from .. import avatar
+from .. import avatar, documents
 from ..billing.mercadopago import MercadoPago, MercadoPagoError
 from ..db import utcnow
-from ..deps import CurrentUser, LimiterDep, PasswordsDep, SessionDep, attempt_key, too_many_attempts
+from ..deps import (
+    CurrentUser,
+    LimiterDep,
+    PasswordsDep,
+    SessionDep,
+    SettingsDep,
+    attempt_key,
+    client_ip,
+    too_many_attempts,
+)
 from ..legal import TERMS_VERSION
-from ..models import Payment, ProgressEvent, RefreshToken, Subscription, User, UserAvatar
+from ..models import (
+    DocumentAttempt,
+    Friendship,
+    Payment,
+    ProgressEvent,
+    RefreshToken,
+    Subscription,
+    User,
+    UserAvatar,
+    UserBlock,
+)
+from ..ratelimit import LoginLimiter
 from ..schemas import (
     AvatarIn,
     AvatarOut,
     ConsentIn,
     DeleteAccountIn,
+    DocumentIn,
     Library,
     Preferences,
     ProfileIn,
@@ -110,6 +132,102 @@ async def update_me(body: UserUpdateIn, user: CurrentUser, session: SessionDep) 
         # Duas pessoas pedindo o mesmo nome ao mesmo tempo: a restrição única do banco decide.
         await session.rollback()
         raise invalid({"username": TAKEN}) from error
+    await session.refresh(user)
+    return UserOut.model_validate(user)
+
+
+KIDS_NO_DOCUMENT = "Contas de crianças não precisam de CPF."
+DOCUMENT_SET = "O CPF desta conta já foi confirmado. Para trocar, fale com o suporte."
+DOCUMENT_TAKEN = (
+    "Este CPF já está em outra conta do Kivo Lab. Cada pessoa pode ter só uma conta. "
+    "Se a outra conta não é sua, fale com o suporte."
+)
+DOCUMENT_LOCKED = (
+    "Muitas tentativas com CPF de outras contas. Por segurança, esta conta não pode informar "
+    "CPF por 24 horas. Se precisar de ajuda, fale com o suporte."
+)
+
+
+def document_taken() -> HTTPException:
+    return HTTPException(
+        status.HTTP_409_CONFLICT,
+        detail={"code": "document_taken", "message": DOCUMENT_TAKEN, "errors": {"cpf": DOCUMENT_TAKEN}},
+    )
+
+
+@router.put("/document", response_model=UserOut)
+async def save_document(
+    body: DocumentIn, request: Request, user: CurrentUser, session: SessionDep, settings: SettingsDep
+) -> UserOut:
+    """
+    Informar o CPF (uma vez, depois de criar a conta). Uma pessoa, uma conta: CPF que já está
+    em outra conta é recusado e a tentativa fica registrada para a equipe (painel). Várias
+    seguidas travam a conta que tenta por 24 h. O CPF não é guardado: só a impressão (HMAC).
+    """
+    if user.age_group == "kids":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail={"message": KIDS_NO_DOCUMENT})
+    if user.document_digest is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail={"message": DOCUMENT_SET})
+    limiter: LoginLimiter = request.app.state.document_limiter
+    key = str(user.id)
+    if (wait := limiter.retry_after(key)) is not None:
+        raise too_many_attempts(wait)
+
+    valid = documents.cpf_error(body.cpf) is None
+    fingerprint = documents.digest(settings, body.cpf) if valid else None
+    owner = (
+        await session.scalar(select(User.id).where(User.document_digest == fingerprint))
+        if fingerprint
+        else None
+    )
+    ip = client_ip(request)
+
+    since = utcnow() - timedelta(hours=24)
+    duplicates = await session.scalar(
+        select(func.count())
+        .select_from(DocumentAttempt)
+        .where(
+            DocumentAttempt.user_id == user.id,
+            DocumentAttempt.outcome == "duplicate",
+            DocumentAttempt.at >= since,
+        )
+    )
+    if int(duplicates or 0) >= settings.document_duplicates_per_day:
+        if fingerprint:
+            session.add(
+                DocumentAttempt(user_id=user.id, owner_id=owner, digest=fingerprint, outcome="locked", ip=ip)
+            )
+            await session.commit()
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS, detail={"code": "document_locked", "message": DOCUMENT_LOCKED}
+        )
+
+    if (error := documents.cpf_error(body.cpf)) is not None or fingerprint is None:
+        limiter.fail(key)
+        raise invalid({"cpf": error or "Esse CPF não é válido. Confira os números."})
+    if owner is not None:
+        limiter.fail(key)
+        session.add(
+            DocumentAttempt(user_id=user.id, owner_id=owner, digest=fingerprint, outcome="duplicate", ip=ip)
+        )
+        await session.commit()
+        raise document_taken()
+
+    user.document_digest = fingerprint
+    user.document_hint = documents.hint(body.cpf)
+    user.document_added_at = utcnow()
+    try:
+        await session.commit()
+    except IntegrityError as error:
+        # Duas contas com o mesmo CPF ao mesmo tempo: a restrição única do banco decide.
+        await session.rollback()
+        limiter.fail(key)
+        owner = await session.scalar(select(User.id).where(User.document_digest == fingerprint))
+        session.add(
+            DocumentAttempt(user_id=user.id, owner_id=owner, digest=fingerprint, outcome="duplicate", ip=ip)
+        )
+        await session.commit()
+        raise document_taken() from error
     await session.refresh(user)
     return UserOut.model_validate(user)
 
@@ -255,9 +373,12 @@ async def export_my_data(user: CurrentUser, session: SessionDep) -> JSONResponse
                 "age_group",
                 "created_at",
                 "google_linked",
+                "public_id",
+                "document_masked",
             )
         },
         "foto": data_url(photo.content_type, photo.data) if photo is not None else None,
+        "amigos": await friends_export(session, user),
         "consentimentos": {
             "termos_versao": user.terms_version,
             "termos_aceitos_em": out["terms_accepted_at"],
@@ -305,6 +426,38 @@ async def export_my_data(user: CurrentUser, session: SessionDep) -> JSONResponse
     return JSONResponse(
         data, headers={"Content-Disposition": 'attachment; filename="kivo-lab-meus-dados.json"'}
     )
+
+
+async def friends_export(session: SessionDep, user: User) -> dict[str, Any]:
+    """Amizades, pedidos e bloqueios desta conta (das outras pessoas, só nome, @ e ID público)."""
+    rows = list(
+        await session.scalars(
+            select(Friendship).where(or_(Friendship.user_low == user.id, Friendship.user_high == user.id))
+        )
+    )
+    other_ids = [r.user_high if r.user_low == user.id else r.user_low for r in rows]
+    blocks = list(await session.scalars(select(UserBlock).where(UserBlock.blocker_id == user.id)))
+    ids = set(other_ids) | {b.blocked_id for b in blocks}
+    people = {u.id: u for u in await session.scalars(select(User).where(User.id.in_(ids)))} if ids else {}
+
+    def who(user_id: uuid.UUID) -> dict[str, Any]:
+        person = people.get(user_id)
+        return (
+            {"id_publico": person.public_id, "nome": person.name, "usuario": person.username}
+            if person
+            else {}
+        )
+
+    out: dict[str, Any] = {"amigos": [], "pedidos_recebidos": [], "pedidos_enviados": [], "bloqueados": []}
+    for row, other in zip(rows, other_ids, strict=True):
+        if row.status == "accepted":
+            out["amigos"].append({**who(other), "desde": (row.accepted_at or row.created_at).isoformat()})
+        elif row.requester_id == user.id:
+            out["pedidos_enviados"].append({**who(other), "em": row.created_at.isoformat()})
+        else:
+            out["pedidos_recebidos"].append({**who(other), "em": row.created_at.isoformat()})
+    out["bloqueados"] = [{**who(b.blocked_id), "desde": b.created_at.isoformat()} for b in blocks]
+    return out
 
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT)

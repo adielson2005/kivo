@@ -90,7 +90,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         className="mb-4 grid gap-3 rounded-2xl border border-ivory-300 bg-white p-4 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]">
         <label className="flex flex-col gap-1 text-sm font-semibold">
           Buscar
-          <input name="q" defaultValue={q ?? ''} placeholder="Nome, e-mail ou @usuário" className={inputClass()} />
+          <input name="q" defaultValue={q ?? ''} placeholder="Nome, e-mail, @usuário ou ID" className={inputClass()} />
         </label>
         <label className="flex flex-col gap-1 text-sm font-semibold">
           Perfil
@@ -189,6 +189,8 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     <span className="mt-1 flex flex-wrap gap-1">
                       {user.google_linked ? <Tag>Google</Tag> : null}
                       {!user.onboarded ? <Tag tone="amber">Sem onboarding</Tag> : null}
+                      {user.suspended ? <Tag tone="red">Suspensa</Tag> : null}
+                      {!user.has_document && user.age_group !== 'kids' ? <Tag tone="gray">Sem CPF</Tag> : null}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-graphite-700">{AGE_LABELS[user.age_group ?? 'unknown']}</td>

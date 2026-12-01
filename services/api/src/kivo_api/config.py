@@ -1,5 +1,7 @@
 """Configuração por variáveis de ambiente (prefixo KIVO_). Ver .env.example."""
 
+import hashlib
+import hmac
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -28,6 +30,10 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./kivo-dev.db"
 
     jwt_secret: SecretStr = SecretStr(DEV_JWT_SECRET)
+    #: Segredo da impressão do CPF (documents.py). Defina uma vez e NUNCA troque: com outro
+    #: segredo, os CPFs já guardados deixam de bater e a mesma pessoa conseguiria outra conta.
+    #: Sem ele, a impressão usa um segredo derivado do KIVO_JWT_SECRET (então não troque aquele).
+    document_pepper: SecretStr | None = None
     #: Entrar com Google: IDs de cliente OAuth aceitos como audiência do ID token (lista JSON).
     #: Basta o cliente "Web" (o Android pede o token para ele). Vazio: entrar com Google desligado.
     google_client_ids: list[str] = Field(default_factory=list)
@@ -58,6 +64,16 @@ class Settings(BaseSettings):
     login_max_failures_per_ip: int = Field(50, ge=1)
     #: Cadastros por IP por hora (cada um custa um Argon2 pesado de propósito).
     signup_max_per_ip_per_hour: int = Field(10, ge=1)
+    #: CPF (documents.py): tentativas erradas (inválido ou de outra conta) por conta na janela.
+    document_max_failures: int = Field(5, ge=1)
+    document_window_seconds: int = Field(900, ge=1)
+    #: Tentativas com CPF de OUTRA conta em 24 h a partir das quais a conta fica travada por 24 h
+    #: (e a equipe vê no painel). Errar a digitação não conta aqui; usar o CPF de alguém, sim.
+    document_duplicates_per_day: int = Field(3, ge=1)
+    #: Amizades: pedidos novos por conta por dia, pedidos esperando resposta e amigos no máximo.
+    friend_requests_per_day: int = Field(40, ge=1)
+    friend_pending_max: int = Field(100, ge=1)
+    friends_max: int = Field(1000, ge=1)
     #: Envios de progresso por conta por minuto (o app junta as ações em lotes).
     events_requests_per_minute: int = Field(120, ge=1)
 
@@ -109,6 +125,14 @@ class Settings(BaseSettings):
     allowed_hosts: list[str] = Field(default_factory=list)
     #: Documentação interativa (/docs). Padrão: ligada em dev/test, desligada em staging/prod.
     docs_enabled: bool | None = None
+
+    @property
+    def document_key(self) -> bytes:
+        """Chave do HMAC do CPF: o KIVO_DOCUMENT_PEPPER, ou uma derivada do segredo dos tokens."""
+        if self.document_pepper is not None and self.document_pepper.get_secret_value():
+            return self.document_pepper.get_secret_value().encode()
+        base = self.jwt_secret.get_secret_value().encode()
+        return hmac.new(base, b"kivo/document-pepper/v1", hashlib.sha256).digest()
 
     @property
     def deployed(self) -> bool:
@@ -194,6 +218,9 @@ class Settings(BaseSettings):
                 raise ValueError("Defina KIVO_JWT_SECRET com um segredo forte (32+ caracteres) em produção.")
             if self.database_url.startswith("sqlite"):
                 raise ValueError("Use PostgreSQL em produção (KIVO_DATABASE_URL=postgresql+asyncpg://...).")
+            pepper = self.document_pepper.get_secret_value() if self.document_pepper else ""
+            if pepper and len(pepper) < 32:
+                raise ValueError("KIVO_DOCUMENT_PEPPER precisa de 32+ caracteres.")
             if "*" in self.cors_origins:
                 raise ValueError(
                     "KIVO_CORS_ORIGINS não pode ser '*' num servidor: liste o endereço do app web."

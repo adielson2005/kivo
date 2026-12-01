@@ -31,6 +31,10 @@ services:
           property: connectionString
       - key: KIVO_JWT_SECRET
         generateValue: true
+      # Segredo da impressão do CPF (uma pessoa, uma conta). Defina uma vez e nunca troque; se a
+      # Vercel usa o mesmo banco, o MESMO valor lá. Passo a passo: docs/seguranca.md
+      - key: KIVO_DOCUMENT_PEPPER
+        sync: false
       # Endereços do app web e do painel, em JSON. Ex.: ["https://kivo-web.onrender.com"]
       - key: KIVO_CORS_ORIGINS
         sync: false

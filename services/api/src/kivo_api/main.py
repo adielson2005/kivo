@@ -25,7 +25,7 @@ from .config import Settings, get_settings
 from .db import make_engine, make_sessionmaker
 from .google import make_google_verifier
 from .ratelimit import LoginLimiter
-from .routers import admin, auth, billing, content, health, me, meta, progress, speech
+from .routers import admin, auth, billing, content, friends, health, me, meta, progress, speech
 from .security import Passwords, ServerBusy
 from .shield import Shield, body_limit
 from .speech import SpeechService
@@ -107,6 +107,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.login_ip_limiter = LoginLimiter(config.login_max_failures_per_ip, config.login_window_seconds)
     app.state.signup_limiter = LoginLimiter(config.signup_max_per_ip_per_hour, 3600)
+    app.state.document_limiter = LoginLimiter(config.document_max_failures, config.document_window_seconds)
+    app.state.friend_limiter = LoginLimiter(config.friend_requests_per_day, 86_400)
     # Entrar com Google (google.py): None quando não há ID de cliente configurado.
     app.state.google_verifier = make_google_verifier(config.google_client_ids)
     app.state.events_limiter = LoginLimiter(config.events_requests_per_minute, 60)
@@ -179,6 +181,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     app.include_router(health.router)
-    for module in (auth, me, progress, content, admin, speech, meta, billing):
+    for module in (auth, me, friends, progress, content, admin, speech, meta, billing):
         app.include_router(module.router, prefix=API_PREFIX)
     return app

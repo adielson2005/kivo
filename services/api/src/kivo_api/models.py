@@ -1,5 +1,6 @@
 """Tabelas. Tipos portáveis: os mesmos modelos rodam em PostgreSQL e em SQLite."""
 
+import secrets
 import uuid
 from datetime import datetime
 from typing import Any
@@ -48,6 +49,16 @@ JsonType = JSON().with_variant(JSONB(), "postgresql")
 NullableJson = JSON(none_as_null=True).with_variant(JSONB(none_as_null=True), "postgresql")
 
 
+#: ID público: 9 dígitos, aleatório (não revela a ordem nem quantas contas existem).
+PUBLIC_ID_MIN = 100_000_000
+PUBLIC_ID_MAX = 999_999_999
+_random = secrets.SystemRandom()
+
+
+def new_public_id() -> int:
+    return _random.randint(PUBLIC_ID_MIN, PUBLIC_ID_MAX)
+
+
 class User(Base):
     __tablename__ = "users"
     __table_args__ = (
@@ -56,6 +67,8 @@ class User(Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    #: ID público (como o do Facebook): para achar a pessoa e mandar pedido de amizade.
+    public_id: Mapped[int] = mapped_column(Integer, unique=True, default=new_public_id)
     # Sempre minúsculo e sem espaços (normalizado antes de gravar).
     email: Mapped[str] = mapped_column(String(254), unique=True)
     name: Mapped[str] = mapped_column(String(24))
@@ -64,7 +77,7 @@ class User(Base):
     #: "Sobre você", curto e opcional (crianças não têm: minimização de dados).
     bio: Mapped[str | None] = mapped_column(String(160), default=None)
     #: Muda a cada foto nova (o app sabe quando baixar de novo). None: sem foto.
-    avatar_version: Mapped[str | None] = mapped_column(String(32), default=None)
+    avatar_version: Mapped[str | None] = mapped_column(String(32), default=None, index=True)
     #: Argon2id. Vazio em conta criada com Google (que entra só pelo Google).
     password_hash: Mapped[str | None] = mapped_column(String(255), default=None)
     #: Identificador fixo da conta Google ligada (`sub` do ID token).
@@ -81,7 +94,29 @@ class User(Base):
     terms_version: Mapped[str | None] = mapped_column(String(16), default=None)
     terms_accepted_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
     guardian_consent_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
+    #: CPF (documents.py): só a impressão (HMAC), única no banco — uma pessoa, uma conta — e os
+    #: 2 últimos dígitos. O CPF em si nunca é guardado. Sai junto com a conta (libera o CPF).
+    document_digest: Mapped[str | None] = mapped_column(String(64), unique=True, default=None)
+    document_hint: Mapped[str | None] = mapped_column(String(2), default=None)
+    document_added_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
+    #: Conta suspensa pela equipe (painel): não entra nem usa a API.
+    suspended_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
+    suspended_reason: Mapped[str | None] = mapped_column(String(200), default=None)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, server_default=func.now())
+
+    @property
+    def has_document(self) -> bool:
+        return self.document_digest is not None
+
+    @property
+    def document_masked(self) -> str | None:
+        """O CPF como aparece na tela: •••.•••.•••-12 (só os 2 últimos dígitos são guardados)."""
+        return f"•••.•••.•••-{self.document_hint}" if self.document_hint else None
+
+    @property
+    def document_required(self) -> bool:
+        """Adolescentes e adultos informam o CPF depois de criar a conta (crianças, não)."""
+        return self.age_group != "kids" and self.document_digest is None
 
     @property
     def has_password(self) -> bool:
@@ -104,6 +139,72 @@ class UserAvatar(Base):
     content_type: Mapped[str] = mapped_column(String(32), default="image/jpeg")
     data: Mapped[bytes] = mapped_column(LargeBinary)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+
+
+DOCUMENT_OUTCOMES = ("duplicate", "locked")
+
+
+class DocumentAttempt(Base):
+    """
+    Tentativa de usar um CPF que já está em outra conta (ou de insistir depois da trava).
+    Fica para a equipe acompanhar no painel: a mesma impressão vinda de várias contas é
+    sinal de contas duplicadas. Nunca guarda o CPF, só a impressão (documents.py).
+    """
+
+    __tablename__ = "document_attempts"
+    __table_args__ = (CheckConstraint(_one_of("outcome", DOCUMENT_OUTCOMES), name="outcome"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    #: Quem tentou (sai junto com a conta dela).
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    #: A conta que já tem o CPF (vazio se ela foi excluída depois).
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), default=None, index=True
+    )
+    kind: Mapped[str] = mapped_column(String(8), default="cpf")
+    digest: Mapped[str] = mapped_column(String(64), index=True)
+    outcome: Mapped[str] = mapped_column(String(16))
+    ip: Mapped[str | None] = mapped_column(String(64), default=None)
+    at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow, index=True)
+
+
+FRIENDSHIP_STATUSES = ("pending", "accepted")
+
+
+class Friendship(Base):
+    """
+    Pedido de amizade (`pending`) ou amizade (`accepted`). Uma linha por par, nos dois
+    sentidos: `user_low` é sempre o menor id (o banco garante um só registro por par).
+    """
+
+    __tablename__ = "friendships"
+    __table_args__ = (
+        UniqueConstraint("user_low", "user_high"),
+        CheckConstraint(_one_of("status", FRIENDSHIP_STATUSES), name="status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_low: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    user_high: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    #: Quem mandou o pedido.
+    requester_id: Mapped[uuid.UUID] = mapped_column(Uuid)
+    status: Mapped[str] = mapped_column(String(10), default="pending")
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+    accepted_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
+
+
+class UserBlock(Base):
+    """Bloqueio: quem bloqueou some para quem foi bloqueado (busca, perfil, pedidos)."""
+
+    __tablename__ = "user_blocks"
+
+    blocker_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    blocked_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
 
 
 class RefreshToken(Base):

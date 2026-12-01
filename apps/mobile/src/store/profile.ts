@@ -16,6 +16,12 @@ type ProfileState = {
   avatar: string | null;
   /** Versão da foto na conta (a API muda a cada foto nova): diz quando baixar de novo. */
   avatarVersion: string | null;
+  /** ID público da conta (9 números): para os amigos acharem. null: sem conta na API. */
+  publicId: number | null;
+  /** A conta ainda precisa informar o CPF (adolescentes e adultos, depois de criar a conta). */
+  documentRequired: boolean;
+  /** O CPF como aparece (•••.•••.•••-12). O CPF em si nunca fica no aparelho. */
+  documentMasked: string | null;
   ageGroup: AgeGroup | null;
   knowledge: Knowledge | null;
   goal: Goal | null;
@@ -38,6 +44,9 @@ const initial: ProfileData = {
   bio: '',
   avatar: null,
   avatarVersion: null,
+  publicId: null,
+  documentRequired: false,
+  documentMasked: null,
   ageGroup: null,
   knowledge: null,
   goal: null,

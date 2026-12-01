@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { ActionButton, ActionForm } from '@/components/ActionForms';
+import { AttemptsTable } from '@/components/AttemptsTable';
 import { RoleForm } from '@/components/RoleForm';
-import { Card, PageHeader, Stat, Tag } from '@/components/ui';
+import { Card, inputClass, PageHeader, Stat, Tag } from '@/components/ui';
 import { ApiError } from '@/lib/api-core';
 import {
   AGE_LABELS,
@@ -22,7 +24,7 @@ import {
 import { api, can, requirePermission } from '@/lib/session';
 import type { AdminUserDetail } from '@/lib/types';
 
-import { changeRole } from '../actions';
+import { changeRole, releaseDocument, suspendUser, unsuspendUser } from '../actions';
 
 export const metadata: Metadata = { title: 'Conta' };
 
@@ -75,6 +77,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
               {planLabel(text(plan.plan))}
             </Tag>
             {user.google_linked ? <Tag>Google</Tag> : null}
+            {user.suspended ? <Tag tone="red">Suspensa</Tag> : null}
           </div>
         }
       />
@@ -163,6 +166,15 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
             ) : null}
           </Card>
 
+          {user.document_attempts.length ? (
+            <section aria-labelledby="tentativas">
+              <h2 id="tentativas" className="mb-3 font-bold text-navy-900">
+                Tentativas de conta duplicada ligadas a esta conta
+              </h2>
+              <AttemptsTable items={user.document_attempts} />
+            </section>
+          ) : null}
+
           {can(me, 'audit.read') || user.history.length ? (
             <Card>
               <h2 className="mb-3 font-bold text-navy-900">Alterações feitas pela equipe</h2>
@@ -212,6 +224,69 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
               </Row>
               <Row label="Ações">{user.events.toLocaleString('pt-BR')}</Row>
             </dl>
+          </Card>
+
+          <Card>
+            <h2 className="mb-3 font-bold text-navy-900">Identidade e segurança</h2>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
+              <Row label="ID público">
+                <span className="font-mono">{String(user.public_id).replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3')}</span>
+              </Row>
+              <Row label="CPF">
+                {kid ? (
+                  'Não se aplica (criança)'
+                ) : user.document_masked ? (
+                  <>
+                    <span className="font-mono">{user.document_masked}</span>
+                    <span className="block text-xs text-graphite-500">Confirmado em {formatDate(user.document_added_at)}</span>
+                  </>
+                ) : (
+                  <Tag tone="amber">Ainda não informou</Tag>
+                )}
+              </Row>
+              <Row label="Situação">
+                {user.suspended_at ? (
+                  <>
+                    <Tag tone="red">Suspensa</Tag>
+                    <span className="block text-xs text-graphite-500">
+                      {formatDate(user.suspended_at)}
+                      {user.suspended_reason ? ` · “${user.suspended_reason}”` : ''}
+                    </span>
+                  </>
+                ) : (
+                  'Ativa'
+                )}
+              </Row>
+            </dl>
+            <p className="mt-3 text-xs text-graphite-500">
+              O CPF não é guardado: só uma impressão dele e os 2 últimos dígitos. Uma pessoa, uma conta.
+            </p>
+            {can(me, 'users.roles') && user.id !== me.id ? (
+              <div className="mt-4 flex flex-col gap-4 border-t border-ivory-200 pt-4">
+                {user.suspended_at ? (
+                  <ActionButton action={unsuspendUser.bind(null, user.id)} label="Reativar conta" tone="primary" />
+                ) : (
+                  <ActionForm
+                    action={suspendUser.bind(null, user.id)}
+                    submit="Suspender conta"
+                    tone="danger"
+                    confirmText={`Suspender ${user.name}? A pessoa sai de todos os aparelhos e não entra mais até ser reativada.`}>
+                    <label className="flex flex-col gap-1 text-sm font-semibold">
+                      Motivo da suspensão
+                      <input name="reason" required minLength={3} maxLength={200} placeholder="Ex.: conta duplicada" className={inputClass()} />
+                    </label>
+                  </ActionForm>
+                )}
+                {user.document_masked ? (
+                  <ActionButton
+                    action={releaseDocument.bind(null, user.id)}
+                    label="Liberar o CPF desta conta"
+                    tone="danger"
+                    confirmText="Liberar o CPF? Ele fica livre para outra conta e esta conta vai pedir um CPF de novo. Use quando a dona do CPF pedir ajuda."
+                  />
+                ) : null}
+              </div>
+            ) : null}
           </Card>
 
           <Card>

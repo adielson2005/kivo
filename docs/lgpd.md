@@ -22,7 +22,11 @@ Visitantes (sem conta) não precisam aceitar nada: tudo fica só no aparelho.
 | Nome, e-mail, faixa etária | `users` | Conta |
 | Senha | `users.password_hash` (Argon2id) | Entrar. A senha em si nunca é guardada (nem no aparelho). Vazia em conta criada com Google. |
 | Conta Google ligada (opcional) | `users.google_sub` | Entrar com Google. Do Google vêm só nome, e-mail verificado e esse identificador (escopos `openid email profile`); nada de contatos, arquivos ou outros dados. Política na versão 2026-11-16. |
-| Perfil (opcional): nome de usuário, "sobre você", foto | `users.username`, `users.bio`, `user_avatars` | Editar perfil. A foto vem da galeria (sem câmera: `cameraPermission: false`) e o servidor a refaz em 320 × 320 JPEG **sem metadados** (`avatar.py`). Só a própria pessoa vê; não há perfil público. Crianças não têm foto nem "sobre você". Política na versão 2026-11-18. |
+| Perfil (opcional): nome de usuário, "sobre você", foto | `users.username`, `users.bio`, `user_avatars` | Editar perfil. A foto vem da galeria (sem câmera: `cameraPermission: false`) e o servidor a refaz em 320 × 320 JPEG **sem metadados** (`avatar.py`). Desde a política 2026-12-01, nome, @, foto e "sobre você" aparecem para quem procura a pessoa em Amigos (nunca e-mail, idade ou CPF). Crianças não têm foto nem "sobre você". |
+| CPF (adolescentes e adultos, depois de criar a conta) | `users.document_digest` (HMAC-SHA256 com segredo), `users.document_hint` (2 últimos dígitos), `users.document_added_at` | Uma pessoa, uma conta (prevenção à fraude, legítimo interesse, art. 7º IX). **O CPF não é guardado.** Excluir a conta libera o CPF. Crianças não informam. Política na versão 2026-12-01. Detalhes: docs/seguranca.md |
+| Amigos | `users.public_id`, `friendships`, `user_blocks` | ID público, pedidos, amizades e bloqueios. Saem com a conta e entram na exportação. Crianças não usam. |
+| Tentativas de conta duplicada | `document_attempts` (data, conta que tentou, conta dona, IP, impressão do CPF) | Segurança: a equipe vê no painel (Segurança) e pode suspender a conta. Saem junto com a conta que tentou. |
+| Suspensão | `users.suspended_at`, `users.suspended_reason` | Conta suspensa pela equipe não entra; fica na auditoria. |
 | Planos pagos (se assinar) | `subscriptions`, `payments`, `billing_checkouts`, `family_members`, `org_members` | Plano, situação, validade, valor, forma e data do pagamento. Cartão fica só com o Mercado Pago (operador). Compra única não manda dado da conta ao Mercado Pago; mensal manda o e-mail. Excluir a conta cancela a renovação antes. Política na versão 2026-11-18.2. Detalhes: docs/pagamentos.md |
 | Perfil de estudo (onboarding) | `users.profile` | Montar a trilha; não pedir de novo a cada login |
 | Preferências (tema, leitura, voz…) | `users.preferences` | As mesmas em qualquer aparelho |
@@ -31,7 +35,7 @@ Visitantes (sem conta) não precisam aceitar nada: tudo fica só no aparelho.
 | Sessões | `refresh_tokens` (só o hash) | Continuar conectado; expiram em 30 dias |
 | Consentimentos | `users.terms_*`, `users.guardian_consent_at` | Prova do aceite |
 
-Não guardamos: IP no banco (só na memória, por minutos, para limitar tentativas de senha e geração de voz), localização, contatos, câmera, microfone. O `expo-audio` foi configurado **sem** permissão de microfone. Não há publicidade, rastreadores nem analytics de terceiros.
+Não guardamos: IP no banco (só na memória, por minutos, para limitar tentativas de senha e geração de voz — a exceção é o registro de tentativa de conta duplicada pelo CPF, acima), localização, contatos, câmera, microfone. O `expo-audio` foi configurado **sem** permissão de microfone. Não há publicidade, rastreadores nem analytics de terceiros.
 
 A voz (`GET /speech`) recebe só o texto do conteúdo; o áudio é guardado por texto, sem ligação com a conta.
 

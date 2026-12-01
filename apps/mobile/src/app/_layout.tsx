@@ -18,7 +18,7 @@ import { useLibrary } from '@/store/library';
 import { usePreferences } from '@/store/preferences';
 import { useProfile } from '@/store/profile';
 import { useProgress } from '@/store/progress';
-import { useSession } from '@/store/session';
+import { isRemoteAccount, useSession } from '@/store/session';
 import { useSync } from '@/store/sync';
 import { kivoFonts } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
@@ -71,8 +71,11 @@ export default function RootLayout() {
 function AppShell({ ready }: { ready: boolean }) {
   const { c, scheme } = useTheme();
   const onboarded = useProfile((s) => s.onboarded);
+  const documentRequired = useProfile((s) => s.documentRequired);
   const session = useSession((s) => s.session);
   const signedIn = session !== null;
+  // Conta online de adolescente ou adulto sem CPF: só segue depois de informar (uma pessoa, uma conta).
+  const needsDocument = isRemoteAccount(session) && documentRequired;
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,
@@ -86,7 +89,7 @@ function AppShell({ ready }: { ready: boolean }) {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
         {/* Ordem importa: a primeira tela disponível é onde o app abre. */}
-        <Stack.Protected guard={signedIn && onboarded}>
+        <Stack.Protected guard={signedIn && onboarded && !needsDocument}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="lesson/[id]" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/algorithm" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
@@ -146,6 +149,11 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="privacy" />
           <Stack.Screen name="plans" />
           <Stack.Screen name="profile-edit" />
+          <Stack.Screen name="friends" />
+          <Stack.Screen name="user/[id]" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && onboarded && needsDocument}>
+          <Stack.Screen name="document" options={{ animation: 'fade', gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && !onboarded}>
           <Stack.Screen name="onboarding" />
