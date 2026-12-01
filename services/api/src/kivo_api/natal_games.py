@@ -464,3 +464,58 @@ SACK_MAX_GIFTS = 7
 SACK_MAX_GIFT_WEIGHT = 20
 SACK_MAX_JOY = 50
 SACK_MAX_CAPACITY = 60
+
+# ── Kivo e o Vírus da Nevasca (batalha) ──────────────────────────────────────────────────
+
+BATTLE_SKILLS = ("raio", "antivirus", "firewall", "checar", "doisfatores", "escanear", "atualizar", "backup")
+BATTLE_ENEMIES = ("verme", "impostor", "troia", "avalanche", "glitch")
+BATTLE_SPEAKERS = ("noel", "mamae", "elfo", "rena", "kivo", "glitch")
+BATTLE_PLACES = ("oficina", "correio", "estabulo", "servidores")
+BATTLE_MIN_ENERGY = 3
+BATTLE_MAX_ENERGY = 5
+BATTLE_MAX_START_ENEMIES = 3
+SCENE_MAX_LINES = 8
+# Cada inimigo precisa da habilidade que o vence (senão a luta não tem saída).
+BATTLE_NEEDS = {"impostor": "checar", "troia": "escanear", "glitch": "backup"}
+
+# ── Cerco à Vila do Noel (defesa) ────────────────────────────────────────────────────────
+
+DEFENSE_COLS = 7
+DEFENSE_ROWS = 6
+DEFENSE_FOES = ("boneco", "pinguim", "blindado", "colosso")
+DEFENSE_ARMORED = ("blindado", "colosso")
+DEFENSE_AMMO = ("bola", "chocolate", "sino")
+DEFENSE_CONDS = ("blindado", "rapido", "chefe")
+DEFENSE_PRIORITIES = ("primeiro", "forte", "fraco")
+DEFENSE_TOWER_COST = 5
+DEFENSE_MAX_COOKIES = 40
+DEFENSE_MAX_LIVES = 7
+DEFENSE_MAX_WAVES = 4
+DEFENSE_MAX_WAVE_FOES = 12
+DEFENSE_MIN_PATH = 6
+DEFENSE_MAX_SLOTS = 8
+
+
+def _in_grid(c: Sequence[int]) -> bool:
+    return 0 <= c[0] < DEFENSE_COLS and 0 <= c[1] < DEFENSE_ROWS
+
+
+def defense_map_problem(path: list[list[int]], slots: list[list[int]]) -> str | None:
+    """Trilha contínua (passos de uma casa, sem repetir) e vagas ao lado dela; como no app."""
+    if len(path) < DEFENSE_MIN_PATH or not all(_in_grid(c) for c in path):
+        return "path"
+    for a, b in pairwise(path):
+        if abs(a[0] - b[0]) + abs(a[1] - b[1]) != 1:
+            return "path"
+    if len({tuple(c) for c in path}) != len(path):
+        return "path"
+    if not 1 <= len(slots) <= DEFENSE_MAX_SLOTS or not all(_in_grid(c) for c in slots):
+        return "slots"
+    if len({tuple(c) for c in slots}) != len(slots):
+        return "slots"
+    path_set = {tuple(c) for c in path}
+    for s in slots:
+        near = any(max(abs(s[0] - p[0]), abs(s[1] - p[1])) <= 1 for p in path)
+        if tuple(s) in path_set or not near:
+            return "slots"
+    return None

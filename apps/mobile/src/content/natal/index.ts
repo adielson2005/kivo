@@ -1,5 +1,7 @@
 /** Especial de Natal: as fases de cada jogo, num lugar só. */
+export { batalhaLevels } from './batalhaLevels';
 export { biscoitosLevels } from './biscoitosLevels';
+export { defesaLevels } from './defesaLevels';
 export { esteiraLevels } from './esteiraLevels';
 export { fabricaLevels } from './fabricaLevels';
 export { golpeLevels } from './golpeLevels';

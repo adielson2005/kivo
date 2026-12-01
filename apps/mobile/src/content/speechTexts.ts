@@ -58,6 +58,8 @@ import {
   prateleiraLevels,
   rotaLevels,
   sacoLevels,
+  batalhaLevels,
+  defesaLevels,
   sueterLevels,
   trenoLevels,
 } from './natal';
@@ -469,6 +471,14 @@ export function listenTexts(): SpeechText[] {
   intro(sacoLevels, natal.saco.tip);
   for (const sk of sacoLevels.flatMap((l) => l.sacks)) {
     retornos(natal.saco.right, sk.explanation, sk.hint);
+  }
+  intro(batalhaLevels, natal.batalha.tip);
+  for (const b of batalhaLevels.flatMap((l) => l.battles)) {
+    retornos(natal.batalha.right, b.explanation, b.hint, natal.batalha.wrong, natal.batalha.wrongBody);
+  }
+  intro(defesaLevels, natal.defesa.tip);
+  for (const d of defesaLevels) {
+    retornos(natal.defesa.right, d.explanation, d.hint, natal.defesa.wrong, natal.defesa.wrongBody);
   }
 
   // "Entendeu?" das videoaulas: a pergunta com as alternativas em cada posição, e o retorno com

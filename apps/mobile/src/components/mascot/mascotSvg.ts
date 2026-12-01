@@ -326,3 +326,16 @@ export function mascotLayers({ pose = 'thumbsUp', face }: Omit<MascotOptions, 'h
     extras: full(p.extras),
   };
 }
+
+/** Gorro de Natal (mesmo viewBox do corpo inteiro), por cima da cabeça. */
+export function santaHatSvg(): string {
+  return svg(
+    MASCOT_VIEWBOX.full,
+    `<g>
+    <path d="M62 46 Q74 4 118 4 Q148 6 162 30 Q144 22 126 22 Q136 32 140 46 Z" fill="#D62839"/>
+    <path d="M118 4 Q148 6 162 30 Q150 24 136 22 Q132 10 118 4 Z" fill="#9E1B2B" opacity="0.55"/>
+    <path d="M54 48 Q100 24 146 48 L144 60 Q100 38 56 60 Z" fill="#FFFFFF" stroke="#E4E9F2" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="163" cy="32" r="10" fill="#FFFFFF" stroke="#E4E9F2" stroke-width="2"/>
+  </g>`,
+  );
+}

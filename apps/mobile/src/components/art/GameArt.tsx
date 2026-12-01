@@ -694,6 +694,79 @@ export function GameArt({ game, width = 160, muted = false }: Props) {
           </G>
         );
       }
+      case 'natal-batalha': {
+        // O Kivo (robô) de gorro contra o Barão Glitch de pixels, com um raio entre os dois.
+        return (
+          <G>
+            <Rect x={0} y={0} width={160} height={100} fill={x.night} />
+            <Rect x={0} y={84} width={160} height={16} fill={x.snow} opacity={0.85} />
+            <Circle cx={40} cy={58} r={20} fill="#2F6BFF" />
+            <Circle cx={40} cy={60} r={14} fill="#13214A" />
+            <Circle cx={34} cy={60} r={3} fill="#D6E3FF" />
+            <Circle cx={46} cy={60} r={3} fill="#D6E3FF" />
+            <Path d="M22 46 Q30 22 52 24 Q62 28 64 38 Q56 34 50 34 Q56 40 58 46 Z" fill={x.red} />
+            <Rect x={20} y={44} width={40} height={6} rx={3} fill={x.snow} />
+            <Circle cx={65} cy={38} r={4} fill={x.snow} />
+            <Rect x={28} y={78} width={24} height={8} rx={3} fill="#1E3063" />
+            <Path
+              d="M64 58 L82 52 L78 60 L98 54"
+              stroke={x.gold}
+              strokeWidth={4}
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <Rect x={104} y={48} width={36} height={36} rx={3} fill="#BFE6FF" />
+            <Rect x={110} y={56} width={7} height={7} fill="#E0234E" />
+            <Rect x={127} y={56} width={7} height={7} fill="#E0234E" />
+            <Path d="M110 72 H116 V75 H122 V72 H128 V75 H134" stroke={x.night} strokeWidth={2} fill="none" />
+            <Rect x={108} y={26} width={28} height={18} fill="#1B1B2E" />
+            <Rect x={102} y={42} width={40} height={6} fill="#1B1B2E" />
+            <Rect x={108} y={38} width={28} height={3} fill="#8C5CF6" />
+            <Rect x={146} y={30} width={6} height={4} fill="#3DE0F5" />
+            <Rect x={96} y={86} width={5} height={3} fill="#8C5CF6" />
+            {[12, 70, 92, 150].map((cx, i) => (
+              <Circle key={i} cx={cx} cy={10 + (i % 2) * 12} r={1.6} fill={x.snow} />
+            ))}
+          </G>
+        );
+      }
+      case 'natal-defesa': {
+        // Trilha de neve, torres-elfo e a árvore da vila no fim.
+        return (
+          <G>
+            <Rect x={0} y={0} width={160} height={100} fill={x.night} />
+            <Path d="M0 30 H70 V70 H160" stroke={x.snow} strokeWidth={16} fill="none" strokeLinejoin="round" />
+            <Path d="M0 30 H70 V70 H160" stroke="#BFD3EA" strokeWidth={2} strokeDasharray="4 6" fill="none" />
+            <Circle cx={20} cy={30} r={8} fill={x.snow} stroke="#C9D3E3" />
+            <Circle cx={20} cy={20} r={5} fill={x.snow} stroke="#C9D3E3" />
+            <Circle cx={18.5} cy={19} r={1} fill="#E0234E" />
+            <Circle cx={21.5} cy={19} r={1} fill="#E0234E" />
+            {[
+              [46, 52],
+              [96, 50],
+            ].map(([tx, ty], i) => (
+              <G key={i}>
+                <Rect x={tx - 10} y={ty + 6} width={20} height={8} rx={2} fill={x.wood} />
+                <Circle cx={tx} cy={ty} r={6} fill="#F6C9A8" />
+                <Path
+                  d={`M${tx - 7} ${ty - 3} Q${tx - 2} ${ty - 16} ${tx + 8} ${ty - 16} Q${tx + 3} ${ty - 9} ${tx + 6} ${ty - 3} Z`}
+                  fill={x.green}
+                />
+                <Rect x={tx - 7} y={ty - 5} width={14} height={3} rx={1.5} fill={x.red} />
+              </G>
+            ))}
+            <Circle cx={62} cy={40} r={3} fill={x.snow} />
+            <Path d="M132 58 L148 82 H116 Z" fill={x.green} />
+            <Path d="M132 44 L146 66 H118 Z" fill={x.green} />
+            <Rect x={129} y={82} width={6} height={8} fill={x.wood} />
+            <Circle cx={132} cy={42} r={3} fill={x.gold} />
+            <Circle cx={126} cy={60} r={2} fill={x.red} />
+            <Circle cx={138} cy={70} r={2} fill={x.gold} />
+            <Circle cx={128} cy={76} r={2} fill="#3DE0F5" />
+          </G>
+        );
+      }
       case 'ai-review': {
         const t = cat.ai;
         return (

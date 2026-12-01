@@ -55,6 +55,8 @@ import type { MysteryLevel } from '@/domain/games/natal/biscoitos';
 import type { LinkLevel } from '@/domain/games/natal/golpe';
 import type { SweaterLevel } from '@/domain/games/natal/sueter';
 import type { SackLevel } from '@/domain/games/natal/saco';
+import type { BattleLevel } from '@/domain/games/natal/batalha';
+import type { DefenseLevel } from '@/domain/games/natal/defesa';
 
 import { algorithmLevels } from './algorithmLevels';
 import { binaryLevels } from './binaryLevels';
@@ -102,6 +104,8 @@ import {
   prateleiraLevels,
   rotaLevels,
   sacoLevels,
+  batalhaLevels,
+  defesaLevels,
   sueterLevels,
   trenoLevels,
 } from './natal';
@@ -157,6 +161,8 @@ export type Levels = {
   'natal-golpe': LinkLevel[];
   'natal-sueter': SweaterLevel[];
   'natal-saco': SackLevel[];
+  'natal-batalha': BattleLevel[];
+  'natal-defesa': DefenseLevel[];
 };
 
 export type Content = {
@@ -218,6 +224,8 @@ export const bundled: Content = {
     'natal-golpe': golpeLevels,
     'natal-sueter': sueterLevels,
     'natal-saco': sacoLevels,
+    'natal-batalha': batalhaLevels,
+    'natal-defesa': defesaLevels,
   },
 };
 
@@ -345,6 +353,8 @@ export function mergeCatalog(base: Content, server: ServerCatalog): Content {
       'natal-golpe': levels('natal-golpe') as LinkLevel[],
       'natal-sueter': levels('natal-sueter') as SweaterLevel[],
       'natal-saco': levels('natal-saco') as SackLevel[],
+      'natal-batalha': levels('natal-batalha') as BattleLevel[],
+      'natal-defesa': levels('natal-defesa') as DefenseLevel[],
     },
   };
 }

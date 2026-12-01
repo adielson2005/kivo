@@ -25,7 +25,11 @@ import { gutter, radius, space } from '@/theme/tokens';
 
 const playable = games.filter((g) => g.status === 'available');
 /** Na temporada, os jogos especiais (Natal) aparecem primeiro no carrossel do Início. */
-const available = [...playable.filter((g) => g.season), ...playable.filter((g) => !g.season)];
+const available = [
+  ...playable.filter((g) => g.adventure),
+  ...playable.filter((g) => g.season && !g.adventure),
+  ...playable.filter((g) => !g.season),
+];
 
 const kindLabel = { lesson: 'Microaula', game: 'Mini-jogo', project: 'Projeto', assessment: 'Avaliação' } as const;
 

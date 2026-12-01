@@ -44,7 +44,9 @@ export type GameId =
   | 'natal-biscoitos'
   | 'natal-golpe'
   | 'natal-sueter'
-  | 'natal-saco';
+  | 'natal-saco'
+  | 'natal-batalha'
+  | 'natal-defesa';
 
 /** Rotas dos jogos jogáveis. */
 export const gamePaths = {
@@ -90,6 +92,8 @@ export const gamePaths = {
   'natal-golpe': '/game/natal-golpe',
   'natal-sueter': '/game/natal-sueter',
   'natal-saco': '/game/natal-saco',
+  'natal-batalha': '/game/natal-batalha',
+  'natal-defesa': '/game/natal-defesa',
 } as const satisfies Partial<Record<GameId, string>>;
 
 export type GamePath = (typeof gamePaths)[keyof typeof gamePaths];
@@ -105,6 +109,8 @@ export type GameInfo = {
   href?: Href;
   /** Jogos de temporada ficam numa categoria à parte no hub (ex.: Especial de Natal). */
   season?: 'natal';
+  /** Aventura maior (história com cenas, batalha e chefe): aparece em destaque. */
+  adventure?: boolean;
 };
 
 /**
@@ -501,6 +507,28 @@ export const games: GameInfo[] = [
     status: 'available',
     href: gamePaths['natal-saco'],
     season: 'natal',
+  },
+  {
+    id: 'natal-batalha',
+    title: 'Kivo e o Vírus da Nevasca',
+    pitch: 'Aventura com chefe: vença os vírus do Barão Glitch com as defesas de um computador de verdade.',
+    teaches: ['Antivírus e firewall', 'Golpes e 2FA', 'Ransomware e backup'],
+    category: 'security',
+    status: 'available',
+    href: gamePaths['natal-batalha'],
+    season: 'natal',
+    adventure: true,
+  },
+  {
+    id: 'natal-defesa',
+    title: 'Cerco à Vila do Noel',
+    pitch: 'Aventura com chefe: programe as torres-elfo com SE/SENÃO e proteja o trenó do exército de neve.',
+    teaches: ['Condições SE/SENÃO', 'Critérios de escolha', 'Estratégia'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths['natal-defesa'],
+    season: 'natal',
+    adventure: true,
   },
 ];
 
