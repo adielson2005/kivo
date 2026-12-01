@@ -15,6 +15,7 @@ import unicodedata
 from collections.abc import Callable
 from typing import Any, TypeGuard
 
+from . import natal_games as ng
 from .rules import LIGHTNING_GAME_ID, MAX_LIGHTNING_QUESTIONS
 from .rules import MAX_GAME_LEVEL_BASE_XP as MAX_LEVEL_XP
 
@@ -50,6 +51,18 @@ PLAYABLE_GAMES = (
     "types",
     "bst",
     "states",
+    "natal-treno",
+    "natal-fabrica",
+    "natal-pisca",
+    "natal-lista",
+    "natal-rota",
+    "natal-meias",
+    "natal-esteira",
+    "natal-prateleira",
+    "natal-biscoitos",
+    "natal-golpe",
+    "natal-sueter",
+    "natal-saco",
 )
 
 LEVELS = ("Básico", "Intermediário", "Avançado")
@@ -113,6 +126,18 @@ NEXT_PATHS = (
     "/game/types",
     "/game/bst",
     "/game/states",
+    "/game/natal-treno",
+    "/game/natal-fabrica",
+    "/game/natal-pisca",
+    "/game/natal-lista",
+    "/game/natal-rota",
+    "/game/natal-meias",
+    "/game/natal-esteira",
+    "/game/natal-prateleira",
+    "/game/natal-biscoitos",
+    "/game/natal-golpe",
+    "/game/natal-sueter",
+    "/game/natal-saco",
     "/dictionary",
 )
 NEXT_ROUTES = ("/lesson/[id]", "/dictionary/[id]", "/roadmap/[id]", "/career/[id]")
@@ -1453,6 +1478,525 @@ def check_states(c: Check, data: Obj) -> None:
     check_items(c, data, "machines", each)
 
 
+# ── Especial de Natal (as contas ficam em natal_games.py) ──────────────────────────────────
+
+SOLVE_MESSAGE = "Do jeito que está, o desafio não tem solução."
+
+
+def _is_pos(p: object, cols: int, rows: int) -> bool:
+    return isinstance(p, dict) and is_int_in(p.get("x"), 0, cols - 1) and is_int_in(p.get("y"), 0, rows - 1)
+
+
+def check_treno(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(m: Obj, path: str) -> None:
+        ok_size = is_int_in(m.get("cols"), 2, ng.SLEIGH_MAX_GRID) and is_int_in(
+            m.get("rows"), 1, ng.SLEIGH_MAX_GRID
+        )
+        if not ok_size:
+            c.fail(
+                f"{path}.cols",
+                f"Mapa de 2 a {ng.SLEIGH_MAX_GRID} colunas e de 1 a {ng.SLEIGH_MAX_GRID} linhas.",
+            )
+        cols = int(m["cols"]) if ok_size else 0
+        rows = int(m["rows"]) if ok_size else 0
+        start = m.get("start")
+        ok_start = (
+            _is_pos(start, cols, rows) and isinstance(start, dict) and start.get("dir") in ng.SLEIGH_DIRS
+        )
+        if not ok_start:
+            c.fail(f"{path}.start", "Casa de largada dentro do mapa, com dir N, L, S ou O.")
+
+        def cells(key: str, minimum: int) -> list[Obj] | None:
+            value = m.get(key)
+            if (
+                not isinstance(value, list)
+                or len(value) < minimum
+                or not all(_is_pos(p, cols, rows) for p in value)
+            ):
+                c.fail(f"{path}.{key}", "Lista de casas dentro do mapa ({x, y}).")
+                return None
+            return value
+
+        chimneys = cells("chimneys", 1)
+        trees = cells("trees", 0)
+        if chimneys is not None and trees is not None:
+            spots = [(p["x"], p["y"]) for p in chimneys + trees]
+            starts_on_tree = (
+                ok_start
+                and isinstance(start, dict)
+                and any((p["x"], p["y"]) == (start["x"], start["y"]) for p in trees)
+            )
+            if len(set(spots)) != len(spots) or starts_on_tree:
+                c.fail(f"{path}.trees", "Pinheiros não podem ficar em chaminés, na largada ou repetidos.")
+        ok_max = is_int_in(m.get("maxBlocks"), 1, 8)
+        if not ok_max:
+            c.fail(f"{path}.maxBlocks", "De 1 a 8 blocos.")
+        sol = m.get("solution")
+        blocks = sol.get("blocks") if isinstance(sol, dict) else None
+        ok_sol = (
+            isinstance(sol, dict)
+            and is_int_in(sol.get("repeat"), 1, ng.SLEIGH_MAX_REPEAT)
+            and isinstance(blocks, list)
+            and len(blocks) >= 1
+            and all(
+                isinstance(b, dict)
+                and b.get("cmd") in ng.SLEIGH_CMDS
+                and is_int_in(b.get("times"), 1, ng.SLEIGH_MAX_TIMES)
+                for b in blocks
+            )
+        )
+        if not ok_sol:
+            c.fail(f"{path}.solution", "Solução: {blocks: [{cmd, times}], repeat}.")
+        elif (
+            ok_size
+            and ok_start
+            and ok_max
+            and chimneys is not None
+            and trees is not None
+            and isinstance(sol, dict)
+            and isinstance(start, dict)
+            and isinstance(blocks, list)
+            and (
+                len(blocks) > int(m["maxBlocks"]) or not ng.sleigh_ok(cols, rows, start, chimneys, trees, sol)
+            )
+        ):
+            c.fail(f"{path}.solution", "A solução precisa caber nos blocos e entregar em todas as chaminés.")
+        c.str_(m, "hint", path)
+        c.str_(m, "explanation", path)
+
+    check_items(c, data, "maps", each)
+
+
+def check_fabrica(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(m: Obj, path: str) -> None:
+        c.text(m, "ask", path)
+        examples = c.list_(m, "examples", path, 2)
+        ok_examples = (
+            examples is not None
+            and len(examples) <= 4
+            and all(
+                is_int_in(e.get("input"), 0, 99) and is_int_in(e.get("output"), -999, 999) for e in examples
+            )
+            and len({e.get("input") for e in examples}) == len(examples)
+        )
+        if examples is not None and not ok_examples:
+            c.fail(f"{path}.examples", "De 2 a 4 exemplos com entradas diferentes de 0 a 99.")
+        palette = m.get("palette")
+        ok_palette = (
+            isinstance(palette, list)
+            and 2 <= len(palette) <= 6
+            and all(ng.is_op(op) for op in palette)
+            and len(set(palette)) == len(palette)
+        )
+        if not ok_palette:
+            c.fail(f"{path}.palette", 'De 2 a 6 peças diferentes, como "+2", "-1", "x3", "/2".')
+        if not is_int_in(m.get("slots"), 1, ng.FACTORY_MAX_SLOTS):
+            c.fail(f"{path}.slots", f"De 1 a {ng.FACTORY_MAX_SLOTS} peças.")
+        elif (
+            ok_examples
+            and ok_palette
+            and examples is not None
+            and isinstance(palette, list)
+            and ng.find_ops(palette, int(m["slots"]), examples) is None
+        ):
+            c.fail(f"{path}.examples", "Nenhuma montagem com essas peças dá essas saídas.")
+        c.str_(m, "hint", path)
+        c.str_(m, "explanation", path)
+
+    check_items(c, data, "machines", each)
+
+
+def check_pisca(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(p: Obj, path: str) -> None:
+        ok_steps = is_int_in(p.get("steps"), ng.BLINK_MIN_STEPS, ng.BLINK_MAX_STEPS)
+        if not ok_steps:
+            c.fail(f"{path}.steps", f"De {ng.BLINK_MIN_STEPS} a {ng.BLINK_MAX_STEPS} passos.")
+        steps = int(p["steps"]) if ok_steps else ng.BLINK_MAX_STEPS
+        choices = p.get("choices")
+        ok_choices = (
+            isinstance(choices, list)
+            and 2 <= len(choices) <= 6
+            and all(ng.valid_rule(r) for r in choices)
+            and len({ng.blink_pattern(r, steps) for r in choices}) == len(choices)
+        )
+        if not ok_choices:
+            c.fail(f"{path}.choices", "De 2 a 6 regras {every, offset} que piscam diferente.")
+        bulbs = c.list_(p, "bulbs", path, 1)
+        if bulbs is not None and len(bulbs) > 5:
+            c.fail(f"{path}.bulbs", "No máximo 5 lâmpadas.")
+        for i, b in enumerate(bulbs or []):
+            at = f"{path}.bulbs.{i}"
+            c.one_of(b, "color", at, ng.BULB_COLORS)
+            rule = b.get("rule")
+            if not ng.valid_rule(rule):
+                c.fail(f"{at}.rule", "Regra {every, offset}.")
+            elif (
+                ok_choices
+                and isinstance(choices, list)
+                and isinstance(rule, dict)
+                and ng.blink_pattern(rule, steps) not in {ng.blink_pattern(r, steps) for r in choices}
+            ):
+                c.fail(f"{at}.rule", "A regra da lâmpada precisa piscar como uma das opções.")
+        if bulbs is not None:
+            c.ids(bulbs, f"{path}.bulbs")
+        c.str_(p, "hint", path)
+        c.str_(p, "explanation", path)
+
+    check_items(c, data, "puzzles", each)
+
+
+def _check_lista_table(c: Check, table: object) -> Obj | None:
+    if not isinstance(table, dict):
+        c.fail("data.table", "A tabela precisa de name, columns e rows.")
+        return None
+    ok = c.text(table, "name", "data.table")
+    columns = c.list_(table, "columns", "data.table", 2)
+    for i, col in enumerate(columns or []):
+        c.text(col, "label", f"data.table.columns.{i}")
+        c.one_of(col, "kind", f"data.table.columns.{i}", ("text", "number"))
+    col_ids = c.ids(columns, "data.table.columns") if columns is not None else None
+    if columns is not None and len(columns) > 5:
+        c.fail("data.table.columns", "No máximo 5 colunas.")
+    rows = c.list_(table, "rows", "data.table", 2)
+    if rows is not None and len(rows) > 10:
+        c.fail("data.table.rows", "No máximo 10 linhas.")
+    ok_rows = rows is not None
+    for i, r in enumerate(rows or []):
+        cells = r.get("cells")
+        good = (
+            isinstance(cells, dict)
+            and col_ids is not None
+            and columns is not None
+            and len(cells) == len(col_ids)
+            and all(
+                (
+                    is_int(cells.get(col["id"]))
+                    if col.get("kind") == "number"
+                    else is_text(cells.get(col["id"]))
+                )
+                for col in columns
+            )
+        )
+        if not good:
+            ok_rows = False
+            c.fail(
+                f"data.table.rows.{i}.cells", "Uma célula por coluna: número nas de número, texto nas outras."
+            )
+    row_ids = c.ids(rows, "data.table.rows") if rows is not None else None
+    fits = columns is not None and rows is not None and len(columns) <= 5 and len(rows) <= 10
+    return table if ok and col_ids and ok_rows and row_ids and fits else None
+
+
+def check_lista(c: Check, data: Obj) -> None:
+    check_about(c, data)
+    table = _check_lista_table(c, data.get("table"))
+
+    def each(q: Obj, path: str) -> None:
+        c.text(q, "ask", path)
+        ok_max = is_int_in(q.get("maxConds"), 1, 2)
+        if not ok_max:
+            c.fail(f"{path}.maxConds", "1 ou 2 condições.")
+        target = q.get("target")
+        ids = [r["id"] for r in table["rows"]] if table is not None else []
+        ok_target = (
+            isinstance(target, list)
+            and len(target) >= 1
+            and len(set(map(str, target))) == len(target)
+            and (table is None or (all(t in ids for t in target) and len(target) < len(ids)))
+        )
+        if not ok_target:
+            c.fail(f"{path}.target", "Ids de linhas da tabela, sem repetir e sem pegar todas.")
+        elif (
+            table is not None
+            and ok_max
+            and isinstance(target, list)
+            and not ng.find_filter(table["columns"], table["rows"], target, int(q["maxConds"]))
+        ):
+            c.fail(f"{path}.target", "Nenhum filtro com essas condições devolve exatamente essas linhas.")
+        c.str_(q, "hint", path)
+        c.str_(q, "explanation", path)
+
+    check_items(c, data, "queries", each)
+
+
+def check_rota(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(m: Obj, path: str) -> None:
+        nodes = c.list_(m, "nodes", path, ng.ROUTE_MIN_NODES)
+        if nodes is not None and len(nodes) > ng.ROUTE_MAX_NODES:
+            c.fail(f"{path}.nodes", f"No máximo {ng.ROUTE_MAX_NODES} pontos.")
+        for i, node in enumerate(nodes or []):
+            at = f"{path}.nodes.{i}"
+            c.text(node, "label", at)
+            if not is_int_in(node.get("x"), 0, 100):
+                c.fail(f"{at}.x", "De 0 a 100.")
+            if not is_int_in(node.get("y"), 0, 100):
+                c.fail(f"{at}.y", "De 0 a 100.")
+        ids = c.ids(nodes, f"{path}.nodes") if nodes is not None else None
+        edges = c.list_(m, "edges", path, 2)
+        pairs: list[str] = []
+        for i, e in enumerate(edges or []):
+            at = f"{path}.edges.{i}"
+            a, b = e.get("a"), e.get("b")
+            pair = "|".join(sorted([str(a), str(b)]))
+            if ids is None or a not in ids or b not in ids or a == b or pair in pairs:
+                c.fail(f"{at}.b", "Estrada entre dois pontos diferentes, sem repetir.")
+            else:
+                pairs.append(pair)
+            if not is_int_in(e.get("km"), 1, 99):
+                c.fail(f"{at}.km", "De 1 a 99 km.")
+        small = nodes is not None and len(nodes) <= ng.ROUTE_MAX_NODES
+        if small and ids is not None and edges is not None and ng.best_tour(ids, edges) is None:
+            c.fail(f"{path}.edges", "Não há volta que passe por todas as casas e volte ao começo.")
+        c.str_(m, "hint", path)
+        c.str_(m, "explanation", path)
+
+    check_items(c, data, "maps", each)
+
+
+def check_meias(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(p: Obj, path: str) -> None:
+        if c.strings(p, "lines", path, 1):
+            lines: list[str] = p["lines"]
+            ran = ng.run_stockings(lines)
+            ok = (
+                len(lines) <= 8
+                and ran is not None
+                and ng.STOCKING_MIN_VARS <= len(ran[1]) <= ng.STOCKING_MAX_VARS
+                and all(-99 <= v <= 99 for snap in ran[0] for v in snap.values())
+                and all(0 <= v <= ng.STOCKING_MAX_CANDIES for v in ran[0][-1].values())
+            )
+            if not ok:
+                c.fail(
+                    f"{path}.lines",
+                    "Até 8 linhas de Python simples, com 2 a 4 meias e de 0 a "
+                    f"{ng.STOCKING_MAX_CANDIES} doces no fim.",
+                )
+        c.str_(p, "hint", path)
+        c.str_(p, "explanation", path)
+
+    check_items(c, data, "programs", each)
+
+
+def check_esteira(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(b: Obj, path: str) -> None:
+        chutes = c.list_(b, "chutes", path, 2)
+        if chutes is not None and len(chutes) > 4:
+            c.fail(f"{path}.chutes", "No máximo 4 saídas.")
+        for i, ch in enumerate(chutes or []):
+            c.text(ch, "label", f"{path}.chutes.{i}")
+        chute_ids = c.ids(chutes, f"{path}.chutes") if chutes is not None else None
+        rules = c.list_(b, "rules", path, 2)
+        if rules is not None and len(rules) > 4:
+            c.fail(f"{path}.rules", "No máximo 4 regras.")
+        for i, r in enumerate(rules or []):
+            at = f"{path}.rules.{i}"
+            last = rules is not None and i == len(rules) - 1
+            if (r.get("when", MISSING) is not None) if last else not ng.belt_cond_ok(r.get("when")):
+                c.fail(f"{at}.when", "A última regra é o senão (when: null); as outras têm condição.")
+            if chute_ids is None or r.get("to") not in chute_ids:
+                c.fail(f"{at}.to", "Precisa ser o id de uma saída.")
+        gifts = c.list_(b, "gifts", path, 2)
+        if gifts is not None and len(gifts) > 6:
+            c.fail(f"{path}.gifts", "No máximo 6 presentes.")
+        for i, g in enumerate(gifts or []):
+            at = f"{path}.gifts.{i}"
+            c.one_of(g, "color", at, ng.GIFT_COLORS)
+            c.one_of(g, "size", at, ng.GIFT_SIZES)
+            if not is_int_in(g.get("weight"), 1, ng.BELT_MAX_WEIGHT):
+                c.fail(f"{at}.weight", f"De 1 a {ng.BELT_MAX_WEIGHT} kg.")
+            if not isinstance(g.get("fragile"), bool):
+                c.fail(f"{at}.fragile", "Precisa ser true ou false.")
+        if gifts is not None:
+            c.ids(gifts, f"{path}.gifts")
+        c.str_(b, "hint", path)
+        c.str_(b, "explanation", path)
+
+    check_items(c, data, "belts", each)
+
+
+def check_prateleira(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(p: Obj, path: str) -> None:
+        box = p.get("box")
+        ok_box = (
+            isinstance(box, list)
+            and 2 <= len(box) <= 8
+            and all(t in ng.TOYS for t in box)
+            and len(set(box)) == len(box)
+        )
+        if not ok_box:
+            c.fail(f"{path}.box", f"De 2 a 8 brinquedos diferentes entre: {_options(ng.TOYS)}.")
+        if c.strings(p, "lines", path, 1):
+            lines: list[str] = p["lines"]
+            states = ng.run_shelf(lines)
+            ok = (
+                len(lines) <= 6
+                and states is not None
+                and all(t in ng.TOYS for s in states for t in s)
+                and len(states[-1]) >= 1
+                and all(len(s) <= ng.SHELF_MAX for s in states)
+            )
+            if not ok:
+                c.fail(
+                    f"{path}.lines", "Até 6 linhas de Python com uma lista de brinquedos que não fica vazia."
+                )
+            elif (
+                ok_box
+                and isinstance(box, list)
+                and states is not None
+                and not all(t in box for t in states[-1])
+            ):
+                c.fail(f"{path}.box", "A caixa precisa ter todos os brinquedos da lista final.")
+        c.str_(p, "hint", path)
+        c.str_(p, "explanation", path)
+
+    check_items(c, data, "programs", each)
+
+
+def check_biscoitos(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(m: Obj, path: str) -> None:
+        suspects = c.list_(m, "suspects", path, 3)
+        if suspects is not None and len(suspects) > 4:
+            c.fail(f"{path}.suspects", "No máximo 4 suspeitos.")
+        for i, s in enumerate(suspects or []):
+            c.text(s, "name", f"{path}.suspects.{i}")
+            c.one_of(s, "kind", f"{path}.suspects.{i}", ng.SUSPECT_KINDS)
+        ids = c.ids(suspects, f"{path}.suspects") if suspects is not None else None
+        statements = c.list_(m, "statements", path, 2)
+        ok_statements = statements is not None and len(statements) <= 4
+        if statements is not None and len(statements) > 4:
+            c.fail(f"{path}.statements", "No máximo 4 frases.")
+        for i, st in enumerate(statements or []):
+            at = f"{path}.statements.{i}"
+            if ids is None or st.get("by") not in ids:
+                ok_statements = False
+                c.fail(f"{at}.by", "Precisa ser o id de um suspeito.")
+            if not ng.claim_ok(st.get("claim"), ids or []):
+                ok_statements = False
+                c.fail(
+                    f"{at}.claim", "Frase: {is}, {not}, {and: [a, b]} ou {or: [a, b]} com ids de suspeitos."
+                )
+        if statements is not None and len({str(st.get("by")) for st in statements}) != len(statements):
+            c.fail(f"{path}.statements", "Uma frase por suspeito.")
+        if not is_int_in(m.get("liars"), 0, len(statements or [])):
+            c.fail(f"{path}.liars", "De 0 até o número de frases.")
+        elif (
+            ids is not None
+            and ok_statements
+            and statements is not None
+            and len(ng.culprits(ids, statements, int(m["liars"]))) != 1
+        ):
+            c.fail(f"{path}.liars", "Com essas frases e mentiras, o mistério precisa ter um só culpado.")
+        c.str_(m, "hint", path)
+        c.str_(m, "explanation", path)
+
+    check_items(c, data, "mysteries", each)
+
+
+def check_golpe(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(k: Obj, path: str) -> None:
+        c.one_of(k, "channel", path, ng.LINK_CHANNELS)
+        c.text(k, "from", path)
+        c.text(k, "message", path)
+        url = k.get("url")
+        if not isinstance(url, str) or len(url) > 120 or ng.link_domain(url) is None:
+            c.fail(f"{path}.url", f"Link http(s) terminado num destes finais: {_options(ng.SUFFIXES)}.")
+        official = k.get("official")
+        if not isinstance(official, str) or ng.link_domain(f"https://{official}") != official:
+            c.fail(f"{path}.official", 'Só o domínio oficial, como "loja.com.br".')
+        c.str_(k, "hint", path)
+        c.str_(k, "explanation", path)
+
+    check_items(c, data, "cases", each)
+
+
+def check_sueter(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(s: Obj, path: str) -> None:
+        c.text(s, "name", path)
+        palette = s.get("palette")
+        ok_palette = (
+            isinstance(palette, list)
+            and 2 <= len(palette) <= 5
+            and all(y in ng.YARNS for y in palette)
+            and len(set(palette)) == len(palette)
+        )
+        if not ok_palette:
+            c.fail(f"{path}.palette", f"De 2 a 5 cores diferentes entre: {_options(ng.YARNS)}.")
+        if c.strings(s, "rows", path, ng.SWEATER_MIN):
+            decoded = [ng.decode_row(r) for r in s["rows"]]
+            width = len(decoded[0] or [])
+            ok = (
+                len(decoded) <= ng.SWEATER_MAX
+                and ng.SWEATER_MIN <= width <= ng.SWEATER_MAX
+                and all(
+                    r is not None
+                    and len(r) == width
+                    and (not ok_palette or not isinstance(palette, list) or all(y in palette for y in r))
+                    for r in decoded
+                )
+            )
+            if not ok:
+                c.fail(
+                    f"{path}.rows",
+                    'Linhas como "3B 2V 3B", todas da mesma largura (3 a 10), com as cores da paleta.',
+                )
+        c.str_(s, "hint", path)
+        c.str_(s, "explanation", path)
+
+    check_items(c, data, "sweaters", each)
+
+
+def check_saco(c: Check, data: Obj) -> None:
+    check_about(c, data)
+
+    def each(s: Obj, path: str) -> None:
+        gifts = c.list_(s, "gifts", path, ng.SACK_MIN_GIFTS)
+        if gifts is not None and len(gifts) > ng.SACK_MAX_GIFTS:
+            c.fail(f"{path}.gifts", f"No máximo {ng.SACK_MAX_GIFTS} presentes.")
+        ok_gifts = gifts is not None and len(gifts) <= ng.SACK_MAX_GIFTS
+        for i, g in enumerate(gifts or []):
+            at = f"{path}.gifts.{i}"
+            c.text(g, "name", at)
+            c.one_of(g, "icon", at, ng.GIFT_ICONS)
+            if not is_int_in(g.get("weight"), 1, ng.SACK_MAX_GIFT_WEIGHT):
+                ok_gifts = c.fail(f"{at}.weight", f"De 1 a {ng.SACK_MAX_GIFT_WEIGHT} kg.")
+            if not is_int_in(g.get("joy"), 1, ng.SACK_MAX_JOY):
+                ok_gifts = c.fail(f"{at}.joy", f"De 1 a {ng.SACK_MAX_JOY}.")
+        if gifts is not None:
+            c.ids(gifts, f"{path}.gifts")
+        if not is_int_in(s.get("capacity"), 1, ng.SACK_MAX_CAPACITY):
+            c.fail(f"{path}.capacity", f"De 1 a {ng.SACK_MAX_CAPACITY} kg.")
+        elif ok_gifts and gifts is not None:
+            weights = [int(g["weight"]) for g in gifts]
+            cap = int(s["capacity"])
+            # Pelo menos um cabe, e nem todos cabem juntos (senão não há escolha a fazer).
+            if min(weights) > cap or sum(weights) <= cap:
+                c.fail(f"{path}.capacity", "Pelo menos um presente precisa caber, e todos juntos não.")
+        c.str_(s, "hint", path)
+        c.str_(s, "explanation", path)
+
+    check_items(c, data, "sacks", each)
+
+
 GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "algorithm": check_algorithm,
     "bug-hunt": check_bug_hunt,
@@ -1484,6 +2028,18 @@ GAME_CHECKS: dict[str, Callable[[Check, Obj], None]] = {
     "types": check_types,
     "bst": check_bst,
     "states": check_states,
+    "natal-treno": check_treno,
+    "natal-fabrica": check_fabrica,
+    "natal-pisca": check_pisca,
+    "natal-lista": check_lista,
+    "natal-rota": check_rota,
+    "natal-meias": check_meias,
+    "natal-esteira": check_esteira,
+    "natal-prateleira": check_prateleira,
+    "natal-biscoitos": check_biscoitos,
+    "natal-golpe": check_golpe,
+    "natal-sueter": check_sueter,
+    "natal-saco": check_saco,
 }
 
 

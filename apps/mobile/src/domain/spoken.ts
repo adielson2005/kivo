@@ -313,6 +313,96 @@ export const spoken = {
     question: (ask: string, now: string) => `${ask} Agora está: ${now}.`,
   },
 
+  natal: {
+    treno: {
+      tip: 'Monte o programa com os blocos. Toque no número de um bloco para repetir o comando, e use Repetir tudo para rodar o programa de novo.',
+      right: 'Todas as chaminés com presente!',
+      crash: 'O trenó bateu num pinheiro',
+      out: 'O trenó saiu do mapa',
+      miss: 'O presente caiu na neve',
+      short: 'Faltaram chaminés',
+      crashBody: 'Confira o caminho: um pinheiro estava no meio.',
+      outBody: 'O trenó andou casas demais para um lado.',
+      missBody: 'Entregar só funciona em cima de uma chaminé que ainda não recebeu presente.',
+      shortBody: 'O programa terminou antes de passar por todas as chaminés.',
+      solved: (blocks: number, explanation: string) => `${explanation} Você usou ${count(blocks, 'bloco', 'blocos')}.`,
+    },
+    fabrica: {
+      tip: 'Toque nas peças para montar a máquina. Depois, ligue e veja se cada entrada vira a saída certa.',
+      right: 'A máquina funciona!',
+      wrong: 'Alguma saída não bateu',
+      wrongBody: 'Confira, exemplo por exemplo, onde o número saiu diferente.',
+      question: (ask: string, examples: readonly { input: number; output: number }[]) =>
+        `${ask} ${examples.map((e) => `Entra ${e.input}, sai ${e.output}`).join('. ')}.`,
+    },
+    pisca: {
+      tip: 'Olhe quando cada lâmpada acende no desenho e escolha a regra dela. O relógio começa no passo zero.',
+      right: 'Pisca-pisca programado!',
+      wrong: 'Alguma lâmpada piscou diferente',
+      wrongBody: 'Compare a linha da lâmpada marcada com o desenho.',
+    },
+    lista: {
+      tip: 'Escolha a coluna, a comparação e o valor. Com duas condições, decida entre AND e OR. Depois, rode a consulta.',
+      right: 'Consulta certinha!',
+      wrong: 'O resultado não bateu',
+      wrongBody: 'Veja quais linhas sobraram ou faltaram e ajuste o filtro.',
+    },
+    rota: {
+      tip: 'Toque nas casas na ordem da viagem e volte ao Polo Norte. Só dá para seguir pelas estradas desenhadas.',
+      right: 'A rota mais curta!',
+      longer: 'Dá para economizar',
+      longerBody: (km: number, best: number) => `Sua volta teve ${km} km. Existe uma de ${best} km.`,
+      stuck: 'O trenó ficou preso',
+      stuckBody: 'Daqui não há estrada para uma casa que falta. Desfaça e tente outro caminho.',
+    },
+    meias: {
+      tip: 'Leia o programa de cima para baixo e use o mais e o menos para pôr em cada meia os doces que ela tem no fim.',
+      right: 'Meias certinhas!',
+      wrong: 'Alguma meia não bate',
+      wrongBody: 'Refaça linha por linha, anotando o valor de cada meia.',
+    },
+    esteira: {
+      tip: 'Leia as regras de cima para baixo. O presente vai para a primeira regra que vale para ele.',
+      right: 'Todos os presentes no lugar!',
+      wrong: 'Saída errada',
+      wrongBody: (rule: string, to: string) => `Esse presente cumpre a regra "${rule}" e vai para ${to}.`,
+      sorted: 'Certo! Foi para',
+    },
+    prateleira: {
+      tip: 'Siga o programa linha por linha. Toque nos brinquedos da caixa na ordem da lista final; toque na prateleira para tirar.',
+      right: 'Prateleira arrumada!',
+      wrong: 'A prateleira não bate com a lista',
+      wrongBody: 'Lembre: as posições começam no zero, e insert empurra os outros.',
+    },
+    biscoitos: {
+      tip: 'Teste cada suspeito: se fosse ele, quais frases seriam mentira? O culpado é quem deixa a conta certa.',
+      right: 'Mistério resolvido!',
+      wrong: 'A conta de mentiras não fecha',
+      wrongBody: (name: string, lies: number) => `Se fosse ${name}, ${count(lies, 'frase seria mentira', 'frases seriam mentira')}.`,
+    },
+    golpe: {
+      tip: 'Primeiro toque no pedaço do endereço que diz quem é o dono do link. Depois decida: loja de verdade ou golpe?',
+      ownerRight: 'Esse é o dono do link.',
+      ownerWrong: 'Não é esse pedaço',
+      ownerWrongBody: 'O dono é o nome logo antes do final (.com.br, .com, .shop…). O que vem antes dele é enfeite.',
+      right: 'Bem visto!',
+      wrong: 'Cuidado',
+      question: (from: string, message: string, url: string) => `Mensagem de ${from}: ${message} Link: ${url}`,
+    },
+    sueter: {
+      tip: 'Escolha a cor da lã e toque nos pontos. Cada código diz quantos pontos de cada cor, em ordem.',
+      right: 'Suéter tricotado!',
+      wrong: 'Alguns pontos estão diferentes',
+      wrongBody: 'Os pontos marcados não batem com o código. Confira linha por linha.',
+    },
+    saco: {
+      tip: 'Toque nos presentes para pôr ou tirar do saco. Sem passar do peso, junte a maior alegria possível.',
+      right: 'Saco perfeito!',
+      wrong: 'Dá para mais alegria',
+      wrongBody: (joy: number, best: number) => `Seu saco tem ${joy} de alegria. Dá para chegar a ${best}.`,
+    },
+  },
+
   sample: 'Um algoritmo é uma lista de passos, em ordem, para resolver um problema.',
 
   /** "Entendeu?" do fim das videoaulas e prática das matérias (components/learning/CheckQuiz). */

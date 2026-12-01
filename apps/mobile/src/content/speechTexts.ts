@@ -19,6 +19,8 @@ import { MAX_UI_BLOCKS } from '@/domain/games/uiBuilder';
 import { inversions } from '@/domain/games/sort';
 import { build, insertValue, route } from '@/domain/games/bst';
 import { opText } from '@/domain/games/stack';
+import { claimText, liarsRule } from '@/domain/games/natal/biscoitos';
+import { beltLines } from '@/domain/games/natal/esteira';
 import { speechFor } from '@/domain/lessonSpeech';
 import { plainText } from '@/domain/richText';
 import { spoken } from '@/domain/spoken';
@@ -45,6 +47,20 @@ import { phishingLevels } from './phishingLevels';
 import { pixelLevels } from './pixelLevels';
 import { stackLevels } from './stackLevels';
 import { statesLevels } from './statesLevels';
+import {
+  biscoitosLevels,
+  esteiraLevels,
+  fabricaLevels,
+  golpeLevels,
+  listaLevels,
+  meiasLevels,
+  piscaLevels,
+  prateleiraLevels,
+  rotaLevels,
+  sacoLevels,
+  sueterLevels,
+  trenoLevels,
+} from './natal';
 import { terminalLevels } from './terminalLevels';
 import { typesLevels } from './typesLevels';
 import { networkLevels } from './networkLevels';
@@ -376,6 +392,83 @@ export function listenTexts(): SpeechText[] {
   for (const m of statesLevels.flatMap((l) => l.machines)) {
     pt.push(spoken.states.question(m.ask, m.states.find((st) => st.id === m.start)?.label ?? m.start));
     feedback(spoken.states.right, m.explanation);
+  }
+
+  // Especial de Natal.
+  const natal = spoken.natal;
+  intro(trenoLevels, natal.treno.tip);
+  for (const m of trenoLevels.flatMap((l) => l.maps)) {
+    retornos(natal.treno.right, natal.treno.solved(m.solution.blocks.length, m.explanation), m.hint);
+  }
+  for (const [title, body] of [
+    [natal.treno.crash, natal.treno.crashBody],
+    [natal.treno.out, natal.treno.outBody],
+    [natal.treno.miss, natal.treno.missBody],
+    [natal.treno.short, natal.treno.shortBody],
+  ]) {
+    feedback(title, body);
+  }
+  intro(fabricaLevels, natal.fabrica.tip);
+  for (const m of fabricaLevels.flatMap((l) => l.machines)) {
+    pt.push(natal.fabrica.question(m.ask, m.examples));
+    retornos(natal.fabrica.right, m.explanation, m.hint, natal.fabrica.wrong, natal.fabrica.wrongBody);
+  }
+  intro(piscaLevels, natal.pisca.tip);
+  for (const p of piscaLevels.flatMap((l) => l.puzzles)) {
+    retornos(natal.pisca.right, p.explanation, p.hint, natal.pisca.wrong, natal.pisca.wrongBody);
+  }
+  intro(listaLevels, natal.lista.tip);
+  for (const q of listaLevels.flatMap((l) => l.queries)) {
+    pt.push(q.ask);
+    retornos(natal.lista.right, q.explanation, q.hint, natal.lista.wrong, natal.lista.wrongBody);
+  }
+  intro(rotaLevels, natal.rota.tip);
+  for (const m of rotaLevels.flatMap((l) => l.maps)) {
+    retornos(natal.rota.right, m.explanation, m.hint, natal.rota.stuck, natal.rota.stuckBody);
+  }
+  intro(meiasLevels, natal.meias.tip);
+  for (const p of meiasLevels.flatMap((l) => l.programs)) {
+    pt.push(p.lines.join('. '));
+    retornos(natal.meias.right, p.explanation, p.hint, natal.meias.wrong, natal.meias.wrongBody);
+  }
+  intro(esteiraLevels, natal.esteira.tip);
+  for (const b of esteiraLevels.flatMap((l) => l.belts)) {
+    pt.push(beltLines(b).join('. '));
+    retornos(natal.esteira.right, b.explanation, b.hint);
+  }
+  intro(prateleiraLevels, natal.prateleira.tip);
+  for (const p of prateleiraLevels.flatMap((l) => l.programs)) {
+    pt.push(p.lines.join('. '));
+    retornos(natal.prateleira.right, p.explanation, p.hint, natal.prateleira.wrong, natal.prateleira.wrongBody);
+  }
+  intro(biscoitosLevels, natal.biscoitos.tip);
+  for (const m of biscoitosLevels.flatMap((l) => l.mysteries)) {
+    const names = Object.fromEntries(m.suspects.map((x) => [x.id, x.name]));
+    const rule = liarsRule(m.liars, m.statements.length);
+    pt.push(
+      `${m.suspects
+        .map((x) => {
+          const st = m.statements.find((y) => y.by === x.id);
+          return st ? `${x.name} diz: ${claimText(st.claim, x.id, names)}` : `${x.name} ficou quieto.`;
+        })
+        .join(' ')} ${rule} Quem comeu os biscoitos?`,
+    );
+    retornos(natal.biscoitos.right, m.explanation, m.hint);
+  }
+  intro(golpeLevels, natal.golpe.tip);
+  for (const k of golpeLevels.flatMap((l) => l.cases)) {
+    pt.push(natal.golpe.question(k.from, k.message, k.url));
+    retornos(natal.golpe.right, k.explanation, k.hint, natal.golpe.wrong, k.explanation);
+  }
+  feedback(natal.golpe.ownerWrong, natal.golpe.ownerWrongBody);
+  intro(sueterLevels, natal.sueter.tip);
+  for (const sw of sueterLevels.flatMap((l) => l.sweaters)) {
+    pt.push(`${sw.name}. ${sw.rows.map((r, i) => `Linha ${i + 1}: ${r}`).join('. ')}.`);
+    retornos(natal.sueter.right, sw.explanation, sw.hint, natal.sueter.wrong, natal.sueter.wrongBody);
+  }
+  intro(sacoLevels, natal.saco.tip);
+  for (const sk of sacoLevels.flatMap((l) => l.sacks)) {
+    retornos(natal.saco.right, sk.explanation, sk.hint);
   }
 
   // "Entendeu?" das videoaulas: a pergunta com as alternativas em cada posição, e o retorno com

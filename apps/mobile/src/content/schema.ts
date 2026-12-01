@@ -10,6 +10,26 @@
  * As regras garantem o formato (o app nunca quebra); se o texto está bom, quem diz é a revisão.
  */
 
+import { culprits, type Mystery, SUSPECT_KINDS } from '../domain/games/natal/biscoitos';
+import { GIFT_COLORS, GIFT_SIZES, type GiftColor, type GiftSize, MAX_WEIGHT as MAX_BELT_WEIGHT } from '../domain/games/natal/esteira';
+import { findOps, isOp, type MachineExample, MAX_SLOTS } from '../domain/games/natal/fabrica';
+import { LINK_CHANNELS, parseLink, validOfficial } from '../domain/games/natal/golpe';
+import { findFilter, type ListTable } from '../domain/games/natal/lista';
+import { execute, MAX_CANDIES, MAX_VARS, MIN_VARS } from '../domain/games/natal/meias';
+import {
+  BULB_COLORS,
+  type BlinkRule,
+  MAX_STEPS as MAX_BLINK_STEPS,
+  MIN_STEPS as MIN_BLINK_STEPS,
+  samePattern,
+  validRule,
+} from '../domain/games/natal/pisca';
+import { isToy, MAX_SHELF, runList } from '../domain/games/natal/prateleira';
+import { bestTour, MAX_NODES as MAX_ROUTE_NODES, MIN_NODES as MIN_ROUTE_NODES, type RouteMap } from '../domain/games/natal/rota';
+import { GIFT_ICONS, MAX_CAPACITY, MAX_GIFT_WEIGHT, MAX_GIFTS as MAX_SACK_GIFTS, MAX_JOY, MIN_GIFTS as MIN_SACK_GIFTS } from '../domain/games/natal/saco';
+import { decodeRow, isYarn, MAX_SIZE as SWEATER_MAX, MIN_SIZE as SWEATER_MIN } from '../domain/games/natal/sueter';
+import { DIRS as SLEIGH_DIRS, type Dir, fly, MAX_GRID as SLEIGH_GRID, MAX_REPEAT, MAX_TIMES, type Pose, SLEIGH_CMDS, type SleighCmd, type SleighProgram } from '../domain/games/natal/treno';
+
 export type ContentKind = 'lesson' | 'assessment' | 'game_level' | 'term' | 'profession' | 'quick_challenge';
 
 export const CONTENT_KINDS: readonly ContentKind[] = [
@@ -53,6 +73,18 @@ export const PLAYABLE_GAMES = [
   'types',
   'bst',
   'states',
+  'natal-treno',
+  'natal-fabrica',
+  'natal-pisca',
+  'natal-lista',
+  'natal-rota',
+  'natal-meias',
+  'natal-esteira',
+  'natal-prateleira',
+  'natal-biscoitos',
+  'natal-golpe',
+  'natal-sueter',
+  'natal-saco',
 ] as const;
 export type PlayableGame = (typeof PLAYABLE_GAMES)[number];
 
@@ -100,6 +132,18 @@ const NEXT_PATHS = ['/game/algorithm', '/game/bug-hunt', '/game/complete-code', 
   '/game/types',
   '/game/bst',
   '/game/states',
+  '/game/natal-treno',
+  '/game/natal-fabrica',
+  '/game/natal-pisca',
+  '/game/natal-lista',
+  '/game/natal-rota',
+  '/game/natal-meias',
+  '/game/natal-esteira',
+  '/game/natal-prateleira',
+  '/game/natal-biscoitos',
+  '/game/natal-golpe',
+  '/game/natal-sueter',
+  '/game/natal-saco',
   '/dictionary',
 ];
 const NEXT_ROUTES = ['/lesson/[id]', '/dictionary/[id]', '/roadmap/[id]', '/career/[id]'];
@@ -1154,6 +1198,383 @@ function checkStates(c: Check, data: Obj) {
   });
 }
 
+// ── Especial de Natal ──────────────────────────────────────────────────────────────────
+
+const isPos = (p: unknown, cols: number, rows: number): p is { x: number; y: number } =>
+  isObj(p) && isIntIn(p.x, 0, cols - 1) && isIntIn(p.y, 0, rows - 1);
+
+function checkTreno(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'maps', (m, path) => {
+    const okSize = isIntIn(m.cols, 2, SLEIGH_GRID) && isIntIn(m.rows, 1, SLEIGH_GRID);
+    if (!okSize) c.fail(`${path}.cols`);
+    const cols = okSize ? (m.cols as number) : 0;
+    const rows = okSize ? (m.rows as number) : 0;
+    const start = m.start;
+    const okStart = isPos(start, cols, rows) && SLEIGH_DIRS.includes((start as Obj).dir as Dir);
+    if (!okStart) c.fail(`${path}.start`);
+    const cells = (key: string, min: number) => {
+      const list = m[key];
+      if (!Array.isArray(list) || list.length < min || !list.every((p) => isPos(p, cols, rows))) {
+        c.fail(`${path}.${key}`);
+        return null;
+      }
+      return list as { x: number; y: number }[];
+    };
+    const chimneys = cells('chimneys', 1);
+    const trees = cells('trees', 0);
+    if (chimneys && trees) {
+      const all = [...chimneys, ...trees].map((p) => `${p.x},${p.y}`);
+      if (new Set(all).size !== all.length) c.fail(`${path}.trees`);
+      if (okStart && trees.some((p) => p.x === (start as Obj).x && p.y === (start as Obj).y)) c.fail(`${path}.trees`);
+    }
+    if (!isIntIn(m.maxBlocks, 1, 8)) c.fail(`${path}.maxBlocks`);
+    const sol = m.solution;
+    const blocks = isObj(sol) && Array.isArray(sol.blocks) ? sol.blocks : null;
+    const okSol =
+      isObj(sol) &&
+      isIntIn(sol.repeat, 1, MAX_REPEAT) &&
+      blocks !== null &&
+      blocks.length >= 1 &&
+      blocks.every((b) => isObj(b) && SLEIGH_CMDS.includes(b.cmd as SleighCmd) && isIntIn(b.times, 1, MAX_TIMES));
+    if (!okSol) c.fail(`${path}.solution`);
+    else if (okSize && okStart && chimneys && trees && isIntIn(m.maxBlocks, 1, 8)) {
+      const program = sol as unknown as SleighProgram;
+      const flown = fly({ cols, rows, start: start as unknown as Pose, chimneys, trees }, program);
+      if (program.blocks.length > (m.maxBlocks as number) || flown.outcome !== 'ok') c.fail(`${path}.solution`);
+    }
+    c.str(m, 'hint', path);
+    c.str(m, 'explanation', path);
+  });
+}
+
+function checkFabrica(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'machines', (m, path) => {
+    c.text(m, 'ask', path);
+    const examples = c.list(m, 'examples', path, 2);
+    const okExamples =
+      examples !== null &&
+      examples.length <= 4 &&
+      examples.every((e) => isIntIn(e.input, 0, 99) && isIntIn(e.output, -999, 999)) &&
+      new Set(examples.map((e) => e.input)).size === examples.length;
+    if (examples && !okExamples) c.fail(`${path}.examples`);
+    const palette = m.palette;
+    const okPalette =
+      Array.isArray(palette) && palette.length >= 2 && palette.length <= 6 && palette.every(isOp) && new Set(palette).size === palette.length;
+    if (!okPalette) c.fail(`${path}.palette`);
+    if (!isIntIn(m.slots, 1, MAX_SLOTS)) c.fail(`${path}.slots`);
+    else if (okExamples && okPalette && !findOps(palette as string[], m.slots as number, examples as unknown as MachineExample[])) {
+      c.fail(`${path}.examples`);
+    }
+    c.str(m, 'hint', path);
+    c.str(m, 'explanation', path);
+  });
+}
+
+const isBlinkRule = (r: unknown): r is BlinkRule => isObj(r) && validRule(r as unknown as BlinkRule);
+
+function checkPisca(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'puzzles', (p, path) => {
+    const okSteps = isIntIn(p.steps, MIN_BLINK_STEPS, MAX_BLINK_STEPS);
+    if (!okSteps) c.fail(`${path}.steps`);
+    const steps = okSteps ? (p.steps as number) : MAX_BLINK_STEPS;
+    const choices = p.choices;
+    const okChoices =
+      Array.isArray(choices) &&
+      choices.length >= 2 &&
+      choices.length <= 6 &&
+      choices.every(isBlinkRule) &&
+      choices.every((a, i) => choices.every((b, j) => i === j || !samePattern(a, b, steps)));
+    if (!okChoices) c.fail(`${path}.choices`);
+    const bulbs = c.list(p, 'bulbs', path, 1);
+    if (bulbs && bulbs.length > 5) c.fail(`${path}.bulbs`);
+    bulbs?.forEach((b, i) => {
+      const at = `${path}.bulbs.${i}`;
+      c.oneOf(b, 'color', at, BULB_COLORS);
+      if (!isBlinkRule(b.rule)) c.fail(`${at}.rule`);
+      else if (okChoices && !(choices as BlinkRule[]).some((r) => samePattern(r, b.rule as BlinkRule, steps))) c.fail(`${at}.rule`);
+    });
+    if (bulbs) c.ids(bulbs, `${path}.bulbs`);
+    c.str(p, 'hint', path);
+    c.str(p, 'explanation', path);
+  });
+}
+
+function checkListaTable(c: Check, table: unknown): ListTable | null {
+  if (!isObj(table)) {
+    c.fail('data.table');
+    return null;
+  }
+  const ok = c.text(table, 'name', 'data.table');
+  const columns = c.list(table, 'columns', 'data.table', 2);
+  columns?.forEach((col, i) => {
+    c.text(col, 'label', `data.table.columns.${i}`);
+    c.oneOf(col, 'kind', `data.table.columns.${i}`, ['text', 'number']);
+  });
+  const colIds = columns ? c.ids(columns, 'data.table.columns') : null;
+  if (columns && columns.length > 5) c.fail('data.table.columns');
+  const rows = c.list(table, 'rows', 'data.table', 2);
+  if (rows && rows.length > 10) c.fail('data.table.rows');
+  let okRows = rows !== null;
+  rows?.forEach((r, i) => {
+    const cells = r.cells;
+    const good =
+      isObj(cells) &&
+      !!colIds &&
+      Object.keys(cells).length === colIds.length &&
+      columns!.every((col) => {
+        const v = cells[col.id as string];
+        return col.kind === 'number' ? isInt(v) : isText(v);
+      });
+    if (!good) {
+      okRows = false;
+      c.fail(`data.table.rows.${i}.cells`);
+    }
+  });
+  const rowIds = rows ? c.ids(rows, 'data.table.rows') : null;
+  return ok && colIds && okRows && rowIds && columns!.length <= 5 && rows!.length <= 10 ? (table as unknown as ListTable) : null;
+}
+
+function checkLista(c: Check, data: Obj) {
+  checkAbout(c, data);
+  const table = checkListaTable(c, data.table);
+  checkItems(c, data, 'queries', (q, path) => {
+    c.text(q, 'ask', path);
+    const okMax = isIntIn(q.maxConds, 1, 2);
+    if (!okMax) c.fail(`${path}.maxConds`);
+    const target = q.target;
+    const ids = table?.rows.map((r) => r.id) ?? [];
+    const okTarget =
+      Array.isArray(target) &&
+      target.length >= 1 &&
+      new Set(target).size === target.length &&
+      (!table || (target.every((t) => ids.includes(t as string)) && target.length < ids.length));
+    if (!okTarget) c.fail(`${path}.target`);
+    else if (table && okMax && !findFilter(table, target as string[], q.maxConds as number)) c.fail(`${path}.target`);
+    c.str(q, 'hint', path);
+    c.str(q, 'explanation', path);
+  });
+}
+
+function checkRota(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'maps', (m, path) => {
+    const nodes = c.list(m, 'nodes', path, MIN_ROUTE_NODES);
+    if (nodes && nodes.length > MAX_ROUTE_NODES) c.fail(`${path}.nodes`);
+    nodes?.forEach((n, i) => {
+      const at = `${path}.nodes.${i}`;
+      c.text(n, 'label', at);
+      if (!isIntIn(n.x, 0, 100)) c.fail(`${at}.x`);
+      if (!isIntIn(n.y, 0, 100)) c.fail(`${at}.y`);
+    });
+    const ids = nodes ? c.ids(nodes, `${path}.nodes`) : null;
+    const edges = c.list(m, 'edges', path, 2);
+    const pairs: string[] = [];
+    edges?.forEach((e, i) => {
+      const at = `${path}.edges.${i}`;
+      const pair = [e.a, e.b].sort().join('|');
+      if (!ids?.includes(e.a as string) || !ids.includes(e.b as string) || e.a === e.b || pairs.includes(pair)) c.fail(`${at}.b`);
+      else pairs.push(pair);
+      if (!isIntIn(e.km, 1, 99)) c.fail(`${at}.km`);
+    });
+    if (nodes && ids && edges && nodes.length <= MAX_ROUTE_NODES && !bestTour(m as unknown as RouteMap)) c.fail(`${path}.edges`);
+    c.str(m, 'hint', path);
+    c.str(m, 'explanation', path);
+  });
+}
+
+function checkMeias(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'programs', (p, path) => {
+    if (!c.strings(p, 'lines', path, 1)) return;
+    const lines = p.lines as string[];
+    const run = execute(lines);
+    const end = run.snapshots.at(-1) ?? {};
+    const ok =
+      lines.length <= 8 &&
+      run.error === null &&
+      run.names.length >= MIN_VARS &&
+      run.names.length <= MAX_VARS &&
+      run.snapshots.every((s) => Object.values(s).every((v) => v >= -99 && v <= 99)) &&
+      Object.values(end).every((v) => v >= 0 && v <= MAX_CANDIES);
+    if (!ok) c.fail(`${path}.lines`);
+    c.str(p, 'hint', path);
+    c.str(p, 'explanation', path);
+  });
+}
+
+const BELT_FIELDS: Record<string, { ops: readonly string[]; ok: (v: unknown) => boolean }> = {
+  cor: { ops: ['==', '!='], ok: (v) => GIFT_COLORS.includes(v as GiftColor) },
+  tamanho: { ops: ['==', '!='], ok: (v) => GIFT_SIZES.includes(v as GiftSize) },
+  peso: { ops: ['==', '!=', '>', '<', '>=', '<='], ok: (v) => isIntIn(v, 1, MAX_BELT_WEIGHT) },
+  fragil: { ops: ['==', '!='], ok: (v) => typeof v === 'boolean' },
+};
+
+function beltCondOk(cond: unknown, depth = 0): boolean {
+  if (!isObj(cond)) return false;
+  if ('all' in cond || 'any' in cond) {
+    const parts = (cond.all ?? cond.any) as unknown;
+    return depth === 0 && Array.isArray(parts) && parts.length >= 2 && parts.length <= 3 && parts.every((p) => beltCondOk(p, depth + 1));
+  }
+  const field = BELT_FIELDS[cond.field as string];
+  return !!field && field.ops.includes(cond.op as string) && field.ok(cond.value);
+}
+
+function checkEsteira(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'belts', (b, path) => {
+    const chutes = c.list(b, 'chutes', path, 2);
+    if (chutes && chutes.length > 4) c.fail(`${path}.chutes`);
+    chutes?.forEach((ch, i) => c.text(ch, 'label', `${path}.chutes.${i}`));
+    const chuteIds = chutes ? c.ids(chutes, `${path}.chutes`) : null;
+    const rules = c.list(b, 'rules', path, 2);
+    if (rules && rules.length > 4) c.fail(`${path}.rules`);
+    rules?.forEach((r, i) => {
+      const at = `${path}.rules.${i}`;
+      const last = i === rules.length - 1;
+      if (last ? r.when !== null : !beltCondOk(r.when)) c.fail(`${at}.when`);
+      if (!chuteIds?.includes(r.to as string)) c.fail(`${at}.to`);
+    });
+    const gifts = c.list(b, 'gifts', path, 2);
+    if (gifts && gifts.length > 6) c.fail(`${path}.gifts`);
+    gifts?.forEach((g, i) => {
+      const at = `${path}.gifts.${i}`;
+      c.oneOf(g, 'color', at, GIFT_COLORS);
+      c.oneOf(g, 'size', at, GIFT_SIZES);
+      if (!isIntIn(g.weight, 1, MAX_BELT_WEIGHT)) c.fail(`${at}.weight`);
+      if (typeof g.fragile !== 'boolean') c.fail(`${at}.fragile`);
+    });
+    if (gifts) c.ids(gifts, `${path}.gifts`);
+    c.str(b, 'hint', path);
+    c.str(b, 'explanation', path);
+  });
+}
+
+function checkPrateleira(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'programs', (p, path) => {
+    const okBox =
+      Array.isArray(p.box) && p.box.length >= 2 && p.box.length <= 8 && p.box.every(isToy) && new Set(p.box).size === p.box.length;
+    if (!okBox) c.fail(`${path}.box`);
+    if (c.strings(p, 'lines', path, 1)) {
+      const lines = p.lines as string[];
+      const run = runList(lines);
+      const all = run.states.flat();
+      const end = run.states.at(-1) ?? [];
+      const ok =
+        lines.length <= 6 && run.error === null && all.every(isToy) && end.length >= 1 && run.states.every((s) => s.length <= MAX_SHELF);
+      if (!ok) c.fail(`${path}.lines`);
+      else if (okBox && !end.every((t) => (p.box as string[]).includes(t))) c.fail(`${path}.box`);
+    }
+    c.str(p, 'hint', path);
+    c.str(p, 'explanation', path);
+  });
+}
+
+function claimOk(claim: unknown, ids: readonly string[], depth = 0): boolean {
+  if (!isObj(claim) || depth > 2) return false;
+  if ('is' in claim) return ids.includes(claim.is as string);
+  if ('not' in claim) return ids.includes(claim.not as string);
+  const parts = (claim.and ?? claim.or) as unknown;
+  return Array.isArray(parts) && parts.length === 2 && parts.every((p) => claimOk(p, ids, depth + 1));
+}
+
+function checkBiscoitos(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'mysteries', (m, path) => {
+    const suspects = c.list(m, 'suspects', path, 3);
+    if (suspects && suspects.length > 4) c.fail(`${path}.suspects`);
+    suspects?.forEach((s, i) => {
+      c.text(s, 'name', `${path}.suspects.${i}`);
+      c.oneOf(s, 'kind', `${path}.suspects.${i}`, SUSPECT_KINDS);
+    });
+    const ids = suspects ? c.ids(suspects, `${path}.suspects`) : null;
+    const statements = c.list(m, 'statements', path, 2);
+    let okStatements = statements !== null && statements.length <= 4;
+    if (statements && statements.length > 4) c.fail(`${path}.statements`);
+    statements?.forEach((s, i) => {
+      const at = `${path}.statements.${i}`;
+      if (!ids?.includes(s.by as string)) {
+        okStatements = false;
+        c.fail(`${at}.by`);
+      }
+      if (!claimOk(s.claim, ids ?? [])) {
+        okStatements = false;
+        c.fail(`${at}.claim`);
+      }
+    });
+    if (statements && new Set(statements.map((s) => s.by)).size !== statements.length) c.fail(`${path}.statements`);
+    if (!isIntIn(m.liars, 0, statements?.length ?? 0)) c.fail(`${path}.liars`);
+    else if (ids && okStatements && culprits(m as unknown as Mystery).length !== 1) c.fail(`${path}.liars`);
+    c.str(m, 'hint', path);
+    c.str(m, 'explanation', path);
+  });
+}
+
+function checkGolpe(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'cases', (k, path) => {
+    c.oneOf(k, 'channel', path, LINK_CHANNELS);
+    c.text(k, 'from', path);
+    c.text(k, 'message', path);
+    if (typeof k.url !== 'string' || k.url.length > 120 || !parseLink(k.url)) c.fail(`${path}.url`);
+    if (typeof k.official !== 'string' || !validOfficial(k.official)) c.fail(`${path}.official`);
+    c.str(k, 'hint', path);
+    c.str(k, 'explanation', path);
+  });
+}
+
+function checkSueter(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'sweaters', (s, path) => {
+    c.text(s, 'name', path);
+    const palette = s.palette;
+    const okPalette =
+      Array.isArray(palette) && palette.length >= 2 && palette.length <= 5 && palette.every(isYarn) && new Set(palette).size === palette.length;
+    if (!okPalette) c.fail(`${path}.palette`);
+    if (c.strings(s, 'rows', path, SWEATER_MIN)) {
+      const decoded = (s.rows as string[]).map(decodeRow);
+      const width = decoded[0]?.length ?? 0;
+      const ok =
+        decoded.length <= SWEATER_MAX &&
+        width >= SWEATER_MIN &&
+        width <= SWEATER_MAX &&
+        decoded.every((r) => r !== null && r.length === width && (!okPalette || r.every((y) => (palette as string[]).includes(y))));
+      if (!ok) c.fail(`${path}.rows`);
+    }
+    c.str(s, 'hint', path);
+    c.str(s, 'explanation', path);
+  });
+}
+
+function checkSaco(c: Check, data: Obj) {
+  checkAbout(c, data);
+  checkItems(c, data, 'sacks', (s, path) => {
+    const gifts = c.list(s, 'gifts', path, MIN_SACK_GIFTS);
+    if (gifts && gifts.length > MAX_SACK_GIFTS) c.fail(`${path}.gifts`);
+    let okGifts = gifts !== null && gifts.length <= MAX_SACK_GIFTS;
+    gifts?.forEach((g, i) => {
+      const at = `${path}.gifts.${i}`;
+      c.text(g, 'name', at);
+      c.oneOf(g, 'icon', at, GIFT_ICONS);
+      if (!isIntIn(g.weight, 1, MAX_GIFT_WEIGHT)) okGifts = c.fail(`${at}.weight`);
+      if (!isIntIn(g.joy, 1, MAX_JOY)) okGifts = c.fail(`${at}.joy`);
+    });
+    if (gifts) c.ids(gifts, `${path}.gifts`);
+    if (!isIntIn(s.capacity, 1, MAX_CAPACITY)) c.fail(`${path}.capacity`);
+    else if (okGifts && gifts) {
+      const weights = gifts.map((g) => g.weight as number);
+      const cap = s.capacity as number;
+      // Pelo menos um cabe, e nem todos cabem juntos (senão não há escolha a fazer).
+      if (Math.min(...weights) > cap || weights.reduce((a, b) => a + b, 0) <= cap) c.fail(`${path}.capacity`);
+    }
+    c.str(s, 'hint', path);
+    c.str(s, 'explanation', path);
+  });
+}
+
 const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   algorithm: checkAlgorithm,
   'bug-hunt': checkBugHunt,
@@ -1185,6 +1606,18 @@ const GAME_CHECKS: Record<PlayableGame, (c: Check, data: Obj) => void> = {
   types: checkTypes,
   bst: checkBst,
   states: checkStates,
+  'natal-treno': checkTreno,
+  'natal-fabrica': checkFabrica,
+  'natal-pisca': checkPisca,
+  'natal-lista': checkLista,
+  'natal-rota': checkRota,
+  'natal-meias': checkMeias,
+  'natal-esteira': checkEsteira,
+  'natal-prateleira': checkPrateleira,
+  'natal-biscoitos': checkBiscoitos,
+  'natal-golpe': checkGolpe,
+  'natal-sueter': checkSueter,
+  'natal-saco': checkSaco,
 };
 
 /** `jogo:fase` → as duas partes (ou null se o jogo não tem fases jogáveis). */

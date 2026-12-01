@@ -380,6 +380,198 @@ function levelTemplate(game: string, id: string): Record<string, unknown> {
         ],
         success: '',
       };
+    case 'natal-treno':
+      return {
+        ...head,
+        ...about,
+        maps: [
+          {
+            id: 'm1',
+            cols: 4,
+            rows: 1,
+            start: { x: 0, y: 0, dir: 'L' },
+            chimneys: [{ x: 3, y: 0 }],
+            trees: [],
+            maxBlocks: 2,
+            solution: { blocks: [{ cmd: 'frente', times: 3 }, { cmd: 'entregar', times: 1 }], repeat: 1 },
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
+    case 'natal-fabrica':
+      return {
+        ...head,
+        ...about,
+        machines: [
+          {
+            id: 'm1',
+            ask: '',
+            examples: [
+              { input: 1, output: 2 },
+              { input: 2, output: 4 },
+            ],
+            palette: ['x2', '+1'],
+            slots: 1,
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
+    case 'natal-pisca':
+      return {
+        ...head,
+        ...about,
+        puzzles: [
+          {
+            id: 'p1',
+            steps: 6,
+            bulbs: [{ id: 'l1', color: 'vermelho', rule: { every: 2, offset: 0 } }],
+            choices: [
+              { every: 2, offset: 0 },
+              { every: 2, offset: 1 },
+            ],
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
+    case 'natal-lista':
+      return {
+        ...head,
+        ...about,
+        table: {
+          name: 'criancas',
+          columns: [
+            { id: 'nome', label: 'nome', kind: 'text' },
+            { id: 'idade', label: 'idade', kind: 'number' },
+          ],
+          rows: [
+            { id: 'r1', cells: { nome: 'Ana', idade: 7 } },
+            { id: 'r2', cells: { nome: 'Bia', idade: 9 } },
+          ],
+        },
+        queries: [{ id: 'q1', ask: '', target: ['r1'], maxConds: 1, hint: '', explanation: '' }],
+        success: '',
+      };
+    case 'natal-rota':
+      return {
+        ...head,
+        ...about,
+        maps: [
+          {
+            id: 'm1',
+            nodes: [
+              { id: 'polo', label: 'Polo Norte', x: 50, y: 10 },
+              { id: 'a', label: '', x: 20, y: 80 },
+              { id: 'b', label: '', x: 80, y: 80 },
+            ],
+            edges: [
+              { a: 'polo', b: 'a', km: 5 },
+              { a: 'a', b: 'b', km: 5 },
+              { a: 'b', b: 'polo', km: 5 },
+            ],
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
+    case 'natal-meias':
+      return { ...head, ...about, programs: [{ id: 'p1', lines: ['ana = 1', 'leo = ana + 1'], hint: '', explanation: '' }], success: '' };
+    case 'natal-esteira':
+      return {
+        ...head,
+        ...about,
+        belts: [
+          {
+            id: 'b1',
+            rules: [
+              { when: { field: 'peso', op: '>', value: 5 }, to: 'deposito' },
+              { when: null, to: 'treno' },
+            ],
+            chutes: [
+              { id: 'treno', label: 'Trenó' },
+              { id: 'deposito', label: 'Depósito' },
+            ],
+            gifts: [
+              { id: 'g1', color: 'vermelho', size: 'M', weight: 3, fragile: false },
+              { id: 'g2', color: 'verde', size: 'G', weight: 8, fragile: false },
+            ],
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
+    case 'natal-prateleira':
+      return {
+        ...head,
+        ...about,
+        programs: [{ id: 'p1', lines: ['brinquedos = ["urso"]', 'brinquedos.append("bola")'], box: ['urso', 'bola'], hint: '', explanation: '' }],
+        success: '',
+      };
+    case 'natal-biscoitos':
+      return {
+        ...head,
+        ...about,
+        mysteries: [
+          {
+            id: 'm1',
+            suspects: [
+              { id: 'a', name: '', kind: 'duende' },
+              { id: 'b', name: '', kind: 'rena' },
+              { id: 'c', name: '', kind: 'gato' },
+            ],
+            statements: [
+              { by: 'a', claim: { not: 'a' } },
+              { by: 'b', claim: { not: 'b' } },
+            ],
+            liars: 0,
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
+    case 'natal-golpe':
+      return {
+        ...head,
+        ...about,
+        cases: [
+          { id: 'c1', channel: 'sms', from: '', message: '', url: 'https://loja.com.br/natal', official: 'loja.com.br', hint: '', explanation: '' },
+        ],
+        success: '',
+      };
+    case 'natal-sueter':
+      return {
+        ...head,
+        ...about,
+        sweaters: [{ id: 's1', name: '', palette: ['B', 'V'], rows: ['3B', '1B 1V 1B', '3B'], hint: '', explanation: '' }],
+        success: '',
+      };
+    case 'natal-saco':
+      return {
+        ...head,
+        ...about,
+        sacks: [
+          {
+            id: 's1',
+            capacity: 5,
+            gifts: [
+              { id: 'g1', name: '', icon: 'bola', weight: 3, joy: 5 },
+              { id: 'g2', name: '', icon: 'livro', weight: 2, joy: 3 },
+              { id: 'g3', name: '', icon: 'urso', weight: 4, joy: 6 },
+            ],
+            hint: '',
+            explanation: '',
+          },
+        ],
+        success: '',
+      };
     default:
       // Ainda sem o jogo no id: o resto do modelo aparece quando o id for "jogo:fase".
       return head;

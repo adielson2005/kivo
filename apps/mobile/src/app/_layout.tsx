@@ -119,6 +119,18 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="game/types" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/bst" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/states" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-treno" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-fabrica" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-pisca" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-lista" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-rota" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-meias" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-esteira" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-prateleira" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-biscoitos" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-golpe" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-sueter" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          <Stack.Screen name="game/natal-saco" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="games" />
           <Stack.Screen name="subject/[id]" />
           <Stack.Screen name="video/[id]" />

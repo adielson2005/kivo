@@ -32,7 +32,19 @@ export type GameId =
   | 'terminal'
   | 'types'
   | 'bst'
-  | 'states';
+  | 'states'
+  | 'natal-treno'
+  | 'natal-fabrica'
+  | 'natal-pisca'
+  | 'natal-lista'
+  | 'natal-rota'
+  | 'natal-meias'
+  | 'natal-esteira'
+  | 'natal-prateleira'
+  | 'natal-biscoitos'
+  | 'natal-golpe'
+  | 'natal-sueter'
+  | 'natal-saco';
 
 /** Rotas dos jogos jogáveis. */
 export const gamePaths = {
@@ -66,6 +78,18 @@ export const gamePaths = {
   types: '/game/types',
   bst: '/game/bst',
   states: '/game/states',
+  'natal-treno': '/game/natal-treno',
+  'natal-fabrica': '/game/natal-fabrica',
+  'natal-pisca': '/game/natal-pisca',
+  'natal-lista': '/game/natal-lista',
+  'natal-rota': '/game/natal-rota',
+  'natal-meias': '/game/natal-meias',
+  'natal-esteira': '/game/natal-esteira',
+  'natal-prateleira': '/game/natal-prateleira',
+  'natal-biscoitos': '/game/natal-biscoitos',
+  'natal-golpe': '/game/natal-golpe',
+  'natal-sueter': '/game/natal-sueter',
+  'natal-saco': '/game/natal-saco',
 } as const satisfies Partial<Record<GameId, string>>;
 
 export type GamePath = (typeof gamePaths)[keyof typeof gamePaths];
@@ -79,6 +103,8 @@ export type GameInfo = {
   /** available = jogável neste protótipo. */
   status: 'available' | 'in-development';
   href?: Href;
+  /** Jogos de temporada ficam numa categoria à parte no hub (ex.: Especial de Natal). */
+  season?: 'natal';
 };
 
 /**
@@ -356,6 +382,129 @@ export const games: GameInfo[] = [
     status: 'available',
     href: gamePaths.states,
   },
+  {
+    id: 'natal-treno',
+    title: 'Trenó Programado',
+    pitch: 'Monte o programa do trenó com poucos blocos: repita para entregar em todas as chaminés.',
+    teaches: ['Repetições (laços)', 'Padrões'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths['natal-treno'],
+    season: 'natal',
+  },
+  {
+    id: 'natal-fabrica',
+    title: 'Fábrica do Duende',
+    pitch: 'Descubra as peças da máquina pelos exemplos de entrada e saída.',
+    teaches: ['Funções', 'Ordem das operações'],
+    category: 'dev',
+    status: 'available',
+    href: gamePaths['natal-fabrica'],
+    season: 'natal',
+  },
+  {
+    id: 'natal-pisca',
+    title: 'Pisca-pisca',
+    pitch: 'Escolha a regra de cada lâmpada da árvore: passo % 2, % 3, % 4…',
+    teaches: ['Resto da divisão', 'Padrões'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths['natal-pisca'],
+    season: 'natal',
+  },
+  {
+    id: 'natal-lista',
+    title: 'Lista do Bom Velhinho',
+    pitch: 'Monte o WHERE que devolve só as crianças marcadas na lista.',
+    teaches: ['SQL', 'Filtros com AND e OR'],
+    category: 'data',
+    status: 'available',
+    href: gamePaths['natal-lista'],
+    season: 'natal',
+  },
+  {
+    id: 'natal-rota',
+    title: 'Rota da Noite de Natal',
+    pitch: 'Passe por todas as casas e volte ao Polo Norte pelo caminho mais curto.',
+    teaches: ['Grafos', 'Planejamento de rotas'],
+    category: 'data',
+    status: 'available',
+    href: gamePaths['natal-rota'],
+    season: 'natal',
+  },
+  {
+    id: 'natal-meias',
+    title: 'Meias na Lareira',
+    pitch: 'Siga o programa e diga quantos doces cada meia-variável guarda no fim.',
+    teaches: ['Variáveis', 'Atribuição e troca'],
+    category: 'dev',
+    status: 'available',
+    href: gamePaths['natal-meias'],
+    season: 'natal',
+  },
+  {
+    id: 'natal-esteira',
+    title: 'Esteira de Presentes',
+    pitch: 'Mande cada presente para a saída certa seguindo o se / senão se / senão.',
+    teaches: ['Condições', 'E e OU'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths['natal-esteira'],
+    season: 'natal',
+  },
+  {
+    id: 'natal-prateleira',
+    title: 'Prateleira de Brinquedos',
+    pitch: 'Arrume a prateleira como a lista fica depois de append, insert, pop e remove.',
+    teaches: ['Listas', 'Posições a partir do 0'],
+    category: 'dev',
+    status: 'available',
+    href: gamePaths['natal-prateleira'],
+    season: 'natal',
+  },
+  {
+    id: 'natal-biscoitos',
+    title: 'Quem Comeu os Biscoitos?',
+    pitch: 'Teste cada suspeito e conte as mentiras até achar o culpado.',
+    teaches: ['Lógica', 'Verdadeiro e falso'],
+    category: 'logic',
+    status: 'available',
+    href: gamePaths['natal-biscoitos'],
+    season: 'natal',
+  },
+  {
+    id: 'natal-golpe',
+    title: 'Promoção ou Golpe?',
+    pitch: 'Ache o dono de cada link de "promoção de Natal" antes de clicar.',
+    teaches: ['Golpes de fim de ano', 'Endereços de sites'],
+    category: 'security',
+    status: 'available',
+    href: gamePaths['natal-golpe'],
+    season: 'natal',
+  },
+  {
+    id: 'natal-sueter',
+    title: 'Suéter Pixelado',
+    pitch: 'Tricote o suéter decifrando o código compactado de cada linha.',
+    teaches: ['Pixels', 'Compressão de imagens'],
+    category: 'design',
+    status: 'available',
+    href: gamePaths['natal-sueter'],
+    season: 'natal',
+  },
+  {
+    id: 'natal-saco',
+    title: 'Saco do Noel',
+    pitch: 'Escolha os presentes de maior alegria sem passar do peso do saco.',
+    teaches: ['Otimização', 'Combinações'],
+    category: 'career',
+    status: 'available',
+    href: gamePaths['natal-saco'],
+    season: 'natal',
+  },
 ];
 
 export const gameById = (id: GameId) => games.find((g) => g.id === id)!;
+
+/** Os jogos do Especial de Natal. */
+export const natalGames = games.filter((g) => g.season === 'natal');

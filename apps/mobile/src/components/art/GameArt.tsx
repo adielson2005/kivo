@@ -8,11 +8,14 @@ import type { GameId } from '@/content/games';
 import { useTheme } from '@/theme/ThemeProvider';
 import { categoryColors, palette } from '@/theme/tokens';
 
+import { useNatal } from '@/components/natal/kit';
+
 type Props = { game: GameId; width?: number; muted?: boolean };
 
 export function GameArt({ game, width = 160, muted = false }: Props) {
   const { scheme } = useTheme();
   const cat = categoryColors[scheme];
+  const x = useNatal();
   const surface = scheme === 'dark' ? '#121212' : palette.white;
   const line = scheme === 'dark' ? '#363636' : '#D9D2C2';
   const code = palette.navy900;
@@ -469,6 +472,225 @@ export function GameArt({ game, width = 160, muted = false }: Props) {
             <Circle cx={126} cy={50} r={18} fill={palette.orange500} />
             <Path d="M52 50 H60 M56 46 L60 50 L56 54 M98 50 H106 M102 46 L106 50 L102 54" stroke={t.ink} strokeWidth={2.5} fill="none" strokeLinecap="round" />
             <Path d="M126 32 C 110 6, 50 6, 34 32" stroke={t.ink} strokeWidth={2} fill="none" strokeDasharray="3 5" />
+          </G>
+        );
+      }
+      case 'natal-treno': {
+        return (
+          <G>
+            <Rect x={10} y={8} width={140} height={84} rx={12} fill={x.night} />
+            {[24, 52, 84, 118, 140].map((cx, i) => (
+              <Circle key={i} cx={cx} cy={18 + (i % 2) * 10} r={1.6} fill={x.snow} opacity={0.7} />
+            ))}
+            {[0, 1, 2].map((i) => (
+              <G key={i} transform={`translate(${26 + i * 40} 58)`}>
+                <Rect x={0} y={10} width={26} height={20} fill={x.redDeep} />
+                <Path d="M-4 12 L13 -2 L30 12 Z" fill={x.red} />
+                <Rect x={19} y={-2} width={5} height={8} fill={x.wood} />
+              </G>
+            ))}
+            <Path d="M30 44 Q70 22 112 38" stroke={x.gold} strokeWidth={2} strokeDasharray="3 4" fill="none" />
+            <G transform="translate(112 32)">
+              <Path d="M-12 -6 H8 Q15 -6 15 1 Q15 7 8 7 H-12 Z" fill={x.red} />
+              <Path d="M-14 10 H12 Q17 10 17 5" stroke={x.gold} strokeWidth={2} fill="none" />
+            </G>
+          </G>
+        );
+      }
+      case 'natal-fabrica': {
+        return (
+          <G>
+            <Rect x={8} y={74} width={144} height={8} rx={4} fill={x.wood} />
+            <Rect x={58} y={16} width={44} height={56} rx={8} fill={x.red} />
+            <Rect x={64} y={24} width={32} height={16} rx={4} fill={x.night} opacity={0.6} />
+            <Circle cx={80} cy={56} r={9} fill={x.gold} />
+            <Circle cx={80} cy={56} r={3.5} fill={x.redDeep} />
+            <Rect x={18} y={52} width={22} height={20} rx={3} fill={x.green} />
+            <Rect x={27} y={52} width={4} height={20} fill={x.gold} />
+            <Rect x={120} y={52} width={22} height={20} rx={3} fill={x.blue} />
+            <Rect x={129} y={52} width={4} height={20} fill={x.snow} />
+          </G>
+        );
+      }
+      case 'natal-pisca': {
+        const bulbs = [
+          [80, 26, x.gold],
+          [66, 48, x.red],
+          [94, 54, x.blue],
+          [56, 72, x.green],
+          [104, 76, x.red],
+        ] as const;
+        return (
+          <G>
+            <Path d="M80 10 L104 42 H94 L114 70 H100 L120 90 H40 L60 70 H46 L66 42 H56 Z" fill={x.green} />
+            <Circle cx={80} cy={10} r={6} fill={x.gold} />
+            {bulbs.map(([cx, cy, fill], i) => (
+              <G key={i}>
+                {i % 2 === 0 ? <Circle cx={cx} cy={cy} r={8} fill={fill} opacity={0.3} /> : null}
+                <Circle cx={cx} cy={cy} r={4.5} fill={fill} opacity={i % 2 === 0 ? 1 : 0.45} />
+              </G>
+            ))}
+            <Rect x={14} y={30} width={24} height={14} rx={4} fill={x.night} />
+            <Rect x={18} y={35} width={16} height={4} rx={2} fill={x.gold} />
+          </G>
+        );
+      }
+      case 'natal-lista': {
+        return (
+          <G>
+            <Path d="M30 10 H122 Q130 10 130 18 V84 Q130 92 122 92 H30 Z" fill="#FFF7E6" stroke={x.wood} strokeWidth={2} />
+            <Rect x={24} y={6} width={12} height={90} rx={6} fill={x.red} />
+            {[0, 1, 2, 3, 4].map((i) => (
+              <G key={i}>
+                <Rect x={46} y={22 + i * 14} width={[52, 40, 58, 36, 48][i]} height={6} rx={3} fill={i === 1 || i === 3 ? x.gold : '#D9CBB0'} />
+                {i === 1 || i === 3 ? <Path d={`M114 ${25 + i * 14} l3 -6 l3 6 l-6 -4 h6 z`} fill={x.goldDeep} /> : null}
+              </G>
+            ))}
+          </G>
+        );
+      }
+      case 'natal-rota': {
+        const pts = [
+          [80, 16],
+          [34, 46],
+          [60, 84],
+          [110, 82],
+          [130, 44],
+        ];
+        return (
+          <G>
+            <Rect x={10} y={6} width={140} height={88} rx={12} fill={x.night} />
+            <Path d="M80 16 L34 46 L60 84 L110 82 L130 44 Z" stroke={x.gold} strokeWidth={2.5} fill="none" />
+            <Path d="M80 16 L60 84 M34 46 L130 44" stroke={x.snow} strokeWidth={1} strokeDasharray="3 3" opacity={0.5} />
+            {pts.map(([cx, cy], i) => (
+              <G key={i} transform={`translate(${cx} ${cy})`}>
+                <Rect x={-6} y={-3} width={12} height={9} fill={i === 0 ? x.snow : x.redDeep} />
+                <Path d="M-8 -2 L0 -10 L8 -2 Z" fill={i === 0 ? x.red : x.red} />
+              </G>
+            ))}
+          </G>
+        );
+      }
+      case 'natal-meias': {
+        return (
+          <G>
+            <Rect x={14} y={14} width={132} height={8} rx={4} fill={x.wood} />
+            {[0, 1, 2].map((i) => (
+              <G key={i} transform={`translate(${30 + i * 40} 22)`}>
+                <Rect x={2} y={0} width={20} height={8} rx={2} fill={x.snow} />
+                <Path d="M4 8 H20 V44 Q20 52 12 56 L2 62 Q-6 64 -6 56 Q-6 50 4 46 Z" fill={[x.red, x.green, x.gold][i]} />
+                {Array.from({ length: [3, 5, 2][i] }, (_, k) => (
+                  <Circle key={k} cx={8 + (k % 2) * 7} cy={16 + Math.floor(k / 2) * 7} r={2.6} fill={k % 2 ? x.snow : x.gold} />
+                ))}
+              </G>
+            ))}
+          </G>
+        );
+      }
+      case 'natal-esteira': {
+        return (
+          <G>
+            <Rect x={8} y={70} width={144} height={10} rx={5} fill={x.wood} />
+            {[20, 50, 80, 110, 140].map((cx) => (
+              <Circle key={cx} cx={cx} cy={75} r={3} fill={x.snow} opacity={0.6} />
+            ))}
+            {[
+              [22, x.red, 26],
+              [66, x.green, 34],
+              [114, x.blue, 22],
+            ].map(([gx, fill, s], i) => (
+              <G key={i} transform={`translate(${gx as number} ${70 - (s as number)})`}>
+                <Rect width={s as number} height={s as number} rx={3} fill={fill as string} />
+                <Rect x={(s as number) / 2 - 2} width={4} height={s as number} fill={x.gold} />
+              </G>
+            ))}
+            <Path d="M60 26 L80 10 L100 26" stroke={x.gold} strokeWidth={3} fill="none" strokeLinecap="round" />
+            <Path d="M80 10 V30" stroke={x.gold} strokeWidth={3} strokeLinecap="round" />
+          </G>
+        );
+      }
+      case 'natal-prateleira': {
+        return (
+          <G>
+            <Rect x={14} y={70} width={132} height={8} rx={3} fill={x.wood} />
+            <Rect x={14} y={30} width={132} height={6} rx={3} fill={x.wood} opacity={0.6} />
+            {[0, 1, 2, 3].map((i) => (
+              <G key={i}>
+                <Rect x={24 + i * 32} y={42} width={24} height={28} rx={4} fill={[x.red, x.blue, x.gold, x.green][i]} />
+                <Rect x={30 + i * 32} y={78} width={12} height={10} rx={2} fill={x.night} opacity={0.15} />
+              </G>
+            ))}
+            {[0, 1, 2, 3].map((i) => (
+              <Circle key={`n${i}`} cx={36 + i * 32} cy={86} r={4} fill={x.night} opacity={0.4} />
+            ))}
+          </G>
+        );
+      }
+      case 'natal-biscoitos': {
+        return (
+          <G>
+            <Rect x={58} y={30} width={44} height={56} rx={10} fill={x.sky} stroke={x.wood} strokeWidth={2} />
+            <Rect x={62} y={22} width={36} height={10} rx={3} fill={x.red} />
+            <Circle cx={72} cy={78} r={5} fill={x.wood} />
+            <Path d="M22 26 H50 V44 H34 L28 50 V44 H22 Z" fill={x.snow} stroke={x.wood} />
+            <Path d="M110 18 H140 V36 H126 L120 42 V36 H110 Z" fill={x.snow} stroke={x.wood} />
+            <Path d="M30 35 H44 M118 27 H132" stroke={x.night} strokeWidth={2.5} strokeLinecap="round" />
+            <Circle cx={124} cy={72} r={12} fill={x.wood} />
+            <Path d="M114 62 L110 52 M134 62 L138 52" stroke={x.wood} strokeWidth={3} strokeLinecap="round" />
+            <Circle cx={124} cy={76} r={3} fill={x.red} />
+            <Circle cx={34} cy={74} r={11} fill="#F2C9A0" />
+            <Path d="M23 68 L36 52 L46 68 Z" fill={x.green} />
+          </G>
+        );
+      }
+      case 'natal-golpe': {
+        return (
+          <G>
+            <Rect x={52} y={6} width={56} height={88} rx={10} fill={x.night} />
+            <Rect x={58} y={20} width={44} height={30} rx={6} fill={x.snow} />
+            <Rect x={63} y={27} width={30} height={4} rx={2} fill="#C9CCD6" />
+            <Rect x={63} y={36} width={22} height={4} rx={2} fill={x.blue} />
+            <Path d="M118 30 L140 38 V56 Q140 72 118 82 Q96 72 96 56 V38 Z" fill={x.red} transform="translate(0 4)" />
+            <Path d="M118 48 V64 M118 70 V72" stroke={x.snow} strokeWidth={4} strokeLinecap="round" />
+            <Path d="M20 56 L32 44 L40 52" stroke={x.gold} strokeWidth={3} fill="none" />
+            <Rect x={16} y={58} width={28} height={20} rx={3} fill={x.green} />
+            <Rect x={28} y={58} width={4} height={20} fill={x.gold} />
+          </G>
+        );
+      }
+      case 'natal-sueter': {
+        const rows = ['00100', '01110', '11111', '00200'];
+        return (
+          <G>
+            <Path d="M40 14 L60 8 Q80 18 100 8 L120 14 L146 40 L130 52 L120 44 V92 H40 V44 L30 52 L14 40 Z" fill={x.red} />
+            {rows.map((row, r) =>
+              row.split('').map((v, cidx) => (
+                <Rect
+                  key={`${r}-${cidx}`}
+                  x={62 + cidx * 7.5}
+                  y={30 + r * 7.5}
+                  width={6.5}
+                  height={6.5}
+                  fill={v === '1' ? x.green : v === '2' ? x.wood : x.snow}
+                  opacity={v === '0' ? 0.25 : 1}
+                />
+              )),
+            )}
+            <Rect x={40} y={72} width={80} height={6} fill={x.snow} opacity={0.8} />
+          </G>
+        );
+      }
+      case 'natal-saco': {
+        return (
+          <G>
+            <Path d="M52 28 Q36 58 42 88 Q80 100 118 88 Q124 58 108 28 Z" fill={x.red} />
+            <Path d="M52 28 Q80 18 108 28" stroke={x.gold} strokeWidth={4} fill="none" />
+            <Rect x={64} y={8} width={20} height={20} rx={3} fill={x.green} />
+            <Rect x={72} y={8} width={4} height={20} fill={x.gold} />
+            <Rect x={84} y={12} width={16} height={16} rx={3} fill={x.blue} />
+            <Rect x={90} y={12} width={4} height={16} fill={x.snow} />
+            <Path d="M124 76 H150 M137 64 V88" stroke={x.night} strokeWidth={2} opacity={0.5} />
+            <Rect x={126} y={70} width={22} height={12} rx={2} fill={x.gold} />
           </G>
         );
       }
