@@ -1,4 +1,4 @@
-# Segurança: captcha, proteção contra DoS/DDoS e uma conta por pessoa
+# Segurança: captcha, proteção contra DoS/DDoS, uma conta por pessoa e o pentest
 
 Três camadas, da borda para dentro:
 
@@ -130,3 +130,41 @@ mandar pedido, aceitar, recusar, cancelar, desfazer e bloquear (`routers/friends
 - Tokens de acesso curtos (15 min) e renovação com rotação: reusar um token já usado derruba a sessão.
 - Cabeçalhos de segurança (HSTS, CSP no site, `X-Frame-Options`, `nosniff`), `TrustedHost` opcional e `/docs` fechado em produção.
 - O IP de quem chama é lido da direita do `X-Forwarded-For`: o começo do cabeçalho quem chama inventa à vontade.
+
+## Pentest de 02/12/2026 (caixa-preta, sem login): o que mudou
+
+| Achado | O que foi feito |
+|---|---|
+| **A2** sessão no localStorage | O token de renovação do site foi para um cookie `HttpOnly; Secure; SameSite=Strict`, só em `/api/v1/auth` (`__Secure-kivo_refresh`). A API só lê o cookie com o cabeçalho `X-Kivo-Client: web` (outro site não consegue mandá-lo, por causa do CORS) e o apaga quando a sessão acaba. O token de acesso (15 min) continua só na memória. Rotação com detecção de reuso já existia. O que sobra no localStorage (`kivo.session`, `kivo.profile`, `kivo.progress`) é nome, preferências e progresso, sem token. |
+| **A1** deep links sem verificação | O build do site gera `/.well-known/assetlinks.json` e `/.well-known/apple-app-site-association` (`apps/mobile/scripts/site-files.mjs`), e o app declara `autoVerify` (Android) e `associatedDomains` (iOS) para `www.kivolab.app.br`. **Falta você:** pôr `KIVO_ANDROID_SHA256` na Vercel (ver [deploy](deploy.md)) e gerar um app novo. O esquema `kivolab://` não leva token nem retorno de login: o Google entra pelo SDK nativo (no celular) e pelo GSI (no site), sem redirecionamento. |
+| **M1** CSP aberta | `connect-src` só para o próprio site, o Google (GSI) e o Turnstile; `media-src` sem `https:`. Novos: `Cross-Origin-Opener-Policy: same-origin-allow-popups` (o popup do Google continua funcionando) e `Cross-Origin-Resource-Policy: same-origin`, no site e na API. Trusted Types ficou de fora: o React Native Web e o GSI não são compatíveis hoje. |
+| **M2** `Access-Control-Allow-Origin: *` | O `*` vinha da Vercel nos arquivos do site; agora é `https://www.kivolab.app.br`. A API sempre respondeu só às origens de `KIVO_CORS_ORIGINS` (nunca `*` em servidor). |
+| **M3** voz sem limite | Já havia: teto de 300 caracteres conferido antes de gerar, cache permanente (`immutable`), e gerar áudio novo limitado por IP e no total. Na Vercel a voz nem gera (`KIVO_TTS_GENERATE=false`). Novo: teto de 240 pedidos/min por IP em `/speech` (`KIVO_SPEECH_REQUESTS_PER_MINUTE_PER_IP`). |
+| **M4** robots/sitemap | `/robots.txt` (fecha `/api/` e `/painel`) e `/sitemap.xml` com as páginas abertas, gerados no build. |
+| **M5** erros verbosos | Validação (422) responde só o campo e "Valor inválido." — sem o valor enviado (podia ecoar uma senha), o tipo interno ou o contexto. 404/405 do framework viram `{"detail": {"code", "message"}}` em português. |
+| **M6** security.txt e health | `/.well-known/security.txt` (vence 1 ano depois de cada deploy) e `GET /api/v1/health` (só `{"status":"ok"}`; `/health` também deixou de mostrar a versão). |
+| **B1** cabeçalhos | `X-Permitted-Cross-Domain-Policies: none`, `X-DNS-Prefetch-Control: off`, HSTS de 2 anos e `Permissions-Policy` mais fechada. |
+| **B6** ID numérico | O ID público já era aleatório (não sequencial) e só contas com CPF buscam. Novo: 300 buscas/perfis por hora por conta (`KIVO_FRIEND_LOOKUPS_PER_HOUR`). |
+
+**Fica com você (fora do código):**
+
+- **B3**: o e-mail de contato da tela de consentimento do Google é configurado no Google Cloud (APIs e serviços → Tela de consentimento OAuth). Troque `appkivolab@gmail.com` por um do domínio, e use o mesmo em `KIVO_SECURITY_EMAIL`.
+- **B4**: no registro.br, ligue o **DNSSEC** (Domínio → DNS → DNSSEC; com o DNS do registro.br é automático) e crie um registro **CAA** só para quem emite o certificado da Vercel, `0 issue "letsencrypt.org"`, mais `0 iodef "mailto:seu-email"` (confira na documentação da Vercel, em "Domains → CAA", se a lista mudou antes de salvar: um CAA errado impede renovar o certificado).
+- **B5**: na Vercel (Settings → Domains), deixe `kivolab.app.br` com **Redirect to www.kivolab.app.br (308)**. O HSTS preload (hstspreload.org) só depois de ter certeza de que todo subdomínio usa HTTPS: sair da lista demora meses.
+- **B2** (versão e rotas no bundle): é como todo app de página única funciona; não há segredo no bundle e os mapas de código não são publicados.
+
+### Contas de teste para o pentest autenticado
+
+Criadas direto no banco, com senhas aleatórias, por quem tem acesso ao servidor:
+
+```bash
+python -m kivo_api.manage pentest-accounts            # cria e mostra e-mails e senhas
+python -m kivo_api.manage pentest-accounts --remove   # apaga todas ao terminar
+```
+
+São 2 adultos com "CPF de teste" (amigos e testes de uma conta contra a outra), 1 adolescente
+sem CPF, 1 criança e 1 conta do painel com perfil `moderator` (só lê conteúdo — o teste é
+tentar subir de nível). O "CPF de teste" é a impressão de um texto aleatório: não bloqueia o
+CPF de ninguém. Para testar a tela de CPF, use CPFs gerados e apague as contas no fim (o
+CPF volta a ficar livre). Não dê `admin` a uma ferramenta de fora em produção: ela veria
+dados de pessoas reais (`--painel-role admin` existe, mas só para um banco de testes).

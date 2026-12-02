@@ -8,10 +8,12 @@
  *   vez**: duas renovações com o mesmo token contam como reuso e derrubam a sessão (ADR 0010).
  *   Se a renovação for recusada, a sessão termina e a tela de entrada mostra um aviso.
  */
+import { Platform } from 'react-native';
+
 import { isRemoteAccount, useSession } from '@/store/session';
 
 import { apiUrl } from './config';
-import { type TokenPair, tokens } from './tokens';
+import { refreshBody, type TokenPair, tokens } from './tokens';
 
 const TIMEOUT_MS = 15_000;
 
@@ -103,7 +105,11 @@ export async function request<T>(
         Accept: 'application/json',
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        // No site, a sessão fica num cookie HttpOnly que só vale com este cabeçalho (services/tokens.ts).
+        ...(Platform.OS === 'web' ? { 'X-Kivo-Client': 'web' } : {}),
       },
+      // Manda o cookie da sessão também quando a API está em outro endereço (desenvolvimento).
+      credentials: Platform.OS === 'web' ? 'include' : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     });
@@ -140,7 +146,7 @@ async function renew(): Promise<string> {
   try {
     const pair = await request<TokenPair>('/api/v1/auth/refresh', {
       method: 'POST',
-      body: { refresh_token: refreshToken },
+      body: refreshBody(refreshToken),
     });
     await tokens.save(pair);
     return pair.access_token;

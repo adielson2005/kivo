@@ -223,3 +223,16 @@ async def test_export_includes_friends(client: AsyncClient) -> None:
     assert data["conta"]["public_id"] == ana["pid"]
     assert data["conta"]["document_masked"].startswith("•••.•••.•••-")
     assert data["amigos"]["pedidos_enviados"][0]["id_publico"] == bia["pid"]
+
+
+async def test_looking_people_up_has_a_limit(app: FastAPI, client: AsyncClient) -> None:
+    """Ninguém varre os IDs de 9 dígitos para listar quem usa o app."""
+    app.state.lookup_limiter.max_attempts = 3
+    me = await person(client, "Ana")
+    codes = [
+        (await client.get(f"{API}/users/{100_000_000 + i}", headers=bearer(me))).status_code for i in range(4)
+    ]
+    assert codes == [404, 404, 404, 429]
+    assert (
+        await client.get(f"{API}/users/search", params={"q": "@bia"}, headers=bearer(me))
+    ).status_code == 429

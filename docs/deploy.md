@@ -109,6 +109,9 @@ O [`vercel.json`](../vercel.json) da raiz descreve três serviços num domínio 
 | `KIVO_TTS_GENERATE` | `false`: a função não gera voz; entrega os áudios da voz do app já guardados no banco (ver "Voz do app no plano gratuito"). |
 | `KIVO_GOOGLE_CLIENT_IDS` e `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | entrar com Google (ver "Entrar com Google") |
 | `EXPO_PUBLIC_PRIVACY_EMAIL` | contato do encarregado de dados (LGPD) |
+| `KIVO_SECURITY_EMAIL` | opcional: contato para avisos de falha de segurança em `/.well-known/security.txt` (sem ele, usa o `EXPO_PUBLIC_PRIVACY_EMAIL`). Prefira um e-mail do domínio (ex.: `seguranca@kivolab.app.br`). |
+| `KIVO_ANDROID_SHA256` | impressão SHA-256 da chave que assina o app (Play Console → Integridade do app → Assinatura de apps; a do Play **e** a de upload, separadas por vírgula). Vai para `/.well-known/assetlinks.json`: links do site abrem o app verificado. |
+| `KIVO_APPLE_TEAM_ID` | quando houver app iOS: o Team ID da Apple, para `/.well-known/apple-app-site-association`. |
 | `KIVO_TURNSTILE_SITE_KEY` e `KIVO_TURNSTILE_SECRET_KEY` | captcha para quem parece suspeito (ver [segurança](seguranca.md)). A API e o painel leem a mesma site key. |
 
 Não defina `KIVO_API_URL` (é o binding) nem `KIVO_ALLOWED_HOSTS` (o painel chama a API por um endereço interno, que seria recusado). `KIVO_CORS_ORIGINS` não é necessário: o app web está no mesmo domínio.

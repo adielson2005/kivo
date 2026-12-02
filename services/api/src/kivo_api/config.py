@@ -71,6 +71,8 @@ class Settings(BaseSettings):
     #: (e a equipe vê no painel). Errar a digitação não conta aqui; usar o CPF de alguém, sim.
     document_duplicates_per_day: int = Field(3, ge=1)
     #: Amizades: pedidos novos por conta por dia, pedidos esperando resposta e amigos no máximo.
+    #: Buscas de pessoas e perfis abertos por conta, por hora (contra varrer os IDs).
+    friend_lookups_per_hour: int = Field(300, ge=1)
     friend_requests_per_day: int = Field(40, ge=1)
     friend_pending_max: int = Field(100, ge=1)
     friends_max: int = Field(1000, ge=1)
@@ -104,6 +106,9 @@ class Settings(BaseSettings):
     requests_per_minute_per_ip: int = Field(900, ge=0)
     #: Pedidos por minuto de um mesmo IP nas rotas de conta (/auth: entrar, cadastrar, renovar).
     auth_requests_per_minute_per_ip: int = Field(40, ge=0)
+    #: Pedidos por minuto de um mesmo IP na voz (/speech). O app guarda cada áudio para sempre,
+    #: então quem passa disso está pedindo texto à toa. 0 desliga.
+    speech_requests_per_minute_per_ip: int = Field(240, ge=0)
     #: Pedidos sendo atendidos ao mesmo tempo nesta instância. Acima disso: 503 na hora, em vez
     #: de enfileirar até cair. 0 desliga.
     max_concurrent_requests: int = Field(80, ge=0)

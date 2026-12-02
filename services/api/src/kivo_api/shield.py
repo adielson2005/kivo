@@ -2,8 +2,8 @@
 Escudo da API contra abuso e negação de serviço (DoS). Fica na frente de todas as rotas,
 antes de qualquer banco ou Argon2, e custa quase nada por pedido:
 
-1. **Pedidos por IP**: um teto por minuto em toda a API e outro, bem menor, nas rotas de
-   conta (/auth). Acima: 429 com Retry-After.
+1. **Pedidos por IP**: um teto por minuto em toda a API e outros, menores, nas rotas de
+   conta (/auth) e na voz (/speech). Acima: 429 com Retry-After.
 2. **Corte de sobrecarga**: com pedidos demais sendo atendidos ao mesmo tempo, os novos
    recebem 503 na hora, em vez de enfileirar até a instância cair (quem já estava sendo
    atendido termina normalmente).
@@ -62,11 +62,18 @@ def _header(scope: Scope, name: bytes) -> str:
 
 class Shield:
     def __init__(
-        self, app: ASGIApp, settings: Settings, auth_prefix: str, large_bodies: dict[str, int] | None = None
+        self,
+        app: ASGIApp,
+        settings: Settings,
+        auth_prefix: str,
+        large_bodies: dict[str, int] | None = None,
+        speech_prefix: str | None = None,
     ) -> None:
         self.app = app
         self.settings = settings
         self.auth_prefix = auth_prefix
+        self.speech_prefix = speech_prefix
+        self.speech_per_ip = RequestCounter(settings.speech_requests_per_minute_per_ip, 60)
         self.large_bodies = large_bodies or {}
         self.per_ip = RequestCounter(settings.requests_per_minute_per_ip, 60)
         self.auth_per_ip = RequestCounter(settings.auth_requests_per_minute_per_ip, 60)
@@ -89,6 +96,14 @@ class Shield:
             config.auth_requests_per_minute_per_ip
             and scope["path"].startswith(self.auth_prefix)
             and (wait := self.auth_per_ip.hit(ip)) is not None
+        ):
+            await _reply(send, 429, TOO_MANY, retry_after=wait)
+            return
+        if (
+            config.speech_requests_per_minute_per_ip
+            and self.speech_prefix is not None
+            and scope["path"].startswith(self.speech_prefix)
+            and (wait := self.speech_per_ip.hit(ip)) is not None
         ):
             await _reply(send, 429, TOO_MANY, retry_after=wait)
             return

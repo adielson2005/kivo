@@ -16,7 +16,6 @@ from ..deps import (
     client_ip,
     suspended,
     too_many_attempts,
-    unauthorized,
 )
 from ..google import GoogleIdentity, GoogleTokenError, GoogleVerifier
 from ..legal import TERMS_VERSION
@@ -25,6 +24,7 @@ from ..ratelimit import LoginLimiter
 from ..schemas import AuthOut, GoogleSignInIn, RefreshIn, SignInIn, SignUpIn, TokenPair, UserOut
 from ..sessions import RefreshError, issue_tokens, revoke, rotate
 from ..validation import name_error, normalize_email, validate_signup
+from ..webcookie import forget, forget_header, hand_over, refresh_token_of
 
 router = APIRouter(prefix="/auth", tags=["contas"])
 
@@ -48,7 +48,12 @@ async def free_public_id(session: SessionDep) -> int:
 
 @router.post("/signup", status_code=status.HTTP_201_CREATED, response_model=AuthOut)
 async def signup(
-    body: SignUpIn, request: Request, session: SessionDep, settings: SettingsDep, passwords: PasswordsDep
+    body: SignUpIn,
+    request: Request,
+    response: Response,
+    session: SessionDep,
+    settings: SettingsDep,
+    passwords: PasswordsDep,
 ) -> AuthOut:
     # Cada cadastro custa um Argon2 (pesado de propósito): limite por IP antes de qualquer coisa.
     signups: LoginLimiter = request.app.state.signup_limiter
@@ -101,13 +106,14 @@ async def signup(
         await session.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, detail=EMAIL_TAKEN) from None
     await session.refresh(user)
-    return AuthOut(user=UserOut.model_validate(user), tokens=tokens)
+    return AuthOut(user=UserOut.model_validate(user), tokens=hand_over(request, response, tokens, settings))
 
 
 @router.post("/login", response_model=AuthOut)
 async def login(
     body: SignInIn,
     request: Request,
+    response: Response,
     session: SessionDep,
     settings: SettingsDep,
     passwords: PasswordsDep,
@@ -154,7 +160,7 @@ async def login(
         user.password_hash = await passwords.ahash(body.password)
     tokens = await issue_tokens(session, user, settings)
     await session.commit()
-    return AuthOut(user=UserOut.model_validate(user), tokens=tokens)
+    return AuthOut(user=UserOut.model_validate(user), tokens=hand_over(request, response, tokens, settings))
 
 
 GOOGLE_OFF = {"message": "Entrar com Google não está disponível neste servidor."}
@@ -174,7 +180,7 @@ async def google_identity(request: Request, id_token: str) -> GoogleIdentity:
 
 @router.post("/google", response_model=AuthOut)
 async def google(
-    body: GoogleSignInIn, request: Request, session: SessionDep, settings: SettingsDep
+    body: GoogleSignInIn, request: Request, response: Response, session: SessionDep, settings: SettingsDep
 ) -> AuthOut:
     """
     Entrar (ou criar a conta) com Google.
@@ -222,7 +228,7 @@ async def google(
         await session.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, detail=EMAIL_TAKEN) from None
     await session.refresh(user)
-    return AuthOut(user=UserOut.model_validate(user), tokens=tokens)
+    return AuthOut(user=UserOut.model_validate(user), tokens=hand_over(request, response, tokens, settings))
 
 
 async def _google_signup(
@@ -276,19 +282,45 @@ async def _google_signup(
 
 
 @router.post("/refresh", response_model=TokenPair)
-async def refresh(body: RefreshIn, session: SessionDep, settings: SettingsDep) -> TokenPair:
+async def refresh(
+    request: Request,
+    response: Response,
+    session: SessionDep,
+    settings: SettingsDep,
+    body: RefreshIn | None = None,
+) -> TokenPair:
+    """
+    Troca o token de renovação por um par novo (o antigo deixa de valer). O app web manda o
+    corpo vazio e o cabeçalho `X-Kivo-Client: web`: o token vem do cookie HttpOnly (webcookie.py).
+    """
+    raw = refresh_token_of(request, body.refresh_token if body else None, settings)
+    expired = HTTPException(
+        status.HTTP_401_UNAUTHORIZED,
+        detail={"message": "Sessão expirada. Entre de novo."},
+        headers={"WWW-Authenticate": "Bearer", **forget_header(settings)},
+    )
+    if raw is None:
+        raise expired
     try:
-        user, pair = await rotate(session, body.refresh_token, settings)
+        user, pair = await rotate(session, raw, settings)
     except RefreshError:
-        raise unauthorized("Sessão expirada. Entre de novo.") from None
+        raise expired from None
     if user.suspended_at is not None:
         # A sessão recém-renovada também não vale: suspensa, sai de todos os aparelhos.
         await revoke(session, pair.refresh_token)
-        raise suspended()
-    return pair
+        error = suspended()
+        error.headers = forget_header(settings)
+        raise error
+    return hand_over(request, response, pair, settings)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-async def logout(body: RefreshIn, session: SessionDep) -> Response:
-    await revoke(session, body.refresh_token)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+async def logout(
+    request: Request, session: SessionDep, settings: SettingsDep, body: RefreshIn | None = None
+) -> Response:
+    raw = refresh_token_of(request, body.refresh_token if body else None, settings)
+    if raw is not None:
+        await revoke(session, raw)
+    out = Response(status_code=status.HTTP_204_NO_CONTENT)
+    forget(out, settings)
+    return out

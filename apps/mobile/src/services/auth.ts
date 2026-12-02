@@ -28,7 +28,7 @@ import { ApiError, authed, messageOf, request } from './api';
 import { apiEnabled } from './config';
 import { libraryForServer, preferencesForServer, profileForServer, type ServerUser, unsavedDocs } from './accountData';
 import { connect, flush, forgetAccountProgress } from './sync';
-import { type TokenPair, tokens } from './tokens';
+import { refreshBody, type TokenPair, tokens } from './tokens';
 
 /**
  * `captcha`: a API pediu para confirmar que não é um robô (quem parece suspeito: senhas erradas
@@ -204,7 +204,7 @@ export const auth = {
 
     const refreshToken = await tokens.refreshToken();
     if (refreshToken) {
-      await request('/api/v1/auth/logout', { method: 'POST', body: { refresh_token: refreshToken } }).catch(() => undefined);
+      await request('/api/v1/auth/logout', { method: 'POST', body: refreshBody(refreshToken) }).catch(() => undefined);
     }
     await tokens.clear();
     forgetAccountProgress();

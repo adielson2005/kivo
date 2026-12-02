@@ -9,7 +9,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "app.kivolab.mobile",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "associatedDomains": [
+        "applinks:www.kivolab.app.br"
+      ]
     },
     "android": {
       "package": "app.kivolab.mobile",
@@ -20,7 +23,59 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "www.kivolab.app.br",
+              "pathPrefix": "/user"
+            },
+            {
+              "scheme": "https",
+              "host": "www.kivolab.app.br",
+              "pathPrefix": "/lesson"
+            },
+            {
+              "scheme": "https",
+              "host": "www.kivolab.app.br",
+              "pathPrefix": "/practice"
+            },
+            {
+              "scheme": "https",
+              "host": "www.kivolab.app.br",
+              "pathPrefix": "/game"
+            },
+            {
+              "scheme": "https",
+              "host": "www.kivolab.app.br",
+              "pathPrefix": "/video"
+            },
+            {
+              "scheme": "https",
+              "host": "www.kivolab.app.br",
+              "pathPrefix": "/subject"
+            },
+            {
+              "scheme": "https",
+              "host": "www.kivolab.app.br",
+              "pathPrefix": "/roadmap"
+            },
+            {
+              "scheme": "https",
+              "host": "www.kivolab.app.br",
+              "pathPrefix": "/career"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "web": {
       "output": "single",

@@ -20,6 +20,6 @@
 
 - Revisão inteligente: as respostas feitas como **visitante** não viram eventos (só aulas, fases, desafios, termos e profissões são levados para a conta); depois de entrar, todas as respostas sincronizam.
 - O progresso de **outro aparelho** chega ao **entrar**; com os dois aparelhos abertos ao mesmo tempo, um não vê o outro até a próxima entrada. Puxar novidades periodicamente fica para depois.
-- **Na web** (só prévia), o SecureStore não existe e o token de renovação fica no localStorage. Uma versão web de produção deve usar cookie `HttpOnly`, o que pede mudança na API.
+- **Na web**, o SecureStore não existe. Desde dezembro de 2026 o token de renovação fica num cookie `HttpOnly; Secure; SameSite=Strict` em `/api/v1/auth`, que só a API lê (`services/api/src/kivo_api/webcookie.py`); o app web manda `X-Kivo-Client: web` e o corpo vazio. Antes ele ficava no localStorage: quem ainda tem o token lá manda uma última vez e passa para o cookie.
 - **Contas de crianças:** a especificação pede proteção reforçada (LGPD). Antes de abrir contas para menores, é preciso o consentimento dos responsáveis — hoje a tela só orienta criar a conta junto com um responsável.
 - A recuperação de senha por e-mail continua fora (depende de um provedor de e-mail); a tela diz isso.

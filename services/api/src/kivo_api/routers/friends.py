@@ -173,9 +173,22 @@ def parse_query(q: str) -> tuple[int | None, str]:
     return None, normalize_username(text)
 
 
+def looked_up(request: Request, user: User) -> None:
+    """
+    Buscas e perfis abertos por conta, por hora: ninguém varre os IDs (9 dígitos aleatórios)
+    para listar quem usa o app. Uma pessoa procurando amigos não chega perto do teto.
+    """
+    limiter: LoginLimiter = request.app.state.lookup_limiter
+    key = str(user.id)
+    if (wait := limiter.retry_after(key)) is not None:
+        raise too_many_attempts(wait)
+    limiter.fail(key)
+
+
 @router.get("/users/search", response_model=list[PublicUserOut])
-async def search(q: str, user: SocialUser, session: SessionDep) -> list[PublicUserOut]:
+async def search(q: str, request: Request, user: SocialUser, session: SessionDep) -> list[PublicUserOut]:
     """Achar alguém pelo ID (9 números) ou pelo começo do @usuário (3 letras ou mais)."""
+    looked_up(request, user)
     public_id, prefix = parse_query(q[:40])
     query = select(User).where(listed(), not_blocked(user.id), User.id != user.id)
     if public_id is not None:
@@ -192,8 +205,11 @@ async def search(q: str, user: SocialUser, session: SessionDep) -> list[PublicUs
 
 
 @router.get("/users/{public_id}", response_model=PublicProfileOut)
-async def profile(public_id: int, user: SocialUser, session: SessionDep) -> PublicProfileOut:
+async def profile(
+    public_id: int, request: Request, user: SocialUser, session: SessionDep
+) -> PublicProfileOut:
     """O perfil público: nome, @, foto, "sobre você", número de amigos e amigos em comum."""
+    looked_up(request, user)
     target = await find(session, user, public_id)
     row = await link(session, user.id, target.id)
     theirs = await friend_ids(session, target.id)
