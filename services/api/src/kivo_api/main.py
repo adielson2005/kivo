@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from . import __version__, avatar, catalog
+from . import __version__, avatar, catalog, errors
 from .billing.mercadopago import MercadoPago
 from .captcha import make_captcha_verifier
 from .config import Settings, get_settings
@@ -109,6 +109,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.signup_limiter = LoginLimiter(config.signup_max_per_ip_per_hour, 3600)
     app.state.document_limiter = LoginLimiter(config.document_max_failures, config.document_window_seconds)
     app.state.friend_limiter = LoginLimiter(config.friend_requests_per_day, 86_400)
+    app.state.lookup_limiter = LoginLimiter(config.friend_lookups_per_hour, 3600)
     # Entrar com Google (google.py): None quando não há ID de cliente configurado.
     app.state.google_verifier = make_google_verifier(config.google_client_ids)
     app.state.events_limiter = LoginLimiter(config.events_requests_per_minute, 60)
@@ -132,6 +133,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "(ver docs/seguranca.md)."
         )
 
+    errors.install(app)
+
     @app.exception_handler(ServerBusy)
     async def server_busy(_request: Request, _error: ServerBusy) -> JSONResponse:
         return JSONResponse(
@@ -144,13 +147,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # chegam ao app web com os cabeçalhos certos.
     # A foto do perfil (até 2 MB, em base64) é a única rota com corpo maior que o normal.
     large_bodies = {f"{API_PREFIX}/me/avatar": avatar.AVATAR_BODY_BYTES}
-    app.add_middleware(Shield, settings=config, auth_prefix=f"{API_PREFIX}/auth/", large_bodies=large_bodies)
+    app.add_middleware(
+        Shield,
+        settings=config,
+        auth_prefix=f"{API_PREFIX}/auth/",
+        speech_prefix=f"{API_PREFIX}/speech",
+        large_bodies=large_bodies,
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
-        allow_credentials=False,
+        # Só as origens listadas (nunca "*"): o app web manda o cookie da sessão (webcookie.py).
+        allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type"],
+        allow_headers=["Authorization", "Content-Type", "X-Kivo-Client"],
+        max_age=600,
     )
 
     @app.middleware("http")
@@ -169,6 +180,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "no-referrer")
         response.headers.setdefault("X-Frame-Options", "DENY")
+        # Respostas da API não são lidas por outros sites (fotos e áudio incluídos).
+        response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+        response.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
         # Respostas com dados de conta não devem ficar em cache intermediário.
         if request.url.path.startswith(API_PREFIX):
             response.headers.setdefault("Cache-Control", "no-store")
@@ -181,6 +195,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     app.include_router(health.router)
+    app.include_router(health.public, prefix=API_PREFIX)
     for module in (auth, me, friends, progress, content, admin, speech, meta, billing):
         app.include_router(module.router, prefix=API_PREFIX)
     return app

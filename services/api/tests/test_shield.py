@@ -59,6 +59,13 @@ async def test_account_routes_have_a_tighter_limit() -> None:
         assert (await http.get(f"{API}/meta")).status_code == 200
 
 
+async def test_speech_has_its_own_limit_per_ip() -> None:
+    async with app_with(speech_requests_per_minute_per_ip=3) as (_, http):
+        codes = [(await http.get(f"{API}/speech/status")).status_code for _ in range(5)]
+        assert codes == [200, 200, 200, 429, 429]
+        assert (await http.get(f"{API}/meta")).status_code == 200
+
+
 async def test_overload_answers_503_instead_of_queueing() -> None:
     async with app_with(max_concurrent_requests=1) as (app, http):
         gate = asyncio.Event()

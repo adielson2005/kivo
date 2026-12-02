@@ -64,6 +64,6 @@ Ao sair da conta, o que é pessoal (perfil, biblioteca, consentimento, progresso
 
 - Contato do encarregado (DPO) e revisão jurídica dos textos.
 - Verificação real de que quem autoriza é mesmo o responsável (hoje é a declaração na caixinha).
-- Na web, o token de renovação fica no `localStorage` (no celular, no cofre do sistema). A CSP reduz o risco de XSS; um cookie HttpOnly via um servidor do site seria o próximo passo.
+- Na web, o token de renovação fica num cookie `HttpOnly` que nenhum script da página lê (no celular, no cofre do sistema); o token de acesso (15 min) fica só na memória. A CSP fecha para onde a página pode mandar dados.
 - Troca de senha e "sair de todos os aparelhos" ainda não existem.
 - Plano de resposta a incidentes (aviso à ANPD e aos titulares) precisa de um responsável definido.

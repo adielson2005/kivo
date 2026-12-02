@@ -1,18 +1,23 @@
-"""Saúde do serviço (para o orquestrador e monitoramento)."""
+"""
+Saúde do serviço (para o orquestrador e monitoramento). Sem versão nem detalhes: só se está
+de pé. /health e /health/db ficam fora do escudo (o provedor confere mesmo sob ataque);
+/api/v1/health é o mesmo, pelo domínio do site.
+"""
 
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from .. import __version__
 from ..deps import SessionDep
 
 router = APIRouter(tags=["saúde"])
+public = APIRouter(tags=["saúde"])
 
 
 @router.get("/health")
+@public.get("/health")
 async def health() -> dict[str, str]:
-    return {"status": "ok", "version": __version__}
+    return {"status": "ok"}
 
 
 @router.get("/health/db")

@@ -2,6 +2,7 @@
 Tarefas de administração pela linha de comando (para quem tem acesso ao servidor).
 
     python -m kivo_api.manage set-role ana@exemplo.com admin
+    python -m kivo_api.manage pentest-accounts [--remove]   # contas de teste (pentest.py)
 
 O primeiro administrador nasce assim: crie a conta pelo app (ou pela API) e dê o perfil
 aqui. Depois, os perfis se mudam pelo painel. Tudo entra no registro de auditoria.
@@ -13,6 +14,7 @@ import sys
 
 from sqlalchemy import select
 
+from . import pentest
 from .catalog import audit
 from .config import get_settings
 from .db import make_engine, make_sessionmaker
@@ -38,13 +40,45 @@ async def set_role(email: str, role: str) -> str:
         await engine.dispose()
 
 
+async def pentest_accounts(domain: str, panel_role: str, remove: bool) -> str:
+    settings = get_settings()
+    engine = make_engine(settings.database_url)
+    try:
+        async with make_sessionmaker(engine)() as session:
+            if remove:
+                count = await pentest.remove(session, domain)
+                return f"{count} conta(s) de teste apagada(s)."
+            created = await pentest.create(session, settings, domain, panel_role)
+    finally:
+        await engine.dispose()
+    lines = ["Contas de teste criadas (guarde as senhas: não aparecem de novo).", ""]
+    for c in created:
+        lines.append(f"[{c.key}] {c.email}")
+        lines.append(f"    senha: {c.password}")
+        lines.append(f"    perfil: {c.role} · idade: {c.age_group} · ID público: {c.public_id}")
+    lines += ["", "Ao terminar o teste: python -m kivo_api.manage pentest-accounts --remove"]
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m kivo_api.manage")
     commands = parser.add_subparsers(dest="command", required=True)
     set_role_cmd = commands.add_parser("set-role", help="muda o perfil de uma conta")
     set_role_cmd.add_argument("email")
     set_role_cmd.add_argument("role", choices=ROLES)
+    pentest_cmd = commands.add_parser("pentest-accounts", help="cria (ou apaga) contas para um pentest")
+    pentest_cmd.add_argument("--domain", default="kivolab.app.br", help="domínio dos e-mails de teste")
+    pentest_cmd.add_argument(
+        "--painel-role",
+        default="moderator",
+        choices=[r for r in ROLES if r not in ("student", "guardian")],
+        help="perfil da conta do painel (padrão: moderator, que só lê conteúdo)",
+    )
+    pentest_cmd.add_argument("--remove", action="store_true", help="apaga todas as contas de teste")
     args = parser.parse_args(argv)
+    if args.command == "pentest-accounts":
+        print(asyncio.run(pentest_accounts(args.domain, args.painel_role, args.remove)))
+        return 0
     print(asyncio.run(set_role(args.email, args.role)))
     return 0
 

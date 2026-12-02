@@ -175,7 +175,8 @@ class SignInIn(BaseModel):
 
 
 class RefreshIn(BaseModel):
-    refresh_token: str = Field(min_length=20, max_length=200)
+    #: Vazio no app web: o token vem do cookie HttpOnly (webcookie.py).
+    refresh_token: str | None = Field(None, min_length=20, max_length=200)
 
 
 class UserOut(BaseModel):
