@@ -14,6 +14,7 @@ from kivo_api.routers.speech import SpeechLang
 from kivo_api.speech import (
     LANGUAGES,
     MODEL_FILE,
+    ElevenLabsEngine,
     KokoroEngine,
     SpeechService,
     Timbre,
@@ -21,9 +22,13 @@ from kivo_api.speech import (
     _stress_from_end,
     ask,
     breathe,
+    build_engine,
     cache_key,
+    el_model_name,
+    el_payload,
     make_speech_engine,
     reshape,
+    voice_identity,
     voice_tag,
     voice_version,
     yes_no_question,
@@ -354,6 +359,97 @@ def test_engine_needs_the_model_files(tmp_path: Path) -> None:
     assert make_speech_engine(make_settings(tts_model_dir=tmp_path)) is None  # pasta sem o modelo
     with pytest.raises(FileNotFoundError, match=r"kokoro-v1.0.fp16.onnx"):
         KokoroEngine(tmp_path, "pm_alex", 1.0)
+
+
+# ── Voz pelo ElevenLabs (provedor opcional) ──────────────────────────────────
+
+
+def test_elevenlabs_engine_sends_text_and_returns_mp3() -> None:
+    """Mesma interface do Kokoro: recebe texto e idioma, devolve MP3; só os idiomas do app."""
+    seen: list[tuple[str, str]] = []
+
+    def fake(text: str, lang: str) -> bytes:
+        seen.append((text, lang))
+        return b"ID3" + lang.encode() + text.encode()
+
+    engine = ElevenLabsEngine("key", "voice-7", "eleven_multilingual_v2", 1.1, synth=fake)
+    assert (engine.voice, engine.speed, engine.model_name) == (
+        "voice-7",
+        1.1,
+        "elevenlabs:eleven_multilingual_v2",
+    )
+    engine.load()
+    assert engine.synthesize("Olá", "pt-BR") == "ID3pt-BROlá".encode()
+    assert seen == [("Olá", "pt-BR")]
+    with pytest.raises(ValueError, match="de-DE"):
+        engine.synthesize("Hallo", "de-DE")
+
+
+def test_elevenlabs_payload_forces_language_only_where_supported() -> None:
+    """O multilingual_v2 descobre o idioma pelo texto; os modelos turbo/flash aceitam forçá-lo."""
+    multi = el_payload("eleven_multilingual_v2", 1.1, "Oi", "pt-BR")
+    assert multi == {"text": "Oi", "model_id": "eleven_multilingual_v2", "voice_settings": {"speed": 1.1}}
+    assert el_payload("eleven_turbo_v2_5", 1.0, "Oi", "pt-BR")["language_code"] == "pt"
+    assert el_payload("eleven_flash_v2_5", 1.0, "Hi", "en-US")["language_code"] == "en"
+    # A velocidade fica dentro da faixa que o ElevenLabs aceita (0,7 a 1,2).
+    assert el_payload("eleven_turbo_v2_5", 2.0, "Oi", "en-US")["voice_settings"]["speed"] == 1.2
+    assert el_payload("eleven_turbo_v2_5", 0.1, "Oi", "en-US")["voice_settings"]["speed"] == 0.7
+    assert el_model_name("qualquer") == "elevenlabs:qualquer"
+
+
+def test_voice_identity_and_engine_match_per_provider() -> None:
+    """A identidade (voz/velocidade/modelo) é a mesma em quem gera e em quem entrega, por provedor."""
+    el_settings = make_settings(
+        tts_provider="elevenlabs",
+        elevenlabs_api_key="k",
+        elevenlabs_voice_id="voice123",
+        elevenlabs_model="eleven_turbo_v2_5",
+    )
+    engine = build_engine(el_settings)
+    assert isinstance(engine, ElevenLabsEngine)
+    identity = voice_identity(el_settings)
+    assert (engine.voice, engine.speed, engine.model_name) == (
+        identity.voice,
+        identity.speed,
+        identity.model_name,
+    )
+    assert identity.model_name == "elevenlabs:eleven_turbo_v2_5"
+    # O áudio do ElevenLabs nunca colide com o do Kokoro: chave diferente, gera tudo de novo.
+    assert cache_key(identity, "Olá") != cache_key(voice_identity(make_settings()), "Olá")
+    # tts_generate=false: a API não gera, só entrega o que está no banco (plano gratuito).
+    assert make_speech_engine(el_settings) is not None
+    assert (
+        make_speech_engine(
+            make_settings(
+                tts_provider="elevenlabs",
+                elevenlabs_api_key="k",
+                elevenlabs_voice_id="voice123",
+                tts_generate=False,
+            )
+        )
+        is None
+    )
+
+
+def test_elevenlabs_needs_both_the_key_and_the_voice() -> None:
+    assert build_engine(make_settings(tts_provider="elevenlabs")) is None
+    assert build_engine(make_settings(tts_provider="elevenlabs", elevenlabs_api_key="k")) is None
+    assert build_engine(make_settings(tts_provider="elevenlabs", elevenlabs_voice_id="v")) is None
+
+
+def test_service_uses_the_configured_provider_identity() -> None:
+    el = SpeechService.from_settings(
+        make_settings(
+            tts_provider="elevenlabs",
+            elevenlabs_voice_id="v9",
+            elevenlabs_model="eleven_turbo_v2_5",
+            tts_generate=False,
+        )
+    )
+    assert el.engine is None and el.available and el.voice is not None
+    assert el.voice.voice == "v9" and el.voice.model_name == "elevenlabs:eleven_turbo_v2_5"
+    kokoro = SpeechService.from_settings(make_settings(tts_generate=False))
+    assert kokoro.voice is not None and kokoro.voice.model_name == "kokoro-v1.0.fp16.onnx"
 
 
 MODEL_DIR = os.environ.get("KIVO_TEST_TTS_MODEL_DIR")

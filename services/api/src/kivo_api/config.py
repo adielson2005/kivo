@@ -168,6 +168,24 @@ class Settings(BaseSettings):
     #: gratuito do Render): o modelo nem é carregado. Trecho sem áudio: 404, e o app lê aquele
     #: trecho com a voz do aparelho.
     tts_generate: bool = True
+    #: Quem gera a voz: `kokoro` (modelo aberto, roda aqui, nada sai para fora — o padrão) ou
+    #: `elevenlabs` (TTS neural em nuvem, voz mais natural). No ElevenLabs, o TEXTO DO CONTEÚDO do
+    #: app (lições, episódios) é enviado ao serviço para virar áudio; nunca dado de usuário. O
+    #: áudio é guardado no banco igual, então paga-se uma vez por trecho novo, não por reprodução.
+    #: Trocar de provedor (ou de voz/modelo) muda a chave de cada áudio: a ação "Voz do app" gera
+    #: tudo de novo. A identidade (voz/modelo) tem de ser a MESMA em quem gera e em quem entrega.
+    tts_provider: Literal["kokoro", "elevenlabs"] = "kokoro"
+    #: Chave da API do ElevenLabs (xi-api-key). Sem ela (ou sem a voz), o provedor `elevenlabs`
+    #: fica desligado: a API responde 503 e o app usa a voz do aparelho. Guarde como segredo.
+    elevenlabs_api_key: SecretStr | None = None
+    #: ID da voz do ElevenLabs (o "Voice ID" no painel deles). Escolha uma voz de menino/jovem
+    #: para combinar com o `kivo`. Precisa ser a mesma na ação "Voz do app" e na API.
+    elevenlabs_voice_id: str = ""
+    #: Modelo do ElevenLabs. `eleven_multilingual_v2` é o mais natural (detecta o idioma pelo
+    #: texto); `eleven_turbo_v2_5`/`eleven_flash_v2_5` são mais baratos e aceitam forçar o idioma.
+    elevenlabs_model: str = "eleven_multilingual_v2"
+    #: Endereço da API do ElevenLabs (trocável só para teste).
+    elevenlabs_base_url: str = "https://api.elevenlabs.io"
 
     # ── Pagamentos (Mercado Pago, billing/) ──────────────────────────────
     #: Access Token da conta Mercado Pago (de teste: começa com TEST-). Sem ele, os planos pagos

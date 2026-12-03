@@ -20,6 +20,7 @@ import io
 import logging
 import re
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -186,6 +187,94 @@ class KokoroEngine:
         return buffer.getvalue()
 
 
+# ── Voz pelo ElevenLabs (TTS neural em nuvem) ────────────────────────────────
+#: Prefixo do "modelo" na chave de cada áudio, para o áudio do ElevenLabs nunca colidir com o do
+#: Kokoro: trocar de provedor gera tudo de novo, como trocar a voz.
+EL_MODEL_PREFIX = "elevenlabs:"
+#: Idiomas do app → código (ISO 639-1) que o ElevenLabs aceita em `language_code`.
+EL_LANGUAGES: dict[str, str] = {"pt-BR": "pt", "en-US": "en", "es-ES": "es", "fr-FR": "fr", "zh-CN": "zh"}
+#: Modelos que aceitam forçar o idioma (`language_code`). O multilingual_v2 (mais natural) não
+#: aceita: ele descobre o idioma pelo próprio texto.
+EL_LANG_MODELS = frozenset({"eleven_turbo_v2_5", "eleven_flash_v2_5"})
+#: Faixa de velocidade que o ElevenLabs aceita em voice_settings.speed.
+EL_SPEED_MIN, EL_SPEED_MAX = 0.7, 1.2
+#: Formato do áudio pedido ao ElevenLabs: MP3, como o resto da voz do app (lipsync e mp3join
+#: trabalham em cima de MP3).
+EL_OUTPUT_FORMAT = "mp3_44100_128"
+
+#: Transporte da síntese: (texto, idioma) → MP3. Separado para os testes injetarem um de mentira
+#: e não baterem na rede.
+ElSynth = Callable[[str, str], bytes]
+
+
+def el_model_name(model: str) -> str:
+    """O nome do modelo como entra na chave dos áudios (com o prefixo do provedor)."""
+    return f"{EL_MODEL_PREFIX}{model}"
+
+
+def el_payload(model: str, speed: float, text: str, lang: str) -> dict[str, Any]:
+    """Corpo do pedido ao ElevenLabs: velocidade dentro da faixa e idioma forçado onde o modelo
+    aceita (nos outros, ele descobre pelo texto)."""
+    payload: dict[str, Any] = {
+        "text": text,
+        "model_id": model,
+        "voice_settings": {"speed": max(EL_SPEED_MIN, min(EL_SPEED_MAX, speed))},
+    }
+    if model in EL_LANG_MODELS and lang in EL_LANGUAGES:
+        payload["language_code"] = EL_LANGUAGES[lang]
+    return payload
+
+
+def _el_http(base_url: str, api_key: str, voice_id: str, model: str, speed: float) -> ElSynth:
+    """O transporte de verdade: pede o MP3 ao ElevenLabs. httpx já é dependência da API."""
+
+    def synth(text: str, lang: str) -> bytes:
+        import httpx
+
+        response = httpx.post(
+            f"{base_url.rstrip('/')}/v1/text-to-speech/{voice_id}",
+            params={"output_format": EL_OUTPUT_FORMAT},
+            headers={"xi-api-key": api_key, "accept": "audio/mpeg"},
+            json=el_payload(model, speed, text, lang),
+            timeout=httpx.Timeout(60.0),
+        )
+        response.raise_for_status()
+        return response.content
+
+    return synth
+
+
+class ElevenLabsEngine:
+    """
+    Voz do app pelo ElevenLabs, com a mesma interface do Kokoro (devolve MP3). Manda só o texto do
+    CONTEÚDO do app ao serviço, nunca dado de usuário; cada trecho é gerado uma vez e guardado no
+    banco. A identidade (voz, velocidade, modelo) entra na chave do cache: ver `voice_identity`.
+    """
+
+    def __init__(
+        self,
+        api_key: str,
+        voice_id: str,
+        model: str,
+        speed: float,
+        *,
+        base_url: str = "https://api.elevenlabs.io",
+        synth: ElSynth | None = None,
+    ) -> None:
+        self.voice = voice_id
+        self.speed = speed
+        self.model_name = el_model_name(model)
+        self._synth = synth or _el_http(base_url, api_key, voice_id, model, speed)
+
+    def load(self) -> None:
+        pass
+
+    def synthesize(self, text: str, lang: str = DEFAULT_LANG) -> bytes:
+        if lang not in LANGUAGES:
+            raise ValueError(f"Idioma {lang!r} fora dos que o app lê.")
+        return self._synth(text, lang)
+
+
 def breathe(samples: Any, rate: int) -> Any:
     """Corta o silêncio das pontas e deixa um começo curto e uma pausa de fim de frase."""
     import numpy as np
@@ -276,8 +365,24 @@ def ask(samples: Any, rate: int, text: str, semitones: float = 12.0) -> Any:
     return np.asarray(out.values[0], dtype=samples.dtype)
 
 
-def make_speech_engine(settings: Settings) -> SpeechEngine | None:
-    if settings.tts_model_dir is None or not settings.tts_generate:
+def build_engine(settings: Settings) -> SpeechEngine | None:
+    """
+    O motor do provedor configurado, ou None quando falta o modelo (Kokoro) ou a chave/voz
+    (ElevenLabs). Não olha `tts_generate`: é o que a ação "Voz do app" usa para gerar.
+    """
+    if settings.tts_provider == "elevenlabs":
+        key = settings.elevenlabs_api_key
+        if key is None or not settings.elevenlabs_voice_id:
+            logger.warning("Voz do servidor (ElevenLabs) desligada: falta a chave ou o ID da voz.")
+            return None
+        return ElevenLabsEngine(
+            key.get_secret_value(),
+            settings.elevenlabs_voice_id,
+            settings.elevenlabs_model,
+            settings.tts_speed,
+            base_url=settings.elevenlabs_base_url,
+        )
+    if settings.tts_model_dir is None:
         return None
     try:
         return KokoroEngine(
@@ -286,6 +391,25 @@ def make_speech_engine(settings: Settings) -> SpeechEngine | None:
     except FileNotFoundError as error:
         logger.warning("Voz do servidor desligada: %s", error)
         return None
+
+
+def make_speech_engine(settings: Settings) -> SpeechEngine | None:
+    """O motor que a API usa para gerar na hora. None também com `tts_generate=false`: aí o
+    servidor só entrega o áudio já guardado (plano gratuito)."""
+    return build_engine(settings) if settings.tts_generate else None
+
+
+def voice_identity(settings: Settings) -> VoiceSettings:
+    """
+    A voz que identifica cada áudio (voz/velocidade/modelo), conforme o provedor. Precisa ser a
+    MESMA em quem gera (speech_warm) e em quem entrega (a API no modo só-cache): é o que entra na
+    chave do banco. Trocar de provedor, voz, velocidade ou modelo muda a chave e gera tudo de novo.
+    """
+    if settings.tts_provider == "elevenlabs":
+        return VoiceSettings(
+            settings.elevenlabs_voice_id, settings.tts_speed, el_model_name(settings.elevenlabs_model)
+        )
+    return VoiceSettings(settings.tts_voice, settings.tts_speed, settings.tts_model_file)
 
 
 def normalize(text: str) -> str:
@@ -341,11 +465,7 @@ class SpeechService:
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "SpeechService":
-        return cls(
-            make_speech_engine(settings),
-            VoiceSettings(settings.tts_voice, settings.tts_speed, settings.tts_model_file),
-            generates=settings.tts_generate,
-        )
+        return cls(make_speech_engine(settings), voice_identity(settings), generates=settings.tts_generate)
 
     @property
     def voice(self) -> VoiceId | None:

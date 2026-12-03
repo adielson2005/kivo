@@ -37,7 +37,7 @@ Visitantes (sem conta) não precisam aceitar nada: tudo fica só no aparelho.
 
 Não guardamos: IP no banco (só na memória, por minutos, para limitar tentativas de senha e geração de voz — a exceção é o registro de tentativa de conta duplicada pelo CPF, acima), localização, contatos, câmera, microfone. O `expo-audio` foi configurado **sem** permissão de microfone. Não há publicidade, rastreadores nem analytics de terceiros.
 
-A voz (`GET /speech`) recebe só o texto do conteúdo; o áudio é guardado por texto, sem ligação com a conta.
+A voz (`GET /speech`) recebe só o texto do conteúdo; o áudio é guardado por texto, sem ligação com a conta. Por padrão (modelo Kokoro) nada sai para fora: a fala é gerada na própria API. Se o servidor for configurado com o provedor ElevenLabs (`KIVO_TTS_PROVIDER=elevenlabs`), esse mesmo texto do conteúdo — e só ele, nunca dado de usuário — é enviado ao ElevenLabs para virar áudio.
 
 ## Direitos do titular (art. 18) dentro do app
 
