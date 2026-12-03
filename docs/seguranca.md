@@ -180,3 +180,23 @@ tentar subir de nível). O "CPF de teste" é a impressão de um texto aleatório
 CPF de ninguém. Para testar a tela de CPF, use CPFs gerados e apague as contas no fim (o
 CPF volta a ficar livre). Não dê `admin` a uma ferramenta de fora em produção: ela veria
 dados de pessoas reais (`--painel-role admin` existe, mas só para um banco de testes).
+
+### Verificação dinâmica dos itens autenticados (03/12/2026)
+
+Antes de passar as contas para o agente, rodamos a bateria autenticada contra uma instância
+**local** da API (SQLite, as 5 contas de teste; nada tocou a produção). Cada classe foi
+conferida com chamadas reais, não só por leitura do código:
+
+| Classe | Como foi testado | Resultado |
+|---|---|---|
+| **IDOR** `GET /users/{id}` | conta A lê o perfil de B; enumeração de `/users/1,2,3,1000` | só campos públicos (nome, @, foto, relação, contagens); sem e-mail/idade/CPF. IDs aleatórios de 9 dígitos → enumeração dá `404` |
+| **Mass assignment** `PUT /me/profile` | corpo com `role:admin`, `is_admin`, `plan`, `xp`, `level`, `email`, `public_id` | `200`, mas o `GET /me` depois mostra tudo intacto (`role: student`). Campos de escalada são ignorados (não existem no schema) — o `200` não é elevação |
+| **CORS** | `Origin: https://evil.example` vs. origem permitida, no preflight e num GET real | origem forjada não recebe `Access-Control-Allow-Origin`; só a origem da lista é ecoada |
+| **Upload de avatar** | SVG com `<script>`, polyglot PNG+PHP, PNG legítimo | SVG recusado (`422`); polyglot re-codificado para JPEG limpo (magic `FF D8 FF`, sem o `<?php`); PNG legítimo aceito |
+| **Refresh (rotação/reuso)** | troca normal; reuso do token antigo dentro e fora da tolerância | rotaciona; reuso dentro de `refresh_reuse_seconds` (30 s) é aceito de propósito (abas/retries); fora da janela → `401` e a sessão inteira é revogada |
+| **Throttling de login** | senhas erradas em sequência | a partir do limite → `429` com `Retry-After`; enquanto dura, até a senha certa é barrada (antes disso ainda há o captcha) |
+
+Conclusão: as classes que um pentest autenticado por fora tenta confirmar (IDOR, mass
+assignment, CORS, upload, refresh, throttling) estão fechadas. O único risco alto ainda aberto
+é o **A1** (deep link), que depende de `KIVO_ANDROID_SHA256` na Vercel e de um APK assinado com
+chave própria.
