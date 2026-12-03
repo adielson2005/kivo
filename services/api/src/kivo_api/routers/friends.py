@@ -50,10 +50,10 @@ SEARCH_LIMIT = 20
 
 
 async def social_user(user: CurrentUser) -> User:
-    """Quem pode usar amigos: adolescente ou adulto com CPF confirmado."""
+    """Quem pode usar amigos: adolescente ou adulto com CPF confirmado (ou isento, se é de fora)."""
     if user.age_group == "kids":
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail=KIDS)
-    if user.document_digest is None:
+    if user.document_required:
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail=NEEDS_DOCUMENT)
     return user
 

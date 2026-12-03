@@ -114,6 +114,7 @@ export async function settleProfileExtras(user: ServerUser): Promise<void> {
     publicId: user.public_id ?? null,
     documentRequired: user.document_required ?? false,
     documentMasked: user.document_masked ?? null,
+    documentWaiverPending: user.document_waiver_pending ?? false,
   });
   const version = user.avatar_version ?? null;
   const { avatarVersion } = useProfile.getState();

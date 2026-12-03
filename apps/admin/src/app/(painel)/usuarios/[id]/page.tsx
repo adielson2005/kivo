@@ -24,7 +24,7 @@ import {
 import { api, can, requirePermission } from '@/lib/session';
 import type { AdminUserDetail } from '@/lib/types';
 
-import { changeRole, releaseDocument, suspendUser, unsuspendUser } from '../actions';
+import { approveWaiver, changeRole, denyWaiver, releaseDocument, suspendUser, unsuspendUser } from '../actions';
 
 export const metadata: Metadata = { title: 'Conta' };
 
@@ -232,6 +232,13 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
               <Row label="ID público">
                 <span className="font-mono">{String(user.public_id).replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3')}</span>
               </Row>
+              <Row label="País">
+                {user.country ? (
+                  <span className="font-mono">{user.country}</span>
+                ) : (
+                  <span className="text-graphite-500">Não se sabe</span>
+                )}
+              </Row>
               <Row label="CPF">
                 {kid ? (
                   'Não se aplica (criança)'
@@ -240,6 +247,15 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
                     <span className="font-mono">{user.document_masked}</span>
                     <span className="block text-xs text-graphite-500">Confirmado em {formatDate(user.document_added_at)}</span>
                   </>
+                ) : user.document_exempt ? (
+                  <>
+                    <Tag tone="teal">Isento (mora fora)</Tag>
+                    <span className="block text-xs text-graphite-500">
+                      {user.document_exempt_reason === 'manual' ? 'Liberado pela equipe' : 'Automático, pelo país'}
+                    </span>
+                  </>
+                ) : user.document_waiver_pending ? (
+                  <Tag tone="amber">Pediu isenção · aguardando a equipe</Tag>
                 ) : (
                   <Tag tone="amber">Ainda não informou</Tag>
                 )}
@@ -283,6 +299,34 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
                     label="Liberar o CPF desta conta"
                     tone="danger"
                     confirmText="Liberar o CPF? Ele fica livre para outra conta e esta conta vai pedir um CPF de novo. Use quando a dona do CPF pedir ajuda."
+                  />
+                ) : null}
+                {!kid && !user.document_masked && user.document_waiver_pending ? (
+                  <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                    <p className="text-sm text-graphite-700">
+                      Esta conta pediu isenção do CPF (diz que mora fora e não tem CPF). Aprove só se fizer sentido —
+                      quem está no Brasil deve informar o CPF.
+                    </p>
+                    <ActionButton
+                      action={approveWaiver.bind(null, user.id)}
+                      label="Aprovar isenção (não pede mais CPF)"
+                      tone="primary"
+                      confirmText="Aprovar a isenção? A conta deixa de pedir o CPF. Use para quem realmente mora fora."
+                    />
+                    <ActionButton
+                      action={denyWaiver.bind(null, user.id)}
+                      label="Negar o pedido"
+                      tone="danger"
+                      confirmText="Negar o pedido? A conta volta a precisar informar o CPF."
+                    />
+                  </div>
+                ) : null}
+                {!kid && !user.document_masked && user.document_exempt ? (
+                  <ActionButton
+                    action={denyWaiver.bind(null, user.id)}
+                    label="Revogar a isenção do CPF"
+                    tone="danger"
+                    confirmText="Revogar a isenção? A conta volta a precisar informar o CPF."
                   />
                 ) : null}
               </div>

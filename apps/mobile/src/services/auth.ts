@@ -17,6 +17,7 @@
  */
 import { TERMS_VERSION } from '@/content/legal';
 import { type FieldErrors, nameFromEmail, normalizeEmail, validateAuth } from '@/domain/auth';
+import { geoHints } from '@/lib/geoHints';
 import { useConsent } from '@/store/consent';
 import { useLibrary } from '@/store/library';
 import { useVideos } from '@/store/videos';
@@ -117,6 +118,7 @@ export const auth = {
     const guardianConsent = useConsent.getState().guardianConsentAt !== null;
     if (apiEnabled()) {
       const { ageGroup, onboarded } = useProfile.getState();
+      const { timezone, locale } = geoHints();
       // Usou o app como visitante antes de criar a conta: escolhas, ajustes e favoritos já vão junto.
       return open(
         '/api/v1/auth/signup',
@@ -132,6 +134,8 @@ export const auth = {
           terms_version: TERMS_VERSION,
           guardian_consent: guardianConsent,
           captcha_token: input.captchaToken,
+          timezone,
+          locale,
         },
         true,
       );
@@ -167,6 +171,7 @@ export const auth = {
           accept_terms: true,
           terms_version: TERMS_VERSION,
           guardian_consent: useConsent.getState().guardianConsentAt !== null,
+          ...geoHints(),
         }
       : { id_token: idToken };
     try {

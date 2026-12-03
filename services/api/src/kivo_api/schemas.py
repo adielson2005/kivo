@@ -151,6 +151,10 @@ class SignUpIn(BaseModel):
     library: Library | None = None
     #: Resposta do captcha (Turnstile), quando a API pediu (`code: "captcha_required"`).
     captcha_token: str | None = Field(default=None, max_length=2048)
+    #: Pistas de onde a pessoa está, para decidir o CPF (geo.py): fuso horário IANA do aparelho
+    #: (ex.: "America/Sao_Paulo") e idioma (ex.: "pt-BR"). O servidor cruza com o país do IP.
+    timezone: str | None = Field(default=None, max_length=64)
+    locale: str | None = Field(default=None, max_length=35)
 
 
 class GoogleSignInIn(BaseModel):
@@ -165,6 +169,9 @@ class GoogleSignInIn(BaseModel):
     guardian_consent: bool = False
     preferences: Preferences | None = None
     library: Library | None = None
+    #: Pistas de onde a pessoa está, para decidir o CPF (geo.py): ver SignUpIn.
+    timezone: str | None = Field(default=None, max_length=64)
+    locale: str | None = Field(default=None, max_length=35)
 
 
 class SignInIn(BaseModel):
@@ -211,6 +218,11 @@ class UserOut(BaseModel):
     #: (•••.•••.•••-12). O CPF em si nunca sai do servidor — nem fica guardado nele.
     document_required: bool = False
     document_masked: str | None = None
+    #: País da conta (ISO-3166-1 alfa-2; None: não se sabe). Quem é de fora é dispensado do CPF.
+    country: str | None = None
+    document_exempt: bool = False
+    #: Pediu isenção ("moro fora, sem CPF") e ainda espera a equipe liberar.
+    document_waiver_pending: bool = False
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -491,6 +503,11 @@ class AdminUserOut(BaseModel):
     public_id: int = 0
     has_document: bool = False
     suspended: bool = False
+    #: País da conta (ISO-3166-1 alfa-2; None: não se sabe), dispensa do CPF por ser de fora, e
+    #: se há um pedido de isenção à espera da equipe.
+    country: str | None = None
+    document_exempt: bool = False
+    document_waiver_pending: bool = False
 
 
 class AdminUsersPage(BaseModel):
@@ -545,6 +562,10 @@ class AdminUserDetailOut(AdminUserOut):
     #: CPF: como aparece (•••.•••.•••-12) e quando foi confirmado. O CPF em si não é guardado.
     document_masked: str | None = None
     document_added_at: datetime | None = None
+    #: Isenção do CPF: como foi dada ("geo" automática, "manual" pela equipe) e, se há pedido em
+    #: aberto, quando foi feito.
+    document_exempt_reason: str | None = None
+    document_waiver_requested_at: datetime | None = None
     suspended_at: datetime | None = None
     suspended_reason: str | None = None
     #: Tentativas de usar o CPF de outra conta: feitas por esta conta ou contra o CPF dela.
@@ -576,6 +597,27 @@ class DocumentAttemptOut(BaseModel):
 
 class DocumentAttemptsPage(BaseModel):
     items: list[DocumentAttemptOut]
+    total: int
+
+
+class DocumentWaiverOut(BaseModel):
+    """Um pedido de isenção do CPF à espera da equipe ("moro fora, não tenho CPF")."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    name: str
+    email: str
+    public_id: int
+    age_group: AgeGroup | None = None
+    #: País que o cadastro estimou (ISO-3166-1 alfa-2; None: não se sabe).
+    country: str | None = None
+    #: Quando a pessoa pediu a isenção.
+    requested_at: datetime
+
+
+class DocumentWaiversPage(BaseModel):
+    items: list[DocumentWaiverOut]
     total: int
 
 

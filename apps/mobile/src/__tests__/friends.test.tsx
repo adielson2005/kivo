@@ -100,6 +100,19 @@ describe('CPF depois de criar a conta', () => {
     expect(JSON.stringify(useProfile.getState())).not.toContain('52998224725');
   });
 
+  it('quem mora fora e não tem CPF pede isenção; a tela mostra o pedido enviado', async () => {
+    await signedIn();
+    expect(useProfile.getState().documentRequired).toBe(true);
+    await wrap(<DocumentScreen />);
+    expect(screen.getByTestId('document-waiver')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('document-waiver'));
+    await waitFor(() => expect(useProfile.getState().documentWaiverPending).toBe(true));
+    // O CPF continua sendo pedido até a equipe liberar, mas o botão vira o aviso de "pedido enviado".
+    expect(useProfile.getState().documentRequired).toBe(true);
+    expect(await screen.findByTestId('document-waiver-pending')).toBeTruthy();
+    expect(screen.queryByTestId('document-waiver')).toBeNull();
+  });
+
   it('CPF de outra conta: recusado, com o motivo', async () => {
     other('u-dona', 'Dona', 'dona', '52998224725');
     await signedIn();

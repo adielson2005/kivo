@@ -7,6 +7,7 @@ from typing import Any
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     CheckConstraint,
     ForeignKey,
     Index,
@@ -16,6 +17,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     Uuid,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -99,6 +101,17 @@ class User(Base):
     document_digest: Mapped[str | None] = mapped_column(String(64), unique=True, default=None)
     document_hint: Mapped[str | None] = mapped_column(String(2), default=None)
     document_added_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
+    #: País da conta (ISO-3166-1 alfa-2), o palpite do cadastro (geo.py). None: não deu para
+    #: saber. "BR" ou qualquer sinal de Brasil mantém o CPF obrigatório.
+    country: Mapped[str | None] = mapped_column(String(2), default=None)
+    #: Dispensada do CPF por ser de fora: automática (geo.py, sem nenhum sinal de Brasil) ou
+    #: liberada à mão pela equipe (pedido de quem mora fora e não tem CPF).
+    document_exempt: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    #: Como a isenção foi dada: "geo" (automática no cadastro) ou "manual" (equipe aprovou).
+    document_exempt_reason: Mapped[str | None] = mapped_column(String(8), default=None)
+    #: Quando a pessoa pediu isenção ("moro fora, não tenho CPF"), à espera da equipe. None: sem
+    #: pedido em aberto (nunca pediu, ou já foi decidido).
+    document_waiver_requested_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
     #: Conta suspensa pela equipe (painel): não entra nem usa a API.
     suspended_at: Mapped[datetime | None] = mapped_column(UtcDateTime, default=None)
     suspended_reason: Mapped[str | None] = mapped_column(String(200), default=None)
@@ -115,8 +128,20 @@ class User(Base):
 
     @property
     def document_required(self) -> bool:
-        """Adolescentes e adultos informam o CPF depois de criar a conta (crianças, não)."""
-        return self.age_group != "kids" and self.document_digest is None
+        """
+        Adolescentes e adultos informam o CPF depois de criar a conta (crianças, não; quem é de
+        fora, dispensado — geo.py). Uma vez isenta ou com CPF, não pede mais.
+        """
+        return self.age_group != "kids" and self.document_digest is None and not self.document_exempt
+
+    @property
+    def document_waiver_pending(self) -> bool:
+        """Pediu isenção ("moro fora, sem CPF") e ainda espera a equipe."""
+        return (
+            self.document_waiver_requested_at is not None
+            and not self.document_exempt
+            and self.document_digest is None
+        )
 
     @property
     def has_password(self) -> bool:

@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { AttemptsTable } from '@/components/AttemptsTable';
-import { Card, EmptyState, PageHeader } from '@/components/ui';
+import { Card, EmptyState, PageHeader, Tag } from '@/components/ui';
 import { one } from '@/lib/schemas';
 import { api, requirePermission } from '@/lib/session';
-import type { DocumentAttempt, Page } from '@/lib/types';
+import type { DocumentAttempt, DocumentWaiver, Page } from '@/lib/types';
+
+const DATE = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
 
 export const metadata: Metadata = { title: 'Segurança' };
 
@@ -24,6 +26,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
   const attempts = await api<Page<DocumentAttempt>>('/api/v1/admin/identity/attempts', {
     query: { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
   });
+  const waivers = await api<Page<DocumentWaiver>>('/api/v1/admin/identity/waivers', { query: { limit: 50 } });
   const pages = Math.max(1, Math.ceil(attempts.total / PAGE_SIZE));
   const link = (p: number) => (p > 1 ? `/seguranca?pagina=${p}` : '/seguranca');
 
@@ -51,6 +54,28 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
           </li>
         </ul>
       </Card>
+
+      {waivers.items.length ? (
+        <Card className="mb-6">
+          <h2 className="mb-1 font-bold text-navy-900">Pedidos de isenção do CPF</h2>
+          <p className="mb-3 text-sm text-graphite-500">
+            Contas que dizem morar fora e não ter CPF. Abra a conta para aprovar (deixa de pedir CPF) ou negar.
+          </p>
+          <ul className="divide-y divide-ivory-200">
+            {waivers.items.map((w) => (
+              <li key={w.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                <Link href={`/usuarios/${w.id}`} className="font-semibold text-blue-600">
+                  {w.name} <span className="font-normal text-graphite-500">· {w.email}</span>
+                </Link>
+                <span className="flex items-center gap-2 text-graphite-500">
+                  <Tag tone="gray">{w.country ?? '—'}</Tag>
+                  {DATE.format(new Date(w.requested_at))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
 
       <p className="mb-3 text-sm text-graphite-500" role="status">
         <strong className="text-navy-900">{attempts.total.toLocaleString('pt-BR')}</strong> tentativa(s) registrada(s).

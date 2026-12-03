@@ -55,3 +55,13 @@ export async function unsuspendUser(userId: string): Promise<ActionState> {
 export async function releaseDocument(userId: string): Promise<ActionState> {
   return run(userId, '/document', { method: 'DELETE' }, 'CPF liberado. A conta vai pedir um CPF de novo.');
 }
+
+/** Aprovar a isenção do CPF (a pessoa mora fora e não tem CPF). A conta deixa de pedir CPF. */
+export async function approveWaiver(userId: string): Promise<ActionState> {
+  return run(userId, '/document/waiver/approve', { method: 'POST' }, 'Isenção aprovada. A conta não pede mais CPF.');
+}
+
+/** Negar o pedido (ou revogar a isenção manual): a conta volta a precisar do CPF. */
+export async function denyWaiver(userId: string): Promise<ActionState> {
+  return run(userId, '/document/waiver/deny', { method: 'POST' }, 'Pedido negado. A conta vai pedir o CPF.');
+}

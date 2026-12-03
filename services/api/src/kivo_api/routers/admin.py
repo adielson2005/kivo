@@ -13,7 +13,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import Response
-from sqlalchemy import Select, distinct, func, or_, select, true, update
+from sqlalchemy import Select, and_, distinct, false, func, or_, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .. import catalog
@@ -53,6 +53,8 @@ from ..schemas import (
     DayCountOut,
     DocumentAttemptOut,
     DocumentAttemptsPage,
+    DocumentWaiverOut,
+    DocumentWaiversPage,
     ReviewNoteIn,
     Role,
     RoleUpdateIn,
@@ -373,6 +375,9 @@ def _user_out(
         "public_id": user.public_id,
         "has_document": user.has_document,
         "suspended": user.suspended_at is not None,
+        "country": user.country,
+        "document_exempt": user.document_exempt,
+        "document_waiver_pending": user.document_waiver_pending,
     }
 
 
@@ -416,7 +421,9 @@ CSV_COLUMNS = (
     "acoes",
     "ultima_atividade",
     "id_publico",
+    "pais",
     "cpf_confirmado",
+    "cpf_isento",
     "suspensa",
 )
 
@@ -461,7 +468,9 @@ async def export_users(request: Request, session: SessionDep, admin: RoleManager
                 int(events or 0),
                 when(last),
                 user.public_id,
+                user.country or "",
                 "sim" if user.document_digest else "não",
+                "sim" if user.document_exempt else "não",
                 "sim" if user.suspended_at else "não",
             )
         )
@@ -537,6 +546,8 @@ async def read_user(
             "history": [AuditOut.model_validate(e) for e in history],
             "document_masked": user.document_masked,
             "document_added_at": user.document_added_at,
+            "document_exempt_reason": user.document_exempt_reason,
+            "document_waiver_requested_at": user.document_waiver_requested_at,
             "suspended_at": user.suspended_at,
             "suspended_reason": user.suspended_reason,
             "document_attempts": await _attempts(
@@ -635,6 +646,54 @@ async def list_document_attempts(
     return DocumentAttemptsPage(items=items, total=int(total or 0))
 
 
+def _waiver_pending() -> Any:
+    """Contas com pedido de isenção do CPF em aberto (sem CPF e ainda não isentas)."""
+    return and_(
+        User.document_waiver_requested_at.is_not(None),
+        User.document_exempt.is_(false()),
+        User.document_digest.is_(None),
+    )
+
+
+@router.get("/identity/waivers", response_model=DocumentWaiversPage)
+async def list_document_waivers(
+    session: SessionDep,
+    _reader: UserReader,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> DocumentWaiversPage:
+    """
+    Pedidos de isenção do CPF à espera da equipe (quem mora fora e não tem CPF), os mais novos
+    primeiro. A equipe libera ou nega no detalhe da conta.
+    """
+    where = _waiver_pending()
+    total = await session.scalar(select(func.count()).select_from(User).where(where))
+    rows = await session.scalars(
+        select(User)
+        .where(where)
+        .order_by(User.document_waiver_requested_at.desc(), User.id)
+        .limit(limit)
+        .offset(offset)
+    )
+    items = []
+    for u in rows:
+        requested = u.document_waiver_requested_at
+        if requested is None:  # o filtro já garante, mas mantém o tipo não-nulo
+            continue
+        items.append(
+            DocumentWaiverOut(
+                id=u.id,
+                name=u.name,
+                email=u.email,
+                public_id=u.public_id,
+                age_group=u.age_group,
+                country=u.country,
+                requested_at=as_utc(requested),
+            )
+        )
+    return DocumentWaiversPage(items=items, total=int(total or 0))
+
+
 async def _target(session: AsyncSession, user_id: uuid.UUID, admin: User) -> User:
     if user_id == admin.id:
         raise HTTPException(
@@ -682,12 +741,61 @@ async def release_document(user_id: uuid.UUID, session: SessionDep, admin: RoleM
     suporte). A conta volta a precisar informar um CPF.
     """
     user = await _target(session, user_id, admin)
+    changed = False
     if user.document_digest is not None:
         hint = user.document_hint
         user.document_digest = None
         user.document_hint = None
         user.document_added_at = None
         catalog.audit(session, admin, "user.document.release", "user", user.email, {"hint": hint})
+        changed = True
+    if user.document_exempt:
+        # Liberar o CPF também tira a isenção: a conta volta a precisar informar um CPF.
+        user.document_exempt = False
+        user.document_exempt_reason = None
+        catalog.audit(session, admin, "user.document.waiver.revoke", "user", user.email)
+        changed = True
+    if changed:
+        await session.commit()
+    return AdminUserOut.model_validate(_user_out(user, None, None, None, None))
+
+
+@router.post("/users/{user_id}/document/waiver/approve", response_model=AdminUserOut)
+async def approve_document_waiver(
+    user_id: uuid.UUID, session: SessionDep, admin: RoleManager
+) -> AdminUserOut:
+    """
+    Aprovar a isenção do CPF (a pessoa mora fora e não tem CPF). A conta deixa de pedir o CPF.
+    Vale mesmo sem um pedido em aberto (a equipe pode isentar à mão).
+    """
+    user = await _target(session, user_id, admin)
+    if user.document_digest is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail={"message": "Esta conta já confirmou um CPF."})
+    if not user.document_exempt:
+        user.document_exempt = True
+        user.document_exempt_reason = "manual"
+        user.document_waiver_requested_at = None
+        catalog.audit(
+            session, admin, "user.document.waiver.approve", "user", user.email, {"country": user.country}
+        )
+        await session.commit()
+    return AdminUserOut.model_validate(_user_out(user, None, None, None, None))
+
+
+@router.post("/users/{user_id}/document/waiver/deny", response_model=AdminUserOut)
+async def deny_document_waiver(user_id: uuid.UUID, session: SessionDep, admin: RoleManager) -> AdminUserOut:
+    """
+    Negar o pedido de isenção (ou revogar uma isenção manual): a conta volta a precisar do CPF.
+    """
+    user = await _target(session, user_id, admin)
+    had_request = user.document_waiver_requested_at is not None
+    was_exempt = user.document_exempt and user.document_exempt_reason == "manual"
+    if had_request or was_exempt:
+        user.document_waiver_requested_at = None
+        if was_exempt:
+            user.document_exempt = False
+            user.document_exempt_reason = None
+        catalog.audit(session, admin, "user.document.waiver.deny", "user", user.email)
         await session.commit()
     return AdminUserOut.model_validate(_user_out(user, None, None, None, None))
 

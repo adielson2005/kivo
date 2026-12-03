@@ -1,4 +1,4 @@
-import { IdCard, LockKeyhole, LogOut, ShieldCheck } from 'lucide-react-native';
+import { Globe, IdCard, LockKeyhole, LogOut, MailCheck, ShieldCheck } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { cpfError, formatCpf } from '@/domain/identity';
 import { haptic } from '@/lib/haptics';
 import { auth } from '@/services/auth';
 import { identity } from '@/services/friends';
+import { useProfile } from '@/store/profile';
 import { useToasts } from '@/store/toasts';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
@@ -27,6 +28,8 @@ export default function DocumentScreen() {
   const [locked, setLocked] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const waiverPending = useProfile((s) => s.documentWaiverPending);
 
   const submit = async () => {
     if (saving) return;
@@ -56,12 +59,36 @@ export default function DocumentScreen() {
     setLeaving(false);
   };
 
+  const askWaiver = async () => {
+    if (asking || waiverPending) return;
+    setAsking(true);
+    const result = await identity.requestWaiver();
+    setAsking(false);
+    if (result.ok) {
+      haptic.success();
+      useToasts.getState().push({ kind: 'info', title: 'Pedido enviado para a equipe' });
+    } else {
+      haptic.error();
+      useToasts.getState().push({ kind: 'info', title: result.message ?? 'Não deu para enviar o pedido.' });
+    }
+  };
+
   return (
     <Screen
       gap={space['2xl']}
       footer={
         <>
           <Button label="Confirmar CPF" loading={saving} disabled={!!locked} onPress={submit} testID="document-submit" />
+          {!waiverPending ? (
+            <Button
+              label="Moro fora e não tenho CPF"
+              variant="quiet"
+              leadingIcon={Globe}
+              loading={asking}
+              onPress={askWaiver}
+              testID="document-waiver"
+            />
+          ) : null}
           <Button label="Sair da conta" variant="quiet" leadingIcon={LogOut} loading={leaving} onPress={leave} testID="document-signout" />
         </>
       }
@@ -94,6 +121,16 @@ export default function DocumentScreen() {
         editable={!locked}
         testID="document-cpf"
       />
+
+      {waiverPending ? (
+        <View style={[styles.note, { backgroundColor: c.surfaceMuted }]} testID="document-waiver-pending">
+          <MailCheck size={18} color={c.success} />
+          <Text variant="callout" style={styles.flex}>
+            Recebemos seu pedido. Nossa equipe vai avaliar e liberar sua conta sem CPF. Você pode confirmar um
+            CPF a qualquer momento se tiver um.
+          </Text>
+        </View>
+      ) : null}
 
       {locked ? (
         <View style={[styles.note, { backgroundColor: c.dangerSoft }]} accessibilityRole="alert" testID="document-locked">
