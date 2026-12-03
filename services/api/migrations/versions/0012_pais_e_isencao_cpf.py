@@ -24,12 +24,12 @@ def upgrade() -> None:
     op.add_column("users", sa.Column("country", sa.String(length=2), nullable=True))
     op.add_column(
         "users",
-        sa.Column(
-            "document_exempt", sa.Boolean(), nullable=False, server_default=sa.false()
-        ),
+        sa.Column("document_exempt", sa.Boolean(), nullable=False, server_default=sa.false()),
     )
     op.add_column("users", sa.Column("document_exempt_reason", sa.String(length=8), nullable=True))
-    op.add_column("users", sa.Column("document_waiver_requested_at", sa.DateTime(timezone=True), nullable=True))
+    op.add_column(
+        "users", sa.Column("document_waiver_requested_at", sa.DateTime(timezone=True), nullable=True)
+    )
 
 
 def downgrade() -> None:
