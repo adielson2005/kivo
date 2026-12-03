@@ -157,6 +157,18 @@ mandar pedido, aceitar, recusar, cancelar, desfazer e bloquear (`routers/friends
 
 Criadas direto no banco, com senhas aleatórias, por quem tem acesso ao servidor:
 
+**Sem terminal no servidor** (Render gratuito, Vercel): pelo GitHub.
+
+1. Em **Settings → Secrets and variables → Actions → New repository secret**, crie
+   `KIVO_PENTEST_PASSWORD` com uma senha forte (12+ caracteres). Todas as contas de teste usam
+   essa senha. Ela nunca aparece nos registros (o repositório é público). `KIVO_DATABASE_URL`
+   precisa ser o banco que o site usa.
+2. **Actions → Contas de teste (pentest) → Run workflow → criar**. O registro da ação mostra os
+   e-mails, perfis e IDs públicos.
+3. Ao terminar: a mesma ação com **apagar**.
+
+**Com terminal** (Render pago, ou no computador com `KIVO_DATABASE_URL`):
+
 ```bash
 python -m kivo_api.manage pentest-accounts            # cria e mostra e-mails e senhas
 python -m kivo_api.manage pentest-accounts --remove   # apaga todas ao terminar

@@ -10,6 +10,7 @@ aqui. Depois, os perfis se mudam pelo painel. Tudo entra no registro de auditori
 
 import argparse
 import asyncio
+import os
 import sys
 
 from sqlalchemy import select
@@ -40,7 +41,7 @@ async def set_role(email: str, role: str) -> str:
         await engine.dispose()
 
 
-async def pentest_accounts(domain: str, panel_role: str, remove: bool) -> str:
+async def pentest_accounts(domain: str, panel_role: str, remove: bool, password: str | None = None) -> str:
     settings = get_settings()
     engine = make_engine(settings.database_url)
     try:
@@ -48,13 +49,17 @@ async def pentest_accounts(domain: str, panel_role: str, remove: bool) -> str:
             if remove:
                 count = await pentest.remove(session, domain)
                 return f"{count} conta(s) de teste apagada(s)."
-            created = await pentest.create(session, settings, domain, panel_role)
+            created = await pentest.create(session, settings, domain, panel_role, password)
     finally:
         await engine.dispose()
-    lines = ["Contas de teste criadas (guarde as senhas: não aparecem de novo).", ""]
+    if password is None:
+        lines = ["Contas de teste criadas (guarde as senhas: não aparecem de novo).", ""]
+    else:
+        lines = ["Contas de teste criadas. Senha de todas: a que você pôs no segredo.", ""]
     for c in created:
         lines.append(f"[{c.key}] {c.email}")
-        lines.append(f"    senha: {c.password}")
+        if password is None:
+            lines.append(f"    senha: {c.password}")
         lines.append(f"    perfil: {c.role} · idade: {c.age_group} · ID público: {c.public_id}")
     lines += ["", "Ao terminar o teste: python -m kivo_api.manage pentest-accounts --remove"]
     return "\n".join(lines)
@@ -75,9 +80,20 @@ def main(argv: list[str] | None = None) -> int:
         help="perfil da conta do painel (padrão: moderator, que só lê conteúdo)",
     )
     pentest_cmd.add_argument("--remove", action="store_true", help="apaga todas as contas de teste")
+    pentest_cmd.add_argument(
+        "--password-env",
+        metavar="VAR",
+        help="usa a senha desta variável de ambiente em todas as contas (não é impressa)",
+    )
     args = parser.parse_args(argv)
     if args.command == "pentest-accounts":
-        print(asyncio.run(pentest_accounts(args.domain, args.painel_role, args.remove)))
+        password = None
+        if args.password_env and not args.remove:
+            password = os.environ.get(args.password_env, "")
+            if len(password) < pentest.MIN_PASSWORD:
+                print(f"{args.password_env} vazia ou com menos de {pentest.MIN_PASSWORD} caracteres.")
+                return 1
+        print(asyncio.run(pentest_accounts(args.domain, args.painel_role, args.remove, password)))
         return 0
     print(asyncio.run(set_role(args.email, args.role)))
     return 0
