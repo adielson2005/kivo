@@ -16,6 +16,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .. import avatar, documents
 from ..billing.mercadopago import MercadoPago, MercadoPagoError
+from ..catalog import audit
 from ..db import utcnow
 from ..deps import (
     CurrentUser,
@@ -229,6 +230,28 @@ async def save_document(
         await session.commit()
         raise document_taken() from error
     await session.refresh(user)
+    return UserOut.model_validate(user)
+
+
+WAIVER_NOT_NEEDED = "Esta conta não precisa de CPF, então não há o que isentar."
+
+
+@router.post("/document/waiver", response_model=UserOut)
+async def request_document_waiver(user: CurrentUser, session: SessionDep) -> UserOut:
+    """
+    Pedir isenção do CPF: para quem mora fora e não tem CPF, mas o cadastro viu sinal de Brasil
+    (ex.: o celular em português). Registra o pedido; a equipe libera à mão no painel. Até lá, o
+    CPF continua sendo pedido. Pedir de novo não cria outro pedido (é idempotente).
+    """
+    if user.age_group == "kids":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail={"message": KIDS_NO_DOCUMENT})
+    if user.document_digest is not None or user.document_exempt:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail={"message": WAIVER_NOT_NEEDED})
+    if user.document_waiver_requested_at is None:
+        user.document_waiver_requested_at = utcnow()
+        audit(session, user, "user.document.waiver.request", "user", user.email, {"country": user.country})
+        await session.commit()
+        await session.refresh(user)
     return UserOut.model_validate(user)
 
 

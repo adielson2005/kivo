@@ -32,6 +32,9 @@ type Account = {
   /** ID público (9 números) e o CPF (aqui, os números mesmo; a API real guarda só a impressão). */
   publicId?: number;
   cpf?: string | null;
+  /** Isenção do CPF (de fora) e pedido de isenção à espera da equipe. */
+  documentExempt?: boolean;
+  waiverPending?: boolean;
 };
 
 type Link = { low: string; high: string; requester: string; status: 'pending' | 'accepted'; at: string };
@@ -98,8 +101,10 @@ export function createFakeApi() {
     bio: a.bio ?? null,
     avatar_version: a.avatarVersion ?? null,
     public_id: pidOf(a),
-    document_required: a.ageGroup !== 'kids' && !a.cpf,
+    document_required: a.ageGroup !== 'kids' && !a.cpf && !a.documentExempt,
     document_masked: a.cpf ? `•••.•••.•••-${a.cpf.slice(-2)}` : null,
+    document_exempt: !!a.documentExempt,
+    document_waiver_pending: !!a.waiverPending && !a.documentExempt && !a.cpf,
   });
   const byId = (id: string) => [...accounts.values()].find((a) => a.id === id);
 
@@ -148,6 +153,12 @@ export function createFakeApi() {
         return respond(409, { detail: { code: 'document_taken', message, errors: { cpf: message } } });
       }
       me.cpf = cpf;
+      return respond(200, userOut(me));
+    }
+    if (method === 'POST' && path === '/api/v1/me/document/waiver') {
+      if (me.ageGroup === 'kids') return detail(403, 'Contas de crianças não precisam de CPF.');
+      if (me.cpf || me.documentExempt) return detail(409, 'Esta conta não precisa de CPF, então não há o que isentar.');
+      me.waiverPending = true;
       return respond(200, userOut(me));
     }
     const social = path.startsWith('/api/v1/friends') || path.startsWith('/api/v1/users/') || path === '/api/v1/me/blocks';

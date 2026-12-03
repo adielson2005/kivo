@@ -101,6 +101,37 @@ necessário). Como funciona (`services/api/src/kivo_api/documents.py`, `PUT /api
 - **Excluir a conta libera o CPF** (a impressão sai junto com a conta).
 - Uma vez confirmado, o CPF não se troca pelo app: só pelo suporte (liberar e informar de novo).
 
+### Acesso de fora do Brasil (CPF só vale no Brasil)
+
+O CPF só existe no Brasil, então quem é de fora **cria conta e usa o app sem CPF**. Mas quem
+decide de onde a pessoa é é o **servidor**, não o aparelho — senão um brasileiro usaria VPN para
+parecer de fora e escapar da verificação. A classificação está em
+`services/api/src/kivo_api/geo.py` e usa três sinais, feita no cadastro:
+
+1. **o país do IP**, anotado na borda (a Vercel manda `x-vercel-ip-country`; a Cloudflare,
+   `cf-ipcountry`) — uma VPN muda isto;
+2. **o fuso horário** do aparelho (o app envia no cadastro: `America/Sao_Paulo` etc.) — a VPN não
+   mexe nisto;
+3. **o idioma** do aparelho (`pt-BR`) — idem.
+
+**Qualquer** sinal de Brasil mantém o CPF obrigatório. Só é dispensado quem tem um país de fora no
+IP **e** nenhum sinal de Brasil no fuso ou no idioma. Assim, o brasileiro de VPN continua pego: o
+celular dele segue em português e no fuso de Brasília. O país estimado fica na conta
+(`users.country`); a dispensa, em `users.document_exempt`.
+
+Limites honestos: não é à prova de tudo. Quem troca IP, idioma **e** fuso ao mesmo tempo passaria;
+e onde a borda não informa o país (API exposta direto, provedor sem geolocalização), ninguém é
+dispensado automaticamente. Para esses casos existe o **pedido de isenção**: na tela do CPF, o
+botão "Moro fora e não tenho CPF" registra um pedido (`POST /api/v1/me/document/waiver`); o CPF
+continua sendo pedido até a equipe decidir. No **Painel → Segurança**, os pedidos aparecem numa
+lista; na ficha da conta, um administrador **aprova** (a conta deixa de pedir CPF) ou **nega** (ou
+revoga uma isenção manual). Tudo entra na auditoria (`user.document.waiver.*`). "Liberar o CPF"
+também tira a isenção. Nunca dispense pela palavra da pessoa: só com sinal real de que mora fora.
+
+> Depende da hospedagem: na Vercel o `x-vercel-ip-country` já vem em cada pedido. Se trocar de
+> provedor, garanta um desses cabeçalhos de país na borda — sem ele, a dispensa automática não
+> acontece e todo estrangeiro cairia no pedido de isenção manual.
+
 ### `KIVO_DOCUMENT_PEPPER`: defina antes do primeiro CPF
 
 Gere com `python -c "import secrets; print(secrets.token_urlsafe(48))"` e coloque no Render e na

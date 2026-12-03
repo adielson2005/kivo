@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
+from .. import geo
 from ..captcha import check_captcha
 from ..db import utcnow
 from ..deps import (
@@ -84,6 +85,7 @@ async def signup(
     password_hash = await passwords.ahash(body.password)
     user = User(email=email, name=body.name.strip(), password_hash=password_hash, age_group=body.age_group)
     user.public_id = await free_public_id(session)
+    classify_country(user, request, body.timezone, body.locale)
     now = utcnow()
     user.terms_version = TERMS_VERSION
     user.terms_accepted_at = now
@@ -231,6 +233,18 @@ async def google(
     return AuthOut(user=UserOut.model_validate(user), tokens=hand_over(request, response, tokens, settings))
 
 
+def classify_country(user: User, request: Request, timezone: str | None, locale: str | None) -> None:
+    """
+    No cadastro, decide de onde a pessoa é (geo.py) e grava o país. Quem é de fora, sem nenhum
+    sinal de Brasil, já nasce dispensado do CPF; o resto informa o CPF como antes. Decidido uma
+    vez, no cadastro: depois não muda sozinho (a equipe libera à mão quem mora fora sem CPF).
+    """
+    user.country = geo.country_guess(request, timezone, locale)
+    if geo.can_exempt(request, timezone, locale):
+        user.document_exempt = True
+        user.document_exempt_reason = "geo"
+
+
 async def _google_signup(
     body: GoogleSignInIn, request: Request, identity: GoogleIdentity, email: str
 ) -> User:
@@ -267,6 +281,7 @@ async def _google_signup(
 
     now = utcnow()
     user = User(email=email, name=name, password_hash=None, google_sub=identity.sub, age_group=body.age_group)
+    classify_country(user, request, body.timezone, body.locale)
     user.terms_version = TERMS_VERSION
     user.terms_accepted_at = now
     if body.guardian_consent:

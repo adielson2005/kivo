@@ -67,6 +67,11 @@ export type ServerUser = {
   public_id?: number;
   document_required?: boolean;
   document_masked?: string | null;
+  /** País da conta (ISO-3166-1 alfa-2; null: não se sabe), isenção do CPF (de fora) e se há
+   *  pedido de isenção à espera da equipe. */
+  country?: string | null;
+  document_exempt?: boolean;
+  document_waiver_pending?: boolean;
 };
 
 export function profileForServer(): ServerProfile {

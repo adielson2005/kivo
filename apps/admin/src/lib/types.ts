@@ -70,6 +70,11 @@ export type AdminUser = {
   public_id: number;
   has_document: boolean;
   suspended: boolean;
+  /** País da conta (ISO-3166-1 alfa-2; null: não se sabe), dispensa do CPF (de fora) e se há um
+   *  pedido de isenção à espera da equipe. */
+  country: string | null;
+  document_exempt: boolean;
+  document_waiver_pending: boolean;
 };
 
 export type AttemptAccount = { id: string; name: string; email: string; public_id: number; suspended: boolean };
@@ -110,9 +115,24 @@ export type AdminUserDetail = AdminUser & {
   /** CPF como aparece (•••.•••.•••-12) e quando entrou; suspensão; tentativas ligadas a esta conta. */
   document_masked: string | null;
   document_added_at: string | null;
+  /** Isenção do CPF: como foi dada ("geo" automática, "manual" pela equipe) e, se há pedido em
+   *  aberto, quando foi feito. */
+  document_exempt_reason: string | null;
+  document_waiver_requested_at: string | null;
   suspended_at: string | null;
   suspended_reason: string | null;
   document_attempts: DocumentAttempt[];
+};
+
+/** Um pedido de isenção do CPF à espera da equipe ("moro fora, não tenho CPF"). */
+export type DocumentWaiver = {
+  id: string;
+  name: string;
+  email: string;
+  public_id: number;
+  age_group: AgeGroup | null;
+  country: string | null;
+  requested_at: string;
 };
 
 export type AuditEntry = {

@@ -79,7 +79,25 @@ export const identity = {
       useProfile.getState().update({
         documentRequired: user.document_required ?? false,
         documentMasked: user.document_masked ?? null,
+        documentWaiverPending: user.document_waiver_pending ?? false,
         publicId: user.public_id ?? useProfile.getState().publicId,
+      });
+      return { ok: true };
+    } catch (error) {
+      return fail(error);
+    }
+  },
+
+  /**
+   * Pedir isenção do CPF (quem mora fora e não tem CPF, mas foi visto como do Brasil). Registra
+   * o pedido; a equipe libera à mão. Até lá, o CPF continua sendo pedido.
+   */
+  async requestWaiver(): Promise<Result> {
+    try {
+      const user = await authed<ServerUser>('/api/v1/me/document/waiver', { method: 'POST' });
+      useProfile.getState().update({
+        documentRequired: user.document_required ?? true,
+        documentWaiverPending: user.document_waiver_pending ?? true,
       });
       return { ok: true };
     } catch (error) {

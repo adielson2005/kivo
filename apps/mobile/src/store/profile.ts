@@ -22,6 +22,8 @@ type ProfileState = {
   documentRequired: boolean;
   /** O CPF como aparece (•••.•••.•••-12). O CPF em si nunca fica no aparelho. */
   documentMasked: string | null;
+  /** Pediu isenção do CPF ("moro fora, sem CPF") e ainda espera a equipe liberar. */
+  documentWaiverPending: boolean;
   ageGroup: AgeGroup | null;
   knowledge: Knowledge | null;
   goal: Goal | null;
@@ -47,6 +49,7 @@ const initial: ProfileData = {
   publicId: null,
   documentRequired: false,
   documentMasked: null,
+  documentWaiverPending: false,
   ageGroup: null,
   knowledge: null,
   goal: null,
