@@ -12,7 +12,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
 
   return (
     <div className="min-h-screen lg:flex">
-      <aside className="bg-navy-900 text-ivory-50 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:flex-col lg:p-5">
+      <aside className="sticky top-0 z-20 bg-navy-900 text-ivory-50 shadow-sm lg:flex lg:h-screen lg:w-64 lg:flex-col lg:p-5 lg:shadow-none">
         <div className="flex items-center justify-between gap-4 px-4 py-3 lg:px-2 lg:py-0">
           <p className="text-lg font-extrabold tracking-tight">
             kivo lab<span className="text-orange-500">.</span> <span className="font-semibold text-blue-400">painel</span>

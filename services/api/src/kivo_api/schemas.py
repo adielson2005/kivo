@@ -11,7 +11,13 @@ from .permissions import permissions_of
 from .rules import MAX_GAME_LEVEL_BASE_XP, MAX_LIGHTNING_QUESTIONS
 
 AgeGroup = Literal["kids", "teens", "adults"]
-Role = Literal["student", "guardian", "teacher", "editor", "reviewer", "moderator", "support", "admin"]
+Role = Literal[
+    "student", "guardian", "teacher", "editor", "reviewer", "moderator", "support", "admin", "owner"
+]
+#: Perfis que o painel pode conceder. `owner` fica de fora: só nasce do KIVO_OWNER_EMAIL.
+AssignableRole = Literal[
+    "student", "guardian", "teacher", "editor", "reviewer", "moderator", "support", "admin"
+]
 ContentKind = Literal["lesson", "assessment", "game_level", "term", "profession", "quick_challenge"]
 ContentStatus = Literal["draft", "review", "published", "archived"]
 ContentAction = Literal["edit", "submit", "approve", "reject", "archive", "restore"]
@@ -375,6 +381,22 @@ class SignupsOut(BaseModel):
     month: int
 
 
+class SpeechStatsOut(BaseModel):
+    """Voz do app: quanto já foi gerado e qual voz está ativa agora."""
+
+    #: Áudios já gerados e guardados no banco (cada trecho gerado uma vez).
+    audios: int
+    #: Trechos que o app pediu e não tinham voz (anotados; a ação "Voz do app" gera depois).
+    pending: int
+    #: Provedor ativo: "kokoro" (roda na API) ou "elevenlabs" (nuvem).
+    provider: str
+    #: Voz ativa (identifica o áudio): voz e modelo.
+    voice: str
+    model: str
+    #: A API gera voz na hora (True) ou só entrega o que já está no banco (False).
+    generating: bool
+
+
 class AdminStatsOut(BaseModel):
     users: int
     events: int
@@ -398,6 +420,8 @@ class AdminStatsOut(BaseModel):
     plans: dict[str, int]
     #: Pedidos de escolas ainda sem resposta.
     open_org_requests: int
+    #: Voz do app: áudios gerados, pendentes e a voz ativa.
+    speech: SpeechStatsOut
     #: Os últimos 30 dias, do mais antigo para hoje.
     daily: list[DayCountOut]
 
@@ -516,7 +540,28 @@ class AdminUsersPage(BaseModel):
 
 
 class RoleUpdateIn(BaseModel):
+    #: `owner` não entra: o dono só nasce do KIVO_OWNER_EMAIL, não da tela.
+    role: AssignableRole
+
+
+class AdminStaffOut(BaseModel):
+    """Quem tem acesso ao painel (tela de Gestão de acessos)."""
+
+    id: uuid.UUID
+    name: str
+    email: str
     role: Role
+    created_at: datetime
+    suspended: bool = False
+    #: True no próprio dono: o painel mostra protegido, sem botões de mudar.
+    protected: bool = False
+
+
+class AccessGrantIn(BaseModel):
+    """Conceder, mudar ou remover (role=student) o acesso de uma conta pelo e-mail."""
+
+    email: str
+    role: AssignableRole
 
 
 class AuditOut(BaseModel):

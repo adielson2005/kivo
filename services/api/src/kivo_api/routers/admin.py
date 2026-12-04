@@ -20,7 +20,7 @@ from .. import catalog
 from ..billing import service as billing
 from ..catalog import CatalogError
 from ..db import as_utc, utcnow
-from ..deps import SessionDep, require
+from ..deps import SessionDep, SettingsDep, require
 from ..models import (
     AuditEntry,
     ContentItem,
@@ -28,13 +28,17 @@ from ..models import (
     OrgRequest,
     ProgressEvent,
     RefreshToken,
+    SpeechAudio,
+    SpeechMiss,
     Subscription,
     User,
 )
-from ..permissions import Perm
+from ..permissions import STAFF_ROLES, Perm
 from ..progress import build_summary
 from ..schemas import (
+    AccessGrantIn,
     AdminEventOut,
+    AdminStaffOut,
     AdminStatsOut,
     AdminUserDetailOut,
     AdminUserOut,
@@ -59,8 +63,11 @@ from ..schemas import (
     Role,
     RoleUpdateIn,
     SignupsOut,
+    SpeechStatsOut,
     SuspendIn,
 )
+from ..speech import voice_identity
+from ..validation import normalize_email
 
 router = APIRouter(prefix="/admin", tags=["administração"])
 
@@ -120,7 +127,7 @@ async def _valid_plans(
 
 
 @router.get("/stats", response_model=AdminStatsOut)
-async def stats(session: SessionDep, _staff: Staff) -> AdminStatsOut:
+async def stats(session: SessionDep, settings: SettingsDep, _staff: Staff) -> AdminStatsOut:
     users = int(await session.scalar(select(func.count()).select_from(User)) or 0)
     events = int(await session.scalar(select(func.count()).select_from(ProgressEvent)) or 0)
 
@@ -158,6 +165,15 @@ async def stats(session: SessionDep, _staff: Staff) -> AdminStatsOut:
         return {str(key) if key is not None else "unknown": int(n) for key, n in result}
 
     plans = Counter(await _valid_plans(session))
+    voice = voice_identity(settings)
+    speech = SpeechStatsOut(
+        audios=int(await session.scalar(select(func.count()).select_from(SpeechAudio)) or 0),
+        pending=int(await session.scalar(select(func.count()).select_from(SpeechMiss)) or 0),
+        provider=settings.tts_provider,
+        voice=voice.voice,
+        model=voice.model_name,
+        generating=settings.tts_generate,
+    )
     return AdminStatsOut(
         users=users,
         events=events,
@@ -186,6 +202,7 @@ async def stats(session: SessionDep, _staff: Staff) -> AdminStatsOut:
             )
             or 0
         ),
+        speech=speech,
         daily=daily,
     )
 
@@ -572,12 +589,72 @@ async def change_role(
     user = await session.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Usuário não encontrado."})
+    if user.role == "owner":
+        # O dono é protegido: só o KIVO_OWNER_EMAIL define quem é, nunca o painel.
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail={"message": "O dono não pode ser alterado pelo painel."}
+        )
     previous = user.role
     if previous != body.role:
         user.role = body.role
         catalog.audit(session, admin, "user.role", "user", user.email, {"from": previous, "to": body.role})
         await session.commit()
     return AdminUserOut.model_validate(user)
+
+
+# ── Gestão de acessos ao painel ───────────────────────────────────────
+
+
+def _staff_out(user: User) -> AdminStaffOut:
+    return AdminStaffOut.model_validate(
+        {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email,
+            "role": user.role,
+            "created_at": as_utc(user.created_at),
+            "suspended": user.suspended_at is not None,
+            "protected": user.role == "owner",
+        }
+    )
+
+
+@router.get("/staff", response_model=list[AdminStaffOut])
+async def list_staff(session: SessionDep, _admin: RoleManager) -> list[AdminStaffOut]:
+    """Todas as contas com acesso ao painel (perfil da equipe), o dono em primeiro."""
+    rows = await session.scalars(
+        select(User).where(User.role.in_(STAFF_ROLES)).order_by(User.role != "owner", User.email)
+    )
+    return [_staff_out(user) for user in rows]
+
+
+@router.post("/access", response_model=AdminStaffOut)
+async def grant_access(body: AccessGrantIn, session: SessionDep, admin: RoleManager) -> AdminStaffOut:
+    """
+    Conceder, mudar ou remover (role=student) o acesso de uma conta pelo e-mail. O dono não
+    entra aqui (é protegido), e ninguém muda o próprio perfil.
+    """
+    email = normalize_email(body.email)
+    user = await session.scalar(select(User).where(User.email == email))
+    if user is None:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND,
+            detail={"message": "Nenhuma conta com esse e-mail. Peça para a pessoa criar a conta antes."},
+        )
+    if user.id == admin.id:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail={"message": "Você não pode mudar o próprio perfil."}
+        )
+    if user.role == "owner":
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail={"message": "O dono não pode ser alterado pelo painel."}
+        )
+    previous = user.role
+    if previous != body.role:
+        user.role = body.role
+        catalog.audit(session, admin, "user.role", "user", user.email, {"from": previous, "to": body.role})
+        await session.commit()
+    return _staff_out(user)
 
 
 # ── Segurança: contas duplicadas pelo CPF e suspensão ─────────────────
@@ -702,6 +779,11 @@ async def _target(session: AsyncSession, user_id: uuid.UUID, admin: User) -> Use
     user = await session.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Usuário não encontrado."})
+    if user.role == "owner":
+        # O dono é protegido: não se suspende nem se mexe no CPF dele pelo painel.
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail={"message": "O dono não pode ser alterado pelo painel."}
+        )
     return user
 
 

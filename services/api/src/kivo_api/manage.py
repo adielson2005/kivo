@@ -5,6 +5,9 @@ Tarefas de administração pela linha de comando (para quem tem acesso ao servid
 
 O primeiro administrador nasce assim: crie a conta pelo app (ou pela API) e dê o perfil
 aqui. Depois, os perfis se mudam pelo painel. Tudo entra no registro de auditoria.
+
+O dono (acesso exclusivo) normalmente nasce do KIVO_OWNER_EMAIL (ver docs/deploy.md), mas
+também dá para defini-lo aqui: `set-role seu@email owner`.
 """
 
 import argparse

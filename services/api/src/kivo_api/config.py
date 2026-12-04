@@ -10,6 +10,8 @@ from typing import Literal
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from .validation import normalize_email
+
 # Só para desenvolvimento local. Em produção a API se recusa a subir com ele.
 DEV_JWT_SECRET = "dev-only-secret-troque-em-producao-0123456789"  # noqa: S105
 
@@ -37,6 +39,11 @@ class Settings(BaseSettings):
     #: Entrar com Google: IDs de cliente OAuth aceitos como audiência do ID token (lista JSON).
     #: Basta o cliente "Web" (o Android pede o token para ele). Vazio: entrar com Google desligado.
     google_client_ids: list[str] = Field(default_factory=list)
+    #: Conta dona do painel (acesso exclusivo). Ponha aqui o seu e-mail: ao subir, a API dá o
+    #: perfil `owner` a essa conta (depois que ela existir — crie-a pelo app/painel) e rebaixa
+    #: qualquer outro dono a admin, para que só este e-mail seja o dono. O painel não mexe no
+    #: dono. Vazio: ninguém é promovido automaticamente.
+    owner_email: str = ""
     jwt_issuer: str = "kivo-api"
     access_token_minutes: int = Field(15, ge=1, le=60)
     refresh_token_days: int = Field(30, ge=1, le=90)
@@ -168,6 +175,24 @@ class Settings(BaseSettings):
     #: gratuito do Render): o modelo nem é carregado. Trecho sem áudio: 404, e o app lê aquele
     #: trecho com a voz do aparelho.
     tts_generate: bool = True
+    #: Quem gera a voz: `kokoro` (modelo aberto, roda aqui, nada sai para fora — o padrão) ou
+    #: `elevenlabs` (TTS neural em nuvem, voz mais natural). No ElevenLabs, o TEXTO DO CONTEÚDO do
+    #: app (lições, episódios) é enviado ao serviço para virar áudio; nunca dado de usuário. O
+    #: áudio é guardado no banco igual, então paga-se uma vez por trecho novo, não por reprodução.
+    #: Trocar de provedor (ou de voz/modelo) muda a chave de cada áudio: a ação "Voz do app" gera
+    #: tudo de novo. A identidade (voz/modelo) tem de ser a MESMA em quem gera e em quem entrega.
+    tts_provider: Literal["kokoro", "elevenlabs"] = "kokoro"
+    #: Chave da API do ElevenLabs (xi-api-key). Sem ela (ou sem a voz), o provedor `elevenlabs`
+    #: fica desligado: a API responde 503 e o app usa a voz do aparelho. Guarde como segredo.
+    elevenlabs_api_key: SecretStr | None = None
+    #: ID da voz do ElevenLabs (o "Voice ID" no painel deles). Escolha uma voz de menino/jovem
+    #: para combinar com o `kivo`. Precisa ser a mesma na ação "Voz do app" e na API.
+    elevenlabs_voice_id: str = ""
+    #: Modelo do ElevenLabs. `eleven_multilingual_v2` é o mais natural (detecta o idioma pelo
+    #: texto); `eleven_turbo_v2_5`/`eleven_flash_v2_5` são mais baratos e aceitam forçar o idioma.
+    elevenlabs_model: str = "eleven_multilingual_v2"
+    #: Endereço da API do ElevenLabs (trocável só para teste).
+    elevenlabs_base_url: str = "https://api.elevenlabs.io"
 
     # ── Pagamentos (Mercado Pago, billing/) ──────────────────────────────
     #: Access Token da conta Mercado Pago (de teste: começa com TEST-). Sem ele, os planos pagos
@@ -197,6 +222,11 @@ class Settings(BaseSettings):
     @classmethod
     def _no_trailing_slash(cls, url: str | None) -> str | None:
         return url.strip().rstrip("/") or None if url else None
+
+    @field_validator("owner_email")
+    @classmethod
+    def _normalize_owner_email(cls, email: str) -> str:
+        return normalize_email(email)
 
     @field_validator("database_url")
     @classmethod

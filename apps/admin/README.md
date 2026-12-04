@@ -16,6 +16,7 @@ O painel **só conversa com a API** (`services/api`): não tem banco próprio e 
 - **Usuários:** **todas** as contas cadastradas, com página, busca (nome, e-mail ou @usuário) e filtros (perfil, idade, quem usou nos últimos 7 dias, quem nunca usou), em ordem de cadastro, nome, uso recente ou XP. Cada conta tem a sua ficha: XP, nível, aulas, fases, sequência, últimas ações, respostas do onboarding, plano, aceite dos Termos e alterações feitas pela equipe.
 - **Planilha:** o administrador baixa todas as contas num CSV (abre no Excel). Cada exportação entra na auditoria — são dados pessoais.
 - **Perfis:** um administrador muda o perfil das contas (menos o próprio), na ficha da conta.
+- **Acessos:** quem pode entrar no painel, num lugar só — conceder acesso a uma conta pelo e-mail, mudar o perfil ou remover o acesso. O dono aparece protegido (não dá para mexer por aqui).
 - **Pagamentos:** assinaturas e pagamentos do Mercado Pago, com o total recebido; o administrador pede reembolso (o painel avisa quando já passou dos 7 dias do direito de arrependimento).
 - **Escolas:** pedidos de proposta (novo → respondido → encerrado), cadastro de escolas, código dos alunos (mostrado uma vez só), link de pagamento e ativação manual (empenho, transferência), com as vagas usadas.
 - **Auditoria:** toda alteração administrativa fica registrada — quem, o quê, em quê e quando —, com filtro por tipo e por quem fez.
@@ -28,6 +29,7 @@ O painel **só conversa com a API** (`services/api`): não tem banco próprio e 
 | Moderador | Lê o conteúdo |
 | Suporte | Lê o conteúdo, consulta usuários e vê pagamentos e escolas |
 | Administrador | Tudo, inclusive perfis, planilha, reembolso, escolas, arquivo e auditoria |
+| Dono | Tudo que o administrador faz, mas **protegido**: o painel não rebaixa, suspende nem cria outro dono. Nasce do `KIVO_OWNER_EMAIL` (acesso exclusivo). |
 
 > **Publicado aqui, aparece no app** (com a API configurada) na próxima vez que ele for aberto: item editado substitui o que veio com o app, item novo entra, item arquivado some. Aulas novas aparecem numa lista própria em Aprender — a trilha ainda é dado do app ([ADR 0013](../../docs/adr/0013-app-le-o-catalogo-do-servidor.md)).
 >
@@ -50,6 +52,8 @@ uvicorn kivo_api.main:create_app --factory --reload
 ```bash
 python -m kivo_api.manage set-role voce@exemplo.com admin
 ```
+
+Para um acesso de **dono** só seu (protegido), use `owner` em vez de `admin` — ou, melhor, defina `KIVO_OWNER_EMAIL` com o seu e-mail e a API promove a conta sozinha ao subir ([deploy](../../docs/deploy.md)).
 
 3. **O painel** (na raiz do repositório):
 

@@ -49,6 +49,8 @@ Um trecho sem áudio (por exemplo, um texto editado no painel depois da última 
 
 Num plano com CPU de verdade (Standard: 1 CPU, 2 GB), apague `KIVO_TTS_GENERATE` do `render.yaml`: a API gera na hora o que faltar.
 
+**Voz mais natural com o ElevenLabs (opcional):** para trocar o Kokoro por uma voz neural em nuvem, defina `KIVO_TTS_PROVIDER=elevenlabs` na API (e no mesmo banco, na Vercel) e, no GitHub, em **Settings → Secrets and variables → Actions**, crie a variável `KIVO_TTS_PROVIDER=elevenlabs`, a variável `KIVO_ELEVENLABS_VOICE_ID` (o "Voice ID" do painel do ElevenLabs) e o **segredo** `KIVO_ELEVENLABS_API_KEY`. A ação "Voz do app" passa a gerar com o ElevenLabs (sem baixar o modelo Kokoro) e guarda no banco igual; a API entrega do cache como antes. Mantenha a mesma voz e modelo na ação e na API — é o que identifica cada áudio. O texto do conteúdo do app é enviado ao ElevenLabs (nunca dado de usuário); ver [services/api/README.md](../services/api/README.md) e [LGPD](lgpd.md).
+
 ### APK ligado ao servidor
 
 O APK de prévia grava o endereço da API na hora do build. No GitHub, em **Settings → Secrets and variables → Actions → Variables**, crie:
@@ -81,6 +83,16 @@ O app tem "Continuar com o Google" na tela de entrada: na web, o botão oficial 
 | APK (GitHub → Settings → Variables) | `KIVO_GOOGLE_WEB_CLIENT_ID` = `<id>.apps.googleusercontent.com` |
 
 Sem essas variáveis, o botão do Google não aparece e a rota responde 503 — o resto funciona igual. A CSP do site já libera `accounts.google.com/gsi` (script, estilo e o quadro do login).
+
+### Dono do painel (acesso exclusivo)
+
+Para ter um acesso de dono só seu:
+
+1. **Crie a conta** pelo app (ou pelo site) com o e-mail que será o dono.
+2. Na API (Render `kivo-api`; e no mesmo banco, na Vercel), defina `KIVO_OWNER_EMAIL` com esse e-mail.
+3. Reinicie a API. Ao subir, ela dá o perfil **dono** (`owner`) a essa conta e rebaixa qualquer outro dono a admin — assim só o seu e-mail é o dono.
+
+O dono pode tudo que o administrador pode, mas é **protegido**: ninguém no painel rebaixa, suspende nem mexe no CPF do dono, e o perfil "dono" não aparece como opção para atribuir a outras contas (ele só nasce do `KIVO_OWNER_EMAIL`). Para trocar o dono, mude o e-mail na variável e reinicie. Também dá para promover pela linha de comando do servidor: `python -m kivo_api.manage set-role seu@email owner`.
 
 ## Vercel: tudo num projeto só (Services)
 
@@ -153,8 +165,11 @@ Local: `vercel dev` sobe os três serviços juntos e injeta o binding.
 | `KIVO_ALLOWED_HOSTS` | recomendado | Lista JSON dos endereços da API (ex.: `["kivo-api.onrender.com"]`). Chamadas com outro `Host` são recusadas. |
 | `KIVO_MAX_BODY_BYTES` | não | Tamanho máximo de uma requisição (padrão 1 MB). |
 | `KIVO_GOOGLE_CLIENT_IDS` | para entrar com Google | Lista JSON com o ID do cliente OAuth "Web" do Google Cloud (ver "Entrar com Google"). Vazio: o botão some e a rota responde 503. |
+| `KIVO_OWNER_EMAIL` | recomendado | Seu e-mail: a conta dele vira **dono** do painel ao subir (acesso exclusivo; ver "Dono do painel"). Vazio: ninguém é promovido sozinho. |
 | `KIVO_TTS_GENERATE` | não | `false`: a API não gera voz, só entrega os áudios já guardados (plano gratuito; ver "Voz do app no plano gratuito"). Padrão: `true`. |
-| `KIVO_TTS_VOICE` | não | Voz do app (em todos os idiomas): `kivo` (padrão: menino adolescente, a voz `pm_alex` rejuvenescida pelo Praat, ver `speech.TIMBRES`), `pf_dora` (feminina, a voz até 2026-11-25), `pm_alex` ou `pm_santa` (masculinas). O modelo já vem na imagem (`KIVO_TTS_MODEL_DIR=/opt/voice`). |
+| `KIVO_TTS_PROVIDER` | não | Quem gera a voz: `kokoro` (padrão, roda na API, nada sai para fora) ou `elevenlabs` (nuvem, voz mais natural; ver "Voz mais natural com o ElevenLabs"). |
+| `KIVO_TTS_VOICE` | não | Voz do app (em todos os idiomas): `kivo` (padrão: menino adolescente, a voz `pm_alex` rejuvenescida pelo Praat, ver `speech.TIMBRES`), `pf_dora` (feminina, a voz até 2026-11-25), `pm_alex` ou `pm_santa` (masculinas). O modelo já vem na imagem (`KIVO_TTS_MODEL_DIR=/opt/voice`). Só no provedor Kokoro. |
+| `KIVO_ELEVENLABS_API_KEY`, `KIVO_ELEVENLABS_VOICE_ID`, `KIVO_ELEVENLABS_MODEL` | para `elevenlabs` | Chave (segredo), ID da voz e modelo (`eleven_multilingual_v2`, padrão; ou `eleven_turbo_v2_5`/`eleven_flash_v2_5`). Sem a chave ou a voz, o provedor fica desligado e o app usa a voz do aparelho. |
 | `KIVO_TURNSTILE_SITE_KEY`, `KIVO_TURNSTILE_SECRET_KEY` | recomendado | Captcha (Cloudflare Turnstile) só para quem parece suspeito. Sem as duas, não há captcha. Passo a passo e os limites contra DoS (`KIVO_REQUESTS_PER_MINUTE_PER_IP`, `KIVO_MAX_CONCURRENT_REQUESTS`…): [segurança](seguranca.md). |
 | `KIVO_TRUSTED_PROXY_HOPS` | não | Quantos proxies de confiança há na frente da API (a imagem usa `1`, o do provedor). O IP de quem chama é lido da direita do `X-Forwarded-For`: o começo do cabeçalho quem chama inventa, então nunca vale para os limites de tentativas. Use `0` se a API ficar exposta direto. |
 

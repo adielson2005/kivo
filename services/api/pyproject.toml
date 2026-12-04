@@ -26,13 +26,20 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Voz do app em português (speech.py): modelo Kokoro no ONNX Runtime e MP3 pelo libsndfile.
+# Áudio da voz do app (lipsync.py e speech.breathe/ask): ler/gravar MP3 (libsndfile) e o Praat.
+# É o que o provedor ElevenLabs precisa para gerar (a síntese em si usa o httpx, já na base).
+voice = [
+  "soundfile>=0.12",
+  "numpy>=1.26",
+  # Praat: boca do mascote (lipsync) e entonação das perguntas de sim ou não (speech.ask).
+  "praat-parselmouth>=0.4.4",
+]
+# Voz do app pelo modelo Kokoro (speech.py): o modelo no ONNX Runtime, além do áudio acima.
 tts = [
   # 0.6+: pausa mínima nas vírgulas (clause_pause).
   "kokoro-onnx>=0.6.1,<0.7",
   "soundfile>=0.12",
   "numpy>=1.26",
-  # Praat: entonação das perguntas de sim ou não (speech.ask).
   "praat-parselmouth>=0.4.4",
 ]
 dev = [

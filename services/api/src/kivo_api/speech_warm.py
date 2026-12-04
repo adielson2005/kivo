@@ -44,7 +44,15 @@ from .config import get_settings
 from .db import make_engine, make_sessionmaker, utcnow
 from .lipsync import mouth_from_audio
 from .models import SpeechAudio, SpeechMiss
-from .speech import LANGUAGES, KokoroEngine, SpeechEngine, VoiceId, VoiceSettings, cache_key, normalize
+from .speech import (
+    LANGUAGES,
+    SpeechEngine,
+    VoiceId,
+    build_engine,
+    cache_key,
+    normalize,
+    voice_identity,
+)
 
 #: Guarda no banco a cada tantos áudios novos.
 BATCH = 20
@@ -236,7 +244,7 @@ async def main(
 ) -> int:
     settings = get_settings()
     if count:
-        voice = VoiceSettings(settings.tts_voice, settings.tts_speed, settings.tts_model_file)
+        voice = voice_identity(settings)
         db = make_engine(settings.database_url, pooled=False)
         try:
             print(await count_missing(make_sessionmaker(db), voice, settings.tts_max_chars))
@@ -244,7 +252,7 @@ async def main(
             await db.dispose()
         return 0
     if clean:
-        voice = VoiceSettings(settings.tts_voice, settings.tts_speed, settings.tts_model_file)
+        voice = voice_identity(settings)
         db = make_engine(settings.database_url, pooled=False)
         try:
             removed = await prune(
@@ -254,12 +262,16 @@ async def main(
             await db.dispose()
         print(f"Limpeza: {removed} áudios fora da lista apagados.")
         return 0
-    if settings.tts_model_dir is None:
-        print("Defina KIVO_TTS_MODEL_DIR com a pasta do modelo Kokoro.", file=sys.stderr)
+    engine = build_engine(settings)
+    if engine is None:
+        if settings.tts_provider == "elevenlabs":
+            print(
+                "Defina KIVO_ELEVENLABS_API_KEY e KIVO_ELEVENLABS_VOICE_ID para gerar com o ElevenLabs.",
+                file=sys.stderr,
+            )
+        else:
+            print("Defina KIVO_TTS_MODEL_DIR com a pasta do modelo Kokoro.", file=sys.stderr)
         return 2
-    engine = KokoroEngine(
-        settings.tts_model_dir, settings.tts_voice, settings.tts_speed, settings.tts_model_file
-    )
     db = make_engine(settings.database_url, pooled=False)
     if misses:
         try:

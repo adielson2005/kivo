@@ -126,6 +126,15 @@ A leitura em voz alta do app inteiro (português e as traduções do dicionário
 - Servidor sem força para gerar voz (plano gratuito): `KIVO_TTS_GENERATE=false`. A API não carrega o modelo e só entrega os áudios já guardados (trecho sem áudio: 404, e o app usa a voz do aparelho naquele trecho). Os áudios são gerados antes, em outra máquina, com `python -m kivo_api.speech_warm <lista.json>` apontando para o mesmo banco — a ação "Voz do app" do GitHub faz isso (ver [docs/deploy.md](../../docs/deploy.md)).
 - Teste com o modelo de verdade: `KIVO_TEST_TTS_MODEL_DIR=<pasta> pytest tests/test_speech.py`.
 
+### Voz pelo ElevenLabs (opcional)
+
+Para uma voz mais natural, dá para trocar o Kokoro pelo [ElevenLabs](https://elevenlabs.io) (TTS neural em nuvem) com `KIVO_TTS_PROVIDER=elevenlabs`. Tudo o mais continua igual: cada trecho é **gerado uma vez e guardado no banco** (`speech_audio`), e depois sai do cache — paga-se por trecho novo, não por reprodução. A voz do aparelho segue como reserva quando a do servidor está desligada.
+
+- Configure `KIVO_ELEVENLABS_API_KEY` (segredo), `KIVO_ELEVENLABS_VOICE_ID` (o "Voice ID" do painel do ElevenLabs — escolha uma voz de menino/jovem para combinar com o `kivo`) e `KIVO_ELEVENLABS_MODEL` (`eleven_multilingual_v2`, mais natural e que descobre o idioma pelo texto; ou `eleven_turbo_v2_5`/`eleven_flash_v2_5`, mais baratos e que aceitam forçar o idioma). Sem a chave ou a voz, o provedor fica desligado (503) e o app usa a voz do aparelho.
+- **Privacidade (LGPD):** ao contrário do Kokoro, o texto do **conteúdo do app** (lições, episódios, dicionário) é enviado ao ElevenLabs para virar áudio. Nunca se envia dado de usuário — só o conteúdo fixo que qualquer visitante ouviria. Ver [docs/lgpd.md](../../docs/lgpd.md).
+- A síntese usa só o `httpx` (já na base); as libs de áudio da boca do mascote ficam no extra `voice` (`pip install -e ".[voice]"`), sem precisar do modelo Kokoro.
+- A ação "Voz do app" do GitHub gera com o ElevenLabs quando a variável `KIVO_TTS_PROVIDER=elevenlabs` e o segredo `KIVO_ELEVENLABS_API_KEY` estão definidos (ela não baixa o modelo Kokoro nesse caso). Mantenha a mesma voz/modelo na ação e na API: é o que identifica cada áudio no banco.
+
 ## Perfis e painel
 
 Perfis: `student`, `guardian`, `teacher`, `editor`, `reviewer`, `moderator`, `support` e `admin`. O que cada um pode fazer está em [`permissions.py`](src/kivo_api/permissions.py), e `GET /me` devolve as permissões de quem pediu. O primeiro administrador nasce pela linha de comando (crie a conta antes, pelo app ou por `POST /auth/signup`); daí em diante, pelo [painel](../../apps/admin/README.md):
