@@ -16,9 +16,7 @@ async def _role(app: FastAPI, email: str) -> str:
         return user.role
 
 
-async def test_owner_email_promove_a_conta_e_rebaixa_outros_donos(
-    app: FastAPI, client: AsyncClient
-) -> None:
+async def test_owner_email_promove_a_conta_e_rebaixa_outros_donos(app: FastAPI, client: AsyncClient) -> None:
     # Um dono "esquecido" de antes e a conta que deve virar dona agora.
     await with_role(app, client, "antigo@exemplo.com", "owner")
     await signup(client, email="eu@exemplo.com", name="Eu")
