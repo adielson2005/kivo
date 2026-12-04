@@ -84,6 +84,16 @@ O app tem "Continuar com o Google" na tela de entrada: na web, o botão oficial 
 
 Sem essas variáveis, o botão do Google não aparece e a rota responde 503 — o resto funciona igual. A CSP do site já libera `accounts.google.com/gsi` (script, estilo e o quadro do login).
 
+### Dono do painel (acesso exclusivo)
+
+Para ter um acesso de dono só seu:
+
+1. **Crie a conta** pelo app (ou pelo site) com o e-mail que será o dono.
+2. Na API (Render `kivo-api`; e no mesmo banco, na Vercel), defina `KIVO_OWNER_EMAIL` com esse e-mail.
+3. Reinicie a API. Ao subir, ela dá o perfil **dono** (`owner`) a essa conta e rebaixa qualquer outro dono a admin — assim só o seu e-mail é o dono.
+
+O dono pode tudo que o administrador pode, mas é **protegido**: ninguém no painel rebaixa, suspende nem mexe no CPF do dono, e o perfil "dono" não aparece como opção para atribuir a outras contas (ele só nasce do `KIVO_OWNER_EMAIL`). Para trocar o dono, mude o e-mail na variável e reinicie. Também dá para promover pela linha de comando do servidor: `python -m kivo_api.manage set-role seu@email owner`.
+
 ## Vercel: tudo num projeto só (Services)
 
 O [`vercel.json`](../vercel.json) da raiz descreve três serviços num domínio só:
@@ -155,6 +165,7 @@ Local: `vercel dev` sobe os três serviços juntos e injeta o binding.
 | `KIVO_ALLOWED_HOSTS` | recomendado | Lista JSON dos endereços da API (ex.: `["kivo-api.onrender.com"]`). Chamadas com outro `Host` são recusadas. |
 | `KIVO_MAX_BODY_BYTES` | não | Tamanho máximo de uma requisição (padrão 1 MB). |
 | `KIVO_GOOGLE_CLIENT_IDS` | para entrar com Google | Lista JSON com o ID do cliente OAuth "Web" do Google Cloud (ver "Entrar com Google"). Vazio: o botão some e a rota responde 503. |
+| `KIVO_OWNER_EMAIL` | recomendado | Seu e-mail: a conta dele vira **dono** do painel ao subir (acesso exclusivo; ver "Dono do painel"). Vazio: ninguém é promovido sozinho. |
 | `KIVO_TTS_GENERATE` | não | `false`: a API não gera voz, só entrega os áudios já guardados (plano gratuito; ver "Voz do app no plano gratuito"). Padrão: `true`. |
 | `KIVO_TTS_PROVIDER` | não | Quem gera a voz: `kokoro` (padrão, roda na API, nada sai para fora) ou `elevenlabs` (nuvem, voz mais natural; ver "Voz mais natural com o ElevenLabs"). |
 | `KIVO_TTS_VOICE` | não | Voz do app (em todos os idiomas): `kivo` (padrão: menino adolescente, a voz `pm_alex` rejuvenescida pelo Praat, ver `speech.TIMBRES`), `pf_dora` (feminina, a voz até 2026-11-25), `pm_alex` ou `pm_santa` (masculinas). O modelo já vem na imagem (`KIVO_TTS_MODEL_DIR=/opt/voice`). Só no provedor Kokoro. |

@@ -11,7 +11,13 @@ from .permissions import permissions_of
 from .rules import MAX_GAME_LEVEL_BASE_XP, MAX_LIGHTNING_QUESTIONS
 
 AgeGroup = Literal["kids", "teens", "adults"]
-Role = Literal["student", "guardian", "teacher", "editor", "reviewer", "moderator", "support", "admin"]
+Role = Literal[
+    "student", "guardian", "teacher", "editor", "reviewer", "moderator", "support", "admin", "owner"
+]
+#: Perfis que o painel pode conceder. `owner` fica de fora: só nasce do KIVO_OWNER_EMAIL.
+AssignableRole = Literal[
+    "student", "guardian", "teacher", "editor", "reviewer", "moderator", "support", "admin"
+]
 ContentKind = Literal["lesson", "assessment", "game_level", "term", "profession", "quick_challenge"]
 ContentStatus = Literal["draft", "review", "published", "archived"]
 ContentAction = Literal["edit", "submit", "approve", "reject", "archive", "restore"]
@@ -516,7 +522,8 @@ class AdminUsersPage(BaseModel):
 
 
 class RoleUpdateIn(BaseModel):
-    role: Role
+    #: `owner` não entra: o dono só nasce do KIVO_OWNER_EMAIL, não da tela.
+    role: AssignableRole
 
 
 class AuditOut(BaseModel):

@@ -15,6 +15,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -24,6 +25,7 @@ from .captcha import make_captcha_verifier
 from .config import Settings, get_settings
 from .db import make_engine, make_sessionmaker
 from .google import make_google_verifier
+from .models import User
 from .ratelimit import LoginLimiter
 from .routers import admin, auth, billing, content, friends, health, me, meta, progress, speech
 from .security import Passwords, ServerBusy
@@ -69,6 +71,52 @@ async def load_voice(service: SpeechService) -> None:
         service.engine = None
 
 
+async def ensure_owner(sessionmaker: async_sessionmaker[AsyncSession], owner_email: str) -> None:
+    """
+    Acesso exclusivo do dono: dá o perfil `owner` à conta de KIVO_OWNER_EMAIL (depois que ela
+    existir) e rebaixa qualquer outro dono a admin, para que só esse e-mail seja o dono. Roda ao
+    subir; é seguro repetir. Sem o e-mail, não faz nada.
+    """
+    if not owner_email:
+        return
+    try:
+        async with sessionmaker() as session:
+            demoted = (
+                await session.execute(select(User).where(User.role == "owner", User.email != owner_email))
+            ).scalars()
+            for stray in demoted:
+                catalog.audit(
+                    session,
+                    None,
+                    "user.role",
+                    "user",
+                    stray.email,
+                    {"from": "owner", "to": "admin", "via": "owner_email"},
+                )
+                stray.role = "admin"
+            owner = await session.scalar(select(User).where(User.email == owner_email))
+            if owner is None:
+                logger.warning(
+                    "KIVO_OWNER_EMAIL=%s ainda não tem conta. Crie a conta pelo app e reinicie "
+                    "(ou ela vira dona no próximo reinício depois de existir).",
+                    owner_email,
+                )
+            elif owner.role != "owner":
+                catalog.audit(
+                    session,
+                    None,
+                    "user.role",
+                    "user",
+                    owner.email,
+                    {"from": owner.role, "to": "owner", "via": "owner_email"},
+                )
+                owner.role = "owner"
+                logger.info("Dono do painel: %s.", owner.email)
+            await session.commit()
+    except SQLAlchemyError:
+        logger.warning("Não deu para definir o dono do painel. As migrações rodaram? (alembic upgrade head)")
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or get_settings()
     engine = make_engine(config.database_url)
@@ -76,6 +124,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await warn_if_catalog_is_empty(app.state.sessionmaker)
+        await ensure_owner(app.state.sessionmaker, config.owner_email)
         warm = asyncio.create_task(load_voice(app.state.speech))
         yield
         warm.cancel()

@@ -31,7 +31,16 @@ PERMISSIONS: dict[str, frozenset[Perm]] = {
     "moderator": frozenset(_STAFF),
     "support": frozenset(_STAFF | {Perm.USERS_READ, Perm.BILLING_READ}),
     "admin": frozenset(Perm),
+    # O dono pode tudo que o admin pode; a diferença é a proteção (admin.py), não a permissão.
+    "owner": frozenset(Perm),
 }
+
+#: Perfis com acesso ao painel (têm a permissão PANEL). Usado na tela de gestão de acessos.
+STAFF_ROLES = tuple(role for role, perms in PERMISSIONS.items() if Perm.PANEL in perms)
+
+#: Perfis que o painel pode conceder a alguém. `owner` fica de fora de propósito: só nasce do
+#: KIVO_OWNER_EMAIL, para que ninguém crie outro dono nem se promova a dono pela tela.
+ASSIGNABLE_ROLES = tuple(role for role in PERMISSIONS if role != "owner")
 
 
 def permissions_of(role: str) -> frozenset[Perm]:

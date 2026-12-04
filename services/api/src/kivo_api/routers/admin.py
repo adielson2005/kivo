@@ -572,6 +572,11 @@ async def change_role(
     user = await session.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Usuário não encontrado."})
+    if user.role == "owner":
+        # O dono é protegido: só o KIVO_OWNER_EMAIL define quem é, nunca o painel.
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail={"message": "O dono não pode ser alterado pelo painel."}
+        )
     previous = user.role
     if previous != body.role:
         user.role = body.role
@@ -702,6 +707,11 @@ async def _target(session: AsyncSession, user_id: uuid.UUID, admin: User) -> Use
     user = await session.get(User, user_id)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail={"message": "Usuário não encontrado."})
+    if user.role == "owner":
+        # O dono é protegido: não se suspende nem se mexe no CPF dele pelo painel.
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail={"message": "O dono não pode ser alterado pelo painel."}
+        )
     return user
 
 

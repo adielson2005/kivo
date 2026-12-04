@@ -26,8 +26,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 from .db import Base, UtcDateTime, utcnow
 
 #: Perfis da especificação: aluno, responsável, professor, editor, revisor técnico,
-#: moderador, suporte e administrador. O que cada um pode fazer: permissions.py.
-ROLES = ("student", "guardian", "teacher", "editor", "reviewer", "moderator", "support", "admin")
+#: moderador, suporte e administrador. `owner` (dono) é o administrador protegido: pode tudo,
+#: mas o painel não rebaixa, suspende nem cria outro — nasce só do KIVO_OWNER_EMAIL. O que cada
+#: perfil pode fazer: permissions.py.
+ROLES = ("student", "guardian", "teacher", "editor", "reviewer", "moderator", "support", "admin", "owner")
 AGE_GROUPS = ("kids", "teens", "adults")
 CONTENT_KINDS = ("lesson", "assessment", "game_level", "term", "profession", "quick_challenge")
 CONTENT_STATUSES = ("draft", "review", "published", "archived")
