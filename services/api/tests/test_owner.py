@@ -75,6 +75,19 @@ async def test_painel_nao_cria_outro_dono(app: FastAPI, client: AsyncClient) -> 
     assert await _role(app, "alvo@exemplo.com") == "student"
 
 
+async def test_dono_e_equipe_nao_precisam_de_cpf(app: FastAPI, client: AsyncClient) -> None:
+    owner = await with_role(app, client, "dono@exemplo.com", "owner")
+    editor = await with_role(app, client, "editor@exemplo.com", "editor")
+    aluno = await signup(client, email="aluno@exemplo.com", name="Aluno")
+
+    for auth in (owner, editor):
+        me = await client.get(f"{API}/me", headers=bearer(auth))
+        assert me.json()["document_required"] is False
+    # Um aluno comum (adolescente/adulto) continua precisando confirmar o CPF.
+    me_aluno = await client.get(f"{API}/me", headers=bearer(aluno))
+    assert me_aluno.json()["document_required"] is True
+
+
 async def test_dono_tem_acesso_total(app: FastAPI, client: AsyncClient) -> None:
     owner = await with_role(app, client, "dono@exemplo.com", "owner")
     alvo = await signup(client, email="alvo@exemplo.com", name="Alvo")

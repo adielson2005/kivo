@@ -24,6 +24,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base, UtcDateTime, utcnow
+from .permissions import STAFF_ROLES
 
 #: Perfis da especificação: aluno, responsável, professor, editor, revisor técnico,
 #: moderador, suporte e administrador. `owner` (dono) é o administrador protegido: pode tudo,
@@ -132,8 +133,12 @@ class User(Base):
     def document_required(self) -> bool:
         """
         Adolescentes e adultos informam o CPF depois de criar a conta (crianças, não; quem é de
-        fora, dispensado — geo.py). Uma vez isenta ou com CPF, não pede mais.
+        fora, dispensado — geo.py). Uma vez isenta ou com CPF, não pede mais. Contas da equipe
+        (painel), inclusive o dono, não precisam: o CPF é para o controle "uma pessoa, uma conta"
+        entre os alunos, não para quem opera o Kivo Lab.
         """
+        if self.role in STAFF_ROLES:
+            return False
         return self.age_group != "kids" and self.document_digest is None and not self.document_exempt
 
     @property
