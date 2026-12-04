@@ -1,6 +1,26 @@
 /** Formatos da API do Kivo Lab (services/api/src/kivo_api/schemas.py) usados pelo painel. */
 
-export type Role = 'student' | 'guardian' | 'teacher' | 'editor' | 'reviewer' | 'moderator' | 'support' | 'admin';
+export type Role =
+  | 'student'
+  | 'guardian'
+  | 'teacher'
+  | 'editor'
+  | 'reviewer'
+  | 'moderator'
+  | 'support'
+  | 'admin'
+  | 'owner';
+
+/** Conta com acesso ao painel (tela de Acessos). `protected`: é o dono, não dá para mexer. */
+export type AdminStaff = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  created_at: string;
+  suspended: boolean;
+  protected: boolean;
+};
 export type Perm =
   | 'panel'
   | 'content.read'
@@ -147,6 +167,19 @@ export type AuditEntry = {
 
 export type DayCount = { day: string; signups: number; active: number };
 
+export type SpeechStats = {
+  /** Áudios da voz do app já gerados e guardados. */
+  audios: number;
+  /** Trechos que o app pediu e não tinham voz (a ação "Voz do app" gera depois). */
+  pending: number;
+  /** Provedor ativo: 'kokoro' (roda na API) ou 'elevenlabs' (nuvem). */
+  provider: string;
+  voice: string;
+  model: string;
+  /** A API gera voz na hora, ou só entrega o que já está no banco. */
+  generating: boolean;
+};
+
 export type Stats = {
   users: number;
   events: number;
@@ -160,6 +193,7 @@ export type Stats = {
   roles: Record<string, number>;
   plans: Record<string, number>;
   open_org_requests: number;
+  speech: SpeechStats;
   daily: DayCount[];
 };
 

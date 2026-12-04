@@ -158,6 +158,22 @@ export default async function HomePage() {
         {stats.events.toLocaleString('pt-BR')} ações de aprendizagem recebidas até hoje (aulas, fases, respostas…).
       </p>
 
+      <h2 className="mt-10 mb-3 text-sm font-bold tracking-wide text-graphite-500 uppercase">Voz do app</h2>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat label="Áudios gerados" value={stats.speech.audios} hint="Cada trecho é gerado uma vez e fica guardado" />
+        <Stat label="Trechos a gerar" value={stats.speech.pending} hint="Pediram e não tinham voz; a ação “Voz do app” gera" />
+        <Card className="sm:col-span-2">
+          <p className="text-sm font-semibold text-graphite-500">Voz ativa</p>
+          <p className="mt-1 text-lg font-extrabold text-navy-900">
+            {stats.speech.provider === 'elevenlabs' ? 'ElevenLabs (nuvem)' : 'Kokoro (na API)'}
+          </p>
+          <p className="mt-1 truncate text-xs text-graphite-500">
+            {stats.speech.voice} · {stats.speech.model}
+            {stats.speech.generating ? '' : ' · servindo só o que está no banco'}
+          </p>
+        </Card>
+      </div>
+
       {audit ? (
         <Card className="mt-8">
           <div className="mb-3 flex items-center justify-between">

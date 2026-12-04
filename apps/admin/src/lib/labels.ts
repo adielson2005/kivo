@@ -25,7 +25,11 @@ export const ROLE_LABELS: Record<Role, string> = {
   moderator: 'Moderador',
   support: 'Suporte',
   admin: 'Administrador',
+  owner: 'Dono',
 };
+
+/** Perfis que o painel pode conceder (o dono só nasce do KIVO_OWNER_EMAIL). */
+export const ASSIGNABLE_ROLES = (Object.keys(ROLE_LABELS) as Role[]).filter((role) => role !== 'owner');
 
 /** O que cada perfil faz no painel (mostrado na tela de usuários). */
 export const ROLE_HINTS: Record<Role, string> = {
@@ -37,6 +41,7 @@ export const ROLE_HINTS: Record<Role, string> = {
   moderator: 'Lê o conteúdo.',
   support: 'Lê o conteúdo e consulta usuários.',
   admin: 'Tudo, inclusive perfis, arquivo e auditoria. Também não aprova o que editou.',
+  owner: 'Dono: pode tudo e é protegido (o painel não mexe nele). Nasce do KIVO_OWNER_EMAIL.',
 };
 
 const AUDIT_LABELS: Record<string, string> = {

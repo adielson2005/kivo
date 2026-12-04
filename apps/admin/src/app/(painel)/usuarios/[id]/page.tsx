@@ -202,12 +202,13 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
         <aside className="flex flex-col gap-4">
           <Card>
             <h2 className="mb-3 font-bold text-navy-900">Perfil no painel</h2>
-            {can(me, 'users.roles') && user.id !== me.id ? (
+            {can(me, 'users.roles') && user.id !== me.id && user.role !== 'owner' ? (
               <RoleForm current={user.role} label={`Perfil de ${user.name}`} action={changeRole.bind(null, user.id)} />
             ) : (
               <p className="text-sm">
                 <strong>{ROLE_LABELS[user.role]}</strong>
                 {user.id === me.id ? ' (você não muda o próprio perfil)' : null}
+                {user.role === 'owner' && user.id !== me.id ? ' (dono: protegido, não dá para mudar aqui)' : null}
               </p>
             )}
             <p className="mt-3 text-xs text-graphite-500">{ROLE_HINTS[user.role]}</p>
@@ -277,7 +278,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
             <p className="mt-3 text-xs text-graphite-500">
               O CPF não é guardado: só uma impressão dele e os 2 últimos dígitos. Uma pessoa, uma conta.
             </p>
-            {can(me, 'users.roles') && user.id !== me.id ? (
+            {can(me, 'users.roles') && user.id !== me.id && user.role !== 'owner' ? (
               <div className="mt-4 flex flex-col gap-4 border-t border-ivory-200 pt-4">
                 {user.suspended_at ? (
                   <ActionButton action={unsuspendUser.bind(null, user.id)} label="Reativar conta" tone="primary" />

@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 
 import { inputClass } from '@/components/ui';
-import { ROLE_LABELS } from '@/lib/labels';
+import { ASSIGNABLE_ROLES, ROLE_LABELS } from '@/lib/labels';
 import type { ActionState, Role } from '@/lib/types';
 
 export function RoleForm({
@@ -21,7 +21,7 @@ export function RoleForm({
       {/* key: depois de salvar, o React devolve o formulário ao valor inicial; com a chave, o
           campo nasce de novo já com o perfil que ficou gravado (senão mostraria o antigo). */}
       <select key={current} name="role" defaultValue={current} aria-label={label} className={inputClass(false, 'w-auto')}>
-        {(Object.keys(ROLE_LABELS) as Role[]).map((role) => (
+        {ASSIGNABLE_ROLES.map((role) => (
           <option key={role} value={role}>
             {ROLE_LABELS[role]}
           </option>

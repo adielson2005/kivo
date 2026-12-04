@@ -109,6 +109,9 @@ async def test_numeros_do_painel(app: FastAPI, client: AsyncClient) -> None:
     assert stats["plans"] == {}
     assert len(stats["daily"]) == 30
     assert stats["daily"][-1]["signups"] == 3 and stats["daily"][-1]["active"] == 1
+    # Voz do app: sem áudios gerados ainda, e a voz padrão (Kokoro, kivo).
+    assert stats["speech"]["audios"] == 0 and stats["speech"]["pending"] == 0
+    assert stats["speech"]["provider"] == "kokoro" and stats["speech"]["voice"] == "kivo"
 
 
 async def test_exportar_planilha_so_admin_e_fica_na_auditoria(app: FastAPI, client: AsyncClient) -> None:

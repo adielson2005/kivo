@@ -165,6 +165,7 @@ describe('menu do painel', () => {
       'Conteúdo',
       'Revisão',
       'Usuários e perfis',
+      'Acessos',
       'Segurança',
       'Auditoria',
     ]);
