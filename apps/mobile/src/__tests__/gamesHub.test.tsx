@@ -5,6 +5,7 @@ import { binaryLevels } from '@/content/binaryLevels';
 import { games } from '@/content/games';
 import { traceLevels } from '@/content/traceLevels';
 import { bitsFor, placeValues } from '@/domain/games/binary';
+import { __setHolidaySeason } from '@/lib/season';
 import { useProgress } from '@/store/progress';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 
@@ -61,6 +62,28 @@ describe('tela Jogos', () => {
     await wrap(<GamesScreen />);
     await fireEvent.press(screen.getByTestId('game-tile-trace'));
     expect(mockRouter.push).toHaveBeenCalledWith('/game/trace');
+  });
+
+  it('na temporada, mostra o banner, a seção e os jogos de Natal', async () => {
+    await wrap(<GamesScreen />);
+    expect(screen.getByTestId('natal-banner')).toBeTruthy();
+    expect(screen.getByTestId('games-natal')).toBeTruthy();
+    expect(screen.getByText('Natal')).toBeTruthy(); // chip do filtro
+    expect(screen.getByTestId('game-tile-natal-treno')).toBeTruthy();
+  });
+
+  it('fora da temporada, o Natal some (seção, filtro e jogos); os comuns ficam', async () => {
+    __setHolidaySeason(false);
+    try {
+      await wrap(<GamesScreen />);
+      expect(screen.queryByTestId('natal-banner')).toBeNull();
+      expect(screen.queryByTestId('games-natal')).toBeNull();
+      expect(screen.queryByText('Natal')).toBeNull();
+      expect(screen.queryByTestId('game-tile-natal-treno')).toBeNull();
+      expect(screen.getByTestId('game-tile-trace')).toBeTruthy();
+    } finally {
+      __setHolidaySeason(true);
+    }
   });
 });
 

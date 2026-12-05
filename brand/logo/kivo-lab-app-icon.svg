@@ -4,5 +4,9 @@
     <path d="M32 52L64 76"/>
     <path d="M32 52L48.5 39"/>
   </g>
-  <circle cx="65" cy="26" r="9" fill="#FF7A2F"/></g>
+  <circle cx="65" cy="26" r="9" fill="#FF7A2F"/>
+  <path d="M19.1 25 Q12.5 0 36.5 0 Q54.9 2.2 54.9 19.6 Q40.8 13 31 15.2 Q23.4 17.4 23.4 25 Z" fill="#D62839"/>
+  <path d="M36.5 0 Q54.9 2.2 54.9 19.6 Q45.2 13 37.5 13 Q38.6 4.3 36.5 0 Z" fill="#9E1B2B" opacity="0.5"/>
+  <path d="M12.5 25 Q33.2 15.2 57.1 25 L54.9 33.7 Q33.2 22.8 14.7 33.7 Z" fill="#FFFFFF" stroke="#E4E9F2" stroke-width="2.17" stroke-linejoin="round"/>
+  <circle cx="11.5" cy="4.3" r="6" fill="#FFFFFF" stroke="#E4E9F2" stroke-width="2.17"/></g>
 </svg>

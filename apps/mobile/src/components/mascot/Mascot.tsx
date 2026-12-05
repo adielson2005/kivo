@@ -5,6 +5,7 @@ import { SvgXml } from 'react-native-svg';
 
 import { RichText } from '@/components/learning/RichText';
 import { haptic } from '@/lib/haptics';
+import { isHolidaySeason } from '@/lib/season';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, space } from '@/theme/tokens';
 
@@ -25,8 +26,9 @@ import { ORIGIN, useMascotMotion } from './useMascotMotion';
 export type { MascotFace, MascotPose, MouthShape };
 
 /** As bocas já prontas (trocam até 25 vezes por segundo enquanto o mascote fala). */
-/** O gorro de Natal (aventuras de Natal). */
+/** O gorro de Natal: corpo inteiro e versão para o avatar (só a cabeça). */
 const SANTA_HAT = santaHatSvg();
+const SANTA_HAT_HEAD = santaHatSvg(true);
 
 const MOUTHS = Object.fromEntries(MOUTH_SHAPES.map((m) => [m, mouthSvg(m)])) as Record<MouthShape, string>;
 
@@ -62,7 +64,7 @@ type MascotProps = {
   peek?: boolean;
   /** Boca de quem fala (videoaulas), acompanhando a voz. Sem ela, o rosto de sempre. */
   mouth?: MouthShape | null;
-  /** Gorro de Natal na cabeça (acompanha os movimentos da cabeça). */
+  /** Gorro de Natal na cabeça (acompanha os movimentos da cabeça). Por padrão, só na temporada. */
   hat?: boolean;
   style?: ViewStyle;
 };
@@ -83,7 +85,7 @@ export function Mascot({
   interactive = true,
   peek = false,
   mouth = null,
-  hat = false,
+  hat = isHolidaySeason(),
   style,
 }: MascotProps) {
   const { reduceMotion } = useTheme();
@@ -184,19 +186,32 @@ export function Mascot({
   );
 }
 
-type HeadProps = { face?: MascotFace; size?: number; label?: string; style?: ViewStyle };
+type HeadProps = {
+  face?: MascotFace;
+  size?: number;
+  label?: string;
+  /** Gorro de Natal no avatar. */
+  hat?: boolean;
+  style?: ViewStyle;
+};
 
 /** Só a cabeça: avatar, feedback e avisos. Funciona bem de 28 a 96 pt. */
-export function MascotHead({ face = 'happy', size = 48, label, style }: HeadProps) {
+export function MascotHead({ face = 'happy', size = 48, label, hat = false, style }: HeadProps) {
   const xml = useMemo(() => mascotSvg({ headOnly: true, face }), [face]);
+  const w = size * MASCOT_RATIO.head;
   return (
     <View
       accessible={!!label}
       accessibilityRole={label ? 'image' : undefined}
       accessibilityLabel={label}
       importantForAccessibility={label ? 'auto' : 'no-hide-descendants'}
-      style={style}>
-      <SvgXml xml={xml} width={size * MASCOT_RATIO.head} height={size} />
+      style={[{ width: w, height: size }, style]}>
+      <SvgXml xml={xml} width={w} height={size} />
+      {hat ? (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="mascot-head-hat">
+          <SvgXml xml={SANTA_HAT_HEAD} width={w} height={size} />
+        </View>
+      ) : null}
     </View>
   );
 }

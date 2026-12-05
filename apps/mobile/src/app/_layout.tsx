@@ -10,6 +10,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BrandSplash } from '@/components/brand/BrandSplash';
 import { ConsentUpdate } from '@/components/legal/ConsentUpdate';
 import { ToastHost } from '@/components/ui/ToastHost';
+import { applyHolidayFavicon } from '@/lib/holidayFavicon';
+import { isHolidaySeason } from '@/lib/season';
 import { warmUpServerVoice } from '@/lib/serverVoice';
 import { startCatalogSync } from '@/services/catalog';
 import { startSync } from '@/services/sync';
@@ -55,6 +57,8 @@ export default function RootLayout() {
   useEffect(() => (hydrated ? startCatalogSync() : undefined), [hydrated]);
   // Acorda a voz do app (servidor gratuito dorme): o primeiro "Ouvir" já sai nela.
   useEffect(() => warmUpServerVoice(), []);
+  // No site, põe o gorro no ícone da aba durante a temporada (some sozinho depois).
+  useEffect(() => applyHolidayFavicon(), []);
 
   return (
     <GestureHandlerRootView style={styles.root}>
@@ -74,6 +78,7 @@ function AppShell({ ready }: { ready: boolean }) {
   const documentRequired = useProfile((s) => s.documentRequired);
   const session = useSession((s) => s.session);
   const signedIn = session !== null;
+  const holiday = isHolidaySeason();
   // Conta online de adolescente ou adulto sem CPF: só segue depois de informar (uma pessoa, uma conta).
   const needsDocument = isRemoteAccount(session) && documentRequired;
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -122,20 +127,24 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="game/types" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/bst" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="game/states" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-treno" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-fabrica" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-pisca" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-lista" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-rota" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-meias" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-esteira" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-prateleira" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-biscoitos" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-golpe" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-sueter" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-saco" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-batalha" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
-          <Stack.Screen name="game/natal-defesa" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          {/* Especial de Natal: as telas só existem na temporada (01/12 até o fim de 01/01).
+              Fora dela, um link antigo para um jogo de Natal não abre (ver src/lib/season.ts). */}
+          <Stack.Protected guard={holiday}>
+            <Stack.Screen name="game/natal-treno" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-fabrica" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-pisca" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-lista" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-rota" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-meias" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-esteira" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-prateleira" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-biscoitos" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-golpe" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-sueter" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-saco" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-batalha" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+            <Stack.Screen name="game/natal-defesa" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+          </Stack.Protected>
           <Stack.Screen name="games" />
           <Stack.Screen name="subject/[id]" />
           <Stack.Screen name="video/[id]" />

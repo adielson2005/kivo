@@ -20,6 +20,7 @@ import { areas, themesOf } from '@/content/themes';
 import { subjects, videosOf } from '@/content/videoLessons';
 import { useLayout } from '@/hooks/useLayout';
 import { useTrack } from '@/hooks/useTrack';
+import { isHolidaySeason } from '@/lib/season';
 import { useProgress } from '@/store/progress';
 import { useVideos } from '@/store/videos';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -55,7 +56,9 @@ export default function LearnScreen() {
     .slice(0, 3);
 
   const gameLevels = useProgress((s) => s.gameLevels);
-  const available = games.filter((g) => g.status === 'available');
+  // Fora da temporada de Natal, os jogos especiais não contam nem aparecem aqui.
+  const holiday = isHolidaySeason();
+  const available = games.filter((g) => g.status === 'available' && (holiday || !g.season));
   // Na aba, só três jogos (primeiro os que ainda têm fase por vencer); o resto fica na tela Jogos.
   const unfinished = (id: (typeof games)[number]['id']) =>
     Object.keys(gameLevels[id] ?? {}).length < (levelsOf(all, id)?.length ?? 0);

@@ -4,6 +4,7 @@
  */
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
+import { isHolidaySeason } from '@/lib/season';
 import { useTheme } from '@/theme/ThemeProvider';
 import { palette } from '@/theme/tokens';
 
@@ -35,6 +36,28 @@ function WordmarkPaths({ ink, dot }: { ink: string; dot: string }) {
 }
 
 type InkProps = { ink?: string; dot?: string };
+
+/**
+ * Gorro de Natal, no mesmo espaço do símbolo (coords do K): deve ser desenhado
+ * logo após `<SymbolPaths>`, dentro da mesma transform, para encaixar em qualquer
+ * escala (bloco do app, logo horizontal). Geometria igual à do ícone (brand/build.mjs).
+ */
+export function SantaHatPaths() {
+  return (
+    <G>
+      <Path d="M19.1 25 Q12.5 0 36.5 0 Q54.9 2.2 54.9 19.6 Q40.8 13 31 15.2 Q23.4 17.4 23.4 25 Z" fill="#D62839" />
+      <Path d="M36.5 0 Q54.9 2.2 54.9 19.6 Q45.2 13 37.5 13 Q38.6 4.3 36.5 0 Z" fill="#9E1B2B" opacity={0.5} />
+      <Path
+        d="M12.5 25 Q33.2 15.2 57.1 25 L54.9 33.7 Q33.2 22.8 14.7 33.7 Z"
+        fill="#FFFFFF"
+        stroke="#E4E9F2"
+        strokeWidth={2.17}
+        strokeLinejoin="round"
+      />
+      <Circle cx={11.5} cy={4.3} r={6} fill="#FFFFFF" stroke="#E4E9F2" strokeWidth={2.17} />
+    </G>
+  );
+}
 
 export function SymbolPaths({ ink, dot }: Required<InkProps>) {
   return (
@@ -71,8 +94,18 @@ export function KivoWordmark({ height = 28, ink, dot }: InkProps & { height?: nu
   );
 }
 
-/** Bloco do app (ícone): quadrado arredondado com o símbolo. */
-export function KivoTile({ size = 40, bg, ink }: { size?: number; bg?: string; ink?: string }) {
+/** Bloco do app (ícone): quadrado arredondado com o símbolo. Na temporada, com gorro. */
+export function KivoTile({
+  size = 40,
+  bg,
+  ink,
+  hat = isHolidaySeason(),
+}: {
+  size?: number;
+  bg?: string;
+  ink?: string;
+  hat?: boolean;
+}) {
   const { scheme } = useTheme();
   const fill = bg ?? (scheme === 'dark' ? palette.navy700 : palette.navy900);
   return (
@@ -80,21 +113,30 @@ export function KivoTile({ size = 40, bg, ink }: { size?: number; bg?: string; i
       <Rect width={100} height={100} rx={24} fill={fill} />
       <G transform="translate(50 50) scale(0.92) translate(-49.5 -50)">
         <SymbolPaths ink={ink ?? palette.ivory100} dot={palette.orange500} />
+        {hat ? <SantaHatPaths /> : null}
       </G>
     </Svg>
   );
 }
 
 /** Versão horizontal: bloco + wordmark. `onDark`: sobre o painel marinho (wordmark claro). */
-export function KivoLogo({ height = 32, onDark = false }: { height?: number; onDark?: boolean }) {
+export function KivoLogo({
+  height = 32,
+  onDark = false,
+  hat = isHolidaySeason(),
+}: {
+  height?: number;
+  onDark?: boolean;
+  hat?: boolean;
+}) {
   return (
     <Svg width={(height * (72 + 24 + WORD_W)) / 72} height={height} viewBox={`0 0 ${72 + 24 + WORD_W} 72`} accessibilityLabel="Kivo Lab">
-      <LogoInner onDark={onDark} />
+      <LogoInner onDark={onDark} hat={hat} />
     </Svg>
   );
 }
 
-function LogoInner({ onDark }: { onDark: boolean }) {
+function LogoInner({ onDark, hat }: { onDark: boolean; hat: boolean }) {
   const { c, scheme } = useTheme();
   const tileBg = scheme === 'dark' || onDark ? palette.navy700 : palette.navy900;
   return (
@@ -102,6 +144,7 @@ function LogoInner({ onDark }: { onDark: boolean }) {
       <Rect width={72} height={72} rx={18} fill={tileBg} />
       <G transform="translate(36 36) scale(0.6624) translate(-49.5 -50)">
         <SymbolPaths ink={palette.ivory100} dot={palette.orange500} />
+        {hat ? <SantaHatPaths /> : null}
       </G>
       <G transform="translate(96 0)">
         <WordmarkPaths ink={onDark ? palette.ivory100 : c.brandInk} dot={palette.orange500} />

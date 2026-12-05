@@ -13,6 +13,7 @@ import { TopBar } from '@/components/ui/TopBar';
 import { type GameId, games } from '@/content/games';
 import { levelsOf, useContent } from '@/content/live';
 import { useLayout } from '@/hooks/useLayout';
+import { isHolidaySeason } from '@/lib/season';
 import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
 import { space } from '@/theme/tokens';
@@ -64,9 +65,11 @@ export default function GamesScreen() {
   const done = useProgress((s) => s.gameLevels);
   const [filter, setFilter] = useState<Filter>('all');
 
-  const available = games.filter((g) => g.status === 'available');
+  // Especial de Natal: só dentro da temporada (01/12 até o fim de 01/01). Depois, some.
+  const holiday = isHolidaySeason();
+  const available = games.filter((g) => g.status === 'available' && (holiday || !g.season));
   const upcoming = games.filter((g) => g.status !== 'available');
-  const natal = available.filter((g) => g.season === 'natal');
+  const natal = holiday ? available.filter((g) => g.season === 'natal') : [];
   const adventures = natal.filter((g) => g.adventure);
   // Os jogos de Natal têm a sua própria seção (e o seu filtro); os outros filtros são os de sempre.
   const shown =
@@ -100,7 +103,7 @@ export default function GamesScreen() {
         wrap={wide}
         options={[
           { value: 'all', label: 'Todos' },
-          { value: 'natal', label: 'Natal' },
+          ...(holiday ? [{ value: 'natal', label: 'Natal' }] : []),
           { value: 'logic', label: 'Lógica' },
           { value: 'code', label: 'Código' },
           { value: 'computer', label: 'Sistemas' },
@@ -108,7 +111,7 @@ export default function GamesScreen() {
         ]}
       />
 
-      {filter === 'all' || filter === 'natal' ? <NatalBanner count={natal.length} /> : null}
+      {holiday && (filter === 'all' || filter === 'natal') ? <NatalBanner count={natal.length} /> : null}
       {filter === 'all' && adventures.length ? (
         <Section title="Aventuras de Natal">
           <Text variant="caption" color="textMuted">
@@ -123,7 +126,7 @@ export default function GamesScreen() {
           </View>
         </Section>
       ) : null}
-      {filter === 'all' ? (
+      {holiday && filter === 'all' ? (
         <Section title="Especial de Natal">
           <View style={[styles.grid, wide && styles.gridWide]} testID="games-natal">
             {natal

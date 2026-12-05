@@ -71,6 +71,10 @@ jest.mock('expo-secure-store', () => {
 // O mascote anima em laço infinito; nos testes ele fica parado (mesmo desenho, sem timers).
 globalThis.__KIVO_STATIC_MASCOT__ = true;
 
+// Temporada de Natal ligada nos testes, para não depender da data em que o CI roda
+// (ver src/lib/season.ts). Um teste pode desligar com __setHolidaySeason(false).
+globalThis.__KIVO_HOLIDAY__ = true;
+
 // Entrar com Google (nativo): sem o módulo nativo no Jest. Os testes trocam as respostas.
 jest.mock('react-native-nitro-google-signin', () => ({
   GoogleOneTapSignIn: {

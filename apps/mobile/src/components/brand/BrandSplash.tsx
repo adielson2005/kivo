@@ -11,7 +11,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { SnowLayer } from '@/components/natal/kit';
 import { Text } from '@/components/ui/Text';
+import { isHolidaySeason } from '@/lib/season';
 import { useTheme } from '@/theme/ThemeProvider';
 import { palette, space } from '@/theme/tokens';
 
@@ -98,6 +100,8 @@ export function BrandSplash({ ready, onDone }: Props) {
       style={[StyleSheet.absoluteFill, styles.root, root]}
       accessibilityLabel="Kivo Lab. Tecnologia se aprende fazendo."
       pointerEvents={introDone && ready ? 'none' : 'auto'}>
+      {/* Neve de Natal na abertura (só na temporada): não encosta na animação do ponto. */}
+      {isHolidaySeason() ? <SnowLayer color={palette.ivory100} opacity={0.5} /> : null}
       <Animated.View style={[{ width: SYMBOL_W, height: SYMBOL_H }, symbol]}>
         <KivoSymbol size={SYMBOL_H} ink={palette.ivory100} dot="transparent" />
         <Animated.View
