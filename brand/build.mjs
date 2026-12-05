@@ -43,6 +43,17 @@ const symbol = (ink, dot) => `
   </g>
   <circle cx="65" cy="26" r="9" fill="${dot}"/>`;
 
+// Especial de Natal: gorro no ícone do app, só quando BRAND_HOLIDAY=1 (reverter em
+// janeiro é rodar `pnpm brand:build` sem a variável). Geometria no mesmo espaço do
+// símbolo (coords do K), igual ao logo no app (components/brand/Logo.tsx → SantaHatPaths).
+const HOLIDAY = process.env.BRAND_HOLIDAY === '1';
+const santaHat = `
+  <path d="M19.1 25 Q12.5 0 36.5 0 Q54.9 2.2 54.9 19.6 Q40.8 13 31 15.2 Q23.4 17.4 23.4 25 Z" fill="#D62839"/>
+  <path d="M36.5 0 Q54.9 2.2 54.9 19.6 Q45.2 13 37.5 13 Q38.6 4.3 36.5 0 Z" fill="#9E1B2B" opacity="0.5"/>
+  <path d="M12.5 25 Q33.2 15.2 57.1 25 L54.9 33.7 Q33.2 22.8 14.7 33.7 Z" fill="#FFFFFF" stroke="#E4E9F2" stroke-width="2.17" stroke-linejoin="round"/>
+  <circle cx="11.5" cy="4.3" r="6" fill="#FFFFFF" stroke="#E4E9F2" stroke-width="2.17"/>`;
+const hatIf = HOLIDAY ? santaHat : '';
+
 // ── Wordmark "kivo lab" (caixa 333×72) ───────────────────────────
 // Monolinear, cantos redondos, mesma grade (altura-x 24–72, ascendente 0).
 // O pingo do "i" é o ponto laranja da marca. "lab" começa em x=203.
@@ -120,14 +131,18 @@ write('kivo-lab-primary.svg', primarySvg(variants.light, '#4A5266'));
 write('kivo-lab-primary-dark.svg', primarySvg(variants.dark, '#C9CEDC'));
 
 // ── 5. Ícone do app ──────────────────────────────────────────────
+// Na temporada (BRAND_HOLIDAY=1), o gorro entra por cima do símbolo, na mesma transform.
 const iconSvg = svg(1024, 1024,
-  `<g transform="translate(512 512) scale(8.6) translate(-49.5 -50)">${symbol(IVORY, ORANGE)}</g>`, NAVY);
+  `<g transform="translate(512 512) scale(8.6) translate(-49.5 -50)">${symbol(IVORY, ORANGE)}${hatIf}</g>`, NAVY);
 write('kivo-lab-app-icon.svg', iconSvg);
 png(iconSvg, join(appImages, 'icon.png'), 1024);
 
-// Android adaptive icon (o sistema aplica a máscara; manter na zona segura de 66%)
-const adaptiveFg = svg(512, 512,
-  `<g transform="translate(256 256) scale(3.1) translate(-49.5 -50)">${symbol(IVORY, ORANGE)}</g>`);
+// Android adaptive icon (o sistema aplica a máscara; manter na zona segura de 66%).
+// Com o gorro, o conjunto é um pouco menor e recentralizado para o pompom não ser cortado.
+const adaptiveTransform = HOLIDAY
+  ? 'translate(275 284) scale(2.8) translate(-49.5 -50)'
+  : 'translate(256 256) scale(3.1) translate(-49.5 -50)';
+const adaptiveFg = svg(512, 512, `<g transform="${adaptiveTransform}">${symbol(IVORY, ORANGE)}${hatIf}</g>`);
 png(adaptiveFg, join(appImages, 'android-icon-foreground.png'), 512);
 png(svg(512, 512, '', NAVY), join(appImages, 'android-icon-background.png'), 512);
 const adaptiveMono = svg(432, 432,

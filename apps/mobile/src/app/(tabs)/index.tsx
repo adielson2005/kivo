@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Badge } from '@/components/art/Badge';
 import { MascotHead } from '@/components/mascot/Mascot';
+import { SnowLayer } from '@/components/natal/kit';
 import { GameTile } from '@/components/learning/GameTile';
 import { QuickChallengeCard } from '@/components/learning/QuickChallenge';
 import { Button } from '@/components/ui/Button';
@@ -18,24 +19,33 @@ import { missionOfTheDay, missionProgress } from '@/domain/missions';
 import { greeting } from '@/domain/profile';
 import { useLayout } from '@/hooks/useLayout';
 import { useNextAchievement, useStats, useTrack } from '@/hooks/useTrack';
+import { isHolidaySeason } from '@/lib/season';
 import { useProfile } from '@/store/profile';
 import { useProgress } from '@/store/progress';
 import { useTheme } from '@/theme/ThemeProvider';
 import { gutter, radius, space } from '@/theme/tokens';
 
 const playable = games.filter((g) => g.status === 'available');
-/** Na temporada, os jogos especiais (Natal) aparecem primeiro no carrossel do Início. */
-const available = [
-  ...playable.filter((g) => g.adventure),
-  ...playable.filter((g) => g.season && !g.adventure),
-  ...playable.filter((g) => !g.season),
-];
+/**
+ * Jogos do carrossel do Início. Na temporada de Natal, os especiais aparecem
+ * primeiro; fora dela, somem (ver src/lib/season.ts).
+ */
+function carouselGames(holiday: boolean): typeof playable {
+  if (!holiday) return playable.filter((g) => !g.season);
+  return [
+    ...playable.filter((g) => g.adventure),
+    ...playable.filter((g) => g.season && !g.adventure),
+    ...playable.filter((g) => !g.season),
+  ];
+}
 
 const kindLabel = { lesson: 'Microaula', game: 'Mini-jogo', project: 'Projeto', assessment: 'Avaliação' } as const;
 
 export default function HomeScreen() {
   const router = useRouter();
   const { c } = useTheme();
+  const holiday = isHolidaySeason();
+  const available = carouselGames(holiday);
   const { compact, desktop } = useLayout();
   const nickname = useProfile((s) => s.nickname);
   const stats = useStats();
@@ -79,11 +89,12 @@ export default function HomeScreen() {
           <>
             {/* Continuar a trilha */}
             <View style={[styles.hero, { backgroundColor: c.hero }]} testID="home-continue">
+              {holiday ? <SnowLayer color="#FFFFFF" opacity={0.22} /> : null}
               <View style={styles.heroTop}>
                 <Text variant="eyebrow" color={c.onHeroMuted}>
                   {fresh ? 'Comece por aqui' : 'Continue de onde parou'}
                 </Text>
-                <MascotHead size={40} face={fresh ? 'wink' : 'happy'} />
+                <MascotHead size={40} face={fresh ? 'wink' : 'happy'} hat={holiday} />
               </View>
               {track.next ? (
                 <>
@@ -222,7 +233,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: -space.sm },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space.md, height: 40, borderRadius: radius.full },
-  hero: { borderRadius: radius.xl, padding: space.xl, gap: space.md, borderCurve: 'continuous' },
+  hero: { borderRadius: radius.xl, padding: space.xl, gap: space.md, borderCurve: 'continuous', overflow: 'hidden' },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 20 },
   path: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm },
   pathItem: { flexDirection: 'row', alignItems: 'center', flex: 1 },
