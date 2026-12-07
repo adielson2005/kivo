@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { GameTile } from '@/components/learning/GameTile';
+import { HolidayGarland } from '@/components/natal/HolidayGarland';
 import { ReadingSheet } from '@/components/learning/ReadingSheet';
 import { Button } from '@/components/ui/Button';
 import { Columns } from '@/components/ui/Columns';
@@ -247,6 +248,7 @@ export default function LearnScreen() {
 
   return (
     <Screen gap={space['3xl']} width="wide">
+      {holiday ? <HolidayGarland /> : null}
       <View style={styles.headRow}>
         <Text variant="title" accessibilityRole="header">
           Aprender

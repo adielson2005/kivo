@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { MascotHead } from '@/components/mascot/Mascot';
+import { HolidayGarland } from '@/components/natal/HolidayGarland';
 import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Choice';
 import { IconTile, ListGroup, ListRow } from '@/components/ui/List';
@@ -13,6 +14,7 @@ import { Text } from '@/components/ui/Text';
 import { gameById, type GameId } from '@/content/games';
 import { type Content, useContent } from '@/content/live';
 import type { Activity } from '@/domain/activity';
+import { isHolidaySeason } from '@/lib/season';
 import { paidPlansOpen } from '@/services/config';
 import { useLibrary } from '@/store/library';
 import { useProgress } from '@/store/progress';
@@ -90,6 +92,7 @@ export default function LibraryScreen() {
 
   return (
     <Screen gap={space.xl}>
+      {isHolidaySeason() ? <HolidayGarland /> : null}
       <View style={styles.head}>
         <Text variant="title" accessibilityRole="header">
           Biblioteca

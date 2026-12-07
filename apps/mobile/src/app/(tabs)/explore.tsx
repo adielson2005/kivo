@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MascotHead } from '@/components/mascot/Mascot';
+import { HolidayGarland } from '@/components/natal/HolidayGarland';
 import { FilterBar } from '@/components/ui/Choice';
 import { ListGroup, ListRow } from '@/components/ui/List';
 import { Screen } from '@/components/ui/Screen';
@@ -15,6 +16,7 @@ import { type AreaId, areas } from '@/content/professions';
 import { normalize } from '@/domain/search';
 import { useLayout } from '@/hooks/useLayout';
 import { isHovered } from '@/lib/interaction';
+import { isHolidaySeason } from '@/lib/season';
 import { useTheme } from '@/theme/ThemeProvider';
 import { gutter, radius, space } from '@/theme/tokens';
 
@@ -67,6 +69,7 @@ export default function ExploreScreen() {
 
   return (
     <Screen gap={space['2xl']} width="wide">
+      {isHolidaySeason() ? <HolidayGarland /> : null}
       <View style={styles.headRow}>
         <View style={[styles.head, styles.flex]}>
           <Text variant="title" accessibilityRole="header">
