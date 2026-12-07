@@ -328,18 +328,19 @@ export function mascotLayers({ pose = 'thumbsUp', face }: Omit<MascotOptions, 'h
 }
 
 /**
- * Gorro de Natal, por cima da cabeça. As coordenadas estão no espaço do corpo
+ * Gorro de Natal estilo clássico (cone cheio, aba branca fofa abraçando a cabeça e
+ * pompom), por cima da cabeça do mascote. As coordenadas estão no espaço do corpo
  * inteiro; com `headOnly` ele é emitido no viewBox da cabeça (avatar), encaixando
  * do mesmo jeito que `mascotSvg({ headOnly: true })`.
  */
 export function santaHatSvg(headOnly = false): string {
   return svg(
     headOnly ? MASCOT_VIEWBOX.head : MASCOT_VIEWBOX.full,
-    `<g>
-    <path d="M62 46 Q74 4 118 4 Q148 6 162 30 Q144 22 126 22 Q136 32 140 46 Z" fill="#D62839"/>
-    <path d="M118 4 Q148 6 162 30 Q150 24 136 22 Q132 10 118 4 Z" fill="#9E1B2B" opacity="0.55"/>
-    <path d="M54 48 Q100 24 146 48 L144 60 Q100 38 56 60 Z" fill="#FFFFFF" stroke="#E4E9F2" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="163" cy="32" r="10" fill="#FFFFFF" stroke="#E4E9F2" stroke-width="2"/>
+    `<g stroke="#20315A" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M58 54 C 48 24 88 10 116 17 C 146 24 160 44 152 54 C 128 46 86 46 62 54 Z" fill="#E33B3B"/>
+    <path d="M116 17 C 146 24 160 44 152 54 C 142 48 132 47 124 47 C 130 32 124 22 116 17 Z" fill="#B82A2A" stroke="none"/>
+    <path d="M50 56 Q53 47 62 50 Q71 44 80 49 Q90 44 100 49 Q110 44 120 49 Q130 44 139 49 Q148 47 151 55 Q153 64 144 64 Q100 74 58 65 Q48 64 50 56 Z" fill="#FFFFFF"/>
+    <circle cx="156" cy="46" r="8.5" fill="#FFFFFF"/>
   </g>`,
   );
 }

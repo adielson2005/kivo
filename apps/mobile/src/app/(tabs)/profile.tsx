@@ -8,6 +8,7 @@ import { AuthField } from '@/components/auth/AuthField';
 import { GoogleButton } from '@/components/auth/GoogleButton';
 import { ReadingControls } from '@/components/learning/ReadingSheet';
 import { MascotHead } from '@/components/mascot/Mascot';
+import { HolidayGarland } from '@/components/natal/HolidayGarland';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Columns } from '@/components/ui/Columns';
@@ -23,6 +24,7 @@ import { formatPublicId } from '@/domain/identity';
 import { ageGroups } from '@/domain/profile';
 import { teachingFor } from '@/domain/teaching';
 import { useStats } from '@/hooks/useTrack';
+import { isHolidaySeason } from '@/lib/season';
 import { auth } from '@/services/auth';
 import { paidPlansOpen } from '@/services/config';
 import { friends } from '@/services/friends';
@@ -157,6 +159,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen gap={space['3xl']} width="wide">
+      {isHolidaySeason() ? <HolidayGarland /> : null}
       <Columns
         main={
           <>

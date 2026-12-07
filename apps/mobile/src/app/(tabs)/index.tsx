@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Badge } from '@/components/art/Badge';
 import { MascotHead } from '@/components/mascot/Mascot';
+import { HolidayGarland } from '@/components/natal/HolidayGarland';
 import { SnowLayer } from '@/components/natal/kit';
 import { GameTile } from '@/components/learning/GameTile';
 import { QuickChallengeCard } from '@/components/learning/QuickChallenge';
@@ -60,6 +61,7 @@ export default function HomeScreen() {
 
   return (
     <Screen testID="home" gap={space['3xl']} width="wide">
+      {holiday ? <HolidayGarland /> : null}
       {/* Cabeçalho: saudação + sequência + nível */}
       <View style={styles.header}>
         <View style={styles.flex}>
