@@ -61,7 +61,7 @@ export default function HomeScreen() {
 
   return (
     <Screen testID="home" gap={space['3xl']} width="wide">
-      {holiday ? <HolidayGarland /> : null}
+      {holiday ? <HolidayGarland charm="bells" /> : null}
       {/* Cabeçalho: saudação + sequência + nível */}
       <View style={styles.header}>
         <View style={styles.flex}>

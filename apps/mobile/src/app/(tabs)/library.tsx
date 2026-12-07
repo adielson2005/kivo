@@ -92,7 +92,7 @@ export default function LibraryScreen() {
 
   return (
     <Screen gap={space.xl}>
-      {isHolidaySeason() ? <HolidayGarland /> : null}
+      {isHolidaySeason() ? <HolidayGarland charm="candycane" /> : null}
       <View style={styles.head}>
         <Text variant="title" accessibilityRole="header">
           Biblioteca

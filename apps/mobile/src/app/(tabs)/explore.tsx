@@ -69,7 +69,7 @@ export default function ExploreScreen() {
 
   return (
     <Screen gap={space['2xl']} width="wide">
-      {isHolidaySeason() ? <HolidayGarland /> : null}
+      {isHolidaySeason() ? <HolidayGarland charm="bauble" /> : null}
       <View style={styles.headRow}>
         <View style={[styles.head, styles.flex]}>
           <Text variant="title" accessibilityRole="header">

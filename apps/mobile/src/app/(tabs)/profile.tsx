@@ -159,7 +159,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen gap={space['3xl']} width="wide">
-      {isHolidaySeason() ? <HolidayGarland /> : null}
+      {isHolidaySeason() ? <HolidayGarland charm="star" /> : null}
       <Columns
         main={
           <>

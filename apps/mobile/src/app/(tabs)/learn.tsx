@@ -248,7 +248,7 @@ export default function LearnScreen() {
 
   return (
     <Screen gap={space['3xl']} width="wide">
-      {holiday ? <HolidayGarland /> : null}
+      {holiday ? <HolidayGarland charm="holly" /> : null}
       <View style={styles.headRow}>
         <Text variant="title" accessibilityRole="header">
           Aprender
