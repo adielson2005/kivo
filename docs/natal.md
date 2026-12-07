@@ -15,6 +15,7 @@ Para mudar as datas, edite `HOLIDAY_START` / `HOLIDAY_END` nesse arquivo (um só
 
 - **Jogos de Natal** (14 jogos + aventuras): aparecem no Início, na tela **Jogos** (seção “Especial de Natal”, aventuras e o filtro **Natal**) e na aba **Aprender**. Fora da janela, somem da lista e da contagem, e um link antigo para um jogo de Natal **não abre** (trava por `Stack.Protected` em `app/_layout.tsx`).
 - **Neve** na abertura (splash) e no card “Continuar” do Início.
+- **Pisca-pisca no topo** de todas as abas, com um **pingente diferente por aba** pendurado no fio (`components/natal/HolidayGarland.tsx`, prop `charm`): Início = sino, Aprender = azevinho, Explorar = bola, Biblioteca = bastão, Perfil = estrela. Puramente decorativo; some junto com a temporada.
 - **Gorro do mascote** em todo o app (o `Mascot` usa gorro por padrão na temporada) e no avatar do Início.
 - **Gorro no logo** dentro do app: bloco do app e logo horizontal (login, onboarding, barra de abas) — ver `SantaHatPaths` em `components/brand/Logo.tsx`.
 - **Ícone do site** (favicon da aba do navegador): trocado em runtime por uma versão com gorro (`lib/holidayFavicon.web.ts`). Como é em runtime, **volta ao normal sozinho** em 02/01, sem republicar.
