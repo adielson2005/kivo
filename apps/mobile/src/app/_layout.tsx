@@ -162,6 +162,7 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="portfolio" />
           <Stack.Screen name="first-job" />
           <Stack.Screen name="community" />
+          <Stack.Screen name="duel" />
           <Stack.Screen name="parents" />
           <Stack.Screen name="privacy" />
           <Stack.Screen name="plans" />

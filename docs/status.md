@@ -23,6 +23,7 @@
 | + | Primeiro emprego em tech | ✅ guia prático em 7 etapas com checklist persistido (base, prática, portfólio, currículo, vagas, entrevista, primeiros dias); foco em comunidades; entrada em Explorar | `app/first-job.tsx`, `content/firstJob.ts`, `store/firstJob.ts` |
 | + | Modo baixo consumo | ✅ voz sai no aparelho (sem baixar áudio) e o app não acorda a voz do servidor; toggle em Perfil › Dados e conexão | `store/preferences.ts`, `lib/speech.ts`, `app/_layout.tsx` |
 | + | Mutirão da comunidade | ✅ meta de XP coletiva da semana para comunidade/turma/amigos; acompanha a contribuição local e convida a galera (totais do grupo chegam com o servidor de turmas); entrada no Perfil | `app/community.tsx`, `store/community.ts` |
+| + | Duelo relâmpago | ✅ disputa de 5 perguntas 1×1: você × amigo (mesmo aparelho, passa e joga) ou × Kivo (robô justo); placar, revanche e compartilhar; entrada no Início | `app/duel.tsx`, `domain/duel.ts` |
 | + | Mais jogos | ✅ 5 jogáveis: + Complete o Código (5 fases), Memória Tecnológica (5), Desafio Relâmpago (4 rodadas, tempo opcional) | `app/game/*` |
 | + | Tela de entrada | ✅ entrar, criar conta (força da senha) ou explorar sem conta; mascote reage ao formulário e tampa os olhos na senha; conta só local, sem guardar senha (ADR 0009) | `app/login.tsx`, `components/auth/*` |
 | + | Mascote animado | ✅ corpo inteiro em camadas: respira, pisca, balança a cabeça e faz o gesto da pose (acena, joinha, comemora pulando, aponta, digita, pensa); toque faz pular; parado com "reduzir movimento" | `components/mascot/useMascotMotion.ts` |

@@ -212,7 +212,7 @@ export default function HomeScreen() {
               </Pressable>
             </Section>
 
-            <Section title="Desafio rápido">
+            <Section title="Desafio rápido" action={{ label: 'Duelo 1x1', onPress: () => router.push('/duel') }}>
               <QuickChallengeCard />
             </Section>
           </>
