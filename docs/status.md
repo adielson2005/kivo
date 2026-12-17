@@ -19,6 +19,8 @@
 | 13 | Missões e conquistas | ✅ 8 missões (diárias, semanais, da trilha), 10 conquistas | `app/missions.tsx` |
 | + | Mentor Kivo | ✅ plano da semana a partir do progresso real (meta de dias, XP em 7 dias, sequência e próximos passos); card no Início | `app/mentor.tsx`, `domain/mentor.ts` |
 | + | Flashcards | ✅ revisão espaçada (Leitner) sobre o dicionário, priorizando o que o aluno erra; entrada em Aprender | `app/flashcards.tsx`, `domain/flashcards.ts`, `store/flashcards.ts` |
+| + | Portfólio Kivo | ✅ credencial compartilhável (nível, XP, aulas, provas, jogos, termos, conquistas) montada só com o que foi concluído; entrada no Perfil | `app/portfolio.tsx`, `domain/portfolio.ts` |
+| + | Primeiro emprego em tech | ✅ guia prático em 7 etapas com checklist persistido (base, prática, portfólio, currículo, vagas, entrevista, primeiros dias); foco em comunidades; entrada em Explorar | `app/first-job.tsx`, `content/firstJob.ts`, `store/firstJob.ts` |
 | + | Mais jogos | ✅ 5 jogáveis: + Complete o Código (5 fases), Memória Tecnológica (5), Desafio Relâmpago (4 rodadas, tempo opcional) | `app/game/*` |
 | + | Tela de entrada | ✅ entrar, criar conta (força da senha) ou explorar sem conta; mascote reage ao formulário e tampa os olhos na senha; conta só local, sem guardar senha (ADR 0009) | `app/login.tsx`, `components/auth/*` |
 | + | Mascote animado | ✅ corpo inteiro em camadas: respira, pisca, balança a cabeça e faz o gesto da pose (acena, joinha, comemora pulando, aponta, digita, pensa); toque faz pular; parado com "reduzir movimento" | `components/mascot/useMascotMotion.ts` |

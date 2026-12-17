@@ -156,6 +156,8 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="missions" />
           <Stack.Screen name="mentor" />
           <Stack.Screen name="flashcards" />
+          <Stack.Screen name="portfolio" />
+          <Stack.Screen name="first-job" />
           <Stack.Screen name="parents" />
           <Stack.Screen name="privacy" />
           <Stack.Screen name="plans" />

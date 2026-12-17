@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Cloud, CloudOff, Crown, FileLock2, LockKeyhole, LogIn, LogOut, PenLine, ShieldCheck, Target, Trash2, Trophy, UserRound, Users, UserX } from 'lucide-react-native';
+import { Award, Cloud, CloudOff, Crown, FileLock2, LockKeyhole, LogIn, LogOut, PenLine, ShieldCheck, Target, Trash2, Trophy, UserRound, Users, UserX } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -257,6 +257,17 @@ export default function ProfileScreen() {
             </Section>
 
             <ListGroup>
+              <ListRow
+                title="Meu portfólio"
+                subtitle="Sua credencial Kivo para compartilhar com recrutadores e família"
+                leading={
+                  <IconTile bg={tone('logic').soft}>
+                    <Award size={18} color={tone('logic').ink} />
+                  </IconTile>
+                }
+                onPress={() => router.push('/portfolio')}
+                testID="profile-portfolio"
+              />
               {kids ? null : (
                 <ListRow
                   title="Amigos"

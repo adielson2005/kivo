@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { BookA, ChevronRight } from 'lucide-react-native';
+import { BookA, Briefcase, ChevronRight } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -100,6 +100,27 @@ export default function ExploreScreen() {
           </Text>
         </View>
         <ChevronRight size={18} color={c.textSubtle} />
+      </Pressable>
+
+      <Pressable
+        testID="explore-first-job"
+        accessibilityRole="button"
+        accessibilityLabel="Trilha Primeiro emprego em tech: guia do zero ao primeiro trampo"
+        onPress={() => router.push('/first-job')}
+        style={(s) => [
+          styles.dict,
+          { backgroundColor: c.accentSoft, borderColor: c.accent, opacity: s.pressed || isHovered(s) ? 0.85 : 1 },
+        ]}>
+        <View style={[styles.dictIcon, { backgroundColor: c.accent }]}>
+          <Briefcase size={20} color={c.onAccent} strokeWidth={2} />
+        </View>
+        <View style={styles.flex}>
+          <Text variant="bodyStrong">Primeiro emprego em tech</Text>
+          <Text variant="caption" color="textMuted">
+            Guia prático do zero ao primeiro trampo — com checklist
+          </Text>
+        </View>
+        <ChevronRight size={18} color={c.accent} />
       </Pressable>
 
       <View style={styles.filters}>
