@@ -163,6 +163,8 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="first-job" />
           <Stack.Screen name="community" />
           <Stack.Screen name="duel" />
+          <Stack.Screen name="certificates" />
+          <Stack.Screen name="projects" />
           <Stack.Screen name="parents" />
           <Stack.Screen name="privacy" />
           <Stack.Screen name="plans" />

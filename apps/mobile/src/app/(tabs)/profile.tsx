@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Award, Cloud, CloudOff, Crown, FileLock2, LockKeyhole, LogIn, LogOut, PenLine, ShieldCheck, Target, Trash2, Trophy, UserRound, Users, UserX } from 'lucide-react-native';
+import { Award, BadgeCheck, Cloud, CloudOff, Crown, FileLock2, LockKeyhole, LogIn, LogOut, PenLine, ShieldCheck, Target, Trash2, Trophy, UserRound, Users, UserX } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -267,6 +267,17 @@ export default function ProfileScreen() {
                 }
                 onPress={() => router.push('/portfolio')}
                 testID="profile-portfolio"
+              />
+              <ListRow
+                title="Meus certificados"
+                subtitle="Credenciais de provas e Fundamentos, com código de verificação"
+                leading={
+                  <IconTile bg={tone('logic').soft}>
+                    <BadgeCheck size={18} color={tone('logic').ink} />
+                  </IconTile>
+                }
+                onPress={() => router.push('/certificates')}
+                testID="profile-certificates"
               />
               {kids ? null : (
                 <ListRow

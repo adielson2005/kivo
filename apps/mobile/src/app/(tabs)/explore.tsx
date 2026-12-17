@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { BookA, Briefcase, ChevronRight } from 'lucide-react-native';
+import { BookA, Briefcase, ChevronRight, Hammer } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -121,6 +121,24 @@ export default function ExploreScreen() {
           </Text>
         </View>
         <ChevronRight size={18} color={c.accent} />
+      </Pressable>
+
+      <Pressable
+        testID="explore-projects"
+        accessibilityRole="button"
+        accessibilityLabel="Projetos práticos guiados para construir e pôr no portfólio"
+        onPress={() => router.push('/projects')}
+        style={(s) => [styles.dict, { backgroundColor: s.pressed || isHovered(s) ? c.surfaceMuted : c.surface, borderColor: c.border }]}>
+        <View style={[styles.dictIcon, { backgroundColor: c.surfaceMuted }]}>
+          <Hammer size={20} color={c.text} strokeWidth={2} />
+        </View>
+        <View style={styles.flex}>
+          <Text variant="bodyStrong">Projetos práticos</Text>
+          <Text variant="caption" color="textMuted">
+            Mini-projetos reais, passo a passo, para o seu portfólio
+          </Text>
+        </View>
+        <ChevronRight size={18} color={c.textSubtle} />
       </Pressable>
 
       <View style={styles.filters}>
