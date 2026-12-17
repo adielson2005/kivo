@@ -1,5 +1,5 @@
 import type { Activity, ConceptStat } from '../activity';
-import { goalDaysFor, reviewConcepts, weeklyPlan, weekStart } from '../mentor';
+import { goalDaysFor, reviewConcepts, weeklyPlan, weekStart, xpInLastDays } from '../mentor';
 import type { Streak } from '../streak';
 
 function act(at: string, xp = 10): Activity {
@@ -51,6 +51,19 @@ describe('reviewConcepts', () => {
       c: { correct: 0, wrong: 1, lastWrongAt: null },
     };
     expect(reviewConcepts(concepts, 2)).toHaveLength(2);
+  });
+});
+
+describe('xpInLastDays', () => {
+  it('soma só o XP dentro da janela', () => {
+    const now = new Date(2026, 11, 16, 12, 0);
+    const acts = [
+      act(new Date(2026, 11, 16, 9).toISOString(), 30), // hoje
+      act(new Date(2026, 11, 12, 9).toISOString(), 20), // 4 dias atrás
+      act(new Date(2026, 11, 1, 9).toISOString(), 99), // 15 dias atrás: fora
+    ];
+    expect(xpInLastDays(acts, now)).toBe(50);
+    expect(xpInLastDays(acts, now, 30)).toBe(149);
   });
 });
 

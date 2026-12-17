@@ -115,7 +115,10 @@ export async function speak(
   if (!parts.length) return end();
   const speed = usePreferences.getState().voiceSpeed * rate;
 
-  if (await serverVoiceReady(lang)) {
+  // Modo baixo consumo: usa só a voz do aparelho, sem baixar áudio do servidor.
+  const dataSaver = usePreferences.getState().dataSaver;
+
+  if (!dataSaver && (await serverVoiceReady(lang))) {
     if (mine !== current) return end();
     // Uma frase por trecho, cada uma com o seu áudio (lib/voices, sentences).
     const serverParts = serverChunks(text, lang);

@@ -75,6 +75,12 @@ function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
+/** XP somado nos últimos `days` dias (padrão: 7). Usado no plano e no mutirão. */
+export function xpInLastDays(activities: Pick<Activity, 'at' | 'xp'>[], now: Date, days = 7): number {
+  const since = now.getTime() - days * 86_400_000;
+  return activities.reduce((sum, a) => (new Date(a.at).getTime() >= since ? sum + Math.max(0, a.xp) : sum), 0);
+}
+
 /** Monta o plano da semana. Puro: mesma entrada, mesma saída. */
 export function weeklyPlan(input: MentorInput): WeeklyPlan {
   const { now, activities, concepts, streak, dailyMinutes } = input;
@@ -82,16 +88,13 @@ export function weeklyPlan(input: MentorInput): WeeklyPlan {
   const weekAgo = now.getTime() - 7 * 86_400_000;
 
   const days = new Set<string>();
-  let xpThisWeek = 0;
   let activitiesThisWeek = 0;
   for (const a of activities) {
     const t = new Date(a.at).getTime();
     if (t >= start) days.add(dayKey(new Date(a.at)));
-    if (t >= weekAgo) {
-      xpThisWeek += Math.max(0, a.xp);
-      activitiesThisWeek += 1;
-    }
+    if (t >= weekAgo) activitiesThisWeek += 1;
   }
+  const xpThisWeek = xpInLastDays(activities, now);
 
   const goalDays = goalDaysFor(dailyMinutes);
   const studiedDays = days.size;

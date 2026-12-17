@@ -285,6 +285,19 @@ export default function ProfileScreen() {
                   testID="profile-friends"
                 />
               )}
+              {kids ? null : (
+                <ListRow
+                  title="Mutirão da comunidade"
+                  subtitle="Estude junto com sua comunidade, turma ou amigos rumo a uma meta"
+                  leading={
+                    <IconTile bg={tone('career').soft}>
+                      <Users size={18} color={tone('career').ink} />
+                    </IconTile>
+                  }
+                  onPress={() => router.push('/community')}
+                  testID="profile-community"
+                />
+              )}
               <ListRow
                 title="Missões"
                 subtitle="Diárias, semanais e da sua trilha"
@@ -369,6 +382,18 @@ export default function ProfileScreen() {
                   value={prefs.sounds}
                   onChange={(v) => prefs.set({ sounds: v })}
                   testID="pref-sounds"
+                />
+              </ListGroup>
+            </Section>
+
+            <Section eyebrow="Dados e conexão">
+              <ListGroup>
+                <SwitchRow
+                  title="Modo baixo consumo"
+                  subtitle="Economiza internet: a voz sai no aparelho, sem baixar áudio. Ótimo para dados limitados."
+                  value={prefs.dataSaver}
+                  onChange={(v) => prefs.set({ dataSaver: v })}
+                  testID="pref-data-saver"
                 />
               </ListGroup>
             </Section>

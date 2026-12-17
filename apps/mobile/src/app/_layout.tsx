@@ -56,7 +56,10 @@ export default function RootLayout() {
   // E confere se o painel publicou conteúdo novo (o guardado já valeu ao abrir).
   useEffect(() => (hydrated ? startCatalogSync() : undefined), [hydrated]);
   // Acorda a voz do app (servidor gratuito dorme): o primeiro "Ouvir" já sai nela.
-  useEffect(() => warmUpServerVoice(), []);
+  // No modo baixo consumo, não acorda o servidor — a voz sai no aparelho.
+  useEffect(() => {
+    if (!usePreferences.getState().dataSaver) warmUpServerVoice();
+  }, []);
   // No site, põe o gorro no ícone da aba durante a temporada (some sozinho depois).
   useEffect(() => applyHolidayFavicon(), []);
 
@@ -158,6 +161,7 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="flashcards" />
           <Stack.Screen name="portfolio" />
           <Stack.Screen name="first-job" />
+          <Stack.Screen name="community" />
           <Stack.Screen name="parents" />
           <Stack.Screen name="privacy" />
           <Stack.Screen name="plans" />

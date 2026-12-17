@@ -27,6 +27,8 @@ type PreferencesState = {
   /** Leitura facilitada: mais espaço entre letras e linhas (ajuda na dislexia). */
   easyReading: boolean;
   voiceSpeed: VoiceSpeed;
+  /** Modo baixo consumo: a voz usa o aparelho (sem baixar áudio) e o app não acorda a voz do servidor. */
+  dataSaver: boolean;
   setTheme: (theme: ThemePreference) => void;
   set: (patch: Partial<Omit<PreferencesState, 'set' | 'setTheme'>>) => void;
 };
@@ -44,6 +46,7 @@ export const usePreferences = create<PreferencesState>()(
       readingScale: 1,
       easyReading: false,
       voiceSpeed: 1,
+      dataSaver: false,
       setTheme: (theme) => set({ theme }),
       set: (patch) => set(patch),
     }),
