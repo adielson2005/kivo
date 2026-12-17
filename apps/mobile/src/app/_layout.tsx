@@ -166,6 +166,7 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="certificates" />
           <Stack.Screen name="projects" />
           <Stack.Screen name="parents" />
+          <Stack.Screen name="parents-report" />
           <Stack.Screen name="privacy" />
           <Stack.Screen name="plans" />
           <Stack.Screen name="profile-edit" />

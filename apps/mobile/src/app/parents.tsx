@@ -1,4 +1,5 @@
-import { EyeOff, Lock, ShieldCheck, Trophy } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { ChevronRight, EyeOff, FileText, Lock, ShieldCheck, Trophy } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { Mascot } from '@/components/mascot/Mascot';
@@ -19,6 +20,7 @@ import { radius, space } from '@/theme/tokens';
  */
 export default function ParentsScreen() {
   const { c, tone } = useTheme();
+  const router = useRouter();
   const kids = useProfile((s) => s.ageGroup === 'kids');
   const prefs = usePreferences();
   const stats = useStats();
@@ -52,6 +54,16 @@ export default function ParentsScreen() {
             </View>
           ))}
         </View>
+        <ListGroup>
+          <ListRow
+            title="Relatório da semana"
+            subtitle="Resumo acolhedor do progresso, pronto para compartilhar"
+            leading={<IconTile bg={tone('career').soft}><FileText size={18} color={tone('career').ink} /></IconTile>}
+            trailing={<ChevronRight size={18} color={c.textSubtle} />}
+            onPress={() => router.push('/parents-report')}
+            testID="parents-report-open"
+          />
+        </ListGroup>
       </Section>
 
       <Section eyebrow="Proteções">
@@ -88,7 +100,7 @@ export default function ParentsScreen() {
       <View style={[styles.note, { borderColor: c.border }]}>
         <ShieldCheck size={18} color={c.success} />
         <Text variant="caption" color="textMuted" style={styles.flex}>
-          Em breve: vínculo da conta do responsável com consentimento (LGPD), relatórios de progresso e exclusão de dados a pedido.
+          Em breve: vínculo da conta do responsável com consentimento (LGPD) e exclusão de dados a pedido. O relatório da semana já está disponível acima.
         </Text>
       </View>
     </Screen>
