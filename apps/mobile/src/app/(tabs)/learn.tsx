@@ -1,5 +1,5 @@
 import { type Href, useRouter } from 'expo-router';
-import { ArrowRight, BookOpen, Check, ClipboardCheck, Clapperboard, RotateCcw } from 'lucide-react-native';
+import { ArrowRight, BookOpen, Check, ClipboardCheck, Clapperboard, Layers, RotateCcw } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -100,10 +100,23 @@ export default function LearnScreen() {
   );
 
   const reviewSec = (
-    <Section title="Para revisar">
+    <Section title="Para revisar" action={{ label: 'Flashcards', onPress: () => router.push('/flashcards') }}>
+      <ListGroup>
+        <ListRow
+          testID="review-flashcards"
+          title="Revisar com flashcards"
+          subtitle="Revisão espaçada: o Kivo repete mais o que você erra · 5 min"
+          leading={
+            <IconTile bg={c.accentSoft}>
+              <Layers size={18} color={c.accent} />
+            </IconTile>
+          }
+          onPress={() => router.push('/flashcards')}
+        />
+      </ListGroup>
       {review.length === 0 ? (
         <Text variant="callout" color="textMuted">
-          Nada para revisar agora. Quando você errar algo, ele aparece aqui para praticar de novo.
+          Nada específico para revisar agora. Quando você errar algo, ele aparece aqui para praticar de novo.
         </Text>
       ) : (
         <ListGroup>

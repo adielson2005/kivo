@@ -154,6 +154,8 @@ function AppShell({ ready }: { ready: boolean }) {
           <Stack.Screen name="dictionary/index" />
           <Stack.Screen name="dictionary/[id]" />
           <Stack.Screen name="missions" />
+          <Stack.Screen name="mentor" />
+          <Stack.Screen name="flashcards" />
           <Stack.Screen name="parents" />
           <Stack.Screen name="privacy" />
           <Stack.Screen name="plans" />

@@ -17,6 +17,7 @@ import { Text } from '@/components/ui/Text';
 import { games } from '@/content/games';
 import { hrefForNode } from '@/content/roadmaps';
 import { missionOfTheDay, missionProgress } from '@/domain/missions';
+import { weeklyPlan } from '@/domain/mentor';
 import { greeting } from '@/domain/profile';
 import { useLayout } from '@/hooks/useLayout';
 import { useNextAchievement, useStats, useTrack } from '@/hooks/useTrack';
@@ -53,6 +54,17 @@ export default function HomeScreen() {
   const track = useTrack();
   const gameLevels = useProgress((s) => s.gameLevels);
   const activities = useProgress((s) => s.activities);
+  const conceptStats = useProgress((s) => s.concepts);
+  const streak = useProgress((s) => s.streak);
+  const dailyMinutes = useProfile((s) => s.dailyMinutes);
+  const plan = weeklyPlan({
+    now: new Date(),
+    dailyMinutes,
+    activities,
+    concepts: conceptStats,
+    streak,
+    next: track.next ? { title: track.next.title, kind: track.next.kind } : null,
+  });
   const mission = missionOfTheDay(activities);
   const mp = missionProgress(mission, activities);
   const next = useNextAchievement();
@@ -151,6 +163,30 @@ export default function HomeScreen() {
                 <ChevronRight size={16} color={c.onHero} />
               </Pressable>
             </View>
+
+            <Section title="Plano da semana" action={{ label: 'Abrir o Mentor', onPress: () => router.push('/mentor') }}>
+              <Pressable
+                testID="home-mentor"
+                accessibilityRole="button"
+                accessibilityLabel={`Mentor Kivo. ${plan.headline}. ${plan.studiedDays} de ${plan.goalDays} dias de estudo nesta semana.`}
+                onPress={() => router.push('/mentor')}
+                style={({ pressed }) => [styles.mission, { backgroundColor: pressed ? c.surfaceMuted : c.surface, borderColor: c.border }]}>
+                <ProgressRing
+                  value={plan.goalDays > 0 ? plan.studiedDays / plan.goalDays : 0}
+                  size={52}
+                  stroke={5}
+                  color={plan.onTrack ? c.successFill : c.accent}
+                  label="Progresso da semana">
+                  <MascotHead size={34} face={plan.face} hat={holiday} />
+                </ProgressRing>
+                <View style={styles.flex}>
+                  <Text variant="subheading">{plan.headline}</Text>
+                  <Text variant="caption" color="textMuted">
+                    {plan.studiedDays}/{plan.goalDays} dias · {plan.xpThisWeek} XP · toque para ver seu plano
+                  </Text>
+                </View>
+              </Pressable>
+            </Section>
 
             <Section title="Missão do dia" action={{ label: 'Todas as missões', onPress: () => router.push('/missions') }}>
               <Pressable
